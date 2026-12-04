@@ -45,6 +45,12 @@ export class PropLayer {
   private material: MaterialSource
   private ownMaterials: MaterialLibrary | null = null
 
+  /**
+   * Ponto da superfície para (célula, normal) quando não é a face de um bloco
+   * (tronco de árvore). null = face do bloco, como sempre.
+   */
+  faceOf?: (cell: Cell, normal: Cell) => THREE.Vector3 | null
+
   readonly mirrorSettings: MirrorSettings = { maxDistance: 9, maxPerFrame: 2, interval: 1 }
   /**
    * Ganchos em volta dos reflexos de um quadro (chamados só se algum espelho
@@ -91,22 +97,29 @@ export class PropLayer {
 
     if (prev) {
       this.group.remove(prev.object)
+      if (prev.billboard) this.group.remove(prev.billboard.mesh)
       disposeInstance(prev)
       this.items.delete(k)
     }
     const def = propId ? findProp(propId) : undefined
     if (def) {
-      const t = placement(def, cell, normal)
+      const t = placement(def, cell, normal, this.faceOf?.(cell, normal))
       let object: THREE.Mesh
       let billboard: Billboard | undefined
       let mirror: Mirror | undefined
       let phase = Math.random()
+      let flameLocal: THREE.Vector3 | undefined
       if (def.model) {
         const model = def.model(this.material)
         object = model.root
         // Frente do modelo (+Z) para a normal da face
         object.rotation.y = Math.atan2(normal[0], normal[2])
         if (model.mirror) mirror = new Mirror(model.mirror.surface, model.mirror.width, model.mirror.height)
+        if (model.flame) {
+          billboard = new Billboard(model.flame.sprite, model.flame.size[0], model.flame.size[1])
+          flameLocal = model.flame.position
+          phase = billboard.phase
+        }
       } else {
         billboard = new Billboard(def.sprite, def.size[0], def.size[1])
         object = billboard.mesh
@@ -116,7 +129,17 @@ export class PropLayer {
       object.userData.prop = { cell, normal } satisfies { cell: Cell; normal: Cell }
       this.group.add(object)
       object.updateMatrixWorld(true)
-      const source = def.light ? { position: t.center.clone().add(new THREE.Vector3(0, def.light.offsetY, 0)), light: def.light, phase } : undefined
+      // Chama de modelo 3D: billboard solto no grupo (gira sozinho para a câmera)
+      let lightAt = t.center.clone().add(new THREE.Vector3(0, def.light?.offsetY ?? 0, 0))
+      if (billboard && billboard.mesh !== object) {
+        const flame = object.localToWorld(flameLocal ?? new THREE.Vector3())
+        billboard.mesh.position.copy(flame)
+        billboard.mesh.userData.prop = object.userData.prop
+        billboard.mesh.userData.flame = true
+        this.group.add(billboard.mesh)
+        lightAt = flame.clone().add(new THREE.Vector3(0, 0.05, 0))
+      }
+      const source = def.light ? { position: lightAt, light: def.light, phase } : undefined
       this.items.set(k, { def, cell, normal, object, billboard, mirror, source })
     }
     this.sources = [...this.items.values()].flatMap((i) => (i.source ? [i.source] : []))
@@ -218,10 +241,8 @@ const _eye = new THREE.Vector3()
 
 /** Libera o que é da instância (geometrias, render target); materiais da biblioteca ficam. */
 function disposeInstance(i: PropInstance) {
-  if (i.billboard) {
-    i.billboard.dispose()
-    return
-  }
+  i.billboard?.dispose()
+  if (i.billboard?.mesh === i.object) return
   i.mirror?.dispose()
   i.object.traverse((o) => {
     if (o instanceof THREE.Mesh) o.geometry.dispose()
@@ -229,10 +250,10 @@ function disposeInstance(i: PropInstance) {
 }
 
 /** Onde o sprite fica, dado o bloco de apoio e a face. */
-export function placement(def: PropDef, cell: Cell, normal: Cell) {
+export function placement(def: PropDef, cell: Cell, normal: Cell, surface?: THREE.Vector3 | null) {
   const [nx, ny, nz] = normal
-  // Centro da face
-  const face = new THREE.Vector3(cell[0] + 0.5 + nx * 0.5, cell[1] + 0.5 + ny * 0.5, cell[2] + 0.5 + nz * 0.5)
+  // Centro da face (ou o ponto dado: casca de tronco)
+  const face = surface?.clone() ?? new THREE.Vector3(cell[0] + 0.5 + nx * 0.5, cell[1] + 0.5 + ny * 0.5, cell[2] + 0.5 + nz * 0.5)
   const [, h] = def.size
   const center = face.clone()
   if (def.mount === 'wall') center.add(new THREE.Vector3(nx, 0, nz).multiplyScalar(def.wallOffset ?? 0.2)).add(new THREE.Vector3(0, 0.05, 0))

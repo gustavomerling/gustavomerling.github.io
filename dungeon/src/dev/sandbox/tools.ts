@@ -1,7 +1,7 @@
-import { Armchair, Brush, Hammer, Lamp, Package, type LucideIcon } from 'lucide-react'
+import { Armchair, Brush, Hammer, Lamp, Package, TreePine, type LucideIcon } from 'lucide-react'
 
 /** Ferramentas do "tool gun". Cada uma tem ação primária (LMB) e secundária (RMB). */
-export type ToolId = 'build' | 'paint' | 'prop' | 'furniture' | 'item'
+export type ToolId = 'build' | 'paint' | 'prop' | 'furniture' | 'item' | 'tree'
 
 export interface ToolInfo {
   id: ToolId
@@ -18,4 +18,5 @@ export const TOOLS: ToolInfo[] = [
   { id: 'prop', key: '3', name: 'Props', icon: Lamp, primary: 'colocar prop', secondary: 'remover prop' },
   { id: 'furniture', key: '4', name: 'Móveis', icon: Armchair, primary: 'colocar móvel', secondary: 'remover móvel' },
   { id: 'item', key: '5', name: 'Objetos', icon: Package, primary: 'colocar em cima', secondary: 'remover objeto' },
+  { id: 'tree', key: '6', name: 'Árvores', icon: TreePine, primary: 'plantar árvore aleatória', secondary: 'remover árvore' },
 ]

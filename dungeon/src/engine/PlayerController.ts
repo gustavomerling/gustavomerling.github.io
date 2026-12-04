@@ -16,6 +16,15 @@ export type SolidQuery = (x: number, y: number, z: number) => boolean
  */
 export type TopQuery = (x: number, y: number, z: number, x0: number, x1: number, z0: number, z1: number) => number | null
 
+/** Cilindro vertical extra (tronco de árvore): bloqueia sem ocupar a célula inteira. */
+export interface CylinderCollider {
+  x: number
+  z: number
+  r: number
+  y0: number
+  y1: number
+}
+
 const GRAVITY = 20
 const JUMP_SPEED = 7
 const WALK = 4.5
@@ -54,6 +63,8 @@ export class PlayerController {
   sensitivity = 0.0022
   /** Multiplica a velocidade de andar (escudo levantado, arco puxado). */
   speedScale = 1
+  /** Obstáculos fora da grade (troncos). */
+  colliders: () => readonly CylinderCollider[] = () => []
 
   private camera: THREE.Camera
   private isSolid: SolidQuery
@@ -223,6 +234,13 @@ export class PlayerController {
           const top = this.topOf?.(x, y, z, p.x - r, p.x + r, p.z - r, p.z + r) ?? null
           if (top === null || p.y < top - 1e-4) return true
         }
+    // Cilindros (troncos) contra a caixa do jogador: distância do centro ao quadrado
+    for (const c of this.colliders()) {
+      if (p.y + this.height <= c.y0 || p.y >= c.y1) continue
+      const dx = Math.max(Math.abs(c.x - p.x) - r, 0)
+      const dz = Math.max(Math.abs(c.z - p.z) - r, 0)
+      if (dx * dx + dz * dz < c.r * c.r) return true
+    }
     return false
   }
 

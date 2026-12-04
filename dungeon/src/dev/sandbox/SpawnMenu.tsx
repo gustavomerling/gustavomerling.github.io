@@ -36,7 +36,7 @@ const TABS: TabDef<Tab>[] = [
   { value: 'textures', label: 'Texturas', icon: Image, count: textures.length },
 ]
 /** Abre na aba da ferramenta em uso. */
-const TAB_OF: Record<ToolId, Tab> = { build: 'textures', paint: 'textures', prop: 'props', furniture: 'furniture', item: 'items' }
+const TAB_OF: Record<ToolId, Tab> = { build: 'textures', paint: 'textures', prop: 'props', furniture: 'furniture', item: 'items', tree: 'textures' }
 
 const panel: CSSProperties = {
   background: 'rgba(20, 16, 12, 0.96)',

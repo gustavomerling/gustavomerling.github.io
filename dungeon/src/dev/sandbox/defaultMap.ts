@@ -3,6 +3,7 @@ import type { BlockWorld, Cell } from '../../world/BlockWorld'
 import type { FurnitureLayer } from '../../world/FurnitureLayer'
 import type { ItemLayer } from '../../world/ItemLayer'
 import type { PropLayer } from '../../world/PropLayer'
+import type { TreeLayer } from '../../world/TreeLayer'
 import { buildTerrain } from '../../world/terrain'
 
 /** Janelas da casa: [célula, rotação, id]. Os blocos dessas células viram vãos. */
@@ -71,7 +72,182 @@ export function buildDefaultMap(world: BlockWorld) {
     surface: 'dirt',
     under: 'cave-rock',
   })
+  // Bosque a leste do quintal: gramado ondulado (as árvores vêm em buildDefaultTrees)
+  buildTerrain(world, {
+    x0: FOREST.x0,
+    x1: FOREST.x1,
+    z0: FOREST.z0,
+    z1: FOREST.z1,
+    base: -1,
+    height: forestHeight,
+    surface: 'meadow',
+    under: 'dirt',
+  })
+  // Quatro áreas em volta da casa: bosque (leste), colinas (sul), lago (oeste) e rio (norte).
+  // Lago e rio são desníveis no terreno; a água é uma camada à parte (engine/Water).
+  const meadow = { base: -3, surface: 'meadow', under: 'dirt' }
+  buildTerrain(world, { ...LAKE_AREA, ...meadow, height: lakeHeight })
+  buildTerrain(world, { ...RIVER_AREA, ...meadow, height: riverHeight })
+  // Ponte de tábuas sobre o rio (x 0..1) e píer entrando no lago, rentes ao chão
+  for (let z = BRIDGE.z0; z <= BRIDGE.z1; z++)
+    for (const x of [0, 1]) {
+      set(x, -1, z, 'wood-planks')
+      set(x, 0, z, null as unknown as string)
+    }
+  for (let x = DOCK.x1; x >= DOCK.x0; x--) for (const z of [0, 1]) set(x, -1, z, 'wood-planks')
+  // Postes de pedra nas cabeceiras da ponte e na entrada do píer (levam tochas)
+  for (const [x, z] of POSTS) for (let y = 0; y < 2; y++) set(x, y, z, 'old-stone')
   world.onChange?.()
+}
+
+/** Ponte: tábuas de z0 a z1 (inclusive) em x 0..1. */
+const BRIDGE = { z0: -28, z1: -22 }
+/** Píer: tábuas de x0 a x1 (inclusive) em z 0..1, entrando no lago pelo leste. */
+const DOCK = { x0: -20, x1: -14 }
+/** Postes: [x, z, normal da tocha]. */
+const POST_TORCHES: [number, number, Cell][] = [
+  [-1, BRIDGE.z1 + 1, [0, 0, 1]],
+  [2, BRIDGE.z1 + 1, [0, 0, 1]],
+  [-1, BRIDGE.z0 - 1, [0, 0, -1]],
+  [2, BRIDGE.z0 - 1, [0, 0, -1]],
+  [DOCK.x1 + 1, 2, [1, 0, 0]],
+]
+const POSTS = POST_TORCHES.map(([x, z]) => [x, z] as const)
+
+/** Lago a oeste da casa (células x em [x0, x1), z em [z0, z1)). */
+export const LAKE_AREA = { x0: -34, x1: -12, z0: -12, z1: 12 }
+/** Rio ao norte, correndo de oeste para leste. */
+export const RIVER_AREA = { x0: -12, x1: 12, z0: -36, z1: -12 }
+/** Nível da água (mundo). O chão em volta fica em 0. */
+export const WATER_LEVEL = -0.15
+/** Curva do rio: centro z = base + amp·sin(x·freq) (o shader da água usa a mesma). */
+export const RIVER = { base: -25, amp: 2, freq: 0.3 }
+const riverZ = (x: number) => RIVER.base + RIVER.amp * Math.sin(x * RIVER.freq)
+
+/** Bacia do lago: ~95 cm no meio, margem suave. */
+function lakeHeight(x: number, z: number) {
+  const d = Math.hypot((x + 23) * 0.9, z * 1.1)
+  return -0.95 * (1 - Math.min(1, Math.max(0, (d - 3.5) / 3)))
+}
+
+/** Calha do rio: ~75 cm de fundo, ~3 m de largura. */
+function riverHeight(x: number, z: number) {
+  const d = Math.abs(z - riverZ(x))
+  return -0.75 * (1 - Math.min(1, Math.max(0, (d - 0.8) / 1.2)))
+}
+
+/** Área do bosque (células x em [x0, x1), z em [z0, z1)). */
+const FOREST = { x0: 12, x1: 34, z0: -12, z1: 12 }
+
+/** Relevo do bosque: começa plano junto do quintal e ondula para leste. */
+function forestHeight(x: number, z: number) {
+  const ramp = Math.min(1, Math.max(0, (x - 12) / 4))
+  const fade = ramp * ramp * (3 - 2 * ramp)
+  const bump = (cx: number, cz: number, r: number, h: number) => h * Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (r * r))
+  const hills = bump(22, -4, 5, 2.2) + bump(29, 6, 4, 1.6) + bump(27, -9, 3.5, 1.2) + 0.5 + 0.45 * Math.sin(x * 0.6 + 1) * Math.sin(z * 0.5)
+  return Math.max(0, fade * hills)
+}
+
+/** Hash 0..1 de uma posição inteira (o lugar das árvores é fixo; a árvore é sorteada). */
+function hash2(x: number, z: number, k = 0) {
+  const s = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453
+  return s - Math.floor(s)
+}
+
+/** Colunas das árvores do bosque: grade com sorteio de posição e algumas clareiras. */
+function forestTreeColumns(): [number, number][] {
+  const out: [number, number][] = []
+  for (let gx = FOREST.x0 + 2; gx < FOREST.x1 - 1; gx += 4)
+    for (let gz = FOREST.z0 + 1; gz < FOREST.z1 - 1; gz += 4) {
+      if (hash2(gx, gz, 1) < 0.2) continue
+      out.push([gx + Math.floor(hash2(gx, gz, 2) * 3), gz + Math.floor(hash2(gx, gz, 3) * 3)])
+    }
+  return out
+}
+
+/** Bloco mais alto da coluna (onde vai a raiz), procurando de cima para baixo. */
+function topBlock(world: BlockWorld, x: number, z: number): number | null {
+  for (let y = 12; y >= -4; y--) if (world.isSolid(x, y, z)) return y
+  return null
+}
+
+/**
+ * Árvores do bosque: lugar fixo, árvore aleatória (a cada "mapa padrão" o
+ * bosque muda). Duas ganham tocha no tronco.
+ */
+export function buildDefaultTrees(world: BlockWorld, trees: TreeLayer, props?: PropLayer) {
+  trees.clear()
+  let torches = 0
+  for (const [x, z] of [...forestTreeColumns(), ...shoreTreeColumns()]) {
+    const y = topBlock(world, x, z)
+    if (y === null) continue
+    // Margens: só em chão seco e plano (nada de árvore dentro d'água)
+    if (x < FOREST.x0 && (y !== -1 || world.shapeOf(x, y, z))) continue
+    const seed = Math.random()
+    if (!trees.canPlant([x, y, z], seed)) continue
+    trees.plant([x, y, z], seed, true)
+    // Árvores do lago: tocha no tronco virada para a água (o reflexo agradece)
+    if (props && x >= LAKE_AREA.x0 && x < LAKE_AREA.x1 && z >= LAKE_AREA.z0 && z < LAKE_AREA.z1) {
+      const dx = -23 - x
+      const dz = -z
+      const n: Cell = Math.abs(dx) > Math.abs(dz) ? [Math.sign(dx), 0, 0] : [0, 0, Math.sign(dz) || 1]
+      props.set([x, y + 1, z], n, 'wall-torch', true)
+    }
+    // Tocha no primeiro bloco do tronco, virada para o oeste (para quem vem da casa)
+    if (props && torches < 2 && (x === 14 || x === 15 || x === 16) && z > -8) {
+      props.set([x, y + 1, z], [-1, 0, 0], 'wall-torch', true)
+      torches++
+    }
+  }
+  props?.onChange?.()
+  trees.onChange?.()
+}
+
+/** Árvores contornando o lago e acompanhando as margens do rio (longe da ponte). */
+function shoreTreeColumns(): [number, number][] {
+  const out: [number, number][] = []
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2 + hash2(i, 0, 21) * 0.3
+    // Deixa o lado do píer (leste) livre
+    if (Math.cos(a) > 0.8) continue
+    const r = 8.5 + hash2(i, 0, 22) * 2
+    out.push([Math.floor(-23 + Math.cos(a) * r), Math.floor(Math.sin(a) * r * 0.95)])
+  }
+  for (let x = RIVER_AREA.x0 + 1; x < RIVER_AREA.x1 - 1; x += 3) {
+    if (x >= -3 && x <= 4) continue
+    const side = hash2(x, 0, 23) < 0.5 ? -1 : 1
+    out.push([x, Math.floor(riverZ(x) + side * (3.5 + hash2(x, 0, 24) * 2))])
+  }
+  return out
+}
+
+/** Capim e arbustos na beira d'água (alguns já dentro, como juncos). */
+function shoreGrass(): [number, number, number, number, string][] {
+  const out: [number, number, number, number, string][] = []
+  const shore = (h: number) => h < -0.05 && h > -0.45
+  for (const a of [LAKE_AREA, RIVER_AREA])
+    for (let x = a.x0; x < a.x1; x++)
+      for (let z = a.z0; z < a.z1; z++) {
+        const h = a === LAKE_AREA ? lakeHeight(x + 0.5, z + 0.5) : riverHeight(x + 0.5, z + 0.5)
+        const bridge = a === RIVER_AREA && x >= -1 && x <= 2
+        if (bridge || !shore(h) || hash2(x, z, 31) > 0.45) continue
+        const id = hash2(x, z, 32) < 0.15 ? 'flowering-bush' : hash2(x, z, 32) < 0.3 ? 'bush' : 'tall-grass'
+        out.push([x + 0.2 + hash2(x, z, 33) * 0.6, 3, z + 0.2 + hash2(x, z, 34) * 0.6, hash2(x, z, 35) * Math.PI, id])
+      }
+  return out
+}
+
+/** Capim espalhado pelo bosque, fora das colunas das árvores. */
+function forestGrass(): [number, number, number, number, string][] {
+  const taken = new Set(forestTreeColumns().map(([x, z]) => `${x},${z}`))
+  const out: [number, number, number, number, string][] = []
+  for (let x = FOREST.x0 + 1; x < FOREST.x1 - 1; x++)
+    for (let z = FOREST.z0 + 1; z < FOREST.z1 - 1; z++) {
+      if (taken.has(`${x},${z}`) || hash2(x, z, 7) > 0.22) continue
+      const id = hash2(x, z, 8) < 0.12 ? 'flowering-bush' : hash2(x, z, 8) < 0.25 ? 'bush' : 'tall-grass'
+      out.push([x + 0.2 + hash2(x, z, 9) * 0.6, 8, z + 0.2 + hash2(x, z, 10) * 0.6, hash2(x, z, 11) * Math.PI, id])
+    }
+  return out
 }
 
 /** Relevo de teste: sobe a partir da borda do chão plano, dois morros, uma crista e ondulação. */
@@ -108,6 +284,7 @@ export function buildDefaultProps(props: PropLayer) {
     [[8, 1, 4], [-1, 0, 0], torch],
   ]
   for (const [cell, normal, id] of list) props.set(cell, normal, id, true)
+  for (const [x, z, n] of POST_TORCHES) props.set([x, 1, z], n, torch, true)
   props.onChange?.()
 }
 
@@ -226,6 +403,10 @@ export function buildDefaultItems(items: ItemLayer) {
     [4.5, 8, 25, 0, 'tall-grass'],
     [7.5, 8, 30.5, 0, 'flowering-bush'],
     [-1.5, 8, 28, 0, 'bush'],
+    // Bosque a leste
+    ...forestGrass(),
+    // Margens do lago e do rio
+    ...shoreGrass(),
   ]
   for (const [x, y, z, yaw, id] of list) items.add(new THREE.Vector3(x, y, z), yaw, id, true)
   items.onChange?.()

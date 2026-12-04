@@ -23,6 +23,7 @@ import { manuscript, parchment } from './details/parchment'
 import { leather } from './details/leather'
 import { flowers, foliage, grass } from './details/foliage'
 import { villagerSkin } from './details/villagerSkin'
+import { leaves, meadow, treeBark } from './details/trees'
 
 export type { TextureDef, TextureCategory } from './types'
 export { CATEGORY_LABELS } from './types'
@@ -35,6 +36,7 @@ export const textures: TextureDef[] = [
   cobblestone,
   woodPlanks,
   dirt,
+  meadow,
   caveRock,
   woodenDoor,
   ironPlate,
@@ -51,6 +53,8 @@ export const textures: TextureDef[] = [
   foliage,
   flowers,
   grass,
+  treeBark,
+  leaves,
   villagerSkin,
 ]
 
@@ -63,6 +67,8 @@ export const TEXTURE_ALIASES: Record<string, string> = {
   'plaster-wall-crumbled': 'plaster-wall',
   'iron-plate-rusty': 'iron-plate',
   'dirt-plain': 'dirt',
+  // Raiz de árvore agora usa a textura do próprio chão
+  'tree-root': 'meadow',
 }
 
 export function resolveTextureId(id: string): string {

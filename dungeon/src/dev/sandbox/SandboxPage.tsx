@@ -11,6 +11,7 @@ import { flicker, LightPool } from '../../engine/LightPool'
 import { createMaterialLibrary } from '../../engine/materials'
 import { PlayerController } from '../../engine/PlayerController'
 import { VoxelShadowField } from '../../engine/VoxelShadows'
+import { Water } from '../../engine/Water'
 import { BlockWorld, type Cell, type SerializedWorld } from '../../world/BlockWorld'
 import {
   footprint as furnitureCells,
@@ -22,6 +23,8 @@ import {
 import { ItemLayer, type SerializedItem } from '../../world/ItemLayer'
 import { MonsterLayer } from '../../world/MonsterLayer'
 import { PlayerBody } from '../../world/PlayerBody'
+import { TreeLayer, type SerializedTree } from '../../world/TreeLayer'
+import { treeSpec } from '../../assets/trees'
 import { placement, PropLayer, type SerializedProp } from '../../world/PropLayer'
 import { Effects, surfaceOf } from '../../game/combat/Effects'
 import { PlayerCombat } from '../../game/combat/PlayerCombat'
@@ -30,7 +33,7 @@ import { HOTBAR_SIZE, Inventory } from '../../game/inventory'
 import { Hotbar, InventoryScreen } from '../../game/InventoryUI'
 import { furnitureThumb, itemThumb } from '../furniturePreview'
 import { spriteThumb, textureThumb } from '../thumbs'
-import { buildDefaultFurniture, buildDefaultItems, buildDefaultMap, buildDefaultProps, buildFlatMap, SPAWN } from './defaultMap'
+import { buildDefaultFurniture, buildDefaultItems, buildDefaultMap, buildDefaultProps, buildDefaultTrees, buildFlatMap, LAKE_AREA, RIVER, RIVER_AREA, SPAWN, WATER_LEVEL } from './defaultMap'
 import SpawnMenu from './SpawnMenu'
 import { TOOLS, type ToolId } from './tools'
 
@@ -38,6 +41,7 @@ const STORAGE_KEY = 'dungeon:sandbox:v1'
 const PROPS_KEY = 'dungeon:sandbox:props:v1'
 const FURNITURE_KEY = 'dungeon:sandbox:furniture:v1'
 const ITEMS_KEY = 'dungeon:sandbox:items:v1'
+const TREES_KEY = 'dungeon:sandbox:trees:v1'
 /** Alcance (m) para usar coisas com E */
 const USE_REACH = 2.6
 /** rad/s ao girar com setas ou bordas da tela */
@@ -82,6 +86,8 @@ type UndoEntry =
   | { kind: 'furniture-remove'; origin: Cell; rot: number; id: string; open: boolean }
   | { kind: 'item-add'; key: number }
   | { kind: 'item-remove'; pos: THREE.Vector3; yaw: number; id: string; key: number }
+  | { kind: 'tree-add'; key: string }
+  | { kind: 'tree-remove'; cell: Cell; seed: number }
 
 const GHOST_OK = 0x80ff80
 const GHOST_BAD = 0xff4040
@@ -198,6 +204,29 @@ export default function SandboxPage() {
       buildDefaultItems(items)
     }
 
+    // Árvores: raiz e tronco são blocos do mundo (já carregados com ele); galhos e copa à parte
+    // Folhas: material próprio SEM sombra de voxel — são muitas camadas recortadas
+    // uma atrás da outra, e a sombra custa por pixel em cada camada
+    const leafMaterials = createMaterialLibrary()
+    const trees = new TreeLayer(world, (id, variant) => materials.get(id, variant), (id, variant) => leafMaterials.get(id, variant))
+    scene.add(trees.group)
+    // Tochas presas em tronco encostam na casca (não na face do bloco)
+    props.faceOf = (cell, normal) => trees.trunkFace(cell, normal)
+    trees.onChange = () => {
+      localStorage.setItem(TREES_KEY, JSON.stringify(trees.serialize()))
+      lightPool.invalidate()
+      needsSettle = true
+    }
+    try {
+      const saved = localStorage.getItem(TREES_KEY)
+      if (saved) trees.load(JSON.parse(saved) as SerializedTree[])
+      else buildDefaultTrees(world, trees, props)
+    } catch {
+      buildDefaultTrees(world, trees, props)
+    }
+    // Props carregados antes das árvores: recoloca (as tochas de tronco vão para a casca)
+    props.load(props.serialize())
+
     /**
      * "Gravidade" dos objetos: cada um desce até a primeira superfície abaixo
      * (bloco, móvel ou outro objeto). Os de baixo assentam primeiro.
@@ -222,7 +251,16 @@ export default function SandboxPage() {
     // Terreno: célula de bloco com topo inclinado (móvel na mesma célula = cubo cheio)
     const top = (x: number, y: number, z: number, x0: number, x1: number, z0: number, z1: number) =>
       furniture.isSolid(x, y, z) ? null : world.cellTop(x, y, z, x0, x1, z0, z1)
+    // Água do lago (oeste) e do rio (norte): um plano só cobrindo as duas áreas;
+    // o terreno acima do nível da água a esconde
+    const water = new Water({ x0: LAKE_AREA.x0, x1: RIVER_AREA.x1, z0: RIVER_AREA.z0, z1: LAKE_AREA.z1 }, WATER_LEVEL, RIVER)
+    scene.add(water.mesh)
+    const inArea = (a: { x0: number; x1: number; z0: number; z1: number }, x: number, z: number) => x >= a.x0 && x < a.x1 && z >= a.z0 && z < a.z1
+    let rippleTimer = 0
+    const lastFeet = new THREE.Vector3()
+
     const player = new PlayerController(camera, solid, top)
+    player.colliders = () => trees.colliders
     // Corpo de blocos do jogador (pés, braços e sombra; a cabeça só faz sombra)
     const body = new PlayerBody((id, variant) => materials.get(id, variant), 'villager-skin:2', player)
     scene.add(body.root)
@@ -290,6 +328,18 @@ export default function SandboxPage() {
           point: f.point,
           normal: f.face ? f.face.normal.clone().transformDirection(mesh.matrixWorld) : dir.clone().negate(),
           surface: surfaceOf(mat?.userData.textureId),
+          attach: mesh,
+        }
+      }
+      // Troncos e galhos: madeira (flecha crava)
+      const tr = castRay.intersectObjects(trees.group.children, true).find((h) => !h.object.userData.leaves)
+      if (tr && (!best || tr.distance < best.distance)) {
+        const mesh = tr.object as THREE.Mesh
+        best = {
+          distance: tr.distance,
+          point: tr.point,
+          normal: tr.face ? tr.face.normal.clone().transformDirection(mesh.matrixWorld) : dir.clone().negate(),
+          surface: surfaceOf((mesh.material as THREE.Material).userData.textureId),
           attach: mesh,
         }
       }
@@ -388,6 +438,18 @@ export default function SandboxPage() {
       const removed = items.remove(key)
       if (removed) pushUndo({ kind: 'item-remove', ...removed })
     }
+    const plantTree = (cell: Cell, seed: number) => {
+      pushUndo({ kind: 'tree-add', key: trees.plant(cell, seed) })
+    }
+    const removeTree = (key: string) => {
+      // Tochas presas no tronco caem junto
+      for (const c of trees.trunkOf(key))
+        for (const n of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]] as Cell[]) if (props.get(c, n)) props.set(c, n, null)
+      const removed = trees.remove(key)
+      if (removed) pushUndo({ kind: 'tree-remove', ...removed })
+    }
+    /** Próxima árvore da ferramenta: já sorteada, para o contorno mostrar a altura do tronco. */
+    let nextTreeSeed = Math.random()
     const undoLast = () => {
       const u = undo.pop()
       if (!u) return
@@ -396,6 +458,8 @@ export default function SandboxPage() {
       else if (u.kind === 'furniture-add') furniture.removeKey(u.key)
       else if (u.kind === 'furniture-remove') furniture.set(u.origin, u.rot, u.id, false, u.open)
       else if (u.kind === 'item-add') items.remove(u.key)
+      else if (u.kind === 'tree-add') trees.remove(u.key)
+      else if (u.kind === 'tree-remove') trees.plant(u.cell, u.seed)
       else items.add(u.pos, u.yaw, u.id, false, u.key)
     }
 
@@ -443,6 +507,7 @@ export default function SandboxPage() {
         buildDefaultProps(props)
         buildDefaultFurniture(furniture)
         buildDefaultItems(items)
+        buildDefaultTrees(world, trees, props)
         undo.length = 0
         respawn()
       },
@@ -456,6 +521,8 @@ export default function SandboxPage() {
         furniture.onChange?.()
         items.clear()
         items.onChange?.()
+        trees.clear()
+        trees.onChange?.()
         undo.length = 0
         respawn()
       },
@@ -523,6 +590,7 @@ export default function SandboxPage() {
           if (input.wasPressed('Digit3')) select({ tool: 'prop' })
           if (input.wasPressed('Digit4')) select({ tool: 'furniture' })
           if (input.wasPressed('Digit5')) select({ tool: 'item' })
+          if (input.wasPressed('Digit6')) select({ tool: 'tree' })
           if (input.wasPressed('KeyZ')) undoLast()
         }
         if (input.wasPressed('KeyM')) spawnMonster()
@@ -616,13 +684,27 @@ export default function SandboxPage() {
       items.updateFlex(dt, time, [player, ...effects.flexBodies])
       // Personagens: esqueleto + sombra acompanhando
       items.animate(dt, time)
+      trees.update(time)
+      // Água: pés abaixo do nível dentro do lago/rio deixam ondas (mais quando anda)
+      water.update(time)
+      {
+        const f = player.position
+        const wet = !player.noclip && f.y < WATER_LEVEL - 0.02 && (inArea(LAKE_AREA, f.x, f.z) || inArea(RIVER_AREA, f.x, f.z))
+        const moving = Math.hypot(f.x - lastFeet.x, f.z - lastFeet.z) > dt * 0.8
+        lastFeet.copy(f)
+        rippleTimer -= dt
+        if (wet && rippleTimer <= 0) {
+          water.ripple(f.x, f.z, time, moving ? 1 : 0.35)
+          rippleTimer = moving ? 0.3 : 1.4
+        }
+      }
 
       furniture.update(dt, time, camera)
       // Caixas de sombra: só as perto da câmera e ao alcance de alguma luz acesa
       const activeLights = [...lightPool.lights, handLight]
         .filter((l) => l.intensity > 0)
         .map((l) => ({ position: l.getWorldPosition(new THREE.Vector3()), distance: l.distance }))
-      voxelShadows.setBoxes([...body.shadowBoxes(), ...monsters.shadowBoxes(), ...furniture.shadowBoxes(), ...items.shadowBoxes()], camera.position, activeLights)
+      voxelShadows.setBoxes([...body.shadowBoxes(), ...monsters.shadowBoxes(), ...furniture.shadowBoxes(), ...items.shadowBoxes(), ...trees.shadowBoxes()], camera.position, activeLights)
 
       // Mira
       ghost.visible = false
@@ -713,10 +795,15 @@ export default function SandboxPage() {
           }
         } else if (s.tool === 'build' && cell && normal) {
           const [px, py, pz] = [cell[0] + normal[0], cell[1] + normal[1], cell[2] + normal[2]]
-          const blocked = player.overlapsCell(px, py, pz) || furniture.occupies(px, py, pz)
+          const blocked = player.overlapsCell(px, py, pz) || furniture.occupies(px, py, pz) || trees.treeAt(px, py, pz) !== null
           showGhost(new THREE.Vector3(px + 0.5, py + 0.5, pz + 0.5), blocked ? GHOST_BAD : GHOST_OK)
           if (input.clicked(0) && !blocked) setBlock(px, py, pz, s.texId)
-          if (input.clicked(2)) setBlock(...cell, null)
+          // Bloco de árvore: tira a árvore inteira (tronco solto no ar não faz sentido)
+          const treeKey = trees.treeAt(...cell)
+          if (input.clicked(2)) {
+            if (treeKey) removeTree(treeKey)
+            else setBlock(...cell, null)
+          }
         } else if (s.tool === 'paint' && cell) {
           showGhost(new THREE.Vector3(cell[0] + 0.5, cell[1] + 0.5, cell[2] + 0.5), GHOST_PAINT)
           if (input.clicked(0)) setBlock(...cell, s.texId)
@@ -732,10 +819,17 @@ export default function SandboxPage() {
             target = `${aimedProp.def.name} @ ${aimedProp.cell.join(',')}`
             showGhost(propHit!.object.position, GHOST_REMOVE, aimedProp.def.size)
             if (input.clicked(2)) setProp(aimedProp.cell, aimedProp.normal, null)
-          } else if (def && cell && normal) {
-            const ok = mountAccepts(def.mount, normal)
-            showGhost(placement(def, cell, normal).center, ok ? GHOST_OK : GHOST_BAD, def.size)
-            if (input.clicked(0) && ok) setProp(cell, normal, def.id)
+          } else if (def) {
+            // Tronco na frente do bloco: a tocha vai na casca
+            const trunkAim = trees.raycastTrunk(raycaster)
+            const onTrunk = trunkAim && (!hit || trunkAim.distance < hit.distance) ? trunkAim : null
+            const pc = onTrunk?.cell ?? cell
+            const pn = onTrunk?.normal ?? normal
+            if (pc && pn) {
+              const ok = mountAccepts(def.mount, pn)
+              showGhost(placement(def, pc, pn, props.faceOf?.(pc, pn)).center, ok ? GHOST_OK : GHOST_BAD, def.size)
+              if (input.clicked(0) && ok) setProp(pc, pn, def.id)
+            }
           }
         } else if (s.tool === 'furniture') {
           const def = findFurniture(s.furnitureId)
@@ -765,6 +859,26 @@ export default function SandboxPage() {
             const c = furnitureCenter(def, origin, rot)
             showGhost(c.setY(c.y + h / 2), ok ? GHOST_OK : GHOST_BAD, size)
             if (input.clicked(0) && ok) placeFurniture(origin, rot, def.id)
+          }
+        } else if (s.tool === 'tree') {
+          // Mirando uma árvore (copa, galho ou tronco): RMB remove; mirando um chão: LMB planta
+          const treeHit = trees.raycast(raycaster)
+          const aimedTree = treeHit && (!blockHit || treeHit.distance < blockHit.distance) ? treeHit.key : cell ? trees.treeAt(...cell) : null
+          if (aimedTree) {
+            target = `Árvore @ ${aimedTree}`
+            const [x, y, z] = aimedTree.split(',').map(Number)
+            showGhost(new THREE.Vector3(x + 0.5, y + 0.5, z + 0.5), GHOST_REMOVE)
+            if (input.clicked(2)) removeTree(aimedTree)
+          } else if (cell && normal && normal[1] === 1) {
+            // O contorno vai da raiz (o bloco mirado) ao topo do tronco já sorteado
+            const h = treeSpec(nextTreeSeed).height
+            const ok = trees.canPlant(cell, nextTreeSeed, (c) => player.overlapsCell(...c) || furniture.occupies(...c))
+            showGhost(new THREE.Vector3(cell[0] + 0.5, cell[1] + (h + 1) / 2, cell[2] + 0.5), ok ? GHOST_OK : GHOST_BAD, [1, h + 1, 1])
+            target = `árvore de ${h} blocos`
+            if (input.clicked(0) && ok) {
+              plantTree(cell, nextTreeSeed)
+              nextTreeSeed = Math.random()
+            }
           }
         } else if (s.tool === 'item') {
           const def = findItem(s.itemId)
@@ -841,7 +955,7 @@ export default function SandboxPage() {
     })
 
     // Acesso pelo console do navegador para depuração: window.sandbox
-    ;(window as unknown as { sandbox: unknown }).sandbox = { renderer: engine.renderer, depthBlur: engine.depthBlur, camera, scene, world, body, voxelShadows, props, furniture, items, lightPool, player, monsters, inventory, combat, effects, projectiles, castWorld }
+    ;(window as unknown as { sandbox: unknown }).sandbox = { renderer: engine.renderer, depthBlur: engine.depthBlur, camera, scene, world, body, voxelShadows, props, furniture, items, trees, lightPool, player, monsters, inventory, combat, effects, projectiles, castWorld }
 
     return () => {
       offLock()
@@ -851,6 +965,9 @@ export default function SandboxPage() {
       props.dispose()
       furniture.dispose()
       items.dispose()
+      trees.clear()
+      leafMaterials.dispose()
+      water.dispose()
       combat.dispose()
       monsters.dispose()
       projectiles.dispose()
@@ -874,6 +991,7 @@ export default function SandboxPage() {
   const usingProp = tool === 'prop'
   const usingFurniture = tool === 'furniture'
   const usingItem = tool === 'item'
+  const usingTree = tool === 'tree'
 
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', userSelect: 'none' }}>
@@ -903,11 +1021,11 @@ export default function SandboxPage() {
         ) : usingProp ? (
           <img src={prop ? spriteThumb(prop.sprite) : ''} className="pixelated" width={24} height={48} />
         ) : (
-          <img src={textureThumb(texId)} className="pixelated" width={48} height={48} />
+          <img src={textureThumb(usingTree ? 'leaves' : texId)} className="pixelated" width={48} height={48} />
         )}
         <div style={{ fontSize: 13 }}>
           <div><strong>{toolInfo.name}</strong></div>
-          <div>{usingItem ? (item?.name ?? itemId) : usingFurniture ? (furn?.name ?? furnitureId) : usingProp ? (prop?.name ?? propId) : (tex?.name ?? texId)}</div>
+          <div>{usingItem ? (item?.name ?? itemId) : usingFurniture ? (furn?.name ?? furnitureId) : usingProp ? (prop?.name ?? propId) : usingTree ? 'Aleatória (2–5 blocos)' : (tex?.name ?? texId)}</div>
           <div style={{ fontSize: 11, opacity: 0.7 }}>LMB {toolInfo.primary} · RMB {toolInfo.secondary}</div>
         </div>
       </div>
@@ -945,7 +1063,7 @@ export default function SandboxPage() {
           </>
         ) : (
           <>
-            1–5 ferramenta · Tab catálogo · roda troca seleção · Z desfazer · Q volta ao jogo<br />
+            1–6 ferramenta · Tab catálogo · roda troca seleção · Z desfazer · Q volta ao jogo<br />
           </>
         )}
         F fullbright · V noclip · R respawn · Esc solta o mouse

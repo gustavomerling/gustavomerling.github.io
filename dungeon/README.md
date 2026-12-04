@@ -15,6 +15,8 @@ npm run build    # gera dist/ (commitado: o GitHub Pages serve direto daqui)
 
 O build copia o `index.html` para cada rota (`dev/`, `dev/sandbox/`), porque o GitHub Pages não tem fallback de SPA.
 
+Em volta da casa: bosque (leste), colinas (sul), lago com píer (oeste) e rio com ponte (norte). A água reflete o mundo e faz ondas onde se pisa.
+
 ## Controles do sandbox
 
 - WASD anda, Shift corre, Espaço pula, mouse olha. Esc solta o mouse.
@@ -26,7 +28,7 @@ O build copia o `index.html` para cada rota (`dev/`, `dev/sandbox/`), porque o G
   - E usa ou pega (porta, assento, objeto, flecha). Sem nada na mira, troca escudo por tocha.
   - M cria um monstro aleatório.
 - **Ferramentas**
-  - 1–5 escolhem: construir, pintar, prop, móvel, objeto.
+  - 1–6 escolhem: construir, pintar, prop, móvel, objeto, árvore (aleatória).
   - Tab abre o catálogo; Z desfaz.
 - F fullbright, V noclip, R respawn.
 
