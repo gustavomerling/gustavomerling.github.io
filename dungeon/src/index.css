@@ -1,0 +1,426 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: #0b0908;
+  color: #d8c9a8;
+  font-family: 'Courier New', monospace;
+}
+
+a {
+  color: #e0a84a;
+}
+
+/* Canvases com pixels "duros", estilo anos 90 */
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ---------- UI das ferramentas de dev (ver dev/ui.tsx) ---------- */
+:root {
+  --ui-bg: #120e0b;
+  --ui-panel: #17120e;
+  --ui-raised: #241c15;
+  --ui-hover: #30251b;
+  --ui-line: #3a2f25;
+  --ui-line-strong: #5a4632;
+  --ui-text: #d8c9a8;
+  --ui-muted: #9a8466;
+  --ui-accent: #e0a84a;
+  --ui-accent-bg: #4a3318;
+}
+
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 4px;
+  background: var(--ui-raised);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.ui-btn:hover {
+  background: var(--ui-hover);
+  border-color: #7a6044;
+}
+.ui-btn:active {
+  transform: translateY(1px);
+}
+.ui-btn:focus-visible,
+.ui-check:focus-within,
+.ui-tab:focus-visible,
+.ui-chip:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+.ui-btn[data-active='true'] {
+  background: var(--ui-accent-bg);
+  border-color: var(--ui-accent);
+  color: #f4dca8;
+}
+.ui-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+}
+.ui-btn--ghost:hover {
+  background: var(--ui-raised);
+  border-color: var(--ui-line);
+}
+.ui-btn--icon {
+  width: 28px;
+  padding: 0;
+  justify-content: center;
+}
+.ui-btn--block {
+  width: 100%;
+  justify-content: flex-start;
+}
+.ui-btn kbd {
+  margin-left: auto;
+  font: inherit;
+  font-size: 10px;
+  color: var(--ui-muted);
+  border: 1px solid var(--ui-line);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+/* Checkbox: caixa própria com ícone de check */
+.ui-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 4px;
+}
+.ui-check input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.ui-check__box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 3px;
+  background: var(--ui-bg);
+  color: #1a120a;
+  transition: background 0.12s, border-color 0.12s;
+}
+.ui-check:hover .ui-check__box {
+  border-color: #7a6044;
+}
+.ui-check input:checked + .ui-check__box {
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+}
+
+/* Controle segmentado (escolha única entre poucas opções) */
+.ui-seg {
+  display: inline-flex;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.ui-seg .ui-btn {
+  border: 0;
+  border-radius: 0;
+  border-right: 1px solid var(--ui-line);
+  background: var(--ui-bg);
+}
+.ui-seg .ui-btn:last-child {
+  border-right: 0;
+}
+.ui-seg .ui-btn[data-active='true'] {
+  background: var(--ui-accent-bg);
+}
+
+/* Abas */
+.ui-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--ui-line);
+  padding: 0 16px;
+  background: var(--ui-bg);
+  overflow-x: auto;
+}
+.ui-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px 9px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ui-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ui-tab:hover {
+  color: var(--ui-text);
+}
+.ui-tab[aria-selected='true'] {
+  color: var(--ui-accent);
+  border-bottom-color: var(--ui-accent);
+}
+.ui-tab__count {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 8px;
+  background: var(--ui-raised);
+  color: var(--ui-muted);
+}
+
+/* Filtros em pílula */
+.ui-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ui-chip {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ui-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.ui-chip:hover {
+  color: var(--ui-text);
+  border-color: var(--ui-line-strong);
+}
+.ui-chip[data-active='true'] {
+  background: var(--ui-accent-bg);
+  border-color: var(--ui-accent);
+  color: #f4dca8;
+}
+
+/* Barra de ferramentas e grade de cards */
+.ui-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--ui-line);
+  background: var(--ui-panel);
+}
+.ui-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-w, 170px), 1fr));
+  gap: 12px;
+  padding: 16px;
+  align-content: start;
+}
+.ui-card {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--ui-line);
+  border-radius: 4px;
+  background: var(--ui-panel);
+  font-size: 11px;
+  line-height: 1.5;
+  min-width: 0;
+}
+.ui-card canvas,
+.ui-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: #050403;
+}
+.ui-card strong {
+  font-size: 12px;
+}
+.ui-card__meta {
+  color: var(--ui-muted);
+  overflow-wrap: anywhere;
+}
+/* Card clicável de escolha (menu de spawn) */
+.ui-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--ui-line);
+  border-radius: 4px;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 10px;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+.ui-pick:hover {
+  border-color: var(--ui-line-strong);
+  background: var(--ui-raised);
+}
+.ui-pick[data-active='true'] {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 0 1px var(--ui-accent);
+}
+.ui-pick img {
+  width: 100%;
+  aspect-ratio: 1;
+  background: #050403;
+  border-radius: 2px;
+}
+.ui-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+/* ---------- Inventário / hotbar ---------- */
+.inv-slot {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  background: rgba(18, 14, 11, 0.82);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+}
+.inv-slot img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.inv-slot[draggable='true'] {
+  cursor: grab;
+}
+.inv-slot[data-big] {
+  width: 72px;
+  height: 72px;
+}
+.inv-slot[data-big] img {
+  width: 56px;
+  height: 56px;
+}
+.inv-slot[data-active] {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 0 1px var(--ui-accent), 0 0 12px rgba(224, 168, 74, 0.35);
+  background: rgba(74, 51, 24, 0.75);
+}
+.inv-slot[data-dim] {
+  opacity: 0.35;
+}
+.inv-slot__key {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 10px;
+  color: var(--ui-muted);
+}
+.inv-slot__count {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 11px;
+  color: var(--ui-text);
+  text-shadow: 0 1px 0 #000;
+}
+.inv-hotbar {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.inv-hotbar[data-dim] {
+  opacity: 0.4;
+}
+.inv-hotbar__gap {
+  width: 10px;
+}
+.inv-hotbar__name {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--ui-text);
+  text-shadow: 0 1px 0 #000;
+}
+.inv-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+}
+.inv-panel {
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 6px;
+  padding: 14px 16px;
+  width: 520px;
+  box-sizing: border-box;
+  color: var(--ui-text);
+}
+.inv-panel__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.inv-panel__row {
+  display: flex;
+  gap: 20px;
+}
+.inv-panel__label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ui-muted);
+  margin-bottom: 6px;
+}
+.inv-grid {
+  display: grid;
+  gap: 4px;
+}
+.inv-panel__info {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ui-line);
+  min-height: 56px;
+  font-size: 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
