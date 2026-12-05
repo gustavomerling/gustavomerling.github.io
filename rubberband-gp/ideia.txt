@@ -1,0 +1,127 @@
+A ideia de transformar a física de um elástico caindo em uma pista procedural — com direito a cruzamentos virando pontes e túneis e estética low-poly estilo autorama — é excelente.
+
+Como você vai desenvolver de forma **agêntica** (iterando em passos curtos e validáveis), o segredo de um bom `README.md` de arquitetura não é só listar features, mas definir **invariantes técnicos claros** (para o agente não quebrar a geometria da pista ou a física do carro entre um passo e outro) e **critérios de aceite visuais** para cada etapa.
+
+Abaixo está o `README.md` completo e pronto para você salvar na raiz do repositório e usar como guia mestre para os agentes.
+
+---
+
+```markdown
+# 🏎️ RubberBand GP (Working Title)
+
+Um jogo de corrida arcade/simcade 3D *low-poly* com estética de autorama e geração procedural de pistas baseada na simulação física de um elástico caindo sobre uma superfície.
+
+---
+
+## 🎯 Visão Geral & Mecânicas Core
+
+1. **Geração Procedural via Elástico (Rubber Band Physics):**
+   - Um loop fechado de partículas/segmentos (soft-body / mola-massa) é solto em queda livre sobre um plano.
+   - Após estabilizar, a malha do elástico é convertida em uma spline 3D suave (`CatmullRomCurve3`).
+   - **Detecção de Sobreposição:** Se dois trechos da spline se cruzam em 2D (XZ) com distância suficiente ao longo do percurso, o trecho superior é elevado suavemente em Y, gerando **pontes/viadutos** (ou túneis/passagens inferiores) com pilares de sustentação automáticos.
+2. **Superfícies Dinâmicas (Asfalto, Terra e Rallycross):**
+   - Cada segmento da pista possui um atributo de superfície (`asphalt`, `dirt`, `mixed`).
+   - A superfície altera visualmente a textura/cor *low-poly* da pista, partículas (fumaça vs. poeira) e os parâmetros físicos de atrito lateral/longitudinal dos pneus.
+3. **Câmera Estilo Autorama (Top-Down Isométrica / Norte Fixo):**
+   - A câmera acompanha o carro em terceira pessoa mantendo **orientação fixa para o Norte** (eixo `-Z` sempre apontando para o topo da tela).
+   - O jogador controla o veículo em coordenadas absolutas/relativas ao carro (`↑` acelera, `↓` freia/ré, `←`/`→` esterça), exigindo leitura espacial típica de jogos clássicos de autorama / *Micro Machines*.
+4. **Física & Colisão:**
+   - Veículo com física rígida (suspensão simplificada, transferência de peso, drift controlado e colisões contra guard-rails e oponentes).
+
+---
+
+## 🛠️ Stack Tecnológica Recomendada
+
+- **Core:** React 19 + TypeScript + Vite
+- **Renderização 3D:** `three`, `@react-three/fiber` (R3F), `@react-three/drei`
+- **Física & Colisão:** `@react-three/rapier` (Rapier3D WASM — excelente performance para colliders *trimesh* de pistas procedurais e veículos *raycast*)
+- **Simulação do Elástico:** Verlet Integration customizada (leve, determinística e fácil de estabilizar em ~150 linhas de TS antes de congelar a pista)
+- **Estado & UI:** `zustand` + Tailwind CSS + Lucide Icons
+- **Estética:** Low-poly procedural (`flatShading: true`), sombras suaves, sem dependência de assets externos pesados.
+
+---
+
+## 🏗️ Arquitetura de Pastas Sugerida
+
+```text
+src/
+├── components/
+│   ├── canvas/
+│   │   ├── GameScene.tsx        # Setup de luzes, sombras, ambiente e Physics world
+│   │   ├── RubberBandSim.tsx    # Simulação física do elástico caindo
+│   │   ├── TrackMesh.tsx        # Extrusão da pista, zebras, guard-rails e pilares
+│   │   ├── Vehicle.tsx          # Física do carro (RaycastVehicle / RigidBody) e modelo low-poly
+│   │   └── FollowCamera.tsx     # Câmera estilo autorama com eixo Norte travado
+│   └── ui/
+│       ├── HUD.tsx              # Velocímetro, volta atual, cronômetro, minimapa
+│       └── TrackControls.tsx    # Botão "Jogar Novo Elástico", seletor de piso (Asfalto/Terra/Misto)
+├── simulation/
+│   ├── rubberBand.ts            # Solver Verlet (gravidade, restrições de distância, flexão e auto-colisão)
+│   ├── trackBuilder.ts          # Conversão de pontos -> Spline -> Detecção de cruzamentos -> Elevação Y
+│   └── trackGeometry.ts         # Geração de BufferGeometry procedural (pista, barreiras, suportes)
+├── store/
+│   └── useGameStore.ts          # Estado global (fase: 'dropping' | 'racing', tipo de piso, voltas, seed)
+└── types/
+    └── track.ts                 # Interfaces de nós, segmentos, superfícies e checkpoints
+
+```
+
+---
+
+## 📋 Plano de Desenvolvimento Agêntico (16 Passos)
+
+> **Regra para o Agente:** Execute **apenas 1 passo por vez**. Ao final de cada passo, garanta que o build (`npm run build`) passa sem erros e descreva exatamente o que testar visualmente antes de avançar.
+
+### Fase 1: Fundação e Simulação do Elástico
+
+* [ ] **Passo 1 — Setup do Projeto & Cena Base:** Inicializar Vite + React + TS, instalar `three`, `@types/three`, `@react-three/fiber`, `@react-three/drei`, `@react-three/rapier`, `zustand`. Criar cena básica com chão plano, iluminação direcional com sombras e OrbitControls temporário.
+* [ ] **Passo 2 — Solver Físico do Elástico (Verlet):** Implementar `rubberBand.ts` com um loop fechado de `N = 120` nós. Adicionar gravidade, rigidez de mola (tensão), rigidez angular (para evitar dobras impossíveis) e impulso inicial aleatório de rotação/torção no ar.
+* [ ] **Passo 3 — Renderização & Queda do Elástico:** Criar `RubberBandSim.tsx` renderizando o elástico em 3D (`TubeGeometry` dinâmica). Adicionar botão `"Jogar Elástico"` que solta o elástico de uma altura aleatória e detecta quando a velocidade cinética total estabiliza abaixo de um limiar.
+* [ ] **Passo 4 — Detecção de Cruzamentos e Elevação (Pontes/Túneis):** Em `trackBuilder.ts`, suavizar os pontos estabilizados com `CatmullRomCurve3`, reamostrar pontos equidistantes e detectar intersecções 2D (XZ) entre segmentos não-adjacentes. Aplicar uma curva de elevação suave (senoidal/gaussiana) no eixo Y para o segmento superior passar por cima do inferior com folga mínima de `3.5` unidades.
+
+### Fase 2: Geração Procedural da Pista Low-Poly
+
+* [ ] **Passo 5 — Malha da Pista (Extrusão):** Criar `trackGeometry.ts` para gerar a fita da pista (`BufferGeometry`) acompanhando a spline 3D e respeitando o vetor `UP` (sem torções/roll indesejados nas subidas de ponte).
+* [ ] **Passo 6 — Guard-Rails, Zebras e Pilares:** Adicionar bordas laterais físicas (paredes baixas para evitar quedas infinitas e permitir quiques) e gerar pilares *low-poly* automaticamente abaixo dos trechos onde `Y > 0.5` (pontes).
+* [ ] **Passo 7 — Biomas e Tipos de Piso (Asfalto, Terra, Rallycross):** Implementar seletor na UI para gerar a pista como:
+* *Asfalto:* Cinza escuro com zebras vermelhas e brancas.
+* *Terra:* Ocre/marrom com bordas de terra batida.
+* *Misto (Rallycross):* Alternância procedural de trechos de asfalto e terra ao longo da spline, com marcação visual clara nas transições.
+
+
+* [ ] **Passo 8 — Colisor Físico da Pista:** Integrar a malha da pista e dos guard-rails ao mundo `@react-three/rapier` usando `RigidBody type="fixed"` com `colliders="trimesh"`. Validar que a malha visual e o colisor estão 100% alinhados.
+
+### Fase 3: Veículo, Física e Câmera Autorama
+
+* [ ] **Passo 9 — Modelo Low-Poly do Carrinho & Spawn:** Criar componente `Vehicle.tsx` com chassi low-poly, 4 rodas visuais independentes e posicionamento automático na linha de largada (`t = 0` da spline), alinhado à tangente inicial da pista.
+* [ ] **Passo 10 — Física do Veículo e Controles:** Implementar movimentação física (força de aceleração, frenagem/ré, esterçamento progressivo e atrito lateral simulando aderência vs. derrapagem). Mapear setas do teclado (`ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`) e `R` para resetar o carro na pista.
+* [ ] **Passo 11 — Física por Tipo de Superfície:** Conectar a posição atual do carro ao segmento mais próximo da spline para ler o tipo de piso (`asphalt` vs `dirt`). Na terra, reduzir aderência lateral (facilitando drift) e ajustar aceleração máxima.
+* [ ] **Passo 12 — Câmera Estilo Autorama (Norte Fixo):** Substituir `OrbitControls` por `FollowCamera.tsx`. A câmera deve seguir a posição `(X, Y, Z)` do carro com interpolação suave (`lerp`), manter um offset fixo (ex: `Y + 22, Z + 18`) e olhar para o carro **sem nunca rotacionar no eixo Y** (Norte sempre para cima). Adicionar zoom dinâmico sutil baseado na velocidade.
+
+### Fase 4: Gameplay Loop, Feedback Visual e Polimento
+
+* [ ] **Passo 13 — Sistema de Voltas e Checkpoints:** Distribuir `20` checkpoints invisíveis ao longo da spline. Validar passagem sequencial (impedindo atalhos/corte de caminho), exibir linha de chegada quadriculada na pista e contar voltas e tempo no `HUD.tsx`.
+* [ ] **Passo 14 — Partículas e Rastro de Pneus:** Adicionar sistema simples de partículas *low-poly* (cubos/esferas que escalam e somem): fumaça branca em derrapagens no asfalto e poeira marrom contínua ao acelerar na terra.
+* [ ] **Passo 15 — Cenário Low-Poly ao Redor da Pista:** Popular o plano base ao redor do traçado com elementos decorativos simples (árvores cônicas, pedras, arquibancada na largada) usando *Poisson Disc Sampling* ou grid com verificação de distância mínima da spline (para nunca obstruir a pista ou pontes).
+* [ ] **Passo 16 — Polimento Final, Áudio Procedural e Otimização:** Adicionar sintetizador Web Audio API simples (ronco do motor variando pitch com RPM e som de derrapagem), minimapa 2D SVG no canto da tela mostrando o formato do elástico e o ponto do carro, e tela de resumo pós-corrida (3 voltas).
+
+---
+
+## ⚠️ Invariantes Técnicos (Regras de Ouro para a IA)
+
+1. **Estabilidade da Spline:** O número de pontos da pista final deve ser normalizado (ex: `200` pontos equidistantes) antes de gerar a geometria, garantindo que rampas de pontes tenham inclinação suave e dirigível.
+2. **Folga Vertical em Pontes:** Sempre que houver cruzamento XZ, a diferença de altura $\Delta Y$ entre a pista superior e a inferior deve ser no mínimo `3.5x` a altura do veículo para evitar colisões fantasma sob a ponte.
+3. **Orientação Norte Absoluta:** A câmera nunca deve usar `lookAt` com rotação orbital ligada ao yaw do carro. O vetor `up` da câmera e seu deslocamento em `Z` permanecem constantes em relação ao mundo.
+4. **Reset Inteligente:** Pressionar `R` (ou cair fora da pista) reposiciona o carro no último checkpoint válido, com velocidade zerada e orientado na tangente da pista.
+
+```
+
+---
+
+### Dicas rápidas para conduzir os agentes nesse fluxo:
+* **No Passo 4 (Cruzamentos):** Peça ao agente para desenhar debug lines (linhas vermelhas e verdes) mostrando onde o algoritmo detectou o cruzamento antes mesmo de gerar a malha 3D no Passo 5. Isso evita dor de cabeça com geometria torcida.
+* **No Passo 10 (Controles Norte Fixo):** Como o carro vai apontar para o Sul (para baixo na tela) em metade da pista, esquerda/direita continuam sendo relativas ao **volante do carro** (padrão autorama / *Micro Machines* / *Super Off Road*), e não ao ecrã. Vale reforçar isso no prompt do Passo 10 para o agente não implementar controles estilo *Pac-Man*.
+
+Se quiser, já podemos começar gerando o prompt exato para você colar no seu agente no **Passo 1**, ou ajustar algum detalhe da física/escopo no README!
+
+```
