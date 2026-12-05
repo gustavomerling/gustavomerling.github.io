@@ -16,6 +16,7 @@ import { boxCenter, type ShadowBox } from './shadowBoxes'
  */
 
 const TARGET = 'getPointLightInfo( pointLight, geometryPosition, directLight );'
+const DIR_TARGET = 'getDirectionalLightInfo( directionalLight, directLight );'
 
 /** Máximo de caixas de sombra (peças de móveis) enviadas ao shader; as mais próximas da câmera. */
 export const MAX_BOXES = 192
@@ -109,6 +110,14 @@ float boxVisibility(vec3 from, vec3 to) {
 }
 `
 
+/** De onde refazer a ocupação ao mover o volume (ex.: BlockWorld). */
+export interface OccupancySource {
+  forEachSolidIn(
+    x0: number, y0: number, z0: number, x1: number, y1: number, z1: number,
+    cb: (x: number, y: number, z: number, shape: readonly [number, number, number, number] | null) => void,
+  ): void
+}
+
 export class VoxelShadowField {
   readonly origin: THREE.Vector3Tuple
   readonly size: THREE.Vector3Tuple
@@ -149,14 +158,25 @@ export class VoxelShadowField {
   /**
    * Caixas que fazem sombra com formato exato (peças de móveis). Se houver
    * mais que MAX_BOXES, ficam as mais próximas de `near`.
+   * @param directional quando verdadeiro (sol/lua), mantém TODAS as caixas
+   *   dentro do alcance — não depende de PointLight acesa por perto.
    */
-  setBoxes(boxes: ShadowBox[], near: THREE.Vector3, lights?: readonly { position: THREE.Vector3; distance: number }[]) {
+  setBoxes(
+    boxes: ShadowBox[],
+    near: THREE.Vector3,
+    lights?: readonly { position: THREE.Vector3; distance: number }[],
+    directional = false,
+  ) {
     // Só interessam caixas perto da câmera (LOD) e ao alcance de alguma luz acesa:
     // o shader testa todas as caixas enviadas para cada luz em cada pixel.
     const c = new THREE.Vector3()
     const far2 = (BOX_FAR + 2) ** 2
     let list = boxes
-      .map((b) => ({ b, d: boxCenter(b, c).distanceToSquared(near), lit: !lights || lights.some((l) => c.distanceToSquared(l.position) < (l.distance + 1.5) ** 2) }))
+      .map((b) => ({
+        b,
+        d: boxCenter(b, c).distanceToSquared(near),
+        lit: directional || !lights || lights.some((l) => c.distanceToSquared(l.position) < (l.distance + 1.5) ** 2),
+      }))
       .filter((x) => x.d < far2 && x.lit)
     if (list.length > MAX_BOXES) list = list.sort((a, z) => a.d - z.d).slice(0, MAX_BOXES)
     this.boxesSent = list.length
@@ -205,6 +225,85 @@ export class VoxelShadowField {
   }
 
   /**
+   * Move o volume para `origin` (de preferência múltiplo de 16). O que já
+   * estava nas duas caixas é deslocado; o resto é zerado e, com `source`,
+   * preenchido de novo a partir do mundo (só a parte nova).
+   */
+  moveTo(origin: THREE.Vector3Tuple, source?: OccupancySource) {
+    const [ox, oy, oz] = this.origin
+    const [dx, dy, dz] = [origin[0] - ox, origin[1] - oy, origin[2] - oz]
+    if (!dx && !dy && !dz) return
+    const [sx, sy, sz] = this.size
+    const old = this.data.slice()
+    this.data.fill(0)
+    // Linha a linha (x contíguo): copia a sobreposição
+    const xa = Math.max(0, -dx)
+    const xb = Math.min(sx, sx - dx)
+    if (source && xb > xa)
+      for (let z = 0; z < sz; z++) {
+        const zo = z + dz
+        if (zo < 0 || zo >= sz) continue
+        for (let y = 0; y < sy; y++) {
+          const yo = y + dy
+          if (yo < 0 || yo >= sy) continue
+          const src = (xa + dx + yo * sx + zo * sx * sy) * 4
+          this.data.set(old.subarray(src, src + (xb - xa) * 4), (xa + y * sx + z * sx * sy) * 4)
+        }
+      }
+    this.origin[0] = origin[0]
+    this.origin[1] = origin[1]
+    this.origin[2] = origin[2]
+    ;(this.uniforms.uVoxelOrigin.value as THREE.Vector3).set(...origin)
+    if (source) {
+      // Partes novas: a caixa nova menos a antiga, em até 3 fatias
+      const n0 = origin
+      const n1: THREE.Vector3Tuple = [n0[0] + sx, n0[1] + sy, n0[2] + sz]
+      const o0: THREE.Vector3Tuple = [ox, oy, oz]
+      const o1: THREE.Vector3Tuple = [ox + sx, oy + sy, oz + sz]
+      const fill = (a: THREE.Vector3Tuple, b: THREE.Vector3Tuple) => {
+        if (a[0] >= b[0] || a[1] >= b[1] || a[2] >= b[2]) return
+        source.forEachSolidIn(a[0], a[1], a[2], b[0], b[1], b[2], (x, y, z, shape) => {
+          this.setSolid(x, y, z, true)
+          if (shape) this.setShape(x, y, z, shape)
+        })
+      }
+      const lo: THREE.Vector3Tuple = [...n0]
+      const hi: THREE.Vector3Tuple = [...n1]
+      for (let ax = 0; ax < 3; ax++) {
+        // Fatia antes e depois da sobreposição neste eixo; depois estreita o eixo
+        const a0 = Math.max(lo[ax], o0[ax])
+        const a1 = Math.min(hi[ax], o1[ax])
+        if (a0 >= a1) {
+          fill(lo, hi)
+          break
+        }
+        const sliceLo = [...lo] as THREE.Vector3Tuple
+        const sliceHi = [...hi] as THREE.Vector3Tuple
+        sliceHi[ax] = a0
+        fill(lo, sliceHi)
+        sliceLo[ax] = a1
+        fill(sliceLo, hi)
+        lo[ax] = a0
+        hi[ax] = a1
+      }
+    }
+    this.texture.needsUpdate = true
+  }
+
+  /**
+   * Segue um ponto (o jogador): recentra em passos de `step` quando ele se
+   * afasta mais que `slack` do centro (histerese). Retorna se moveu.
+   */
+  follow(x: number, y: number, z: number, source: OccupancySource, step = 16, slack = 16): boolean {
+    const c = [this.origin[0] + this.size[0] / 2, this.origin[1] + this.size[1] / 2, this.origin[2] + this.size[2] / 2]
+    const p = [x, y, z]
+    if (p.every((v, i) => Math.abs(v - c[i]) <= slack)) return false
+    const o = p.map((v, i) => Math.round((v - this.size[i] / 2) / step) * step) as THREE.Vector3Tuple
+    this.moveTo(o, source)
+    return true
+  }
+
+  /**
    * Injeta o teste de visibilidade no loop de PointLights de um material Lambert/Phong/Standard.
    * @param offset quanto o raio sai da superfície antes de começar. Blocos usam 0.01;
    *   objetos que ficam DENTRO de uma célula marcada como sólida (ex.: porta fechada)
@@ -219,9 +318,10 @@ export class VoxelShadowField {
         .replace('void main() {', `${GLSL}\nvoid main() {`)
         .replace(
           '#include <lights_fragment_begin>',
-          THREE.ShaderChunk.lights_fragment_begin.replace(
-            TARGET,
-            `${TARGET}
+          THREE.ShaderChunk.lights_fragment_begin
+            .replace(
+              TARGET,
+              `${TARGET}
             // Só gasta raio de sombra se a luz chega aqui (alcance, intensidade 0 = luz livre do pool)
             // e se o ponto está perto o bastante da câmera para a sombra importar (LOD).
             // (sem declarar variáveis aqui fora: o loop de luzes é desenrolado no mesmo escopo)
@@ -235,7 +335,24 @@ export class VoxelShadowField {
               if (vis > 0.0 && length(geometryPosition) < uBoxFar) vis *= boxVisibility(wPos + wNor * 0.01, wLight);
               directLight.color *= vis;
             }`,
-          ),
+            )
+            .replace(
+              DIR_TARGET,
+              `${DIR_TARGET}
+            // Sol/lua: a mesma sombra de voxel, agora ao longo da DIREÇÃO da luz
+            if (max(max(directLight.color.r, directLight.color.g), directLight.color.b) > 0.002 && length(geometryPosition) < uVoxelFar) {
+              vec3 wPos = (uCameraWorld * vec4(geometryPosition, 1.0)).xyz;
+              vec3 wNor = normalize((uCameraWorld * vec4(nonPerturbedNormal, 0.0)).xyz);
+              // Luz direcional: directLight.direction chega em VIEW space no
+              // shader (o three já aplicou a view matrix). Converte para world
+              // antes de lançar o raio, senão a sombra gira junto com a câmera.
+              vec3 wDir = normalize((uCameraWorld * vec4(directLight.direction, 0.0)).xyz);
+              vec3 wLight = wPos + wDir * 200.0;
+              float vis = voxelVisibility(wPos + wNor * ${offset.toFixed(3)}, wLight);
+              if (vis > 0.0 && length(geometryPosition) < uBoxFar) vis *= boxVisibility(wPos + wNor * 0.01, wLight);
+              directLight.color *= vis;
+            }`,
+            ),
         )
     }
     const vo = material.userData.vertexOcclusion ? '-vo' : ''

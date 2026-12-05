@@ -1,11 +1,14 @@
 import * as THREE from 'three'
 import { DepthBlur } from './DepthBlur'
+import { PostFX, type PostEffectsSettings } from './PostFX'
 
 export interface RetroRendererOptions {
   /** Resolução interna vertical (Daggerfall rodava em 200 linhas). */
   internalHeight?: number
   /** Depth blur com foco automático no centro da tela (padrão: ligado). */
   depthBlur?: boolean
+  /** Ajuste fino dos efeitos de câmera (vinheta, grão, bloom...). */
+  effects?: Partial<PostEffectsSettings>
 }
 
 /**
@@ -17,10 +20,12 @@ export function createRetroRenderer(
   scene: THREE.Scene,
   camera: THREE.PerspectiveCamera,
   onFrame: (dt: number) => void,
-  { internalHeight = 200, depthBlur = true }: RetroRendererOptions = {},
+  { internalHeight = 200, depthBlur = true, effects }: RetroRendererOptions = {},
 ) {
   const blur = new DepthBlur()
   blur.enabled = depthBlur
+  const post = new PostFX()
+  Object.assign(post.settings, effects)
   const renderer = new THREE.WebGLRenderer({ antialias: false })
   renderer.setPixelRatio(1)
   renderer.domElement.classList.add('pixelated')
@@ -35,6 +40,7 @@ export function createRetroRenderer(
     const w = Math.round(h * aspect)
     renderer.setSize(w, h, false)
     blur.setSize(w, h)
+    post.setSize(w, h)
     camera.aspect = aspect
     camera.updateProjectionMatrix()
   }
@@ -47,16 +53,20 @@ export function createRetroRenderer(
     timer.update(t)
     const dt = timer.getDelta()
     onFrame(dt)
-    blur.render(renderer, scene, camera, dt)
+    const color = blur.render(renderer, scene, camera, dt, post.input)
+    post.render(renderer, color, blur.depthTexture, camera, dt)
   })
 
   return {
     renderer,
     /** Liga/desliga o depth blur em tempo real. */
     depthBlur: blur,
+    /** Efeitos de câmera: `engine.effects.settings` é ajustável em tempo real. */
+    effects: post,
     dispose() {
       renderer.setAnimationLoop(null)
       blur.dispose()
+      post.dispose()
       ro.disconnect()
       renderer.dispose()
       renderer.domElement.remove()

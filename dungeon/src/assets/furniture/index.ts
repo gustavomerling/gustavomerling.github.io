@@ -6,9 +6,26 @@ import { candelabra, fireplace } from './lighting'
 import { barrel, bookshelf, chest, crate, wardrobe } from './storage'
 import { altar, ironGate, stoneColumn, well } from './structures'
 import { leadedWindow, shutteredWindow } from './windows'
+import {
+  campfire,
+  crateStack,
+  fenceGate,
+  flowerPots,
+  graveCross,
+  gravestone,
+  handcart,
+  haystack,
+  ladder,
+  marketStall,
+  roundWell,
+  scarecrow,
+  signpost,
+  woodenFence,
+} from './village'
 import type { FurnitureDef } from './types'
 
 export type {
+  Breakable,
   FurnitureDef,
   FurnitureModel,
   FurnitureBlocking,
@@ -40,6 +57,7 @@ export const furniture: FurnitureDef[] = [
   // Luz e fogo
   fireplace,
   candelabra,
+  campfire,
   // Estruturas
   woodenDoorFixture,
   shutteredWindow,
@@ -48,9 +66,23 @@ export const furniture: FurnitureDef[] = [
   stoneColumn,
   well,
   altar,
+  ladder,
   // Ofícios
   cauldron,
   anvil,
+  // Vila
+  woodenFence,
+  fenceGate,
+  roundWell,
+  signpost,
+  haystack,
+  gravestone,
+  graveCross,
+  handcart,
+  marketStall,
+  crateStack,
+  flowerPots,
+  scarecrow,
 ]
 
 export function findFurniture(id: string): FurnitureDef | undefined {

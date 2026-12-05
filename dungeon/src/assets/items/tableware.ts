@@ -27,6 +27,7 @@ export const jug: ItemDef = {
   category: 'table',
   radius: 0.1,
   height: 0.22,
+  breakable: { hp: 1, material: 'clay', dropChance: 0.2 },
   textures: ['clay'],
   build(material) {
     const root = new THREE.Group()

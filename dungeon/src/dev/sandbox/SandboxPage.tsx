@@ -6,12 +6,16 @@ import { findProp, mountAccepts, props as propDefs } from '../../assets/props'
 import { textures } from '../../assets/textures'
 import { createFog } from '../../engine/atmosphere'
 import { createRetroRenderer } from '../../engine/createRenderer'
+import { Sky } from '../../engine/Sky'
 import { createInput, type CaptureMode } from '../../engine/input'
 import { flicker, LightPool } from '../../engine/LightPool'
 import { createMaterialLibrary } from '../../engine/materials'
 import { PlayerController } from '../../engine/PlayerController'
 import { VoxelShadowField } from '../../engine/VoxelShadows'
 import { Water } from '../../engine/Water'
+import { Simulation } from '../../engine/Simulation'
+import { WaterCaustics } from '../../engine/WaterCaustics'
+import { SurfaceWeather } from '../../engine/SurfaceWeather'
 import { BlockWorld, type Cell, type SerializedWorld } from '../../world/BlockWorld'
 import {
   footprint as furnitureCells,
@@ -31,10 +35,14 @@ import { PlayerCombat } from '../../game/combat/PlayerCombat'
 import { Projectiles, type CastFn, type WorldHit } from '../../game/combat/Projectiles'
 import { HOTBAR_SIZE, Inventory } from '../../game/inventory'
 import { Hotbar, InventoryScreen } from '../../game/InventoryUI'
+import { GameSystems } from '../../game/GameSystems'
+import GameHud from '../../game/GameHud'
 import { furnitureThumb, itemThumb } from '../furniturePreview'
 import { spriteThumb, textureThumb } from '../thumbs'
-import { buildDefaultFurniture, buildDefaultItems, buildDefaultMap, buildDefaultProps, buildDefaultTrees, buildFlatMap, LAKE_AREA, RIVER, RIVER_AREA, SPAWN, WATER_LEVEL } from './defaultMap'
+import { buildDefaultFurniture, buildDefaultItems, buildDefaultMap, buildDefaultProps, buildDefaultTrees, buildFlatMap, RIVER, SPAWN, WATER_AREA, WATER_LEVEL } from './defaultMap'
+import { buildDungeonMap, decorateDungeon } from './dungeonMap'
 import SpawnMenu from './SpawnMenu'
+import { CHUNK, InfiniteWorld } from '../../world/infinite'
 import { TOOLS, type ToolId } from './tools'
 
 const STORAGE_KEY = 'dungeon:sandbox:v1'
@@ -51,6 +59,8 @@ const EDGE = 0.7
 
 interface Hud {
   fps: number
+  /** Hora do dia (HH:MM). */
+  clock: string
   pos: string
   blocks: number
   props: number
@@ -75,6 +85,8 @@ interface SandboxApi {
   closeInventory(): void
   defaultMap(): void
   flatMap(): void
+  dungeonMap(): void
+  infiniteMap(): void
   spawnMonster(): void
   clearMonsters(): void
 }
@@ -106,7 +118,8 @@ export default function SandboxPage() {
   const [invOpen, setInvOpen] = useState(false)
   const [inventory] = useState(() => Inventory.starter())
   const [capture, setCapture] = useState<CaptureMode>('none')
-  const [hud, setHud] = useState<Hud>({ fps: 0, pos: '', blocks: 0, props: 0, furniture: 0, items: 0, noclip: false, fullbright: false, handTorch: false, arrows: 0, monsters: 0, target: '', use: '' })
+  const [game, setGame] = useState<GameSystems | null>(null)
+  const [hud, setHud] = useState<Hud>({ fps: 0, clock: '', pos: '', blocks: 0, props: 0, furniture: 0, items: 0, noclip: false, fullbright: false, handTorch: false, arrows: 0, monsters: 0, target: '', use: '' })
 
   // Espelho do estado React para o loop do jogo ler sem re-render.
   const live = useRef({ tool, texId, propId, furnitureId, itemId, menuOpen, mode, invOpen })
@@ -120,14 +133,13 @@ export default function SandboxPage() {
 
     // --- Cena ---
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color(0x0b0908)
     // Névoa longa e fraca (nunca cobre tudo): os morros ao longe continuam visíveis
     scene.fog = createFog(0x0b0908)
     const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 100)
     scene.add(camera)
 
-    const ambient = new THREE.AmbientLight(0x707890, 0.35)
-    scene.add(ambient)
+    // Céu com ciclo dia/noite: domo procedural, sol, lua e luz ambiente
+    const sky = new Sky(scene)
     // Tocha na mão esquerda: a luz segue a ponta da tocha. Fica sempre na cena
     // e só muda a intensidade, para não recompilar shaders.
     const handLight = new THREE.PointLight(0xffb060, 0, 14, 1.5)
@@ -135,13 +147,31 @@ export default function SandboxPage() {
 
     // Sombras por voxel: toda PointLight é bloqueada por blocos sólidos
     const voxelShadows = new VoxelShadowField(camera)
-    const materials = createMaterialLibrary({ patch: (m) => voxelShadows.patch(m) })
+    // Cáusticas no fundo da água: encadeadas DEPOIS da sombra de voxel
+    const caustics = new WaterCaustics(WATER_AREA, WATER_LEVEL)
+    const surfaceWeather = new SurfaceWeather()
+    const materials = createMaterialLibrary({
+      patch: (m) => {
+        voxelShadows.patch(m)
+        caustics.patch(m)
+        // Sombra das nuvens, molhado/poças e neve acumulada: DEPOIS das cáusticas
+        surfaceWeather.patch(m)
+      },
+    })
     const world = new BlockWorld(materials)
     world.occupancy = voxelShadows
     scene.add(world.group)
     /** Algo embaixo dos objetos pode ter sumido: assentar de novo depois de remontar os chunks. */
     let needsSettle = true
+    /** Blocos mudaram: refazer o mapa de profundidade da água (com folga: é a área toda). */
+    let depthDirty = false
+    let depthTimer = 0
+    /** Mundo infinito ativo: sem saves no localStorage (nada de serializar o mundo a cada mudança). */
+    let infinite: InfiniteWorld | null = null
+    let infiniteSpawn = { x: 0, y: 0, z: 0, yaw: 0 }
     world.onChange = () => {
+      if (infinite) return
+      depthDirty = true
       localStorage.setItem(STORAGE_KEY, JSON.stringify(world.serialize()))
       needsSettle = true
     }
@@ -151,7 +181,7 @@ export default function SandboxPage() {
     const props = new PropLayer((id, variant) => materials.get(id, variant))
     scene.add(props.group)
     props.onChange = () => {
-      localStorage.setItem(PROPS_KEY, JSON.stringify(props.serialize()))
+      if (!infinite) localStorage.setItem(PROPS_KEY, JSON.stringify(props.serialize()))
       lightPool.invalidate()
     }
 
@@ -177,7 +207,7 @@ export default function SandboxPage() {
     furniture.occupancy = voxelShadows
     scene.add(furniture.group)
     furniture.onChange = () => {
-      localStorage.setItem(FURNITURE_KEY, JSON.stringify(furniture.serialize()))
+      if (!infinite) localStorage.setItem(FURNITURE_KEY, JSON.stringify(furniture.serialize()))
       lightPool.invalidate()
       needsSettle = true
     }
@@ -193,7 +223,7 @@ export default function SandboxPage() {
     const items = new ItemLayer((id, variant) => materials.get(id, variant))
     scene.add(items.group)
     items.onChange = () => {
-      localStorage.setItem(ITEMS_KEY, JSON.stringify(items.serialize()))
+      if (!infinite) localStorage.setItem(ITEMS_KEY, JSON.stringify(items.serialize()))
       lightPool.invalidate()
     }
     try {
@@ -213,7 +243,7 @@ export default function SandboxPage() {
     // Tochas presas em tronco encostam na casca (não na face do bloco)
     props.faceOf = (cell, normal) => trees.trunkFace(cell, normal)
     trees.onChange = () => {
-      localStorage.setItem(TREES_KEY, JSON.stringify(trees.serialize()))
+      if (!infinite) localStorage.setItem(TREES_KEY, JSON.stringify(trees.serialize()))
       lightPool.invalidate()
       needsSettle = true
     }
@@ -253,14 +283,37 @@ export default function SandboxPage() {
       furniture.isSolid(x, y, z) ? null : world.cellTop(x, y, z, x0, x1, z0, z1)
     // Água do lago (oeste) e do rio (norte): um plano só cobrindo as duas áreas;
     // o terreno acima do nível da água a esconde
-    const water = new Water({ x0: LAKE_AREA.x0, x1: RIVER_AREA.x1, z0: RIVER_AREA.z0, z1: LAKE_AREA.z1 }, WATER_LEVEL, RIVER)
+    // (a profundidade vem do relevo do mapa padrão: cor do raso e espuma na margem)
+    /**
+     * Profundidade da água lida dos BLOCOS (topo da coluna, com rampas), não da
+     * fórmula do mapa: vale para mapa salvo, editado ou dungeon.
+     */
+    const waterDepthFromWorld = (x: number, z: number) => {
+      const cx = Math.floor(x)
+      const cz = Math.floor(z)
+      // Começa logo acima do nível (teto de dungeon/telhado não conta; morro já dá "seco")
+      for (let cy = 1; cy >= -8; cy--)
+        if (world.isSolid(cx, cy, cz)) return WATER_LEVEL - (world.cellTop(cx, cy, cz, x, x, z, z) ?? cy + 1)
+      return 3
+    }
+    const water = new Water(WATER_AREA, WATER_LEVEL, RIVER, waterDepthFromWorld)
+
     scene.add(water.mesh)
+    /** Ondas por monstro dentro d'água: [cronômetro, x, z] do último quadro. */
+    const monsterWade = new Map<number, [number, number, number]>()
     const inArea = (a: { x0: number; x1: number; z0: number; z1: number }, x: number, z: number) => x >= a.x0 && x < a.x1 && z >= a.z0 && z < a.z1
     let rippleTimer = 0
+    let wasWet = false
+    /** Velocidade suavizada dentro da água (agitação contínua da superfície). */
+    let bodySpeed = 0
+    /** Alterna o pé do rastro (±1). */
+    let stepSide = 1
     const lastFeet = new THREE.Vector3()
 
     const player = new PlayerController(camera, solid, top)
     player.colliders = () => trees.colliders
+    // Água funda: nada/boia; rio: correnteza empurra rio abaixo
+    player.water = water
     // Corpo de blocos do jogador (pés, braços e sombra; a cabeça só faz sombra)
     const body = new PlayerBody((id, variant) => materials.get(id, variant), 'villager-skin:2', player)
     scene.add(body.root)
@@ -270,8 +323,9 @@ export default function SandboxPage() {
     props.beforeMirror = () => heads.forEach((h) => (h.visible = true))
     props.afterMirror = () => heads.forEach((h) => (h.visible = false))
     const respawn = () => {
-      player.position.set(SPAWN.x, SPAWN.y, SPAWN.z)
-      player.yaw = SPAWN.yaw
+      const sp = infinite ? infiniteSpawn : SPAWN
+      player.position.set(sp.x, sp.y, sp.z)
+      player.yaw = sp.yaw
       player.pitch = 0
       player.vy = 0
     }
@@ -368,8 +422,24 @@ export default function SandboxPage() {
       lightsChanged: () => lightPool.invalidate(),
     })
     scene.add(effects.group)
+    // Ambiente: vento, clima (chuva/relâmpago), vaga-lumes, poeira, fumaça das chamas, passos e quedas
+    const sim = new Simulation({
+      solid,
+      top: (x, y, z) => top(x, y, z, x + 0.5, x + 0.5, z + 0.5, z + 0.5),
+      texture: (x, y, z) => world.get(x, y, z),
+      particles: effects,
+      flames: () => [props.lightSources, furniture.lightSources, items.lightSources],
+      waterLevel: WATER_LEVEL,
+      inWater: (p) => p.y < WATER_LEVEL - 0.02 && inArea(water.area, p.x, p.z),
+    })
+    scene.add(sim.group)
+    // Vento só mexe nas chamas e arbustos ao ar livre
+    lightPool.exposure = sim.exposure
+    items.exposure = sim.exposure
     const projectiles = new Projectiles((id, v) => materials.get(id, v), castWorld, effects, () => lightPool.invalidate())
     scene.add(projectiles.group)
+    // Flechas que caem na água boiam e derivam; bolas de fogo apagam em vapor
+    projectiles.water = water
     const combat = new PlayerCombat(body, inventory, (id, v) => materials.get(id, v), castWorld, effects, projectiles)
     scene.add(combat.group)
     /** Golpe num monstro: sangue (ou pó) e, se morreu, uma nuvem de partes. */
@@ -380,6 +450,12 @@ export default function SandboxPage() {
       effects.burst(r.position, new THREE.Vector3(0, 1, 0), { count: 10, color: [0x2a2420, 0x3a332c], speed: [0.4, 1], life: [0.8, 1.4], size: [0.12, 0.2], gravity: -1, drag: 1.5, spread: 1, shrink: false })
     }
     combat.onDamage = hurtMonster
+    // Sistemas de jogo: áudio procedural, vida/vigor do jogador, coisas quebráveis, escadas
+    const game = new GameSystems({
+      camera, player, world, furniture, items, monsters, combat, projectiles, effects, sim, water, groundHeight, respawn,
+      flames: () => [props.lightSources, furniture.lightSources, items.lightSources, effects.lightSources],
+    })
+    queueMicrotask(() => setGame(game))
     projectiles.onDamage = hurtMonster
     projectiles.onAreaDamage = (center, radius, damage) => {
       for (const m of monsters.list()) {
@@ -490,9 +566,33 @@ export default function SandboxPage() {
     }
     /** Mapa trocado: efeitos e flechas presas no mapa antigo somem. */
     const resetCombat = () => {
+      game.reset()
       effects.reset()
       projectiles.clear()
+      sim.invalidate()
     }
+    /** Tira móveis, objetos e árvores do mapa antigo. */
+    const clearLayers = () => {
+      props.clear()
+      props.onChange?.()
+      furniture.clear()
+      furniture.onChange?.()
+      items.clear()
+      items.onChange?.()
+      trees.clear()
+      trees.onChange?.()
+    }
+
+    /** Sai do mundo infinito: água e sombras voltam ao lugar do mapa fixo (antes de montar o mapa novo). */
+    const exitInfinite = () => {
+      if (!infinite) return
+      infinite.dispose()
+      infinite = null
+      voxelShadows.moveTo([-64, -16, -64])
+      water.setRiver(RIVER)
+      water.setArea(WATER_AREA, waterDepthFromWorld)
+    }
+
     api.current = {
       lock: () => input.requestLock(),
       closeMenu,
@@ -501,6 +601,7 @@ export default function SandboxPage() {
       clearMonsters: () => monsters.clear(),
       // O mundo limpa o campo de sombras; os móveis vêm depois e remarcam suas células
       defaultMap: () => {
+        exitInfinite()
         resetCombat()
         monsters.clear()
         buildDefaultMap(world)
@@ -508,23 +609,52 @@ export default function SandboxPage() {
         buildDefaultFurniture(furniture)
         buildDefaultItems(items)
         buildDefaultTrees(world, trees, props)
+        water.bakeDepth(waterDepthFromWorld)
+        sky.mist = true
         undo.length = 0
         respawn()
       },
       flatMap: () => {
+        exitInfinite()
         resetCombat()
         monsters.clear()
         buildFlatMap(world)
-        props.clear()
-        props.onChange?.()
-        furniture.clear()
-        furniture.onChange?.()
-        items.clear()
-        items.onChange?.()
-        trees.clear()
-        trees.onChange?.()
+        clearLayers()
+        water.bakeDepth(waterDepthFromWorld)
+        sky.mist = true
         undo.length = 0
         respawn()
+      },
+      dungeonMap: () => {
+        exitInfinite()
+        resetCombat()
+        monsters.clear()
+        const layout = buildDungeonMap(world, { spawn: SPAWN })
+        clearLayers()
+        // Depois de limpar as camadas: portas, tochas, móveis e objetos da dungeon
+        decorateDungeon(layout, props, furniture, items)
+        // Água só nas salas alagadas (no resto o plano do lago fica sob o piso);
+        // sem névoa de manhã dentro da dungeon
+        water.bakeDepth(waterDepthFromWorld)
+        sky.mist = false
+        undo.length = 0
+        respawn()
+      },
+      // Mundo infinito: seed nova, chunks gerados em volta do jogador (sem rio do mapa padrão)
+      infiniteMap: () => {
+        exitInfinite()
+        resetCombat()
+        monsters.clear()
+        // Cria antes de limpar: com o modo ativo os onChange não sobrescrevem o save do mapa fixo
+        infinite = new InfiniteWorld({ world, trees, items, furniture, shadows: voxelShadows, water, changed: () => lightPool.invalidate() }, (Math.random() * 2 ** 32) >>> 0)
+        world.clear()
+        clearLayers()
+        undo.length = 0
+        sky.mist = true
+        water.setRiver({ base: 1e7, amp: 0, freq: 0 })
+        infiniteSpawn = infinite.spawn()
+        respawn()
+        infinite.update(player.position)
       },
     }
 
@@ -597,6 +727,11 @@ export default function SandboxPage() {
         if (input.wasPressed('KeyV')) player.noclip = !player.noclip
         if (input.wasPressed('KeyF')) fullbright = !fullbright
         if (input.wasPressed('KeyR')) respawn()
+        // Pular 2 horas com [ e ]
+        if (input.wasPressed('BracketLeft')) sky.time = (sky.time - 2 / 24 + 1) % 1
+        if (input.wasPressed('BracketRight')) sky.time = (sky.time + 2 / 24) % 1
+        // N: próximo clima (limpo → nublado → chuva → tempestade → neve)
+        if (input.wasPressed('KeyN')) sim.weather.cycle()
 
         const { dx, dy } = input.mouseDelta
         player.look(dx, dy)
@@ -636,14 +771,18 @@ export default function SandboxPage() {
         }
       }
 
-      const key = (c: string) => (active && input.isDown(c) ? 1 : 0)
+      const key = (c: string) => (active && !game.dead && input.isDown(c) ? 1 : 0)
       player.update(dt, {
         forward: key('KeyW') - key('KeyS'),
         right: key('KeyD') - key('KeyA'),
         up: key('Space') - key('KeyC'),
-        run: key('ShiftLeft') === 1,
+        run: key('ShiftLeft') === 1 && game.canRun,
         jump: key('Space') === 1,
       })
+      // Poeira dos passos, pouso forte (anel de poeira + tremor da câmera)
+      sim.afterPlayer(dt, player, camera)
+      // Passos, ambiente, vida/vigor, golpes de monstro, quebráveis
+      game.update(dt, input, active, key('ShiftLeft') === 1 && key('KeyW') + key('KeyA') + key('KeyS') + key('KeyD') > 0)
       // Armas: botões do mouse só no modo jogo, com o mouse capturado
       const fight = active && play
       combat.update(
@@ -652,22 +791,31 @@ export default function SandboxPage() {
         camera,
         {
           primary: fight && input.mouseDown(0),
-          primaryPressed: fight && input.clicked(0),
+          primaryPressed: fight && input.clicked(0) && game.canAttack,
           primaryReleased: input.released(0),
           secondary: fight && input.mouseDown(2),
         },
         play && !s.invOpen,
       )
-      player.speedScale = combat.speedScale
+      // Na água rasa o passo fica mais pesado (vadeando)
+      const wading = !player.noclip && player.position.y < WATER_LEVEL - 0.02 && inArea(water.area, player.position.x, player.position.z)
+      // (nadando a velocidade já é a do nado, sem o peso extra)
+      player.speedScale = combat.speedScale * (wading && !player.swimming ? 0.65 : 1)
       // Corpo do jogador: segue os pés, anda conforme a velocidade; braços na pose das armas
       body.update(dt, player, camera)
       combat.afterPose(camera)
       projectiles.update(dt)
       monsters.update(dt, time, player.position, groundHeight)
       effects.update(dt, time, camera)
+      // Vento, clima, vaga-lumes, poeira e fumaça (antes do céu: ele lê nuvens/chuva/relâmpago)
+      sim.update(dt, time, camera, sky)
+      // Clima → água: ondas a favor do vento médio (sem rajadas: muda devagar) e anéis da chuva
+      water.setWind(Math.cos(sim.wind.angle), Math.sin(sim.wind.angle), sim.wind.strength / 2.4)
+      water.setRain(sim.weather.rain)
 
-      // Luzes
-      ambient.intensity = fullbright ? 2.6 : 0.35
+      // Céu e luzes do dia/noite
+      sky.update(dt, camera)
+      if (fullbright) sky.ambient.intensity = 2.6
       const handTorch = combat.torchLit && !player.seated
       if (handTorch) handLight.position.copy(combat.torchTip).y += 0.08
       handLight.intensity = handTorch ? 22 * flicker(time, 0.37, 0.18) : 0
@@ -687,24 +835,99 @@ export default function SandboxPage() {
       trees.update(time)
       // Água: pés abaixo do nível dentro do lago/rio deixam ondas (mais quando anda)
       water.update(time)
+      depthTimer -= dt
+      if (depthDirty && depthTimer <= 0) {
+        depthDirty = false
+        depthTimer = 0.5
+        water.bakeDepth(waterDepthFromWorld)
+      }
+      caustics.update(time)
+      surfaceWeather.update(sim.weather, sky)
+      // Câmera mergulhada: tinta, névoa d'água e ondulação na pós (rampa curta na superfície)
+      {
+        const eye = camera.position
+        const under = water.contains(eye.x, eye.z) ? (water.surfaceAt(eye.x, eye.z) - eye.y) / 0.06 + 0.5 : 0
+        engine.effects.setUnderwater(under)
+      }
+      // Monstros vadeando: anéis de tempos em tempos (mais seguidos andando), só perto da câmera
+      {
+        const seen = new Set<number>()
+        for (const m of monsters.list()) {
+          const p = m.position
+          if (!water.contains(p.x, p.z) || p.y > WATER_LEVEL - 0.02 || p.distanceToSquared(camera.position) > 30 * 30) continue
+          seen.add(m.id)
+          const st = monsterWade.get(m.id) ?? [Math.random() * 0.5, p.x, p.z]
+          const moved = Math.hypot(p.x - st[1], p.z - st[2]) > dt * 0.4
+          st[0] -= dt
+          if (st[0] <= 0) {
+            water.ripple(p.x, p.z, time, moved ? 1.3 : 0.4)
+            st[0] = moved ? 0.35 + Math.random() * 0.15 : 1.6 + Math.random()
+          }
+          st[1] = p.x
+          st[2] = p.z
+          monsterWade.set(m.id, st)
+        }
+        for (const id of monsterWade.keys()) if (!seen.has(id)) monsterWade.delete(id)
+      }
       {
         const f = player.position
-        const wet = !player.noclip && f.y < WATER_LEVEL - 0.02 && (inArea(LAKE_AREA, f.x, f.z) || inArea(RIVER_AREA, f.x, f.z))
-        const moving = Math.hypot(f.x - lastFeet.x, f.z - lastFeet.z) > dt * 0.8
+        const wet = !player.noclip && f.y < WATER_LEVEL - 0.02 && inArea(water.area, f.x, f.z)
+        const dx = f.x - lastFeet.x
+        const dz = f.z - lastFeet.z
+        const dist = Math.hypot(dx, dz)
+        const moving = dist > dt * 0.8
+        const speed = moving ? Math.min(4, dist / dt) : 0
         lastFeet.copy(f)
         rippleTimer -= dt
+        // A água se agita em volta do corpo enquanto anda (some ao sair)
+        bodySpeed += ((wet ? speed : 0) - bodySpeed) * (1 - Math.exp(-dt * 10))
+        water.setBody(f.x, f.z, bodySpeed)
+        // Entrou/saiu da água: respingo (maior ao entrar)
+        if (wet !== wasWet) {
+          effects.burst(f.clone().setY(WATER_LEVEL + 0.03), new THREE.Vector3(0, 1, 0), {
+            count: wet ? 22 : 10,
+            color: [0xa8c4d4, 0xd8ecf4, 0x7a98a8],
+            speed: [0.5, 1.8],
+            life: [0.25, 0.7],
+            size: [0.015, 0.04],
+            gravity: 7,
+            spread: 1.3,
+          })
+          wasWet = wet
+        }
+        // Andando na água: anéis alternando os pés + respingos no ritmo do passo
         if (wet && rippleTimer <= 0) {
-          water.ripple(f.x, f.z, time, moving ? 1 : 0.35)
-          rippleTimer = moving ? 0.3 : 1.4
+          stepSide = -stepSide
+          const len = dist || 1
+          water.ripple(f.x + (-dz / len) * 0.16 * stepSide, f.z + (dx / len) * 0.16 * stepSide, time, moving ? 0.55 : 0.25)
+          if (moving)
+            effects.burst(f.clone().setY(WATER_LEVEL + 0.02), new THREE.Vector3(0, 1, 0), {
+              count: 4,
+              color: [0xb8d0dc, 0xe8f4f8],
+              speed: [0.3, 1],
+              life: [0.2, 0.45],
+              size: [0.01, 0.025],
+              gravity: 8,
+              spread: 1,
+            })
+          rippleTimer = moving ? 0.32 : 1.6
         }
       }
 
       furniture.update(dt, time, camera)
-      // Caixas de sombra: só as perto da câmera e ao alcance de alguma luz acesa
+      // Caixas de sombra: só as perto da câmera (LOD). Quando o sol ou a lua
+      // estão no céu, projetam sombra em todo o alcance (não precisa de tocha
+      // por perto), então as árvores isoladas também fazem sombra do sol/lua.
       const activeLights = [...lightPool.lights, handLight]
         .filter((l) => l.intensity > 0)
         .map((l) => ({ position: l.getWorldPosition(new THREE.Vector3()), distance: l.distance }))
-      voxelShadows.setBoxes([...body.shadowBoxes(), ...monsters.shadowBoxes(), ...furniture.shadowBoxes(), ...items.shadowBoxes(), ...trees.shadowBoxes()], camera.position, activeLights)
+      const directional = sky.sun.intensity > 0 || sky.moon.intensity > 0
+      voxelShadows.setBoxes(
+        [...body.shadowBoxes(), ...monsters.shadowBoxes(), ...furniture.shadowBoxes(), ...items.shadowBoxes(), ...trees.shadowBoxes()],
+        camera.position,
+        activeLights,
+        directional,
+      )
 
       // Mira
       ghost.visible = false
@@ -913,7 +1136,8 @@ export default function SandboxPage() {
       }
 
       // Reconstrói as malhas dos chunks alterados; objetos caem se o apoio sumiu
-      world.update()
+      infinite?.update(player.position)
+      world.update(infinite ? 5 : Infinity)
       if (needsSettle) {
         needsSettle = false
         settleItems()
@@ -933,7 +1157,8 @@ export default function SandboxPage() {
         const p = player.position
         setHud({
           fps,
-          pos: `${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}`,
+          clock: `${sky.clock()} · ${sim.weatherLabel}`,
+          pos: `${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}${infinite ? ` · chunk ${Math.floor(p.x / CHUNK)},${Math.floor(p.z / CHUNK)} · ${infinite.gen.biomeAt(p.x, p.z)}` : ""}`,
           blocks: world.count,
           props: props.count,
           furniture: furniture.count,
@@ -955,7 +1180,29 @@ export default function SandboxPage() {
     })
 
     // Acesso pelo console do navegador para depuração: window.sandbox
-    ;(window as unknown as { sandbox: unknown }).sandbox = { renderer: engine.renderer, depthBlur: engine.depthBlur, camera, scene, world, body, voxelShadows, props, furniture, items, trees, lightPool, player, monsters, inventory, combat, effects, projectiles, castWorld }
+    ;(window as unknown as { sandbox: unknown }).sandbox = {
+      renderer: engine.renderer,
+      depthBlur: engine.depthBlur,
+      postFX: engine.effects,
+      camera,
+      scene,
+      sky,
+      world,
+      body,
+      voxelShadows,
+      props,
+      furniture,
+      items,
+      trees,
+      lightPool,
+      player,
+      monsters,
+      inventory,
+      combat,
+      effects,
+      projectiles,
+      castWorld,
+    }
 
     return () => {
       offLock()
@@ -972,13 +1219,16 @@ export default function SandboxPage() {
       monsters.dispose()
       projectiles.dispose()
       effects.dispose()
+      sim.dispose()
       body.dispose()
       furnitureMaterials.dispose()
       lightPool.dispose()
       materials.dispose()
       voxelShadows.dispose()
+      sky.dispose()
       ghost.geometry.dispose()
       ;(ghost.material as THREE.Material).dispose()
+      game.dispose()
       api.current = null
     }
   }, [])
@@ -1038,10 +1288,11 @@ export default function SandboxPage() {
 
       {/* Hotbar (1–5) e mão esquerda */}
       {!menuOpen && !invOpen && <Hotbar inventory={inventory} dim={mode === 'tools'} />}
+      {game && <GameHud game={game} showBars={mode === 'play' && !menuOpen && !invOpen} />}
 
       {/* Debug */}
       <div style={{ position: 'absolute', top: 12, right: 12, textAlign: 'right', fontSize: 12, background: 'rgba(0,0,0,0.55)', padding: 8, pointerEvents: 'none', lineHeight: 1.5 }}>
-        <div>{hud.fps} fps · {hud.blocks} blocos · {hud.props} props · {hud.furniture} móveis · {hud.items} objetos</div>
+        <div>{hud.fps} fps · {hud.clock} · {hud.blocks} blocos · {hud.props} props · {hud.furniture} móveis · {hud.items} objetos</div>
         <div>pos {hud.pos}</div>
         <div>
           {hud.noclip ? 'NOCLIP' : 'andando'}
@@ -1066,7 +1317,7 @@ export default function SandboxPage() {
             1–6 ferramenta · Tab catálogo · roda troca seleção · Z desfazer · Q volta ao jogo<br />
           </>
         )}
-        F fullbright · V noclip · R respawn · Esc solta o mouse
+        F fullbright · V noclip · R respawn · [ ] pular 2h · N clima · O som (− = volume) · Esc solta o mouse
       </div>
 
       {capture === 'free' && !menuOpen && (
@@ -1121,11 +1372,19 @@ export default function SandboxPage() {
             api.current?.defaultMap()
             api.current?.closeMenu(true)
           }}
+          onDungeonMap={() => {
+            api.current?.dungeonMap()
+            api.current?.closeMenu(true)
+          }}
           monsters={hud.monsters}
           onSpawnMonster={() => api.current?.spawnMonster()}
           onClearMonsters={() => api.current?.clearMonsters()}
           onFlatMap={() => {
             api.current?.flatMap()
+            api.current?.closeMenu(true)
+          }}
+          onInfiniteMap={() => {
+            api.current?.infiniteMap()
             api.current?.closeMenu(true)
           }}
           onClose={() => api.current?.closeMenu(true)}

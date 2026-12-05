@@ -10,8 +10,8 @@ export interface TerrainOptions {
   base: number
   /** Altura (mundo) da superfície num ponto da grade (cantos das células). */
   height: (x: number, z: number) => number
-  /** Textura do bloco do topo e dos de baixo. */
-  surface: string
+  /** Textura do bloco do topo (fixa ou escolhida por posição) e dos de baixo. */
+  surface: string | ((x: number, z: number) => string)
   under: string
   /** Degrau das alturas (fração de bloco). Padrão ¼. */
   step?: number
@@ -68,7 +68,8 @@ export function buildTerrain(world: BlockWorld, o: TerrainOptions) {
       // Tudo no mesmo inteiro: topo plano, o último cubo é o de baixo
       const flat = c.every((h) => Math.abs(h - L) < 1e-9)
       const topY = flat ? L - 1 : L
-      for (let y = o.base; y <= topY; y++) world.set(x, y, z, y === topY ? o.surface : o.under, true)
+      const surf = typeof o.surface === 'string' ? o.surface : o.surface(x, z)
+      for (let y = o.base; y <= topY; y++) world.set(x, y, z, y === topY ? surf : o.under, true)
       // Colunas mais baixas que antes: tira o que sobrou em cima
       for (let y = topY + 1; y <= topY + 8; y++) world.set(x, y, z, null, true)
       if (!flat) world.setShape(x, L, z, c.map((h) => h - L) as unknown as CornerHeights, true)

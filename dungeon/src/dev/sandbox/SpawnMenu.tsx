@@ -1,4 +1,4 @@
-import { Armchair, ArrowLeft, Bug, Image, Lamp, Map as MapIcon, Package, Square, Trash2 } from 'lucide-react'
+import { Armchair, ArrowLeft, Bug, Castle, Globe, Image, Lamp, Map as MapIcon, Package, Square, Trash2 } from 'lucide-react'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { CATEGORY_LABELS, textures, type TextureCategory } from '../../assets/textures'
 import { FURNITURE_CATEGORY_LABELS, furniture as furnitureDefs, type FurnitureCategory } from '../../assets/furniture'
@@ -22,6 +22,9 @@ interface Props {
   onFurniture: (id: string) => void
   onDefaultMap: () => void
   onFlatMap: () => void
+  onDungeonMap: () => void
+  /** Mundo infinito (chunks procedurais). */
+  onInfiniteMap?: () => void
   onSpawnMonster: () => void
   onClearMonsters: () => void
   monsters: number
@@ -71,9 +74,17 @@ export default function SpawnMenu(p: Props) {
         <Button block icon={MapIcon} onClick={p.onDefaultMap}>
           Mapa padrão
         </Button>
+        <Button block icon={Castle} onClick={p.onDungeonMap}>
+          Mapa dungeon
+        </Button>
         <Button block icon={Square} onClick={p.onFlatMap}>
           Terreno vazio
         </Button>
+        {p.onInfiniteMap && (
+          <Button block icon={Globe} onClick={p.onInfiniteMap}>
+            Mundo infinito
+          </Button>
+        )}
         <div className="ui-card__meta" style={{ margin: '14px 0 4px' }}>Monstros · {p.monsters}</div>
         <Button block icon={Bug} kbd="M" onClick={p.onSpawnMonster}>
           Spawnar monstro aleatório

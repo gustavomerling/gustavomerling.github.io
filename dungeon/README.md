@@ -31,6 +31,11 @@ Em volta da casa: bosque (leste), colinas (sul), lago com píer (oeste) e rio co
   - 1–6 escolhem: construir, pintar, prop, móvel, objeto, árvore (aleatória).
   - Tab abre o catálogo; Z desfaz.
 - F fullbright, V noclip, R respawn.
+- O liga/desliga o som; - e = mudam o volume. Todo som é sintetizado (WebAudio), começa no primeiro clique.
+- Vida e vigor (canto inferior esquerdo): correr, nadar e atacar gastam vigor; monstros, quedas altas e ficar sem ar embaixo d'água tiram vida. Morrendo, renasce no início. Perto de fogueira acesa a vida volta mais rápido.
+- Caixotes, barris, pilhas de caixotes, feno, espantalho e potes quebram com espada, flecha ou bola de fogo (inflamáveis pegam fogo) e às vezes soltam objetos.
+- Escada de mão (móvel): encoste e ande para a frente para subir, para trás para descer.
+- N troca o clima (limpo → nublado → chuva → tempestade); ele também muda sozinho com o tempo. [ e ] pulam 2 horas.
 
 ## Estrutura
 

@@ -53,6 +53,7 @@ export const barrel: FurnitureDef = {
   category: 'storage',
   size: [1, 1, 1],
   blocks: 'always',
+  breakable: { hp: 45, material: 'wood', dropChance: 0.5, flammable: true },
   textures: ['oak-wood', 'iron-plate'],
   build(material) {
     const root = new THREE.Group()
@@ -78,6 +79,7 @@ export const crate: FurnitureDef = {
   size: [1, 1, 1],
   blocks: 'always',
   stackable: true,
+  breakable: { hp: 30, material: 'wood', dropChance: 0.5, flammable: true },
   textures: ['wood-planks', 'oak-wood'],
   build(material) {
     const root = new THREE.Group()

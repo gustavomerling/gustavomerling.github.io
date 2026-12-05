@@ -5,6 +5,8 @@ import { Billboard } from '../engine/Billboard'
 import { FlexPlane, type FlexBody } from '../engine/flex'
 import { DistanceLod, hideDistance } from '../engine/lod'
 import type { LightSource } from '../engine/LightPool'
+import { mergeMeshes, mergeStaticMeshes } from '../engine/mergeMeshes'
+import { wind } from '../engine/Wind'
 import { frameBox, meshShadowBoxes, type ShadowBox } from '../engine/shadowBoxes'
 
 /** [x, y, z, yaw, id] — centro da base, livre (fora da grade). */
@@ -24,6 +26,9 @@ interface Instance {
   flexBoxes: { box: ShadowBox; min: THREE.Vector3; max: THREE.Vector3; plane: FlexPlane }[]
   /** Cortado/queimado, esperando rebrotar (ver hide). */
   hidden?: boolean
+  /** Exposição ao vento (0 abrigado .. 1 ao ar livre) e quando reavaliar. */
+  exposure: number
+  exposureAt: number
 }
 
 const off = new THREE.Vector3()
@@ -83,6 +88,17 @@ export class ItemLayer {
     if (key !== undefined) this.nextKey = Math.max(this.nextKey, key + 1)
 
     const model = def.build(this.material, seedAt(pos))
+    // Menos draw calls: a vegetação (dezenas de planos por arbusto) vira um
+    // plano por material que verga junto; o resto vira uma malha por material.
+    // Modelos animados (esqueleto de personagem) ficam peça por peça.
+    let flexParts = model.flex ?? []
+    if (!model.animate) {
+      if (flexParts.length > 1) {
+        const merged = [...mergeMeshes(model.root, flexParts.map((f) => f.mesh)).values()]
+        if (merged.length) flexParts = merged.map((mesh) => ({ mesh, stiffness: flexParts[0].stiffness }))
+      }
+      mergeStaticMeshes(model.root, new Set(flexParts.map((f) => f.mesh)))
+    }
     model.root.position.copy(pos)
     model.root.rotation.y = yaw
     model.root.traverse((o) => (o.userData.item = k))
@@ -101,8 +117,8 @@ export class ItemLayer {
       light: l.light,
       phase: flames[i]?.phase ?? Math.random(),
     }))
-    const flex = (model.flex ?? []).map((f) => new FlexPlane(f.mesh, f.stiffness))
-    const inst: Instance = { key: k, def, model, flames, flex, sources, boxes: [], flexBoxes: [] }
+    const flex = flexParts.map((f) => new FlexPlane(f.mesh, f.stiffness))
+    const inst: Instance = { key: k, def, model, flames, flex, sources, boxes: [], flexBoxes: [], exposure: 1, exposureAt: -Infinity }
     // LOD: objeto pequeno some de longe (a chama da vela continua: brilho de longe é bom)
     this.lod.add(model.root, hideDistance(Math.max(def.height, def.radius * 2)))
     this.place(inst)
@@ -181,7 +197,37 @@ export class ItemLayer {
 
   update(time: number, camera: THREE.Camera) {
     this.lod.update(camera.position)
-    for (const inst of this.items.values()) for (const f of inst.flames) f.update(time, camera)
+    for (const inst of this.items.values()) {
+      if (!inst.flames.length) continue
+      this.refreshExposure(inst, time)
+      for (const f of inst.flames) {
+        f.update(time, camera)
+        // Chama deitando com o vento (só ao ar livre): inclina no plano do sprite,
+        // na componente do vento que atravessa a tela
+        const m = f.mesh
+        if (inst.exposure > 0.01) {
+          const ws = wind.at(m.position.x, m.position.z, time)
+          const ry = m.rotation.y
+          const across = ws.x * Math.cos(ry) - ws.z * Math.sin(ry)
+          m.rotation.z = Math.max(-0.35, Math.min(0.35, -across * 0.09 * inst.exposure))
+        } else m.rotation.z = 0
+      }
+    }
+  }
+
+  /**
+   * Abrigo do vento: `exposure(x, y, z)` (0 = sob telhado .. 1 = céu aberto),
+   * definido por quem monta a cena. Reavaliado a cada poucos segundos.
+   */
+  exposure?: (x: number, y: number, z: number) => number
+
+  private refreshExposure(inst: Instance, time: number) {
+    if (!this.exposure || time < inst.exposureAt) return
+    // Escalonado pela chave: não reavalia todos no mesmo quadro
+    inst.exposureAt = time + 3 + (inst.key % 7) * 0.1
+    const p = inst.model.root.position
+    inst.exposure = this.exposure(p.x, p.y + 0.2, p.z)
+    for (const f of inst.flex) f.exposure = inst.exposure
   }
 
   /**
@@ -223,6 +269,7 @@ export class ItemLayer {
     for (const inst of this.items.values()) {
       // Longe (escondido pelo LOD): nem vento nem mola
       if (!inst.flex.length || !inst.model.root.visible || inst.hidden) continue
+      this.refreshExposure(inst, time)
       for (const f of inst.flex) f.step(step, time, bodies, vel)
       // Sombra em tempo real: cada faixa da silhueta anda junto com o plano naquela altura
       for (const fb of inst.flexBoxes) {
@@ -269,7 +316,9 @@ export class ItemLayer {
     root.updateMatrixWorld(true)
     const pieces: THREE.Mesh[] = []
     root.traverse((o) => o instanceof THREE.Mesh && !o.userData.noShadow && pieces.push(o))
-    // Muitas peças (moedas): uma caixa só, girada com o objeto
+    // Muitas peças (moedas): uma caixa só, girada com o objeto. Vegetação
+    // segue o caminho normal: cada plano vira caixas de silhueta, que andam
+    // junto com a vergadura (flexBoxes).
     inst.flexBoxes = []
     if (pieces.length > MAX_PIECES) inst.boxes = [frameBox(pieces, root.rotation.y)]
     else

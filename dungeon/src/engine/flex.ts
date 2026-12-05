@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { wind } from './Wind'
 
 /** Corpo que empurra a vegetação (o jogador; no futuro, NPCs e bichos). */
 export interface FlexBody {
@@ -8,8 +9,7 @@ export interface FlexBody {
   height: number
 }
 
-/** Vento global: direção e força (fração da altura da planta). */
-const WIND_DIR = new THREE.Vector2(0.8, 0.6).normalize()
+/** Vergadura com vento de força 1 (fração da altura da planta). Direção e força vêm do vento global (Wind). */
 const WIND = 0.035
 
 /**
@@ -33,6 +33,8 @@ export class FlexPlane {
   private readonly b = new THREE.Vector2()
   private readonly v = new THREE.Vector2()
   private readonly applied = new THREE.Vector2(NaN, NaN)
+  /** 0 = abrigado (sob telhado, sem vento) .. 1 = ao ar livre. */
+  exposure = 1
 
   /** `stiffness` ~1: menor = mais mole e mais lento para voltar. */
   constructor(mesh: THREE.Mesh, stiffness = 1) {
@@ -63,10 +65,13 @@ export class FlexPlane {
     const az = e[14]
     const ay = e[13] + this.y0
     const halfW = this.h * 0.45
-    // Alvo: vento + empurrões
-    const w = (0.55 + 0.45 * Math.sin(time * 1.7 + this.phase) + 0.25 * Math.sin(time * 4.3 + this.phase * 1.7)) * WIND * this.h
-    let tx = WIND_DIR.x * w
-    let tz = WIND_DIR.y * w
+    // Alvo: vento (global, com rajadas que passam pelo lugar) + empurrões
+    const ws = wind.at(ax, az, time)
+    // Com vento forte a planta treme mais rápido
+    const quick = 1 + Math.min(1.5, ws.strength * 0.3)
+    const w = (0.55 + 0.45 * Math.sin(time * 1.7 * quick + this.phase) + 0.25 * Math.sin(time * 4.3 * quick + this.phase * 1.7)) * WIND * this.h * ws.strength * this.exposure
+    let tx = ws.dx * w
+    let tz = ws.dz * w
     for (let i = 0; i < bodies.length; i++) {
       const body = bodies[i]
       const p = body.position

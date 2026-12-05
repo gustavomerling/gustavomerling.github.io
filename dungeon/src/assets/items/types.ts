@@ -1,5 +1,5 @@
 import type * as THREE from 'three'
-import type { FurnitureModel, MaterialSource } from '../furniture'
+import type { Breakable, FurnitureModel, MaterialSource } from '../furniture'
 
 export type ItemCategory = 'table' | 'writing' | 'treasure' | 'plant' | 'ground' | 'light' | 'character'
 
@@ -43,6 +43,8 @@ export interface ItemDef {
   radius: number
   /** Altura (m). */
   height: number
+  /** Quebrável com golpes (pote de barro). */
+  breakable?: Breakable
   /** Texturas usadas (só para documentação no /dev). */
   textures: string[]
   /**

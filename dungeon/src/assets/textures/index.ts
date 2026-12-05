@@ -5,10 +5,12 @@ import type { TextureDef } from './types'
 
 import { stoneWall } from './walls/stoneWall'
 import { oldStone } from './walls/oldStone'
+import { mossStone } from './walls/mossStone'
 import { plasterWall } from './walls/plasterWall'
 import { cobblestone } from './floors/cobblestone'
 import { woodPlanks } from './floors/woodPlanks'
 import { dirt } from './floors/dirt'
+import { sand } from './floors/sand'
 import { caveRock } from './ceilings/caveRock'
 import { woodenDoor } from './doors/woodenDoor'
 import { ironPlate } from './details/ironPlate'
@@ -32,10 +34,12 @@ export { CATEGORY_LABELS } from './types'
 export const textures: TextureDef[] = [
   stoneWall,
   oldStone,
+  mossStone,
   plasterWall,
   cobblestone,
   woodPlanks,
   dirt,
+  sand,
   meadow,
   caveRock,
   woodenDoor,

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { BlockWorld, Cell } from '../../world/BlockWorld'
+import { shapeHeight, type BlockWorld, type Cell } from '../../world/BlockWorld'
 import type { FurnitureLayer } from '../../world/FurnitureLayer'
 import type { ItemLayer } from '../../world/ItemLayer'
 import type { PropLayer } from '../../world/PropLayer'
@@ -21,6 +21,32 @@ const WINDOW_CELLS = new Set(WINDOWS.map(([c]) => c.join(',')))
 export function buildDefaultMap(world: BlockWorld) {
   world.clear()
   const set = (x: number, y: number, z: number, t: string) => world.set(x, y, z, t, true)
+
+  // Terreno do mapa inteiro (o quadrado WORLD) PRIMEIRO: lago a oeste, rio
+  // cortando o norte de leste a oeste, colinas ao sul e bosque a leste, tudo
+  // numa função de altura só. Assim as áreas casam sem costura, os 4 cantos
+  // ficam cheios e o que for construído depois (casa, ponte...) não é apagado.
+  buildTerrain(world, {
+    x0: WORLD.x0,
+    x1: WORLD.x1,
+    z0: WORLD.z0,
+    z1: WORLD.z1,
+    base: -3,
+    height: worldHeight,
+    // Beira d'água é AREIA (parte rasa do leito + a faixa logo acima da
+    // linha d'água); barranco além dela e leito fundo são TERRA; encostas
+    // altas também; o resto do campo é grama: grama → terra → areia → água.
+    surface: (x, z) => {
+      const cx = x + 0.5
+      const cz = z + 0.5
+      // Distância (m) além da borda da bacia do lago/rio (< 0 = dentro dela)
+      const rim = Math.min(Math.hypot((cx + 23) * 0.9, cz * 1.1) - 6.5, Math.abs(cz - riverZ(cx)) - 2)
+      const h = worldHeight(cx, cz)
+      if (rim < 0.8 && h >= WATER_LEVEL - 0.45 && h < WATER_LEVEL + 0.4) return 'sand'
+      return rim < 1.8 || h > 0.7 ? 'dirt' : 'meadow'
+    },
+    under: 'dirt',
+  })
 
   // Chão
   for (let x = -12; x < 12; x++)
@@ -61,33 +87,6 @@ export function buildDefaultMap(world: BlockWorld) {
   const showcase = ['plaster-wall', 'iron-plate', 'wooden-door', 'wood-planks', 'cave-rock']
   showcase.forEach((t, i) => set(-4 + i * 2, 0, 8, t))
 
-  // Colinas ao sul do santuário (blocos de cantos; ver world/terrain)
-  buildTerrain(world, {
-    x0: -12,
-    x1: 12,
-    z0: 12,
-    z1: 36,
-    base: -1,
-    height: hillsHeight,
-    surface: 'dirt',
-    under: 'cave-rock',
-  })
-  // Bosque a leste do quintal: gramado ondulado (as árvores vêm em buildDefaultTrees)
-  buildTerrain(world, {
-    x0: FOREST.x0,
-    x1: FOREST.x1,
-    z0: FOREST.z0,
-    z1: FOREST.z1,
-    base: -1,
-    height: forestHeight,
-    surface: 'meadow',
-    under: 'dirt',
-  })
-  // Quatro áreas em volta da casa: bosque (leste), colinas (sul), lago (oeste) e rio (norte).
-  // Lago e rio são desníveis no terreno; a água é uma camada à parte (engine/Water).
-  const meadow = { base: -3, surface: 'meadow', under: 'dirt' }
-  buildTerrain(world, { ...LAKE_AREA, ...meadow, height: lakeHeight })
-  buildTerrain(world, { ...RIVER_AREA, ...meadow, height: riverHeight })
   // Ponte de tábuas sobre o rio (x 0..1) e píer entrando no lago, rentes ao chão
   for (let z = BRIDGE.z0; z <= BRIDGE.z1; z++)
     for (const x of [0, 1]) {
@@ -114,6 +113,10 @@ const POST_TORCHES: [number, number, Cell][] = [
 ]
 const POSTS = POST_TORCHES.map(([x, z]) => [x, z] as const)
 
+/** Extensão do mapa: um quadrado em volta da casa. */
+export const WORLD = { x0: -34, x1: 34, z0: -36, z1: 36 }
+/** A água cobre o mapa todo; o terreno acima do nível a esconde. */
+export const WATER_AREA = WORLD
 /** Lago a oeste da casa (células x em [x0, x1), z em [z0, z1)). */
 export const LAKE_AREA = { x0: -34, x1: -12, z0: -12, z1: 12 }
 /** Rio ao norte, correndo de oeste para leste. */
@@ -124,16 +127,33 @@ export const WATER_LEVEL = -0.15
 export const RIVER = { base: -25, amp: 2, freq: 0.3 }
 const riverZ = (x: number) => RIVER.base + RIVER.amp * Math.sin(x * RIVER.freq)
 
-/** Bacia do lago: ~95 cm no meio, margem suave. */
+/**
+ * Bacia do lago: margem suave até ~95 cm e um poço no meio (~1,9 m) onde já
+ * não dá pé — lá o jogador nada.
+ */
 function lakeHeight(x: number, z: number) {
   const d = Math.hypot((x + 23) * 0.9, z * 1.1)
-  return -0.95 * (1 - Math.min(1, Math.max(0, (d - 3.5) / 3)))
+  const shelf = -0.95 * (1 - Math.min(1, Math.max(0, (d - 3.5) / 3)))
+  const hole = -0.95 * (1 - Math.min(1, Math.max(0, (d - 1.5) / 2.2)))
+  return shelf + hole
 }
 
 /** Calha do rio: ~75 cm de fundo, ~3 m de largura. */
 function riverHeight(x: number, z: number) {
   const d = Math.abs(z - riverZ(x))
   return -0.75 * (1 - Math.min(1, Math.max(0, (d - 0.8) / 1.2)))
+}
+
+/**
+ * Altura (mundo) do terreno num ponto: depressões do lago e do rio (sempre ≤ 0)
+ * mais o relevo das colinas e do bosque (≥ 0). Uma função só para o mapa
+ * inteiro, então as áreas casam sem emenda.
+ */
+export function worldHeight(x: number, z: number) {
+  // Ondulação de fundo no sul (longe do lago e do rio): enche os cantos novos
+  const south = Math.min(1, Math.max(0, (z - 14) / 10))
+  const rolling = south * Math.max(0.15, 1.1 + 0.8 * Math.sin(x * 0.42 + 0.7) * Math.cos(z * 0.33 + 1.1) + 0.45 * Math.sin(x * 0.9 + z * 0.6))
+  return Math.min(0, lakeHeight(x, z), riverHeight(x, z)) + hillsHeight(x, z) + forestHeight(x, z) + rolling
 }
 
 /** Área do bosque (células x em [x0, x1), z em [z0, z1)). */
@@ -167,7 +187,7 @@ function forestTreeColumns(): [number, number][] {
 
 /** Bloco mais alto da coluna (onde vai a raiz), procurando de cima para baixo. */
 function topBlock(world: BlockWorld, x: number, z: number): number | null {
-  for (let y = 12; y >= -4; y--) if (world.isSolid(x, y, z)) return y
+  for (let y = 20; y >= -6; y--) if (world.isSolid(x, y, z)) return y
   return null
 }
 
@@ -178,11 +198,13 @@ function topBlock(world: BlockWorld, x: number, z: number): number | null {
 export function buildDefaultTrees(world: BlockWorld, trees: TreeLayer, props?: PropLayer) {
   trees.clear()
   let torches = 0
-  for (const [x, z] of [...forestTreeColumns(), ...shoreTreeColumns()]) {
+  for (const [x, z] of [...forestTreeColumns(), ...shoreTreeColumns(), ...wildTreeColumns()]) {
     const y = topBlock(world, x, z)
     if (y === null) continue
-    // Margens: só em chão seco e plano (nada de árvore dentro d'água)
-    if (x < FOREST.x0 && (y !== -1 || world.shapeOf(x, y, z))) continue
+    // Nada de árvore dentro d'água (o topo real pode estar abaixo do nível)
+    const shape = world.shapeOf(x, y, z)
+    const top = y + (shape ? shapeHeight(shape, 0.5, 0.5) : 1)
+    if (top < WATER_LEVEL + 0.05) continue
     const seed = Math.random()
     if (!trees.canPlant([x, y, z], seed)) continue
     trees.plant([x, y, z], seed, true)
@@ -213,11 +235,24 @@ function shoreTreeColumns(): [number, number][] {
     const r = 8.5 + hash2(i, 0, 22) * 2
     out.push([Math.floor(-23 + Math.cos(a) * r), Math.floor(Math.sin(a) * r * 0.95)])
   }
-  for (let x = RIVER_AREA.x0 + 1; x < RIVER_AREA.x1 - 1; x += 3) {
+  // O rio atravessa o mapa inteiro: árvores nas duas margens, de fora a fora
+  for (let x = WORLD.x0 + 2; x < WORLD.x1 - 2; x += 3) {
     if (x >= -3 && x <= 4) continue
     const side = hash2(x, 0, 23) < 0.5 ? -1 : 1
     out.push([x, Math.floor(riverZ(x) + side * (3.5 + hash2(x, 0, 24) * 2))])
   }
+  return out
+}
+
+/** Árvores espalhadas pelos 4 cantos novos (fora do quintal, do bosque, do lago e do rio). */
+function wildTreeColumns(): [number, number][] {
+  const out: [number, number][] = []
+  for (let gx = WORLD.x0 + 2; gx < WORLD.x1 - 1; gx += 4)
+    for (let gz = WORLD.z0 + 2; gz < WORLD.z1 - 1; gz += 4) {
+      const corner = (gx < -12 || gx >= 12) && (gz < -12 || gz >= 12)
+      if (!corner || hash2(gx, gz, 61) > 0.12) continue
+      out.push([gx + Math.floor(hash2(gx, gz, 62) * 3), gz + Math.floor(hash2(gx, gz, 63) * 3)])
+    }
   return out
 }
 

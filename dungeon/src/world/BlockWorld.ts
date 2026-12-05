@@ -1,6 +1,7 @@
 import * as THREE from 'three'
-import { resolveTextureId } from '../assets/textures'
+import { parseTextureId, resolveTextureId } from '../assets/textures'
 import type { MaterialLibrary } from '../engine/materials'
+import { BLEND_EDGES, BLEND_SIDES, SKIRT_REACH, type BlendEdges } from '../engine/textureBlend'
 import { OCCLUSION_LEVELS } from '../engine/vertexOcclusion'
 
 export type Cell = readonly [number, number, number]
@@ -60,6 +61,44 @@ const FACES: { n: Cell; corners: Cell[] }[] = [
   { n: [0, 0, -1], corners: [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]] },
 ]
 const UVS = [0, 0, 1, 0, 1, 1, 0, 1]
+
+/** Direção (mundo) do bloco do outro lado de cada borda do quad, na ordem do UV. */
+const FACE_EDGES = FACES.map((f) => {
+  const c = f.corners
+  const sub = (a: Cell, b: Cell): Cell => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+  return { bottom: sub(c[0], c[3]), top: sub(c[3], c[0]), left: sub(c[0], c[1]), right: sub(c[1], c[0]) }
+})
+
+/**
+ * Texturas "naturais" que mesclam entre si nas bordas (pedra↔grama↔terra...).
+ * Madeira, tijolo, ferro etc. ficam de fora: mesclar tudo viraria mingau.
+ */
+const BLENDABLE = new Set(['meadow', 'dirt', 'sand', 'moss-stone', 'stone-wall', 'cobblestone', 'old-stone', 'cave-rock'])
+const blendable = (id: string) => BLENDABLE.has(parseTextureId(id).base)
+const sameBase = (a: string, b: string) => parseTextureId(a).base === parseTextureId(b).base
+
+/**
+ * Topos de grama: a lateral do bloco mostra o que tem embaixo (terra, pedra)
+ * com uma franja de grama pendurada na borda de cima — a "saia" do barranco.
+ */
+const GRASSY = new Set(['meadow'])
+const isGrassy = (id: string) => GRASSY.has(parseTextureId(id).base)
+/** Lateral de grama sem bloco "natural" embaixo. */
+const SKIRT_BASE = 'dirt'
+
+/** Cantos do quad e as duas bordas que se encontram neles. */
+const CORNERS = [
+  ['bl', 'left', 'bottom'],
+  ['br', 'right', 'bottom'],
+  ['tl', 'left', 'top'],
+  ['tr', 'right', 'top'],
+] as const
+
+/** Chave estável de um conjunto de vizinhos de mescla (agrupa quads iguais). */
+function edgesKey(e: BlendEdges) {
+  const k = BLEND_EDGES.map((b) => e[b] ?? '').join('|')
+  return e.skirt ? `${k}|~${e.skirt.id}@${e.skirt.left},${e.skirt.right}` : k
+}
 
 interface Chunk {
   blocks: Map<string, { x: number; y: number; z: number; tex: string }>
@@ -180,10 +219,13 @@ export class BlockWorld {
   }
 
   /** Reconstrói as malhas dos chunks sujos. Chame uma vez por frame, antes de renderizar. */
-  update(): boolean {
+  update(maxMs = Infinity): boolean {
     let rebuilt = false
+    const start = performance.now()
     for (const [ck, chunk] of this.chunks) {
       if (!chunk.dirty) continue
+      // Orçamento (mundo infinito): o resto fica para o próximo frame
+      if (rebuilt && performance.now() - start > maxMs) break
       chunk.dirty = false
       rebuilt = true
       if (chunk.mesh) {
@@ -250,17 +292,117 @@ export class BlockWorld {
     return false
   }
 
+  /**
+   * Textura da superfície visível da coluna em (x,z), perto de y: procura o
+   * topo de ±1 bloco (o chão que aparece ao lado de um topo de terreno) e cai
+   * para o próprio bloco se a coluna continuar sólida para cima (parede).
+   */
+  private surfaceNear(x: number, y: number, z: number): string | null {
+    for (let dy = 1; dy >= -1; dy--) {
+      const t = this.get(x, y + dy, z)
+      if (t && !this.isSolid(x, y + dy + 1, z)) return t
+    }
+    return this.get(x, y, z)
+  }
+
+  /** Textura que aparece nas LATERAIS do bloco: grama mostra o de baixo (terra/pedra). */
+  private sideTex(x: number, y: number, z: number, tex: string): string {
+    if (!isGrassy(tex)) return tex
+    const below = this.get(x, y - 1, z)
+    return below && !isGrassy(below) && blendable(below) ? below : SKIRT_BASE
+  }
+
+  private solidSideTex(x: number, y: number, z: number): string | null {
+    const t = this.get(x, y, z)
+    return t ? this.sideTex(x, y, z, t) : null
+  }
+
+  /**
+   * Franja de grama no alto de uma lateral: o próprio bloco é grama com o topo
+   * livre, ou o de cima é grama de lateral visível tão baixa (rampa quase
+   * rasa) que a franja escorre para esta face. Alturas em v desta face.
+   */
+  private skirtOf(x: number, y: number, z: number, tex: string, shape: CornerHeights | null, fi: number): BlendEdges['skirt'] {
+    const f = FACES[fi]
+    const hOf = (s: CornerHeights | null, c: Cell) => (s ? s[cornerIndex(c[0], c[2])] : 1)
+    // Cantos de cima da face: c[3] em u=0, c[2] em u=1
+    if (isGrassy(tex)) {
+      if (this.isSolid(x, y + 1, z)) return null
+      return { id: tex, left: hOf(shape, f.corners[3]), right: hOf(shape, f.corners[2]) }
+    }
+    const above = this.get(x, y + 1, z)
+    if (!above || !isGrassy(above) || this.isSolid(x, y + 2, z)) return null
+    const aShape = this.shapes.get(keyOf(x, y + 1, z)) ?? null
+    const l = hOf(aShape, f.corners[3])
+    const r = hOf(aShape, f.corners[2])
+    if (Math.min(l, r) >= SKIRT_REACH || !this.faceVisible(x, y + 1, z, aShape, f)) return null
+    return { id: above, left: 1 + l, right: 1 + r }
+  }
+
+  /**
+   * Como um quad aparece: textura (lateral de grama vira terra/pedra) e os
+   * vizinhos de mescla de cada borda e canto (null = sem mescla).
+   * No topo procura a superfície da coluna vizinha (encostas); nas laterais,
+   * o bloco encostado na borda (chão embaixo, parede ao lado...), já com a
+   * textura de lateral dele — assim os dois lados da emenda concordam.
+   * Canto: só quando as duas bordas dele não mesclam e o diagonal difere
+   * (quarto de disco no lugar do "dente" no encontro em diagonal).
+   */
+  private faceLook(x: number, y: number, z: number, tex: string, shape: CornerHeights | null, fi: number): { tex: string; edges: BlendEdges | null } {
+    const isTop = FACES[fi].n[1] === 1
+    const isSide = FACES[fi].n[1] === 0
+    const own = isSide ? this.sideTex(x, y, z, tex) : tex
+    if (!blendable(own)) return { tex: own, edges: null }
+    const dirs = FACE_EDGES[fi]
+    const texAt = (d: Cell) => (isTop ? this.surfaceNear(x + d[0], y, z + d[2]) : this.solidSideTex(x + d[0], y + d[1], z + d[2]))
+    const out: BlendEdges = {}
+    let any = false
+    // Vizinho de cada borda: mescla se diferente e natural; "mesmo ou vazio" libera o canto
+    const free: Partial<Record<(typeof BLEND_SIDES)[number], boolean>> = {}
+    const skirt = isSide ? this.skirtOf(x, y, z, tex, shape, fi) : null
+    if (skirt) {
+      out.skirt = skirt
+      any = true
+    }
+    for (const e of BLEND_SIDES) {
+      if (e === 'top' && skirt) continue
+      const nt = texAt(dirs[e])
+      if (nt && !sameBase(nt, own) && blendable(nt)) {
+        out[e] = nt
+        any = true
+      } else free[e] = !nt || sameBase(nt, own)
+    }
+    for (const [c, e1, e2] of CORNERS) {
+      if (!free[e1] || !free[e2]) continue
+      const a = dirs[e1]
+      const b = dirs[e2]
+      const nt = texAt([a[0] + b[0], a[1] + b[1], a[2] + b[2]])
+      if (nt && !sameBase(nt, own) && blendable(nt)) {
+        out[c] = nt
+        any = true
+      }
+    }
+    return { tex: own, edges: any ? out : null }
+  }
+
   private buildChunkMesh(chunk: Chunk): THREE.Mesh | null {
-    // Faces visíveis agrupadas por textura
-    const byTex = new Map<string, { pos: number[]; nor: number[]; uv: number[]; occ: number[]; flip: boolean[] }>()
+    // Faces visíveis agrupadas por textura + mesclas das bordas
+    const byTex = new Map<
+      string,
+      { tex: string; edges: BlendEdges | null; pos: number[]; nor: number[]; uv: number[]; occ: number[]; flip: boolean[] }
+    >()
     for (const b of chunk.blocks.values()) {
       const shape = this.shapes.get(keyOf(b.x, b.y, b.z)) ?? null
       // Altura (0..1) do topo num canto do bloco
       const top = (cx: number, cz: number) => (shape ? shape[cornerIndex(cx, cz)] : 1)
-      for (const f of FACES) {
+      for (let fi = 0; fi < FACES.length; fi++) {
+        const f = FACES[fi]
         if (!this.faceVisible(b.x, b.y, b.z, shape, f)) continue
-        let buf = byTex.get(b.tex)
-        if (!buf) byTex.set(b.tex, (buf = { pos: [], nor: [], uv: [], occ: [], flip: [] }))
+        // Lateral de grama pode virar terra/pedra (com franja): agrupa pela textura mostrada
+        const { tex, edges } = this.faceLook(b.x, b.y, b.z, b.tex, shape, fi)
+        const key = edges ? `${tex}|${edgesKey(edges)}` : tex
+        let buf = byTex.get(key)
+        if (!buf) byTex.set(key, (buf = { tex, edges, pos: [], nor: [], uv: [], occ: [], flip: [] }))
         const isTop = f.n[1] === 1
         // Topo inclinado: normal da rampa (média das inclinações em x e z)
         let nx = f.n[0]
@@ -307,7 +449,7 @@ export class BlockWorld {
     const index: number[] = []
     const geometry = new THREE.BufferGeometry()
     const mats: THREE.Material[] = []
-    for (const [tex, buf] of byTex) {
+    for (const [, buf] of byTex) {
       const start = index.length
       const base = pos.length / 3
       const quads = buf.pos.length / 12
@@ -321,7 +463,7 @@ export class BlockWorld {
       uv.push(...buf.uv)
       occ.push(...buf.occ)
       geometry.addGroup(start, quads * 6, mats.length)
-      mats.push(this.materials.get(tex))
+      mats.push(buf.edges ? this.materials.blend(buf.tex, buf.edges) : this.materials.get(buf.tex))
     }
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
@@ -349,6 +491,48 @@ export class BlockWorld {
       Math.floor(hit.point.z - n.z * 0.01),
     ]
     return { cell, normal, distance: hit.distance }
+  }
+
+  /**
+   * Remove todos os blocos das colunas do chunk (cx, cz) — qualquer altura
+   * entre os chunks cy0..cy1 — sem onChange (mundo infinito: descarregar).
+   * Os vizinhos ficam sujos (as faces da borda reaparecem).
+   */
+  clearColumn(cx: number, cz: number, cy0 = -4, cy1 = 6) {
+    for (let cy = cy0; cy <= cy1; cy++) {
+      const chunk = this.chunks.get(`${cx},${cy},${cz}`)
+      if (!chunk) continue
+      for (const [k, b] of chunk.blocks) {
+        this.blocks.delete(k)
+        if (this.shapes.delete(k)) this.occupancy?.setShape?.(b.x, b.y, b.z, null)
+        this.occupancy?.setSolid(b.x, b.y, b.z, false)
+      }
+      chunk.blocks.clear()
+      chunk.dirty = true
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dz = -1; dz <= 1; dz++) {
+            const n = this.chunks.get(`${cx + dx},${cy + dy},${cz + dz}`)
+            if (n) n.dirty = true
+          }
+    }
+  }
+
+  /**
+   * Visita os blocos dentro de [x0,x1)×[y0,y1)×[z0,z1) (forma do topo ou null),
+   * percorrendo só os chunks da caixa (refazer o volume de sombras).
+   */
+  forEachSolidIn(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, cb: (x: number, y: number, z: number, shape: CornerHeights | null) => void) {
+    for (let cx = chunkOf(x0); cx <= chunkOf(x1 - 1); cx++)
+      for (let cy = chunkOf(y0); cy <= chunkOf(y1 - 1); cy++)
+        for (let cz = chunkOf(z0); cz <= chunkOf(z1 - 1); cz++) {
+          const chunk = this.chunks.get(`${cx},${cy},${cz}`)
+          if (!chunk) continue
+          for (const [k, b] of chunk.blocks) {
+            if (b.x < x0 || b.x >= x1 || b.y < y0 || b.y >= y1 || b.z < z0 || b.z >= z1) continue
+            cb(b.x, b.y, b.z, this.shapes.get(k) ?? null)
+          }
+        }
   }
 
   clear() {

@@ -3,6 +3,7 @@ import { findFurniture, type FurnitureDef, type FurnitureModel, type MaterialSou
 import { Billboard } from '../engine/Billboard'
 import type { LightSource } from '../engine/LightPool'
 import { DistanceLod } from '../engine/lod'
+import { mergeStaticMeshes } from '../engine/mergeMeshes'
 import { meshShadowBoxes, type ShadowBox } from '../engine/shadowBoxes'
 import type { Cell, OccupancyListener } from './BlockWorld'
 
@@ -112,8 +113,10 @@ export class FurnitureLayer {
   }
 
   /** Coloca (id) ou remove (null) o móvel com origem em `origin`. Retorna o que havia. */
-  set(origin: Cell, rot: number, id: string | null, silent = false, open = false): { id: string; rot: number } | null {
+  set(origin: Cell, rot: number, id: string | null, silent = false, openArg?: boolean): { id: string; rot: number } | null {
     const def = id ? findFurniture(id) : undefined
+    // Sem estado explícito: fogueira nasce acesa (startsOpen), o resto fechado
+    const open = openArg ?? !!def?.startsOpen
     // Tapetes usam outra "camada" de chave, para dividir a célula com um móvel
     const key = (def?.floorCover ? 'f:' : '') + cellKey(...origin)
     const prev = this.items.get(key) ?? (id === null ? this.items.get('f:' + cellKey(...origin)) : undefined)
@@ -129,6 +132,15 @@ export class FurnitureLayer {
       model.root.traverse((o) => (o.userData.furniture = key))
       this.group.add(model.root)
       model.root.updateMatrixWorld(true)
+      // Móvel que não abre nunca se mexe: as caixas de sombra podem ser
+      // calculadas das peças originais (formato exato) e o modelo fundido por
+      // material (menos draw calls). Portas/gavetas ficam peça por peça.
+      const staticBoxes = def.openable ? null : this.boxesOf(model.root)
+      if (!def.openable) {
+        mergeStaticMeshes(model.root)
+        // As malhas fundidas são novas: marca de novo de quem são (mira, quebrar)
+        model.root.traverse((o) => (o.userData.furniture = key))
+      }
       // LOD: alças, aros, pregos e afins somem de longe
       this.lod.addDetails(model.root)
 
@@ -138,6 +150,8 @@ export class FurnitureLayer {
         b.mesh.userData.furniture = key
         b.mesh.userData.noShadow = true
         b.mesh.userData.flame = true
+        // Fogueira apagada: chama escondida
+        b.mesh.visible = !def.litWhenOpen || open
         this.group.add(b.mesh)
         return b
       })
@@ -150,18 +164,61 @@ export class FurnitureLayer {
       const inst: Instance = {
         key, def, origin, rot, model, flames, sources,
         cells: footprint(def, origin, rot),
-        boxes: [],
+        boxes: staticBoxes ?? [],
         open, dir: 1, t: open ? 1 : 0,
       }
       model.setOpen?.(inst.t, inst.dir)
-      inst.boxes = this.computeBoxes(inst)
+      if (def.openable) inst.boxes = this.computeBoxes(inst)
       this.items.set(key, inst)
       if (!def.floorCover) for (const c of inst.cells) this.cells.set(cellKey(...c), key)
       this.applyOccupancy(inst)
     }
-    this.sources = [...this.items.values()].flatMap((i) => i.sources)
+    this.refreshSources()
     if (!silent) this.onChange?.()
     return prevInfo
+  }
+
+  /** Fontes de luz acesas (fogueira apagada não conta). */
+  private refreshSources() {
+    this.sources = [...this.items.values()].filter((i) => !i.def.litWhenOpen || i.open).flatMap((i) => i.sources)
+  }
+
+  /** Avisado ao abrir/fechar (rangido de porta, fogueira acendendo). */
+  onToggle?: (def: FurnitureDef, position: THREE.Vector3, open: boolean) => void
+
+  /** Def, centro da base (mundo) e estado de um móvel. */
+  info(key: string): { def: FurnitureDef; center: THREE.Vector3; open: boolean; origin: Cell; rot: number } | null {
+    const inst = this.items.get(key)
+    return inst ? { def: inst.def, center: inst.model.root.position, open: inst.open, origin: inst.origin, rot: inst.rot } : null
+  }
+
+  /** Chave do móvel dono de um objeto da cena (sobe pelos pais), ou null. */
+  static keyOf(o: THREE.Object3D | null | undefined): string | null {
+    for (let p = o; p; p = p.parent) if (typeof p.userData.furniture === 'string') return p.userData.furniture
+    return null
+  }
+
+  /** Chaves dos móveis com centro a menos de `r` de `p` (explosão). Preenche `out`. */
+  keysNear(p: THREE.Vector3, r: number, out: string[]) {
+    out.length = 0
+    for (const inst of this.items.values()) if (inst.model.root.position.distanceToSquared(p) < r * r) out.push(inst.key)
+    return out
+  }
+
+  /** A célula tem algo de subir (escada de mão)? */
+  climbableAt = (x: number, y: number, z: number) => {
+    const k = this.cells.get(cellKey(x, y, z))
+    return k ? !!this.items.get(k)?.def.climbable : false
+  }
+
+  /** Algum móvel aceso que aquece (fogueira, lareira) a menos do seu raio de `p`? */
+  warmthNear(p: THREE.Vector3): boolean {
+    for (const inst of this.items.values()) {
+      const r = inst.def.warmth
+      if (!r || (inst.def.litWhenOpen && !inst.open)) continue
+      if (inst.model.root.position.distanceToSquared(p) < r * r) return true
+    }
+    return false
   }
 
   /** Chave que um móvel teria nesta origem (tapetes usam outra camada). */
@@ -226,6 +283,11 @@ export class FurnitureLayer {
     inst.open = !inst.open
     // Bloqueio muda já ao começar a abrir, e só no fim ao fechar (ver update)
     if (inst.open) this.applyOccupancy(inst)
+    if (inst.def.litWhenOpen) {
+      for (const f of inst.flames) f.mesh.visible = inst.open
+      this.refreshSources()
+    }
+    this.onToggle?.(inst.def, inst.model.root.position, inst.open)
     this.onChange?.()
     return true
   }
@@ -283,8 +345,13 @@ export class FurnitureLayer {
 
   private computeBoxes(inst: Instance): ShadowBox[] {
     inst.model.root.updateMatrixWorld(true)
+    return this.boxesOf(inst.model.root)
+  }
+
+  /** Uma caixa de sombra por peça visível (antes de qualquer fusão). */
+  private boxesOf(root: THREE.Object3D): ShadowBox[] {
     const out: ShadowBox[] = []
-    inst.model.root.traverse((o) => {
+    root.traverse((o) => {
       if (o instanceof THREE.Mesh && !o.userData.noShadow) out.push(...meshShadowBoxes(o))
     })
     return out
@@ -320,6 +387,6 @@ export class FurnitureLayer {
       if (o instanceof THREE.Mesh) o.geometry.dispose()
     })
     this.items.delete(inst.key)
-    this.sources = [...this.items.values()].flatMap((i) => i.sources)
+    this.refreshSources()
   }
 }

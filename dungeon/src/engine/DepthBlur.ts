@@ -106,7 +106,7 @@ export class DepthBlur {
   private camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   private focusSpeed: number
 
-  constructor({ maxRadius = 2.5, focusSpeed = 4 }: DepthBlurOptions = {}) {
+  constructor({ maxRadius = 1.1, focusSpeed = 4 }: DepthBlurOptions = {}) {
     this.focusSpeed = focusSpeed
     this.target = new THREE.WebGLRenderTarget(1, 1, {
       // Meia precisão: a cena é escura e 8 bits lineares fariam faixas
@@ -155,18 +155,30 @@ export class DepthBlur {
     ;(this.blurMat.uniforms.uTexel.value as THREE.Vector2).set(1 / w, 1 / h)
   }
 
-  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, dt: number) {
-    if (!this.enabled) {
-      renderer.setRenderTarget(null)
-      renderer.render(scene, camera)
-      return
-    }
+  /** Profundidade da cena do último quadro (efeitos como o lens flare precisam dela). */
+  get depthTexture(): THREE.Texture {
+    return this.target.depthTexture!
+  }
+
+  /**
+   * Desenha a cena (com ou sem o borrão de profundidade) e devolve a textura do
+   * quadro resultante. Com `out`, o resultado vai para esse alvo em vez da tela,
+   * para outro passe poder continuar em cima dele.
+   */
+  render(
+    renderer: THREE.WebGLRenderer,
+    scene: THREE.Scene,
+    camera: THREE.PerspectiveCamera,
+    dt: number,
+    out: THREE.WebGLRenderTarget | null = null,
+  ): THREE.Texture {
+    renderer.setRenderTarget(this.target)
+    renderer.render(scene, camera)
+    if (!this.enabled) return this.target.texture
     for (const m of [this.focusMat, this.blurMat]) {
       m.uniforms.uNear.value = camera.near
       m.uniforms.uFar.value = camera.far
     }
-    renderer.setRenderTarget(this.target)
-    renderer.render(scene, camera)
 
     // Foco: novo = mistura(anterior, centro da tela)
     const [prev, next] = this.focus
@@ -179,8 +191,9 @@ export class DepthBlur {
 
     this.blurMat.uniforms.tFocus.value = next.texture
     this.quad.material = this.blurMat
-    renderer.setRenderTarget(null)
+    renderer.setRenderTarget(out)
     renderer.render(this.scene, this.camera)
+    return out ? out.texture : this.target.texture
   }
 
   dispose() {

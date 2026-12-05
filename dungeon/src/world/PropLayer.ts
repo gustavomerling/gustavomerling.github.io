@@ -51,7 +51,9 @@ export class PropLayer {
    */
   faceOf?: (cell: Cell, normal: Cell) => THREE.Vector3 | null
 
-  readonly mirrorSettings: MirrorSettings = { maxDistance: 9, maxPerFrame: 2, interval: 1 }
+  // Cada espelho redesenhado é uma passada extra da cena inteira: 1 por quadro
+  // a cada 2 quadros já é indistinguível a olho nu.
+  readonly mirrorSettings: MirrorSettings = { maxDistance: 9, maxPerFrame: 1, interval: 2 }
   /**
    * Ganchos em volta dos reflexos de um quadro (chamados só se algum espelho
    * for redesenhado): ex.: mostrar a cabeça do jogador antes e escondê-la depois.

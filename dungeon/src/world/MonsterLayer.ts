@@ -50,6 +50,17 @@ interface Monster {
   knock: THREE.Vector3
   /** Tempo do tremor de dor. */
   hurt: number
+  /** Caminho atual (centros de célula: x0, z0, x1, z1...) e o próximo ponto. */
+  path: number[]
+  pathIdx: number
+  /** Segundos até recalcular o caminho. */
+  pathTimer: number
+  /** Para onde o caminho foi calculado (recalcula se o alvo andar muito). */
+  pathGoal: THREE.Vector3
+  /** Ponto do caminho que o monstro está seguindo agora. */
+  waypoint: THREE.Vector3
+  /** Segundos fugindo para se recuperar (vida baixa); 0 = não está recuando. */
+  retreat: number
 }
 
 /** Degrau máximo que um monstro sobe (m); voadores passam por cima do dobro. */
@@ -59,7 +70,156 @@ const DROP_MAX = 1.6
 /** Além disso (m) o monstro não anima nem refaz a sombra. */
 const ANIM_FAR = 30
 
+/** Raio (células) da busca de caminho em volta do monstro. */
+const PATH_RADIUS = 16
+/** Máximo de células expandidas por busca. */
+const PATH_NODES = 700
+/** Buscas de caminho por quadro (somando todos os monstros). */
+const PATH_PER_FRAME = 2
+/** Vida (fração) abaixo da qual o monstro recua para se recuperar. */
+const RETREAT_HP = 0.3
+
 const v = new THREE.Vector3()
+const reachOut = { bodyH: 0, climb: 0, drop: 0 }
+
+// ---------------------------------------------------------------- caminho (A*)
+
+const W = PATH_RADIUS * 2 + 1
+const N = W * W
+/** Buffers reaproveitados entre buscas; `stamp` marca o que vale nesta busca. */
+const stamp = new Uint32Array(N)
+const gScore = new Float32Array(N)
+const heightAt = new Float32Array(N)
+const cameFrom = new Int32Array(N)
+const closed = new Uint32Array(N)
+let searchId = 0
+const heapNode: number[] = []
+const heapF: number[] = []
+
+function heapPush(n: number, f: number) {
+  let i = heapNode.length
+  heapNode.push(n)
+  heapF.push(f)
+  while (i > 0) {
+    const p = (i - 1) >> 1
+    if (heapF[p] <= f) break
+    heapNode[i] = heapNode[p]
+    heapF[i] = heapF[p]
+    i = p
+  }
+  heapNode[i] = n
+  heapF[i] = f
+}
+
+function heapPop(): number {
+  const top = heapNode[0]
+  const lastN = heapNode.pop()!
+  const lastF = heapF.pop()!
+  const len = heapNode.length
+  if (len > 0) {
+    let i = 0
+    for (;;) {
+      const l = i * 2 + 1
+      if (l >= len) break
+      const r = l + 1
+      const c = r < len && heapF[r] < heapF[l] ? r : l
+      if (heapF[c] >= lastF) break
+      heapNode[i] = heapNode[c]
+      heapF[i] = heapF[c]
+      i = c
+    }
+    heapNode[i] = lastN
+    heapF[i] = lastF
+  }
+  return top
+}
+
+const NB = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const
+
+/**
+ * A* em grade (x, z) sobre as células onde o monstro consegue ficar em pé.
+ * Vizinha é andável se o chão nela (sondado à altura do corpo, a partir do
+ * chão atual) não sobe mais que `climb` nem cai mais que `drop`. Diagonal só
+ * se as duas laterais também forem (não corta quina de parede).
+ * Sem chegar ao alvo (porta fechada, fora do raio), vai até a célula
+ * explorada mais perto dele. Devolve centros de célula [x, z, x, z...] (sem a de partida).
+ */
+function findPath(
+  sx: number, sz: number, sy: number, gx: number, gz: number,
+  ground: GroundHeight, bodyH: number, climb: number, drop: number,
+): number[] {
+  searchId++
+  heapNode.length = 0
+  heapF.length = 0
+  const cx0 = Math.floor(sx)
+  const cz0 = Math.floor(sz)
+  const tgx = Math.floor(gx)
+  const tgz = Math.floor(gz)
+  const idx = (x: number, z: number) => (x - cx0 + PATH_RADIUS) * W + (z - cz0 + PATH_RADIUS)
+  const h = (x: number, z: number) => Math.hypot(x - tgx, z - tgz)
+  const start = idx(cx0, cz0)
+  stamp[start] = searchId
+  gScore[start] = 0
+  heightAt[start] = sy
+  cameFrom[start] = -1
+  heapPush(start, h(cx0, cz0))
+  let best = start
+  let bestH = h(cx0, cz0)
+  let expanded = 0
+  /** Altura do chão na vizinha vindo de uma célula com chão `from`, ou NaN se não dá para pisar. */
+  const stand = (x: number, z: number, from: number) => {
+    const g = ground(x + 0.5, from + bodyH, z + 0.5)
+    if (g === null || g - from > climb || from - g > drop) return NaN
+    return g
+  }
+  while (heapNode.length && expanded < PATH_NODES) {
+    const cur = heapPop()
+    if (closed[cur] === searchId) continue
+    closed[cur] = searchId
+    expanded++
+    const x = Math.floor(cur / W) - PATH_RADIUS + cx0
+    const z = (cur % W) - PATH_RADIUS + cz0
+    const hc = h(x, z)
+    if (hc < bestH) {
+      bestH = hc
+      best = cur
+    }
+    if (x === tgx && z === tgz) break
+    const from = heightAt[cur]
+    let okMask = 0
+    for (let k = 0; k < 8; k++) {
+      const [dx, dz] = NB[k]
+      // Diagonal: só se as duas laterais deram certo
+      if (k >= 4) {
+        const ix = dx > 0 ? 0 : 1
+        const iz = dz > 0 ? 2 : 3
+        if (!(okMask & (1 << ix)) || !(okMask & (1 << iz))) continue
+      }
+      const nx = x + dx
+      const nz = z + dz
+      if (Math.abs(nx - cx0) > PATH_RADIUS || Math.abs(nz - cz0) > PATH_RADIUS) continue
+      const n = idx(nx, nz)
+      const hn = stand(nx, nz, from)
+      if (Number.isNaN(hn)) continue
+      okMask |= 1 << k
+      if (closed[n] === searchId) continue
+      const g = gScore[cur] + (k >= 4 ? Math.SQRT2 : 1) + Math.max(0, hn - from) * 0.5
+      if (stamp[n] === searchId && g >= gScore[n]) continue
+      stamp[n] = searchId
+      gScore[n] = g
+      heightAt[n] = hn
+      cameFrom[n] = cur
+      heapPush(n, g + h(nx, nz))
+    }
+  }
+  const out: number[] = []
+  for (let n = best; n !== start && n >= 0; n = cameFrom[n]) {
+    out.push((n % W) - PATH_RADIUS + cz0 + 0.5, Math.floor(n / W) - PATH_RADIUS + cx0 + 0.5)
+  }
+  // Montado do fim para o começo (z, x invertidos): desvira
+  out.reverse()
+  return out
+}
 
 /** Diferença de ângulo em (-π, π]. */
 function angleDiff(a: number, b: number) {
@@ -83,9 +243,13 @@ export class MonsterLayer {
   readonly group = new THREE.Group()
   /** Gancho para o combate futuro: chamado quando um monstro desfere um ataque. */
   onAttack?: (id: number, spec: MonsterSpec) => void
+  /** Monstro levou golpe (som de dor); `killed` = morreu (já removido). */
+  onHurt?: (id: number, spec: MonsterSpec, position: THREE.Vector3, killed: boolean) => void
 
   private monsters = new Map<number, Monster>()
   private nextId = 1
+  /** Buscas de caminho que ainda cabem neste quadro. */
+  private searchesLeft = 0
   private patchMaterial: (m: THREE.MeshLambertMaterial) => void
 
   constructor({ patchMaterial }: MonsterLayerOptions) {
@@ -124,6 +288,12 @@ export class MonsterLayer {
       hp: spec.stats.health,
       knock: new THREE.Vector3(),
       hurt: 0,
+      path: [],
+      pathIdx: 0,
+      pathTimer: 0,
+      pathGoal: new THREE.Vector3(Infinity, 0, Infinity),
+      waypoint: new THREE.Vector3(),
+      retreat: 0,
     })
     return id
   }
@@ -145,6 +315,14 @@ export class MonsterLayer {
     return [...this.monsters.values()].map((m) => ({ id: m.id, spec: m.spec, position: m.rig.root.position.clone() }))
   }
 
+  /**
+   * Percorre os monstros sem alocar (posição viva: não guardar nem alterar).
+   * `hunting` = perseguindo o jogador agora.
+   */
+  forEach(fn: (id: number, spec: MonsterSpec, position: THREE.Vector3, hunting: boolean, radius: number) => void) {
+    for (const m of this.monsters.values()) fn(m.id, m.spec, m.rig.root.position, m.mode === 'chase', m.rig.radius)
+  }
+
   /** Ficha e rig de um monstro (para HUD/combate). */
   get(id: number): { spec: MonsterSpec; rig: MonsterRig } | null {
     const m = this.monsters.get(id)
@@ -154,6 +332,7 @@ export class MonsterLayer {
   update(dt: number, _time: number, playerPosition: THREE.Vector3, groundHeight: GroundHeight) {
     const step = Math.min(dt, 0.1)
     if (step <= 0) return
+    this.searchesLeft = PATH_PER_FRAME
     for (const m of this.monsters.values()) {
       this.think(m, step, playerPosition, groundHeight)
       // Empurrão de golpe: desliza e para (sem atravessar parede: só se o chão continuar)
@@ -175,7 +354,7 @@ export class MonsterLayer {
         m.rig.root.scale.set(1 + 0.12 * k, 1 - 0.15 * k, 1 + 0.12 * k)
       } else m.rig.root.scale.set(1, 1, 1)
     }
-    this.separate(playerPosition)
+    this.separate(playerPosition, groundHeight)
     for (const m of this.monsters.values()) {
       const root = m.rig.root
       root.rotation.y = m.yaw
@@ -217,10 +396,17 @@ export class MonsterLayer {
     m.hp -= dealt
     m.knock.addScaledVector(push, 1 / Math.max(0.6, m.rig.height))
     m.hurt = 0.25
-    if (m.mode !== 'flee') m.mode = m.spec.stats.temperament === 'skittish' ? 'flee' : 'chase'
-    const position = m.rig.root.position.clone().setY(m.rig.root.position.y + m.rig.height * 0.5)
     const killed = m.hp <= 0
+    // Vida baixa: recua para se recuperar e volta depois
+    if (!killed && m.retreat <= 0 && m.hp < m.spec.stats.health * RETREAT_HP) {
+      m.retreat = 6 + m.rng() * 5
+      m.pathTimer = 0
+    }
+    if (m.mode !== 'flee' && m.retreat <= 0) m.mode = m.spec.stats.temperament === 'skittish' ? 'flee' : 'chase'
+    else if (m.retreat > 0) m.mode = 'flee'
+    const position = m.rig.root.position.clone().setY(m.rig.root.position.y + m.rig.height * 0.5)
     if (killed) this.remove(id)
+    this.onHurt?.(id, m.spec, position, killed)
     return { dealt, killed, position, spec: m.spec }
   }
 
@@ -251,13 +437,28 @@ export class MonsterLayer {
     const leash = stats.sight * 2 + 6
     m.cooldown -= dt
 
+    // Recuando (vida baixa): foge e se recupera; acabado o tempo, volta a agir normalmente
+    let retreating = false
+    if (m.retreat > 0) {
+      m.retreat -= dt
+      m.hp = Math.min(stats.health * 0.7, Math.max(m.hp, m.hp + stats.health * 0.04 * dt))
+      if (m.retreat <= 0) {
+        m.mode = 'idle'
+        m.wait = 0.5 + m.rng()
+        m.pathTimer = 0
+      } else {
+        m.mode = 'flee'
+        retreating = true
+      }
+    }
+
     // Decide o modo
     if (m.mode === 'return' && fromHome < 1.5) {
       m.mode = 'idle'
       m.wait = 1 + m.rng() * 2
     }
-    if (m.mode !== 'return' && fromHome > leash) m.mode = 'return'
-    if (m.mode !== 'return') {
+    if (!retreating && m.mode !== 'return' && fromHome > leash) m.mode = 'return'
+    if (!retreating && m.mode !== 'return') {
       if (sees) {
         const t = stats.temperament
         if (t === 'aggressive' || (t === 'territorial' && dist < stats.sight * 0.4)) m.mode = 'chase'
@@ -286,7 +487,11 @@ export class MonsterLayer {
         }
         break
       case 'flee':
-        moveTo = v.set(pos.x - (toPlayerX / (dist || 1)) * 3, pos.y, pos.z - (toPlayerZ / (dist || 1)) * 3)
+        // Recuando e já longe: para e se recupera (de olho no jogador)
+        if (retreating && dist > stats.sight * 1.2) break
+        // Foge para longe do jogador (o caminho contorna paredes; se o lugar
+        // for parede, vai até onde der)
+        moveTo = v.set(pos.x - (toPlayerX / (dist || 1)) * 7, pos.y, pos.z - (toPlayerZ / (dist || 1)) * 7)
         pace = 1
         break
       case 'return':
@@ -317,8 +522,18 @@ export class MonsterLayer {
 
     // Vira o corpo: para onde anda, ou devagar para o jogador quando só vigia
     let speed = 0
+    // Perseguir, voltar e fugir seguem um caminho pela grade (contorna parede, passa por porta)
+    const pathing = moveTo !== null && (m.mode === 'chase' || m.mode === 'return' || m.mode === 'flee')
+    if (moveTo && pathing) moveTo = this.navigate(m, moveTo, dt, ground)
     if (moveTo) {
-      const want = Math.atan2(moveTo.x - pos.x, moveTo.z - pos.z)
+      let wx = moveTo.x - pos.x
+      let wz = moveTo.z - pos.z
+      const wl = Math.hypot(wx, wz) || 1
+      wx /= wl
+      wz /= wl
+      // Multidão: desvia dos outros monstros por perto (não se empilham no corredor)
+      this.avoid(m, wx, wz)
+      const want = Math.atan2(wx + this.ax, wz + this.az)
       const diff = angleDiff(want, m.yaw)
       m.yaw += Math.sign(diff) * Math.min(Math.abs(diff), dt * 4)
       // Só anda quando já está mais ou menos de frente
@@ -328,17 +543,43 @@ export class MonsterLayer {
         const sx = Math.sin(m.yaw)
         const sz = Math.cos(m.yaw)
         const ahead = this.standAt(m, pos.x + sx * (stepLen + rig.radius), pos.z + sz * (stepLen + rig.radius), ground)
-        const next = ahead === null ? null : this.standAt(m, pos.x + sx * stepLen, pos.z + sz * stepLen, ground)
+        let next = ahead === null ? null : this.standAt(m, pos.x + sx * stepLen, pos.z + sz * stepLen, ground)
+        let mx = sx * stepLen
+        let mz = sz * stepLen
+        // Bateu de quina: escorrega ao longo da parede (só no eixo que dá)
+        if (next === null && pathing) {
+          const r = rig.radius
+          const ex = Math.sign(sx) * (Math.abs(mx) + r)
+          const ez = Math.sign(sz) * (Math.abs(mz) + r)
+          const gx = Math.abs(sx) > 0.2 && this.standAt(m, pos.x + ex, pos.z, ground) !== null ? this.standAt(m, pos.x + mx, pos.z, ground) : null
+          if (gx !== null) {
+            next = gx
+            mz = 0
+          } else {
+            const gz = Math.abs(sz) > 0.2 && this.standAt(m, pos.x, pos.z + ez, ground) !== null ? this.standAt(m, pos.x, pos.z + mz, ground) : null
+            if (gz !== null) {
+              next = gz
+              mx = 0
+            }
+          }
+        }
         if (next === null) {
           // Parede, degrau alto ou buraco: desiste deste rumo
           speed = 0
-          if (m.mode === 'wander' || m.mode === 'flee') {
+          if (pathing) {
+            m.pathTimer = Math.min(m.pathTimer, 0.15)
+            // Casa inalcançável (bloco construído no caminho): a casa passa a ser aqui
+            if (m.mode === 'return' && (m.wait -= dt) < -3) {
+              m.home.copy(pos)
+              m.wait = 0
+            }
+          } else if (m.mode === 'wander') {
             m.mode = 'idle'
             m.wait = 0.5 + m.rng()
-          } else if (m.mode === 'return') m.home.copy(pos)
+          }
         } else {
-          pos.x += sx * stepLen
-          pos.z += sz * stepLen
+          pos.x += mx
+          pos.z += mz
           m.ground = next
         }
       }
@@ -362,7 +603,7 @@ export class MonsterLayer {
     const base = m.ground ?? m.rig.root.position.y
     const flies = m.spec.stats.flies
     // Sonda à altura do corpo: pega parede (o "chão" sob a sonda fica alto demais)
-    const bodyH = Math.min(1.5, Math.max(0.7, (m.rig.height - m.rig.hover) * 0.8))
+    const { bodyH } = this.reach(m)
     const top = ground(x, base + bodyH, z)
     const climb = flies ? STEP_UP * 2 : STEP_UP
     if (top === null || top > base + climb) return null
@@ -370,34 +611,136 @@ export class MonsterLayer {
     return top
   }
 
-  /** Monstros não se atravessam nem entram no jogador. */
-  private separate(player: THREE.Vector3) {
+  /** Altura de sonda do corpo (pega parede) e quanto sobe/desce. */
+  private reach(m: Monster) {
+    const flies = m.spec.stats.flies
+    // Objeto reaproveitado (lido na hora por quem chama)
+    reachOut.bodyH = Math.min(1.5, Math.max(0.7, (m.rig.height - m.rig.hover) * 0.8))
+    // Degrau máximo do caminho: o do passo (nunca mais de 1 bloco)
+    reachOut.climb = Math.min(1, flies ? STEP_UP * 2 : STEP_UP)
+    reachOut.drop = flies ? 50 : DROP_MAX
+    return reachOut
+  }
+
+  /**
+   * Próximo ponto rumo a `goal`: em linha reta se o chão deixa, senão pelo
+   * caminho do A* (recalculado de tempos em tempos, ou se o alvo andou; poucas
+   * buscas por quadro no total).
+   */
+  private navigate(m: Monster, goal: THREE.Vector3, dt: number, ground: GroundHeight): THREE.Vector3 {
+    const pos = m.rig.root.position
+    m.pathTimer -= dt
+    const moved = Math.hypot(goal.x - m.pathGoal.x, goal.z - m.pathGoal.z) > 1.5
+    if ((m.pathTimer <= 0 || moved || m.pathIdx >= m.path.length) && this.searchesLeft > 0) {
+      this.searchesLeft--
+      m.pathTimer = 0.7 + m.rng() * 0.5
+      m.pathGoal.copy(goal)
+      m.pathIdx = 0
+      if (this.straight(m, goal, ground)) m.path = [goal.x, goal.z]
+      else {
+        const { bodyH, climb, drop } = this.reach(m)
+        m.path = findPath(pos.x, pos.z, m.ground ?? pos.y, goal.x, goal.z, ground, bodyH, climb, drop)
+        // Caminho até a célula do alvo: o último ponto é o próprio alvo
+        if (m.path.length >= 2 && Math.floor(m.path[m.path.length - 2]) === Math.floor(goal.x) && Math.floor(m.path[m.path.length - 1]) === Math.floor(goal.z)) {
+          m.path[m.path.length - 2] = goal.x
+          m.path[m.path.length - 1] = goal.z
+        }
+      }
+    }
+    // Avança os pontos já alcançados
+    while (m.pathIdx < m.path.length && Math.hypot(m.path[m.pathIdx] - pos.x, m.path[m.pathIdx + 1] - pos.z) < 0.35) m.pathIdx += 2
+    if (m.pathIdx >= m.path.length) return goal
+    return m.waypoint.set(m.path[m.pathIdx], pos.y, m.path[m.pathIdx + 1])
+  }
+
+  /** Dá para ir em linha reta até `goal` (amostras a cada ~0,5 m, como o passo faria)? */
+  private straight(m: Monster, goal: THREE.Vector3, ground: GroundHeight): boolean {
+    const pos = m.rig.root.position
+    const dx = goal.x - pos.x
+    const dz = goal.z - pos.z
+    const len = Math.hypot(dx, dz)
+    if (len > PATH_RADIUS) return false
+    const { bodyH, climb, drop } = this.reach(m)
+    const n = Math.ceil(len / 0.5)
+    let h = m.ground ?? pos.y
+    // Laterais (raio do corpo) também: não raspa quina
+    const r = Math.min(0.45, m.rig.radius)
+    const px = (-dz / (len || 1)) * r
+    const pz = (dx / (len || 1)) * r
+    for (let i = 1; i <= n; i++) {
+      const t = i / n
+      const x = pos.x + dx * t
+      const z = pos.z + dz * t
+      for (let s = -1; s <= 1; s++) {
+        const g = ground(x + px * s, h + bodyH, z + pz * s)
+        if (g === null || g - h > climb || h - g > drop) return false
+        if (s === 0) h = g
+      }
+    }
+    return true
+  }
+
+  /** Desvio dos vizinhos (resultado em ax/az, somar à direção desejada). */
+  private ax = 0
+  private az = 0
+  private avoid(m: Monster, wx: number, wz: number) {
+    const p = m.rig.root.position
+    let ax = 0
+    let az = 0
+    for (const o of this.monsters.values()) {
+      if (o === m) continue
+      const q = o.rig.root.position
+      const dx = p.x - q.x
+      const dz = p.z - q.z
+      const R = (m.rig.radius + o.rig.radius) * 1.5 + 0.3
+      const d2 = dx * dx + dz * dz
+      if (d2 >= R * R || d2 < 1e-6 || Math.abs(q.y - p.y) > 2) continue
+      const d = Math.sqrt(d2)
+      // Só desvia de quem está na frente (o de trás que se vire)
+      if (dx * wx + dz * wz > d * 0.3) continue
+      const k = (1 - d / R) * 1.4
+      ax += (dx / d) * k
+      az += (dz / d) * k
+    }
+    this.ax = ax
+    this.az = az
+  }
+
+  /** Monstros não se atravessam nem entram no jogador (sem empurrar para dentro da parede). */
+  private separate(player: THREE.Vector3, ground: GroundHeight) {
     const list = [...this.monsters.values()]
     for (let i = 0; i < list.length; i++) {
-      const a = list[i].rig
+      const ma = list[i]
+      const a = ma.rig
       const pa = a.root.position
       for (let j = i + 1; j < list.length; j++) {
-        const b = list[j].rig
+        const mb = list[j]
+        const b = mb.rig
         const pb = b.root.position
         const dx = pb.x - pa.x
         const dz = pb.z - pa.z
         const d = Math.hypot(dx, dz)
         const min = (a.radius + b.radius) * 0.8
-        if (d >= min || d < 1e-4) continue
+        if (d >= min || d < 1e-4 || Math.abs(pb.y - pa.y) > 2) continue
         const push = (min - d) / 2 / d
-        pa.x -= dx * push
-        pa.z -= dz * push
-        pb.x += dx * push
-        pb.z += dz * push
+        this.shove(ma, -dx * push, -dz * push, ground)
+        this.shove(mb, dx * push, dz * push, ground)
       }
       const dx = pa.x - player.x
       const dz = pa.z - player.z
       const d = Math.hypot(dx, dz)
       const min = a.radius * 0.8 + 0.3
-      if (d < min && d > 1e-4 && Math.abs(player.y - pa.y) < 2) {
-        pa.x += (dx / d) * (min - d)
-        pa.z += (dz / d) * (min - d)
-      }
+      if (d < min && d > 1e-4 && Math.abs(player.y - pa.y) < 2) this.shove(ma, (dx / d) * (min - d), (dz / d) * (min - d), ground)
     }
+  }
+
+  /** Desloca o monstro só se o chão lá aceitar (empurrão não atravessa parede). */
+  private shove(m: Monster, dx: number, dz: number, ground: GroundHeight) {
+    const p = m.rig.root.position
+    const g = this.standAt(m, p.x + dx, p.z + dz, ground)
+    if (g === null) return
+    p.x += dx
+    p.z += dz
+    m.ground = g
   }
 }

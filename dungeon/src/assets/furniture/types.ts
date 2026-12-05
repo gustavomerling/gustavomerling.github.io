@@ -44,7 +44,7 @@ export interface FurnitureModel {
 /** Quando o móvel bloqueia passagem (colisão) e luz (sombra de voxel). */
 export type FurnitureBlocking = 'always' | 'when-closed' | 'never'
 
-export type FurnitureCategory = 'house' | 'storage' | 'light' | 'structure' | 'craft'
+export type FurnitureCategory = 'house' | 'storage' | 'light' | 'structure' | 'craft' | 'village'
 
 export const FURNITURE_CATEGORY_LABELS: Record<FurnitureCategory, string> = {
   house: 'Casa',
@@ -52,6 +52,19 @@ export const FURNITURE_CATEGORY_LABELS: Record<FurnitureCategory, string> = {
   light: 'Luz e fogo',
   structure: 'Estruturas',
   craft: 'Ofícios',
+  village: 'Vila',
+}
+
+/** Quebra com golpes (espada, flecha, bola de fogo) e pode soltar objetos. */
+export interface Breakable {
+  /** Pontos de vida (espada ~22 por golpe). */
+  hp: number
+  /** Timbre e cor das lascas. */
+  material: 'wood' | 'clay'
+  /** Chance (0..1) de soltar um objeto ao quebrar. */
+  dropChance?: number
+  /** Pega fogo com bola de fogo (queima e se desfaz). */
+  flammable?: boolean
 }
 
 export interface FurnitureDef {
@@ -84,6 +97,18 @@ export interface FurnitureDef {
   openVerbs?: readonly [string, string]
   /** Segundos para abrir/fechar. */
   openTime?: number
+  /**
+   * Chamas e luz só quando "aberto" (fogueira: abrir = acender, fechar = apagar).
+   */
+  litWhenOpen?: boolean
+  /** Nasce aberto ao ser colocado (fogueira já acesa). */
+  startsOpen?: boolean
+  /** Dá para subir andando para a frente encostado (escada de mão). */
+  climbable?: boolean
+  /** Descansar a até este raio (m), aceso, recupera vida mais rápido. */
+  warmth?: number
+  /** Quebrável com golpes. */
+  breakable?: Breakable
   /** Texturas usadas (só para documentação no /dev). */
   textures: string[]
   /**

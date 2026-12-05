@@ -40,6 +40,32 @@ const SIT_TIME = 0.35
 /** quanto (rad) dá para virar a cabeça sentado, para cada lado */
 const SEAT_LOOK = 1.9
 
+/** Água mais funda que isto (m, do pé à superfície) e o jogador nada. */
+const SWIM_ENTER = 1.1
+/** Volta a andar quando o pé está a menos disto da superfície e há chão. */
+const SWIM_EXIT = 0.9
+/** Boiando, o pé fica isto abaixo da superfície (olho ~25 cm acima d'água). */
+const FLOAT_DEPTH = 1.25
+/** Segurando Espaço, o corpo sobe até aqui (meio corpo fora: dá para subir no barranco). */
+const SWIM_UP_DEPTH = 0.35
+const SWIM = 2.2
+const SWIM_FAST = 3.4
+/** Velocidade vertical mergulhando (m/s). */
+const DIVE = 2.2
+/** Subindo/descendo escada de mão (m/s). */
+const CLIMB = 2.6
+
+/**
+ * Água que o jogador pode atravessar: nível, onde ela existe e (opcionais) a
+ * superfície com ondas e a correnteza (m/s) num ponto.
+ */
+export interface WaterVolume {
+  level: number
+  contains(x: number, z: number): boolean
+  surfaceAt?(x: number, z: number): number
+  currentAt?(x: number, z: number, out?: { x: number; z: number }): { x: number; z: number }
+}
+
 /** Ângulo em (-π, π]. */
 function wrapAngle(a: number) {
   return Math.atan2(Math.sin(a), Math.cos(a))
@@ -65,6 +91,22 @@ export class PlayerController {
   speedScale = 1
   /** Obstáculos fora da grade (troncos). */
   colliders: () => readonly CylinderCollider[] = () => []
+  /** Água do mapa (nadar, boiar, correnteza). null = sem água. */
+  water: WaterVolume | null = null
+  /** Nadando (água funda): sem chão, boia e se move nas três direções. */
+  swimming = false
+  /** Pé abaixo da superfície (m); 0 fora d'água. */
+  submersion = 0
+  /**
+   * Células de subir (escada de mão). Encostado numa delas, andar para a
+   * frente (ou Espaço) sobe, para trás desce; parado, fica pendurado.
+   */
+  ladder: SolidQuery | null = null
+  /** Subindo/pendurado numa escada agora. */
+  climbing = false
+  /** Relógio do balanço de boiar. */
+  private bobTime = 0
+  private readonly flow = { x: 0, z: 0 }
 
   private camera: THREE.Camera
   private isSolid: SolidQuery
@@ -151,6 +193,7 @@ export class PlayerController {
     }
     const sin = Math.sin(this.yaw)
     const cos = Math.cos(this.yaw)
+    this.climbing = false
 
     if (this.noclip) {
       const cp = Math.cos(this.pitch)
@@ -164,6 +207,8 @@ export class PlayerController {
       if (v.lengthSq() > 1) v.normalize()
       this.position.addScaledVector(v, FLY * (intent.run ? 2 : 1) * dt)
       this.vy = 0
+    } else if (this.updateWater(dt, intent, sin, cos)) {
+      // nadando: tudo resolvido em updateWater
     } else {
       let mx = -sin * intent.forward + cos * intent.right
       let mz = -cos * intent.forward - sin * intent.right
@@ -172,10 +217,23 @@ export class PlayerController {
         mx /= len
         mz /= len
       }
-      const speed = (intent.run ? RUN : WALK) * this.speedScale
       const wasOnGround = this.onGround
-      this.moveAxis('x', mx * speed * dt, wasOnGround)
-      this.moveAxis('z', mz * speed * dt, wasOnGround)
+      // Escada: encostado nela e indo para a frente (ou já fora do chão) = escalando
+      const onLadder = this.touchesLadder()
+      this.climbing = onLadder && (intent.forward > 0 || intent.jump || !this.onGround)
+      const speed = (intent.run && !this.climbing ? RUN : WALK) * this.speedScale * (this.climbing ? 0.5 : 1)
+      this.moveAxis('x', mx * speed * dt, wasOnGround || this.climbing)
+      this.moveAxis('z', mz * speed * dt, wasOnGround || this.climbing)
+
+      if (this.climbing) {
+        this.vy = intent.forward > 0 || intent.jump ? CLIMB : intent.forward < 0 ? -CLIMB : 0
+        const blocked = this.moveAxis('y', this.vy * dt)
+        this.onGround = blocked && this.vy < 0
+        if (this.onGround) this.settleFeet()
+        if (blocked) this.vy = 0
+        this.applyCamera(new THREE.Vector3(this.position.x, this.position.y + this.eyeHeight, this.position.z), dt)
+        return
+      }
 
       const jumping = intent.jump && this.onGround
       if (jumping) this.vy = JUMP_SPEED
@@ -197,6 +255,78 @@ export class PlayerController {
     this.applyCamera(new THREE.Vector3(this.position.x, this.position.y + this.eyeHeight, this.position.z), dt)
   }
 
+  /**
+   * Água: calcula a submersão, empurra com a correnteza e, se estiver fundo,
+   * faz o jogador nadar. Retorna true quando nadou (o movimento a pé é pulado).
+   */
+  private updateWater(dt: number, intent: MoveIntent, sin: number, cos: number): boolean {
+    const w = this.water
+    const p = this.position
+    if (!w || !w.contains(p.x, p.z)) {
+      this.swimming = false
+      this.submersion = 0
+      return false
+    }
+    const surface = w.surfaceAt?.(p.x, p.z) ?? w.level
+    this.submersion = Math.max(0, surface - p.y)
+    if (this.submersion <= 0) {
+      this.swimming = false
+      return false
+    }
+    // Correnteza: empurra rio abaixo, mais quanto mais fundo (vadeando, de leve)
+    if (w.currentAt) {
+      const c = w.currentAt(p.x, p.z, this.flow)
+      const k = this.swimming ? 1 : Math.min(1, this.submersion / 0.6) * 0.6
+      // (deriva fraquinha do vento no lago não arrasta o jogador, só coisas boiando)
+      if (Math.hypot(c.x, c.z) > 0.1) {
+        this.moveAxis('x', c.x * k * dt, true)
+        this.moveAxis('z', c.z * k * dt, true)
+      }
+    }
+    // Entra nadando no fundo; sai quando dá pé de novo
+    if (!this.swimming && this.submersion > SWIM_ENTER) this.swimming = true
+    else if (this.swimming && this.submersion < SWIM_EXIT && this.onGround) this.swimming = false
+    if (!this.swimming) return false
+
+    // Direção do nado: olhando para baixo e andando para a frente, mergulha
+    const cp = Math.cos(this.pitch)
+    const sp = Math.sin(this.pitch)
+    let mx = -sin * cp * intent.forward + cos * intent.right
+    let mz = -cos * cp * intent.forward - sin * intent.right
+    const len = Math.hypot(mx, mz)
+    if (len > 1) {
+      mx /= len
+      mz /= len
+    }
+    const speed = (intent.run ? SWIM_FAST : SWIM) * this.speedScale
+    // Margem: sobe degraus nadando (o leito subindo leva o jogador para fora)
+    this.moveAxis('x', mx * speed * dt, true)
+    this.moveAxis('z', mz * speed * dt, true)
+
+    // Vertical: C/agachar ou olhar para baixo andando = mergulha; Espaço (ou olhar
+    // para cima andando) = sobe;
+    // senão a boia puxa o corpo para a linha d'água, balançando de leve
+    const look = intent.forward > 0 && Math.abs(sp) > 0.3 ? sp * intent.forward : 0
+    const vert = intent.up + look
+    this.bobTime += dt
+    let target: number
+    if (vert < -0.05) target = Number.NaN
+    else if (vert > 0.05) target = surface - SWIM_UP_DEPTH
+    else target = surface - FLOAT_DEPTH + Math.sin(this.bobTime * 2.1) * 0.035
+    const desired = Number.isNaN(target)
+      ? Math.max(-1, vert) * DIVE
+      : THREE.MathUtils.clamp((target - p.y) * 3, -2.5, vert > 0.05 ? 2.5 : 1.2)
+    // Água amortece: a velocidade vertical persegue a desejada (sem gravidade seca)
+    // (caindo de cima na água freia mais forte)
+    const rate = this.vy < desired - 2 ? 8 : 3
+    this.vy += (desired - this.vy) * (1 - Math.exp(-rate * dt))
+    const blocked = this.moveAxis('y', this.vy * dt)
+    this.onGround = blocked && this.vy < 0
+    if (blocked) this.vy = 0
+    this.submersion = Math.max(0, surface - p.y)
+    return true
+  }
+
   /** Posiciona a câmera no olho, suavizando se houver transição em andamento. */
   private applyCamera(eye: THREE.Vector3, dt: number) {
     const tr = this.transition
@@ -209,6 +339,19 @@ export class PlayerController {
       if (tr.t === 1) this.transition = null
     } else this.camera.position.copy(eye)
     this.camera.rotation.set(this.pitch, this.yaw, 0)
+  }
+
+  /** Alguma célula de escada entre um pouco abaixo dos pés e a cintura? */
+  private touchesLadder(): boolean {
+    const q = this.ladder
+    if (!q) return false
+    const p = this.position
+    const r = this.radius
+    // Abaixo dos pés também: continua subindo até o pé passar do topo (sai em cima do muro)
+    for (let x = Math.floor(p.x - r); x <= Math.floor(p.x + r); x++)
+      for (let y = Math.floor(p.y - 0.45); y <= Math.floor(p.y + 1); y++)
+        for (let z = Math.floor(p.z - r); z <= Math.floor(p.z + r); z++) if (q(x, y, z)) return true
+    return false
   }
 
   /** A AABB do jogador sobrepõe a célula (cx,cy,cz)? */

@@ -6,7 +6,14 @@ import { Billboard } from '../../engine/Billboard'
 import type { PlayerBody, ArmPose } from '../../world/PlayerBody'
 import type { Inventory, Stack } from '../inventory'
 import type { Effects } from './Effects'
-import type { CastFn, DamageFn, Projectiles } from './Projectiles'
+import type { CastFn, DamageFn, Projectiles, WorldHit, WorldHitFn } from './Projectiles'
+
+/** Eventos sonoros das mãos do jogador (o áudio decide o timbre). */
+export type CombatSound =
+  | { kind: 'swing'; heavy: boolean }
+  | { kind: 'hit'; hit: WorldHit; cause: 'sword' | 'bash' }
+  | { kind: 'bow'; power: number }
+  | { kind: 'cast'; triple: boolean }
 
 /** Botões do mouse neste frame (o jogo decide se valem: menu aberto não). */
 export interface CombatInput {
@@ -110,6 +117,10 @@ export class PlayerCombat {
   readonly torchTip = new THREE.Vector3()
   torchLit = false
   onDamage?: DamageFn
+  /** Som de cada ação (golpe, acerto, arco, magia). */
+  onSound?: (e: CombatSound) => void
+  /** Golpe acertou algo do mundo (caixote quebrável, pote...). */
+  onWorldHit?: WorldHitFn
 
   private right: Held = { stack: null, model: null, root: null }
   private left: Held = { stack: null, model: null, root: null }
@@ -351,12 +362,15 @@ export class PlayerCombat {
     this.swingHit = false
     this.queued = false
     this.swingFrom = from ? { hand: from.hand.clone(), item: from.item.clone() } : SWORD_REST
+    this.onSound?.({ kind: 'swing', heavy: COMBO[index].damage > 30 })
   }
   private swordHit(camera: THREE.Camera, aim: THREE.Vector3, sw: Swing) {
     const from = camera.getWorldPosition(new THREE.Vector3())
     const hit = this.castRay(from, aim, SWORD_REACH, { plants: true })
     if (!hit) return
     const fx = this.effects
+    this.onSound?.({ kind: 'hit', hit, cause: 'sword' })
+    this.onWorldHit?.(hit, 'sword', sw.damage)
     if (hit.monsterId !== undefined) {
       this.onDamage?.(hit.monsterId, sw.damage, aim.clone().setY(0).normalize().multiplyScalar(sw.damage > 30 ? 6 : 3))
       fx.burst(hit.point, hit.normal, { count: 10, color: [0x8a1010, 0x5a0808], speed: [1, 3], life: [0.3, 0.6], size: [0.02, 0.04], gravity: 9, spread: 0.8, shrink: false })
@@ -396,6 +410,7 @@ export class PlayerCombat {
         const dir = target.sub(from).normalize()
         const d = this.draw
         this.projectiles.shootArrow(from, dir, 10 + 32 * d * d, 10 + 20 * d)
+        this.onSound?.({ kind: 'bow', power: d })
         this.cooldown = 0.25
       }
       this.draw = 0
@@ -449,6 +464,7 @@ export class PlayerCombat {
     const angles = triple ? [-FAN, 0, FAN] : [0]
     for (const a of angles) this.projectiles.shootFireball(from, dir.clone().applyAxisAngle(UP, a))
     this.effects.flash(from, 0xff9040, triple ? 14 : 8, 5, 0.15)
+    this.onSound?.({ kind: 'cast', triple })
   }
 
   private doBash(camera: THREE.Camera) {
@@ -460,6 +476,8 @@ export class PlayerCombat {
     this.effects.blast(front, 1.1, 0.2)
     const hit = this.castRay(eye, aim, BASH_REACH, { plants: false })
     if (!hit) return
+    this.onSound?.({ kind: 'hit', hit, cause: 'bash' })
+    this.onWorldHit?.(hit, 'bash', 8)
     if (hit.monsterId !== undefined) this.onDamage?.(hit.monsterId, 8, aim.clone().setY(0.25).normalize().multiplyScalar(7))
     else this.effects.burst(hit.point, hit.normal, { count: 8, color: [0x8a8070, 0x6a6258], speed: [0.6, 1.8], life: [0.3, 0.6], size: [0.02, 0.04], gravity: 5, spread: 1, shrink: false })
     _q.identity()

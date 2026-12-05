@@ -4,6 +4,7 @@ import { candle } from './light'
 import { flowerPot, pottedPlant } from './plants'
 import { bowl, goblet, jug, plate } from './tableware'
 import { coins } from './treasure'
+import { clayPot } from './pottery'
 import { book, bookStack, inkwell, openBook, openScroll, scroll } from './writing'
 import type { ItemDef } from './types'
 
@@ -17,6 +18,7 @@ export const items: ItemDef[] = [
   jug,
   bowl,
   plate,
+  clayPot,
   // Escrita
   book,
   bookStack,

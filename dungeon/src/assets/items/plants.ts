@@ -32,6 +32,7 @@ export const pottedPlant: ItemDef = {
   category: 'plant',
   radius: 0.12,
   height: 0.55,
+  breakable: { hp: 1, material: 'clay' },
   textures: ['clay', 'dirt', 'foliage'],
   build: (material, seed) => ({ root: pot(material, 1, 'foliage', seed) }),
 }
@@ -42,6 +43,7 @@ export const flowerPot: ItemDef = {
   category: 'plant',
   radius: 0.08,
   height: 0.36,
+  breakable: { hp: 1, material: 'clay' },
   textures: ['clay', 'dirt', 'flowers'],
   build: (material, seed) => ({ root: pot(material, 0.65, 'flowers', seed) }),
 }

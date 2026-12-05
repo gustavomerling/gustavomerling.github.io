@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import type { MaterialSource } from '../assets/furniture/types'
 import { buildTree, treeSpec, type TreeSpec, type TrunkShape } from '../assets/trees'
-import type { ShadowBox } from '../engine/shadowBoxes'
+import { octagonBoxes, type ShadowBox } from '../engine/shadowBoxes'
+import { wind } from '../engine/Wind'
 import { shapeHeight, type BlockWorld, type Cell } from './BlockWorld'
 
 /** [x, y, z, seed] — célula do chão onde a árvore nasce + seed (0..1) que sorteia a árvore inteira. */
@@ -128,9 +129,25 @@ export class TreeLayer {
     const crown = new THREE.Box3()
     for (const t of model.tufts) crown.expandByPoint(t.p.clone().add(base))
     if (!crown.isEmpty()) {
+      // Copa em faixas de altura, cada uma um octógono em degraus com o raio
+      // dos tufos daquela faixa: a sombra acompanha o volume da copa (mais
+      // larga embaixo, afunilando em cima) em vez de uma caixa quadrada.
       const c = crown.getCenter(new THREE.Vector3())
-      const half = crown.getSize(new THREE.Vector3()).multiplyScalar(0.5).addScalar(0.2).multiplyScalar(0.8)
-      boxes.push({ min: c.clone().sub(half), max: c.add(half), yaw: 0 })
+      const y0 = crown.min.y
+      const y1 = crown.max.y
+      const cuts = y1 - y0 > 1.2 ? [0.5, 1] : [1]
+      let prev = y0
+      for (const cut of cuts) {
+        const top = y0 + (y1 - y0) * cut
+        let r = 0
+        for (const t of model.tufts) {
+          const ty = t.p.y + base.y
+          if (ty < prev || ty > top) continue
+          r = Math.max(r, Math.hypot(t.p.x + base.x - c.x, t.p.z + base.z - c.z) + t.size * 0.5)
+        }
+        if (r > 0.15) boxes.push(...octagonBoxes(c.x, c.z, r, prev, top))
+        prev = top
+      }
     }
 
     this.trees.set(key, {
@@ -193,12 +210,22 @@ export class TreeLayer {
     return key ? { key, distance: hit.distance } : null
   }
 
-  /** Vento: a copa inteira balança um pouco. */
+  /**
+   * Vento (global, ver Wind): a copa inteira se inclina a favor do vento e
+   * balança em volta disso; rajadas passam de árvore em árvore.
+   */
   update(time: number) {
     for (const t of this.trees.values()) {
       const p = t.phase
-      const sway = Math.sin(time * 1.1 + p) * 0.03 + Math.sin(time * 2.3 + p * 1.7) * 0.012
-      t.leaves.position.set(sway, 0, sway * 0.6)
+      const ws = wind.at(t.cell[0] + 0.5, t.cell[2] + 0.5, time)
+      const s = Math.min(3, ws.strength)
+      // Inclinação média + balanço (mais rápido e amplo com vento forte)
+      const lean = 0.022 * s
+      const quick = 1 + s * 0.25
+      const sway = (Math.sin(time * 1.1 * quick + p) * 0.03 + Math.sin(time * 2.3 * quick + p * 1.7) * 0.012) * (0.5 + 0.5 * s)
+      // Balanço quase todo na direção do vento, um pouco de lado
+      const side = Math.sin(time * 0.9 + p * 2.1) * 0.008 * s
+      t.leaves.position.set(ws.dx * (lean + sway) - ws.dz * side, 0, ws.dz * (lean + sway) + ws.dx * side)
     }
   }
 
