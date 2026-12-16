@@ -172,8 +172,7 @@ export function buildFluidTool() {
   const knobSpins = []
   const knobLeds = []
   const switches = []
-  const buttonCaps = []
-  const buttonLeds = []
+  const dpadCaps = {}
 
   // Corpo quadrado com arestas arredondadas
   add(new RoundedBoxGeometry(BODY_W, BODY_H, BODY_D, 4, EDGE_RADIUS), bodyMat, [0, 0, 0])
@@ -298,21 +297,22 @@ export function buildFluidTool() {
   screen.mesh.position.set(0, 0.02, rearZ + 0.001)
   tool.add(screen.mesh)
 
-  // Três botões analógicos embaixo da tela: aro escuro fino + topo arredondado
-  // (o do meio em laranja)
-  const BUTTON_Y = -0.03
-  for (const [x, mat] of [[-0.03, capMat], [0, accentMat], [0.03, capMat]]) {
-    add(new THREE.CylinderGeometry(0.0085, 0.0085, 0.0015, 32), recessMat,
-      [x, BUTTON_Y, rearZ + 0.0008], [Math.PI / 2, 0, 0])
-    buttonCaps.push(add(REAR_BUTTON, mat, [x, BUTTON_Y, rearZ + 0.0015], [Math.PI / 2, 0, 0]))
+  // Controle direcional embaixo da tela (estilo controle de TV): disco escuro com
+  // 4 setas em setores (cima, direita, baixo, esquerda) e OK no centro (laranja)
+  const PAD_Y = -0.03
+  const PAD_R = 0.0205
+  const PAD_GAP = 0.09 // rad entre setores
+  add(new THREE.CylinderGeometry(PAD_R + 0.001, PAD_R + 0.001, 0.0012, 48), recessMat,
+    [0, PAD_Y, rearZ + 0.0008], [Math.PI / 2, 0, 0])
+  // Ângulo de cada seta no eixo do cilindro (θ = 0 em -Z, após girar em X: +Y é θ = π)
+  const DIRS = { up: Math.PI, right: Math.PI / 2, down: 0, left: -Math.PI / 2 }
+  const SECTOR = Math.PI / 2 - PAD_GAP
+  for (const [name, theta] of Object.entries(DIRS)) {
+    const geo = new THREE.CylinderGeometry(PAD_R, PAD_R, 0.0015, 24, 1, false,
+      theta - SECTOR / 2, SECTOR)
+    dpadCaps[name] = add(geo, capMat, [0, PAD_Y, rearZ + 0.0015], [Math.PI / 2, 0, 0])
   }
-  // LED acima de cada botão (entre o botão e a tela) e rótulo embaixo
-  for (const [i, x] of [-0.03, 0, 0.03].entries()) {
-    buttonLeds.push(led(new THREE.CircleGeometry(0.0016, 16), [x, -0.0135, rearZ + 0.0012]))
-    const label = buildLabel(`BTN ${i + 1}`, 0.02, 0.0045)
-    label.position.set(x, -0.0465, rearZ + 0.0012)
-    tool.add(label)
-  }
+  dpadCaps.ok = add(REAR_BUTTON, accentMat, [0, PAD_Y, rearZ + 0.0015], [Math.PI / 2, 0, 0])
 
   // Topo, atrás do reservatório: saída de ar com 14 riscos pretos
   const TOP_VENT_Z0 = 0.088 // início da área de riscos (eixo z)
@@ -350,7 +350,7 @@ export function buildFluidTool() {
     trigger: handle.userData.trigger,
     knobs: knobSpins.map((spin, i) => ({ spin, led: knobLeds[i] })),
     switches,
-    buttons: buttonCaps.map((cap, i) => ({ cap, led: buttonLeds[i] })),
+    dpad: dpadCaps, // { up, right, down, left, ok }: malhas que o visualizador anima
     screen,
   }
 

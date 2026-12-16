@@ -3,8 +3,8 @@ import * as THREE from 'three'
 // Tela LCD da traseira da ferramenta de fluido. Tela inicial = menu do jogo
 // (Pause/Resume, Level, Options, Credits e Apps). "Apps" abre o sistema básico:
 // tela com 4 apps e barra de status com a hora.
-// Entradas: toque (clique) em linhas e apps; knob 1 avança a seleção; botão 1 seleciona;
-// botão 2 volta; botão 3 pausa/retoma. Ver `input()`.
+// Entradas: toque (clique) em linhas e apps; controle direcional (setas + OK) navega
+// tudo, como um controle de TV; knob 1 avança a seleção. Ver `input()`.
 // Textos de interface em inglês (ver DECISOES.md). Coordenadas do canvas em pixels.
 
 const W = 640
@@ -306,7 +306,7 @@ export function buildFluidScreen() {
     ctx.textBaseline = 'middle'
     for (const app of APPS) {
       const r = tileRect(app)
-      ctx.fillStyle = COLORS.tile
+      ctx.fillStyle = app === APPS[sel] ? COLORS.tileEdge : COLORS.tile
       ctx.strokeStyle = COLORS.tileEdge
       ctx.lineWidth = 3
       ctx.beginPath()
@@ -473,22 +473,60 @@ export function buildFluidScreen() {
     lastKey = '' // força redesenho no próximo update
   }
 
-  // Botões físicos da arma (ids vindos de WeaponInteractions):
-  // knob1 avança a seleção; button1 seleciona; button2 volta; button3 pausa/retoma.
+  // Navegação na HOME (grade 2x2 de apps). Retorna false se não há vizinho.
+  function moveHome(dx, dy) {
+    const cur = APPS[sel]
+    const next = APPS.find((a) => a.col === cur.col + dx && a.row === cur.row + dy)
+    if (!next) return false
+    sel = APPS.indexOf(next)
+    return true
+  }
+
+  // Navegação na calculadora (grade de teclas). Retorna false se saiu da grade pela esquerda.
+  function moveCalc(dx, dy) {
+    const k = CALC_KEYS[sel]
+    if (dy !== 0) {
+      const row = CALC_ROWS[k.r + dy]
+      if (!row) return true
+      const c = Math.min(k.c, row.length - 1)
+      sel = CALC_KEYS.findIndex((x) => x.r === k.r + dy && x.c === c)
+      return true
+    }
+    const c = k.c + dx
+    if (c < 0) return false
+    if (c < k.n) sel = CALC_KEYS.findIndex((x) => x.r === k.r && x.c === c)
+    return true
+  }
+
+  // Controle direcional e OK (ids vindos de WeaponInteractions):
+  // setas navegam (HOME e calculadora em grade, listas para cima/baixo);
+  // ESQUERDA volta quando não há nada à esquerda; OK ativa o item selecionado.
+  // knob1 continua avançando a seleção de listas e teclas.
   function input(id) {
     const items = itemsFor(view)
-    if (view === 'calc' && id === 'knob1') {
+    const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }
+    const dir = DIRS[id]
+    if (dir) {
+      const [dx, dy] = dir
+      let handled = false
+      if (view === 'calc') handled = moveCalc(dx, dy)
+      else if (view === HOME) handled = moveHome(dx, dy)
+      else if (items) {
+        if (dy !== 0) {
+          sel = Math.min(items.length - 1, Math.max(0, sel + dy))
+          handled = true
+        }
+      }
+      // Sem destino na direção ESQUERDA: volta (como o botão de voltar de um controle)
+      if (!handled && dx < 0) back()
+    } else if (id === 'ok') {
+      if (view === 'calc') calcPress(CALC_KEYS[sel].label)
+      else if (view === HOME) goTo(APPS[sel].id)
+      else if (items) activate(items[sel])
+    } else if (id === 'knob1' && view === 'calc') {
       sel = (sel + 1) % CALC_KEYS.length
-    } else if (view === 'calc' && id === 'button1') {
-      calcPress(CALC_KEYS[sel].label)
     } else if (id === 'knob1' && items) {
       sel = (sel + 1) % items.length
-    } else if (id === 'button1' && items) {
-      activate(items[sel])
-    } else if (id === 'button2') {
-      back()
-    } else if (id === 'button3') {
-      togglePause()
     }
     lastKey = ''
   }

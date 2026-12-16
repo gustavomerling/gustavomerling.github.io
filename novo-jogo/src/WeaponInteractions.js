@@ -68,7 +68,6 @@ export function attachWeaponInteractions({ tool, camera, canvas, onHover }) {
     tankOut: false,
     knobPos: parts.knobs.map(() => 0),
     switchOn: parts.switches.map(() => false),
-    buttonOn: parts.buttons.map(() => false),
   }
 
   // Ações por parte. Cada uma é uma sequência de animações.
@@ -119,13 +118,12 @@ export function attachWeaponInteractions({ tool, camera, canvas, onHover }) {
       setLed(s.led, state.switchOn[i])
     },
 
-    button: (i) => async () => {
-      const b = parts.buttons[i]
-      const restZ = b.cap.userData.restZ
-      await tween(b.cap.position, 'z', restZ - BUTTON_TRAVEL, 0.08)
-      await tween(b.cap.position, 'z', restZ, 0.12)
-      state.buttonOn[i] = !state.buttonOn[i]
-      setLed(b.led, state.buttonOn[i])
+    // Cada seta (ou OK) afunda e volta; a tela recebe o id em press()
+    dpad: (name) => async () => {
+      const cap = parts.dpad[name]
+      const restZ = cap.userData.restZ
+      await tween(cap.position, 'z', restZ - BUTTON_TRAVEL, 0.08)
+      await tween(cap.position, 'z', restZ, 0.12)
     },
   }
 
@@ -155,10 +153,11 @@ export function attachWeaponInteractions({ tool, camera, canvas, onHover }) {
   parts.switches.forEach((s, i) => {
     addPick(`switch${i + 1}`, `Switch ${i + 1}`, [s.cap, s.led], actions.switch(i))
   })
-  parts.buttons.forEach((b, i) => {
-    b.cap.userData.restZ = b.cap.position.z
-    addPick(`button${i + 1}`, `Button ${i + 1}`, [b.cap, b.led], actions.button(i))
-  })
+  const DPAD_NAMES = { up: 'Up', down: 'Down', left: 'Left', right: 'Right', ok: 'OK' }
+  for (const [name, cap] of Object.entries(parts.dpad)) {
+    cap.userData.restZ = cap.position.z
+    addPick(name, DPAD_NAMES[name], [cap], actions.dpad(name))
+  }
 
   const pickById = (id) => picks.find((p) => p.id === id)
 
@@ -166,10 +165,11 @@ export function attachWeaponInteractions({ tool, camera, canvas, onHover }) {
   const busy = new Set()
   function press(id) {
     const p = pickById(id)
-    if (!p || busy.has(id)) return Promise.resolve()
-    busy.add(id)
-    // A tela LCD reage aos knobs e botões (menu do jogo); a animação segue em paralelo
+    if (!p) return Promise.resolve()
+    // A tela LCD reage a cada aperto, mesmo com a animação da peça ainda em curso
     parts.screen.input(id)
+    if (busy.has(id)) return Promise.resolve()
+    busy.add(id)
     return Promise.resolve()
       .then(() => p.act())
       .finally(() => busy.delete(id))
