@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Step 6b: pouring water. Hold the right mouse button with the tool in hand and a jet leaves the nozzle, aimed at the crosshair and falling with gravity. The tank level drops until empty, and the trigger pulls while pouring. Drops disappear on hitting the floor or the pool water. The pool does not change volume yet.
+
 - Step 6a: sucking water. Hold the left mouse button with the tool in hand, aiming at the pool (up to 6 m), and the tank level rises to the top. The trigger pulls while filling. A crosshair sits at the center of the screen, drawn in the 3D scene so the tool and walls cover it.
 
 - Step 5: pool in the sandbox. A 6 × 5 m basin, 1.2 m deep, that the player can walk into (the player's height follows the floor, down in the pool and up at the edge). The water is a moving surface with background waves and ripples when walking inside. The sky and fog are white, the grid is white and the floor is light grey.

@@ -21,6 +21,7 @@ const BASE_END = 0.03 // fim da base sólida
 const GLASS_END = 0.11 // fim da seção transparente
 const LIQUID_LEVEL = 0.075 // nível inicial do líquido (com o tanque na vertical)
 export const TANK_LEVEL_MAX = GLASS_END // nível máximo: topo da seção transparente
+export const TANK_LEVEL_MIN = BASE_END // nível mínimo: tanque vazio (fim da base sólida)
 const WALL = 0.002
 const LIQUID_R = TANK_R - 0.006
 const LIQUID_SEGMENTS = 48

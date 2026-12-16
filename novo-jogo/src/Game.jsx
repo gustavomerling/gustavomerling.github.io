@@ -8,8 +8,10 @@ import {
   LED_ON,
   LED_OFF,
 } from './FluidTool.js'
-import { levelFluidTank, TANK_LEVEL_MAX } from './FluidTank.js'
+import { SHAFT_L } from './FluidNozzle.js'
+import { levelFluidTank, TANK_LEVEL_MAX, TANK_LEVEL_MIN } from './FluidTank.js'
 import { buildPoolArea, groundHeightAt, isInPool, POOL } from './Pool.js'
+import { createWaterJet, JET_GRAVITY } from './WaterJet.js'
 import { TRIGGER_PULL } from './WeaponInteractions.js'
 
 const SWITCH_TILT = 0.2 // mesmo ângulo do visualizador (/weapon)
@@ -18,6 +20,12 @@ const SWITCH_TILT = 0.2 // mesmo ângulo do visualizador (/weapon)
 const SUCK_RATE = 0.015 // m/s de subida do nível do líquido no tanque
 const SUCK_RANGE = 6 // m, distância máxima até a água mirada
 const TRIGGER_SPEED = 30 // suavidade do gatilho (puxar e soltar)
+
+// Jogar água: segurar o botão direito com a ferramenta na mão. O jato sai da ponta do bico
+// na direção do crosshair e o nível do tanque desce até vazio
+const POUR_RATE = 0.02 // m/s de descida do nível do líquido no tanque
+const AIM_DISTANCE = 4 // m, ponto mirado à frente da câmera; o jato passa por ele
+const JET_SPEED = 8 // m/s, velocidade média de saída do jato até o ponto mirado
 
 // Pedestal da ferramenta no início: a traseira (LCD, menu) fica virada para o jogador
 const PEDESTAL_POS = new THREE.Vector3(0, 0, 0)
@@ -139,6 +147,10 @@ export default function Game() {
 
     // Chão com grid branca e piscina com água
     const pool = buildPoolArea(scene)
+    // Jato de água solto pela ferramenta (jogar água)
+    const jet = createWaterJet(scene)
+    // Altura onde a gota para: a superfície da água na piscina, ou o chão fora dela
+    const dropSurfaceAt = (x, z) => (isInPool(x, z) ? POOL.waterLevel : 0)
 
     // Pedestal com a ferramenta de fluido (vitrine para inspeção)
     const pedestal = new THREE.Mesh(
@@ -254,6 +266,8 @@ export default function Game() {
 
     // Sugar água: true enquanto o botão esquerdo está apertado com a ferramenta na mão
     const suck = { held: false }
+    // Jogar água: true enquanto o botão direito está apertado com a ferramenta na mão
+    const pour = { held: false }
 
     // Esc: a ferramenta vai para a frente da câmera e o jogo pausa (o jogador não se move)
     const pauseGame = () => {
@@ -265,6 +279,7 @@ export default function Game() {
       weapon.fromPos = fluidTool.position.clone()
       weapon.fromQuat = fluidTool.quaternion.clone()
       suck.held = false
+      pour.held = false
       screen.setPaused(true)
       if (document.pointerLockElement === canvas) document.exitPointerLock()
     }
@@ -272,6 +287,7 @@ export default function Game() {
     // Tab libera o cursor de propósito: nesse caso não pausa
     const onLockChange = () => {
       suck.held = false
+      pour.held = false
       if (document.pointerLockElement !== canvas && !keys.inspect) pauseGame()
     }
     document.addEventListener('pointerlockchange', onLockChange)
@@ -339,13 +355,20 @@ export default function Game() {
     canvas.addEventListener('click', onClick)
 
     // Sugar: botão esquerdo apertado com a ferramenta na mão e o mouse capturado
+    // Jogar: botão direito apertado com a ferramenta na mão e o mouse capturado
     const onPointerDown = (e) => {
-      if (e.button === 0 && weapon.phase === 'carry' && isLocked()) suck.held = true
+      if (weapon.phase !== 'carry' || !isLocked()) return
+      if (e.button === 0) suck.held = true
+      if (e.button === 2 && !keys.inspect) pour.held = true
     }
     const onPointerUp = (e) => {
       if (e.button === 0) suck.held = false
+      if (e.button === 2) pour.held = false
     }
+    // Botão direito não abre o menu do navegador sobre a cena
+    const onContextMenu = (e) => e.preventDefault()
     canvas.addEventListener('pointerdown', onPointerDown)
+    canvas.addEventListener('contextmenu', onContextMenu)
     window.addEventListener('pointerup', onPointerUp)
 
     // Teclado
@@ -400,6 +423,10 @@ export default function Game() {
 
     // Mira na piscina: o centro da câmera cruza a superfície da água dentro da piscina, até SUCK_RANGE
     const aimDir = new THREE.Vector3()
+    // Jato: ponta do bico, ponto mirado e velocidade de saída (reaproveitados a cada quadro)
+    const tipPos = new THREE.Vector3()
+    const aimPoint = new THREE.Vector3()
+    const jetVel = new THREE.Vector3()
     const aimsAtPool = () => {
       camera.getWorldDirection(aimDir)
       if (aimDir.y >= -1e-4) return false
@@ -542,7 +569,24 @@ export default function Game() {
       if (sucking) {
         tank.userData.level = Math.min(TANK_LEVEL_MAX, tank.userData.level + SUCK_RATE * dt)
       }
-      const triggerTarget = triggerRestX + (sucking ? TRIGGER_PULL : 0)
+      // Jogar água: o nível desce enquanto o botão direito está apertado, até vazio
+      const pouring = pour.held && weapon.phase === 'carry' && !keys.inspect
+        && tank.userData.level > TANK_LEVEL_MIN
+      if (pouring) {
+        tank.userData.level = Math.max(TANK_LEVEL_MIN, tank.userData.level - POUR_RATE * dt)
+      }
+      // Jato: sai da ponta do bico e passa pelo ponto mirado à frente da câmera. A velocidade
+      // de saída compensa a gravidade, para o jato cruzar a mira e não cair abaixo dela
+      parts.nozzle.updateWorldMatrix(true, false)
+      parts.nozzle.localToWorld(tipPos.set(0, 0, -SHAFT_L))
+      camera.getWorldDirection(aimDir)
+      aimPoint.copy(camera.position).addScaledVector(aimDir, AIM_DISTANCE)
+      const flightTime = tipPos.distanceTo(aimPoint) / JET_SPEED
+      jetVel.copy(aimPoint).sub(tipPos).divideScalar(flightTime)
+      jetVel.y += 0.5 * JET_GRAVITY * flightTime
+      jet.update(dt, pouring, tipPos, jetVel, dropSurfaceAt)
+
+      const triggerTarget = triggerRestX + ((sucking || pouring) ? TRIGGER_PULL : 0)
       parts.trigger.rotation.x += (triggerTarget - parts.trigger.rotation.x)
         * Math.min(1, dt * TRIGGER_SPEED)
 
@@ -560,6 +604,7 @@ export default function Game() {
       document.removeEventListener('mousemove', onMouseMove)
       canvas.removeEventListener('click', onClick)
       canvas.removeEventListener('pointerdown', onPointerDown)
+      canvas.removeEventListener('contextmenu', onContextMenu)
       window.removeEventListener('pointerup', onPointerUp)
       canvas.removeEventListener('pointermove', onCanvasMove)
       screen.onPlay = null
@@ -569,6 +614,7 @@ export default function Game() {
       window.removeEventListener('resize', onResize)
       document.removeEventListener('pointerlockchange', onLockChange)
       if (isLocked()) document.exitPointerLock()
+      jet.dispose()
       renderer.dispose()
       canvas.remove()
     }

@@ -83,3 +83,6 @@ Formato: data — decisão — motivo (quando informado).
 | 2026-12-16 | Sugar: botão esquerdo do mouse, com pointer lock e ferramenta na mão. Mira pelo centro da câmera, até 6 m, sobre a água da piscina | Escolha de implementação para a etapa 6a; ajustável |
 | 2026-12-16 | Taxa de sucção do tanque: 0,015 m/s, do nível inicial até o topo da seção transparente. O gatilho puxa só enquanto enche | Valor inicial, ajustável |
 | 2026-12-16 | Crosshair: ponto central com quatro traços curtos, fixo no centro da tela (também no menu) | Pedido do Gustavo na etapa 6a |
+| 2026-12-16 | Jogar água (etapa 6b): botão direito segurado com a ferramenta na mão. O jato sai da ponta do bico na direção do crosshair (ponto a 4 m à frente da câmera) e cai com gravidade | Escolha de implementação para a etapa 6b; o botão direito fica livre, já que o esquerdo suga. Ajustável
+| 2026-12-16 | Jato: gotas pequenas (InstancedMesh, até 240), 70 por segundo, 8 m/s na saída, com velocidade de saída que compensa a gravidade para cruzar a mira. Somem ao bater no chão ou na superfície da piscina, ou após 3 s | Valores iniciais, ajustáveis. Visual simples; a piscina ainda não muda de volume (etapa 6c) |
+| 2026-12-16 | Taxa de descarga do tanque: 0,02 m/s, até vazio (fim da base sólida). O gatilho puxa enquanto joga, como ao sugar | Valor inicial, ajustável |
