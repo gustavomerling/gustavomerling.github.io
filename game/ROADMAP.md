@@ -11,7 +11,7 @@
 
 - [x] M1.0 Headless screenshot script (Playwright Chromium) exposed as `npm run shot` → renders the running game (WebGL flags + wait) to `game/screenshots/<name>.png` (gitignored).
 - [x] M1.1 `GameCanvas` with R3F `<Canvas>`, `Physics`, lights and a static floor; app shell renders it full-screen (verify with a headless screenshot).
-- [ ] M1.2 Chamber 01 geometry definition (`chamber01.ts`) with boxes for floor, walls, pool basin, tank, exit ledge; render as white lab panels.
+- [x] M1.2 Chamber 01 geometry definition (`chamber01.ts`) with boxes for floor, walls, pool basin, tank, exit ledge; render as white lab panels.
 - [ ] M1.3 First-person controller: pointer lock, mouse look, WASD, Shift sprint, Space jump, gravity + collision via Rapier kinematic character controller.
 - [ ] M1.4 Chamber state & HUD shell: zustand store (`phase`, tank count), crosshair + tank gauge + control hints, `R` resets, `Esc` releases pointer.
 - [ ] M1.5 Exit trigger + "Chamber Complete" overlay (finish condition wired to the exit volume).
