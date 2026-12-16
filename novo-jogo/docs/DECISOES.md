@@ -29,4 +29,7 @@ Formato: data — decisão — motivo (quando informado).
 | 2026-12-16 | Fluxo de desenvolvimento em etapas (1 a 6 + 1.5), ver ROADMAP.md | Definido pelo Gustavo |
 | 2026-12-16 | Servidor Vite do Gustavo sempre aberto após a etapa 1, porta 5173 | Resposta do Gustavo |
 | 2026-12-16 | Base do projeto: Vite 8 + React 19 (JS, sem TypeScript). Lint com oxlint (script `npm run lint`) | Template oficial do Vite; oxlint é o lint padrão do template atual |
+| 2026-12-16 | Textos do jogo (UI, avisos, legendas) em inglês. Conversa e documentação seguem em português | Pedido do Gustavo na etapa 2 |
+| 2026-12-16 | Teclas provisórias: WASD anda, Shift corre, C agacha (segurar), Espaço pula. Ctrl não é usado (atalhos do navegador) | Ajuste pedido pelo Gustavo na etapa 2; mapeamento final continua em aberto no GDD |
+| 2026-12-16 | Mouse olha por contagem própria de movimento relativo (`movementX/Y`) com pointer lock, sem `PointerLockControls`; pitch limitado a ±~88° | Corrige o olhar que pulava nas bordas da tela |
 | 2026-12-16 | Política de cache: servidor de dev com `Cache-Control: no-store` e porta 5173 fixa (`strictPort`) | Mudanças aparecem por hot reload sem reiniciar o servidor |

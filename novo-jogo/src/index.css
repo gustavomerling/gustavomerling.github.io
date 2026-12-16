@@ -9,11 +9,35 @@ body,
 #root {
   margin: 0;
   height: 100%;
+  overflow: hidden;
 }
 
-.hello {
+.scene {
+  position: fixed;
+  inset: 0;
+}
+
+.scene canvas {
+  display: block;
+  cursor: pointer;
+}
+
+.hint {
+  position: fixed;
+  inset: 0;
   display: grid;
   place-content: center;
-  height: 100%;
   text-align: center;
+  pointer-events: none;
+  background: rgba(13, 17, 23, 0.55);
+}
+
+.hint p {
+  margin: 0.4rem 0;
+  font-size: 1.25rem;
+}
+
+.hint-small {
+  font-size: 0.95rem !important;
+  opacity: 0.7;
 }
