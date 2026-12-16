@@ -1,0 +1,32 @@
+# Registro de decisões
+
+Formato: data — decisão — motivo (quando informado).
+
+| Data | Decisão | Motivo |
+| ---- | ------- | ------ |
+| 2026-12-16 | Stack: Vite + React + Three.js + Rapier | Definida pelo Gustavo |
+| 2026-12-16 | Documentação em `novo-jogo/docs/` (GDD + este registro) | Pedido do Gustavo para documentar desde a ideia |
+| 2026-12-16 | Gênero: puzzle FPS de ficção científica, estilo Portal (referências: Entropy Centre, QUBE, The Turing Test) | Resposta do Gustavo |
+| 2026-12-16 | Mecânica central de puzzle: fluidos (água, líquidos, gelatinas, vapor) | Resposta do Gustavo |
+| 2026-12-16 | Interação com fluidos via ferramenta na mão do jogador | Resposta do Gustavo |
+| 2026-12-16 | MVP da ferramenta: sugar água e jogar água | Resposta do Gustavo; evoluções (vapor, gelo) ficam para depois |
+| 2026-12-16 | Objetivo típico de sala: encher um recipiente com água | Resposta do Gustavo |
+| 2026-12-16 | Narradora é uma IA com texto para voz; voz robótica é aceitável | Resposta do Gustavo. Implementação ainda em aberto (Web Speech API vs. áudio pré-gerado) |
+| 2026-12-16 | Ações do jogador: andar, pular, correr, agachar, pegar e carregar objetos, ativar botões/interruptores | Resposta do Gustavo |
+| 2026-12-16 | MVP = 1 sandbox com piscina, ativadores, água, jogador e arma | Resposta do Gustavo. Detalhes da arma e outros itens em aberto |
+| 2026-12-16 | A "arma" do MVP é a própria ferramenta de fluido (sugar e jogar água) | Resposta do Gustavo |
+| 2026-12-16 | Visual realista e clean, estilo laboratório | Resposta do Gustavo |
+| 2026-12-16 | Estrutura do jogo: sequência de salas, com fim no final | Resposta do Gustavo |
+| 2026-12-16 | Combate: inimigos simples e pontuais, não central | Resposta do Gustavo |
+| 2026-12-16 | Água: partículas que se juntam, renderizadas como superfície contínua (ref.: webgl_marchingcubes do Three.js) | Resposta do Gustavo. Simulação (partículas próprias ou outra abordagem) em aberto |
+| 2026-12-16 | Piscina no sandbox é fonte e destino de água, conforme o puzzle | Resposta do Gustavo |
+| 2026-12-16 | Ativadores controlam portas, canos/válvulas, plataformas móveis e progresso de sala | Resposta do Gustavo |
+| 2026-12-16 | Nome do jogo ainda não definido (provisório: novo-jogo) | Resposta do Gustavo |
+| 2026-12-16 | Sensação desejada nos puzzles: esperto e criativo | Resposta do Gustavo |
+| 2026-12-16 | Ferramenta de fluido serve contra alguns inimigos (os que reagem à água), não todos | Resposta do Gustavo |
+| 2026-12-16 | Controles: teclado e mouse, estilo FPS | Resposta do Gustavo |
+| 2026-12-16 | Abertura do jogo: tutorial guiado (quem guia ainda em aberto) | Resposta do Gustavo |
+| 2026-12-16 | Fluxo de desenvolvimento em etapas (1 a 6 + 1.5), ver ROADMAP.md | Definido pelo Gustavo |
+| 2026-12-16 | Servidor Vite do Gustavo sempre aberto após a etapa 1, porta 5173 | Resposta do Gustavo |
+| 2026-12-16 | Base do projeto: Vite 8 + React 19 (JS, sem TypeScript). Lint com oxlint (script `npm run lint`) | Template oficial do Vite; oxlint é o lint padrão do template atual |
+| 2026-12-16 | Política de cache: servidor de dev com `Cache-Control: no-store` e porta 5173 fixa (`strictPort`) | Mudanças aparecem por hot reload sem reiniciar o servidor |
