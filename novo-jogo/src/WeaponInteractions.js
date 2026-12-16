@@ -180,33 +180,39 @@ export function attachWeaponInteractions({ tool, camera, canvas, onHover }) {
     }
   }
 
+  // A tela LCD recebe toques (sem animar peças e sem destaque no hover)
+  const screen = parts.screen
+  screen.mesh.userData.pickId = 'screen'
+  const allMeshes = [...picks.flatMap((p) => p.meshes), screen.mesh]
+
   const raycaster = new THREE.Raycaster()
   const pointer = new THREE.Vector2()
-  const allMeshes = picks.flatMap((p) => p.meshes)
 
-  function pickAt(clientX, clientY) {
+  function hitAt(clientX, clientY) {
     const rect = canvas.getBoundingClientRect()
     pointer.set(
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -((clientY - rect.top) / rect.height) * 2 + 1,
     )
     raycaster.setFromCamera(pointer, camera)
-    const hit = raycaster.intersectObjects(allMeshes, false)[0]
-    return hit ? hit.object.userData.pickId : null
+    return raycaster.intersectObjects(allMeshes, false)[0] ?? null
   }
+
+  const labelOf = (id) => (id === 'screen' ? 'Screen (tap)' : pickById(id).label)
 
   let hoverId = null
   const onMove = (e) => {
-    const id = pickAt(e.clientX, e.clientY)
+    const hit = hitAt(e.clientX, e.clientY)
+    const id = hit ? hit.object.userData.pickId : null
     canvas.style.cursor = id ? 'pointer' : 'default'
     if (id === hoverId) return
-    if (hoverId) setTint(hoverId, false)
+    if (hoverId && hoverId !== 'screen') setTint(hoverId, false)
     hoverId = id
-    if (id) setTint(id, true)
-    if (onHover) onHover(id ? pickById(id).label : null)
+    if (id && id !== 'screen') setTint(id, true)
+    if (onHover) onHover(id ? labelOf(id) : null)
   }
   const onLeave = () => {
-    if (hoverId) setTint(hoverId, false)
+    if (hoverId && hoverId !== 'screen') setTint(hoverId, false)
     hoverId = null
     canvas.style.cursor = 'default'
     if (onHover) onHover(null)
@@ -221,8 +227,11 @@ export function attachWeaponInteractions({ tool, camera, canvas, onHover }) {
     const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y)
     downAt = null
     if (moved > CLICK_SLOP) return
-    const id = pickAt(e.clientX, e.clientY)
-    if (id) press(id)
+    const hit = hitAt(e.clientX, e.clientY)
+    if (!hit) return
+    const id = hit.object.userData.pickId
+    if (id === 'screen') screen.tap(hit.uv.x, hit.uv.y)
+    else press(id)
   }
 
   canvas.addEventListener('pointermove', onMove)

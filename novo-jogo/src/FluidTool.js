@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { buildFluidHandle } from './FluidHandle.js'
 import { buildFluidTank } from './FluidTank.js'
 import { buildFluidNozzle } from './FluidNozzle.js'
+import { buildFluidScreen } from './FluidScreen.js'
 
 // Corpo da ferramenta de fluido (a "arma" do MVP), montado por partes.
 // Corpo quadrado com arestas arredondadas e três encaixes:
@@ -10,7 +11,7 @@ import { buildFluidNozzle } from './FluidNozzle.js'
 // - base: encaixe quadrado (para o punho)
 // - frente: encaixe circular (para o bico)
 // Detalhes: 2 knobs e 2 switches na lateral esquerda, 1 saída de ar em cada
-// lateral, e a tela LCD na traseira com atalhos e 3 botões embaixo.
+// lateral, e a tela LCD na traseira (sistema básico, ver FluidScreen.js) com 3 botões embaixo.
 // Knobs, switches e botões têm LED e rótulo de placeholder (texto provisório).
 // Origem no centro do corpo; a frente aponta para -Z. Unidades em metros.
 
@@ -19,8 +20,6 @@ const RIM_COLOR = 0xc9d1d9
 const RECESS_COLOR = 0x12161d
 const GLOW_COLOR = 0x4a9eff
 const KNOB_CAP_COLOR = 0xf2f4f6
-const LCD_COLOR = 0x2f7fd0
-const LCD_BAR_COLOR = 0x9fd4ff
 const ACCENT_COLOR = 0xff5a1f // laranja, mesmo acento do gatilho
 
 // Intensidade de emissão dos LEDs: acesos e apagados (o visualizador alterna)
@@ -149,18 +148,6 @@ export function buildFluidTool() {
     emissive: GLOW_COLOR,
     emissiveIntensity: 1.6,
     roughness: 0.2,
-  })
-  const lcdMat = new THREE.MeshStandardMaterial({
-    color: 0x0b1f33,
-    emissive: LCD_COLOR,
-    emissiveIntensity: 0.9,
-    roughness: 0.4,
-  })
-  const lcdBarMat = new THREE.MeshStandardMaterial({
-    color: LCD_BAR_COLOR,
-    emissive: LCD_BAR_COLOR,
-    emissiveIntensity: 1.2,
-    roughness: 0.3,
   })
 
   const add = (geometry, material, position, rotation, parent = tool) => {
@@ -304,18 +291,12 @@ export function buildFluidTool() {
     }
   }
 
-  // Traseira (+z): tela LCD com aro, barra de status (hora) e 4 atalhos em blocos
+  // Traseira (+z): aro da tela LCD; a tela é um sistema básico desenhado em canvas
   const rearZ = BODY_D / 2 + EPS
   add(new THREE.PlaneGeometry(0.086, 0.056), rimMat, [0, 0.02, rearZ])
-  add(new THREE.PlaneGeometry(0.07, 0.042), lcdMat, [0, 0.02, rearZ + 0.001])
-  // barra de status no topo da tela
-  add(new THREE.PlaneGeometry(0.058, 0.0055), lcdBarMat,
-    [0, 0.02 + 0.0145, rearZ + 0.002])
-  // 4 atalhos em grade 2x2
-  for (const [x, y] of [[-0.0165, 0.0005], [0.0165, 0.0005], [-0.0165, -0.0135], [0.0165, -0.0135]]) {
-    add(new THREE.PlaneGeometry(0.028, 0.0115), lcdBarMat,
-      [x, 0.02 + y, rearZ + 0.002])
-  }
+  const screen = buildFluidScreen()
+  screen.mesh.position.set(0, 0.02, rearZ + 0.001)
+  tool.add(screen.mesh)
 
   // Três botões analógicos embaixo da tela: aro escuro fino + topo arredondado
   // (o do meio em laranja)
@@ -370,6 +351,7 @@ export function buildFluidTool() {
     knobs: knobSpins.map((spin, i) => ({ spin, led: knobLeds[i] })),
     switches,
     buttons: buttonCaps.map((cap, i) => ({ cap, led: buttonLeds[i] })),
+    screen,
   }
 
   // Pontos de encaixe nomeados, para as próximas partes se prenderem neles

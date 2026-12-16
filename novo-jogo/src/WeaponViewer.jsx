@@ -77,6 +77,7 @@ export default function WeaponViewer() {
     const animate = () => {
       frameId = requestAnimationFrame(animate)
       interactions.update(Math.min(clock.getDelta(), 0.05))
+      tool.userData.parts.screen.update()
       controls.update()
       renderer.render(scene, camera)
     }

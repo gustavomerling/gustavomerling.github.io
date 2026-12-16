@@ -10,6 +10,10 @@ Desenvolvimento em etapas pequenas. Cada etapa é validada pelo Gustavo antes da
 | 3 | Modelo 3D da arma do jogo (a ferramenta de fluido). | Feito |
 | 3.1 | Visualizador `/weapon` interativo: clicar em bico, armazenamento, chaves, knobs, gatilho e botões, com destaque no hover, rotações e LEDs. Bico e armazenamento giram, se separam, encaixam e giram. | Feito |
 | 3.2 | Saídas de ar da arma: 14 riscos pretos rentes ao corpo em cada lateral e no topo, sem relevo. | Feito |
+| 3.3 | Sistema básico na tela LCD: tela inicial com 4 apps, barra de status com a hora, toque para abrir e "< HOME" para voltar. App Clock com a hora; os demais mostram "em breve". | Feito |
+| 3.4 | Calculadora na tela LCD (toque nos botões). | Pendente |
+| 3.5 | Email na tela LCD (lista de mensagens e leitura). | Pendente |
+| 3.6 | Dashboard na tela LCD (conteúdo a definir com o Gustavo). | Pendente |
 | 4 | Juntar arma e jogador (arma na mão, acompanhando a câmera). | Pendente |
 | 5 | Piscina de água: o jogador pode andar dentro e o líquido se mexe. | Pendente |
 | 6 | Sugar e jogar água com a ferramenta. | Pendente |
