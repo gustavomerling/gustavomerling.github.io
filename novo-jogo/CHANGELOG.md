@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Removed all water and the pool (steps 5–6h4 dropped): the floor is a plain plane with the white grid, and the main scene renders directly without the water renderer. The fluid tool model and its LCD/controls stay as they are, with no suck/pour. The central mechanic is now goos, gelatins and softbodies (step 7, to be defined).
+
 - Step 6e: the pool is made of balls. Each drop poured from the tool becomes a physical ball that stays in the game: it bounces on dry floor, sinks into the pool and piles up with the others. Balls are bigger (3.5 cm radius). The water surface shader is removed. Controls swapped: suck with the right mouse button, pour with the left one.
 
 - Step 6d: water jet collides with the floor. A drop that hits dry floor bounces once, loses energy and disappears shortly after, like a splash. Drops that hit the pool water still stop there.

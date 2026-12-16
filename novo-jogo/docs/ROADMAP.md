@@ -19,18 +19,19 @@ Desenvolvimento em etapas pequenas. Cada etapa é validada pelo Gustavo antes da
 | 4 | Juntar arma e jogador: o jogo começa com a arma no pedestal, de frente para a câmera; clicar em Play no LCD (com o cursor) leva a arma para a mão, acompanhando a câmera. | Feito |
 | 4a | Controles da arma em jogo: Esc pausa (a arma vai para a frente da câmera, LCD com Resume, que traz a arma de volta como o Play); Tab segurado mostra a lateral esquerda perto da câmera, com cursor livre; clique nos controles físicos (setas, OK, knobs e chaves) aciona a tela e move knobs/chaves. | Feito |
 | 4b | Ajustes de movimento: inércia da arma na mão, balanço ao andar, suavidade do olhar e nível do líquido no tanque na horizontal (visual). | Feito |
-| 5 | Piscina de água: o jogador pode andar dentro e o líquido se mexe. | Feito |
-| 6a | Sugar água: segurar o botão esquerdo com a ferramenta na mão, mirando na piscina (até 6 m), enche o tanque até o topo. Gatilho puxa enquanto suga. Crosshair no centro da tela. A piscina ainda não baixa. | Feito |
-| 6b | Jogar água: soltar a água do tanque na direção mirada. | Feito |
-| 6c | Água da piscina diminui com o que foi sugado (fonte de verdade do volume). | Pendente |
-| 6d | Jato colide com o chão: a gota quica uma vez no chão seco (perdendo energia) e some em seguida, como respingo. Na água da piscina a gota para e some, como antes. | Feito |
-| 6e | Piscina feita de bolinhas (em vez da superfície contínua): cada gota jogada vira uma bolinha física que fica no jogo e se acumula na piscina. Sem mudar o volume ainda (isso é a 6c). Controles trocados: sugar com o direito, jogar com o esquerdo. Shader de água removido. | Feito |
-| 6g | Piscina inicial cheia de bolinhas (forma a definir: camada no fundo ou até o nível da água). Substituída pela 6h1. | Substituída |
-| 6f | Sugar com animação: ao segurar o botão direito, partículas da piscina voam até o bico da ferramenta e entram no tanque. Depende da 6e. | Pendente |
-| 6h1 | Água de verdade (SPH, simulação de partículas em JS, sem dependência nova): a piscina tem água de partículas que assenta no nível. Substitui as 100 bolinhas iniciais. Ainda sem interação com o jogador nem com a ferramenta. | Pendente |
-| 6h2 | Jogador interage com a água: colide e afunda na piscina, sem travar. Substitui a colisão com bolinhas. | Pendente |
-| 6h3 | Sugar tira água da piscina e o volume da piscina diminui (substitui a 6c). | Pendente |
-| 6h4 | Jogar devolve água à piscina, com a mesma física das partículas (o jato deixa de ser bolinhas). | Pendente |
+| 5 | Piscina de água: o jogador pode andar dentro e o líquido se mexe. | Removida |
+| 6a | Sugar água: segurar o botão esquerdo com a ferramenta na mão, mirando na piscina (até 6 m), enche o tanque até o topo. Gatilho puxa enquanto suga. Crosshair no centro da tela. A piscina ainda não baixa. | Removida |
+| 6b | Jogar água: soltar a água do tanque na direção mirada. | Removida |
+| 6c | Água da piscina diminui com o que foi sugado (fonte de verdade do volume). | Removida |
+| 6d | Jato colide com o chão: a gota quica uma vez no chão seco (perdendo energia) e some em seguida, como respingo. Na água da piscina a gota para e some, como antes. | Removida |
+| 6e | Piscina feita de bolinhas (em vez da superfície contínua): cada gota jogada vira uma bolinha física que fica no jogo e se acumula na piscina. Sem mudar o volume ainda (isso é a 6c). Controles trocados: sugar com o direito, jogar com o esquerdo. Shader de água removido. | Removida |
+| 6g | Piscina inicial cheia de bolinhas (forma a definir: camada no fundo ou até o nível da água). Substituída pela 6h1. | Removida |
+| 6f | Sugar com animação: ao segurar o botão direito, partículas da piscina voam até o bico da ferramenta e entram no tanque. Depende da 6e. | Removida |
+| 6h1 | Água de verdade (SPH, simulação de partículas em JS, sem dependência nova): a piscina tem água de partículas que assenta no nível. Substitui as 100 bolinhas iniciais. Ainda sem interação com o jogador nem com a ferramenta. | Removida |
+| 6h2 | Jogador interage com a água: colide e afunda na piscina, sem travar. Substitui a colisão com bolinhas. | Removida |
+| 6h3 | Sugar tira água da piscina e o volume da piscina diminui (substitui a 6c). | Removida |
+| 6h4 | Jogar devolve água à piscina, com a mesma física das partículas (o jato deixa de ser bolinhas). | Removida |
+| 7 | Nova mecânica central: goos, gelatinas e softbodies (substitui a água; escopo a definir). | Pendente |
 
 ## Notas
 
