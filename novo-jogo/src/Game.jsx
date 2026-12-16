@@ -9,6 +9,7 @@ import {
   LED_OFF,
 } from './FluidTool.js'
 import { levelFluidTank } from './FluidTank.js'
+import { buildPoolArea, groundHeightAt, isInPool } from './Pool.js'
 
 const SWITCH_TILT = 0.2 // mesmo ângulo do visualizador (/weapon)
 
@@ -55,6 +56,10 @@ const WALK_SWAY_X = 0
 const WALK_SWAY_Y = 0
 // Suavidade da aceleração do WASD (maior = pega velocidade e para mais rápido)
 const MOVE_SMOOTH = 8
+// Altura do jogador acompanha o piso (fundo da piscina e borda) com esta suavidade
+const GROUND_FOLLOW = 8
+
+const SKY_COLOR = 0xffffff // céu (fundo) e névoa, em branco
 
 const KEY_MAP = {
   KeyW: 'forward',
@@ -81,13 +86,13 @@ export default function Game() {
     const renderer = new THREE.WebGLRenderer({ antialias: true })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(window.innerWidth, window.innerHeight)
-    renderer.setClearColor(0x0d1117)
+    renderer.setClearColor(SKY_COLOR)
     const canvas = renderer.domElement
     mount.appendChild(canvas)
 
     // Cena
     const scene = new THREE.Scene()
-    scene.fog = new THREE.Fog(0x0d1117, 30, 80)
+    scene.fog = new THREE.Fog(SKY_COLOR, 30, 80)
 
     const camera = new THREE.PerspectiveCamera(
       70,
@@ -105,17 +110,8 @@ export default function Game() {
     sun.position.set(5, 12, 8)
     scene.add(sun)
 
-    // Chão: plano escuro com grid por cima
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(200, 200),
-      new THREE.MeshStandardMaterial({ color: 0x1a2029, roughness: 0.9 }),
-    )
-    floor.rotation.x = -Math.PI / 2
-    scene.add(floor)
-
-    const grid = new THREE.GridHelper(200, 200, 0x4a9eff, 0x2a3a4d)
-    grid.position.y = 0.01
-    scene.add(grid)
+    // Chão com grid branca e piscina com água
+    const pool = buildPoolArea(scene)
 
     // Pedestal com a ferramenta de fluido (vitrine para inspeção)
     const pedestal = new THREE.Mesh(
@@ -404,15 +400,27 @@ export default function Game() {
       }
       keys.jumpPressed = false
 
-      if (!player.grounded || player.velocityY !== 0) {
+      // Piso: o fundo da piscina fica abaixo do chão. No chão o jogador acompanha a altura
+      // com suavidade (desce na piscina, sobe na borda); no ar, a gravidade decide
+      const ground = groundHeightAt(player.position.x, player.position.z)
+      if (player.grounded) {
+        player.position.y += (ground - player.position.y) * Math.min(1, dt * GROUND_FOLLOW)
+      } else {
         player.velocityY -= GRAVITY * dt
         player.position.y += player.velocityY * dt
-        if (player.position.y <= 0) {
-          player.position.y = 0
+        if (player.velocityY <= 0 && player.position.y <= ground) {
+          player.position.y = ground
           player.velocityY = 0
           player.grounded = true
         }
       }
+
+      // Água: ondulações ao andar dentro da piscina
+      pool.update(dt, {
+        x: player.position.x,
+        z: player.position.z,
+        moving: moving && player.grounded && isInPool(player.position.x, player.position.z),
+      })
 
       // Aplica na câmera
       camera.position.set(
