@@ -11,6 +11,7 @@ import { buildFluidNozzle } from './FluidNozzle.js'
 // - frente: encaixe circular (para o bico)
 // Detalhes: 2 knobs e 2 switches na lateral esquerda, 1 saída de ar em cada
 // lateral, e a tela LCD na traseira com atalhos e 3 botões embaixo.
+// Knobs, switches e botões têm LED e rótulo de placeholder (texto provisório).
 // Origem no centro do corpo; a frente aponta para -Z. Unidades em metros.
 
 const BODY_COLOR = 0x5a6578
@@ -61,6 +62,29 @@ const REAR_BUTTON = revolve([
   [0, 0], [0.0062, 0], [0.0066, 0.0006], [0.0064, 0.0016],
   [0.0054, 0.0024], [0, 0.0027],
 ])
+
+// Rótulo de placeholder: texto claro desenhado num canvas, sobre plano transparente.
+// Largura e altura em metros; o texto é só provisório.
+const LABEL_COLOR = '#e6ecf2'
+function buildLabel(text, width, height) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = Math.round((512 * height) / width)
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = LABEL_COLOR
+  ctx.font = `bold ${Math.round(canvas.height * 0.6)}px monospace`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  const material = new THREE.MeshBasicMaterial({
+    map: texture,
+    transparent: true,
+    depthWrite: false,
+  })
+  return new THREE.Mesh(new THREE.PlaneGeometry(width, height), material)
+}
 
 export function buildFluidTool() {
   const tool = new THREE.Group()
@@ -146,10 +170,14 @@ export function buildFluidTool() {
   // Lateral esquerda (ferramenta usada com a mão direita): 2 switches e 2 knobs
   const LEFT_X = -(BODY_W / 2)
 
-  // Um knob embaixo de cada switch (mesmas posições em z)
-  const KNOB_Z = [-0.075, -0.025]
-  const KNOB_Y = -0.01
-  for (const z of KNOB_Z) {
+  // Um knob e um switch por posição em z (mesmas posições para os dois)
+  const CONTROL_Z = [-0.08, -0.018]
+  const KNOB_Y = -0.02
+  const KNOB_RING_R = 0.0205 // anel circular de escala, em volta do knob
+  const KNOB_NUM_R = 0.0255 // raio dos números 1 a 12
+  const KNOB_NUM_W = 0.0055
+  const KNOB_NUM_H = 0.0042
+  for (const z of CONTROL_Z) {
     const knob = new THREE.Group()
     knob.position.set(LEFT_X, KNOB_Y, z)
     knob.rotation.set(0, 0, Math.PI / 2) // eixo do knob aponta para fora (-X)
@@ -160,30 +188,81 @@ export function buildFluidTool() {
       [0, 0.0119, 0.0022], null, knob) // marca indicadora
   }
 
-  // Switches de luz (como a tomada da referência): placa rente à face e
-  // tecla retangular saindo do centro, levemente inclinada
-  for (const z of [-0.075, -0.025]) {
-    const y = 0.03
-    add(new RoundedBoxGeometry(0.002, 0.016, 0.02, 2, 0.0008), rimMat,
-      [LEFT_X - 0.0005, y, z])
-    add(new RoundedBoxGeometry(0.0045, 0.0095, 0.0095, 3, 0.0016), capMat,
-      [LEFT_X - 0.0015, y, z], [0, 0, -0.2])
+  // Escala de cada knob, como na referência: anel fino + números 1 a 12 em arco.
+  // Plano da lateral: +z é a direita de quem olha, +y é para cima.
+  // Ângulo medido a partir do topo, no sentido horário.
+  const scalePos = (z, r, deg) => {
+    const a = (deg * Math.PI) / 180
+    return [LEFT_X - 0.0004, KNOB_Y + r * Math.cos(a), z + r * Math.sin(a)]
+  }
+  for (const z of CONTROL_Z) {
+    // Anel com intervalo embaixo (onde fica o LED), centrado em -90° no plano
+    const RING_GAP = (44 * Math.PI) / 180
+    add(new THREE.RingGeometry(KNOB_RING_R, KNOB_RING_R + 0.0008, 64, 1,
+      -Math.PI / 2 + RING_GAP / 2, 2 * Math.PI - RING_GAP), capMat,
+      [LEFT_X - 0.0004, KNOB_Y, z], [0, -Math.PI / 2, 0])
+    for (let n = 1; n <= 12; n++) {
+      const deg = -150 + ((n - 1) * 300) / 11
+      const label = buildLabel(String(n), KNOB_NUM_W, KNOB_NUM_H)
+      label.position.set(...scalePos(z, KNOB_NUM_R, deg))
+      label.rotation.set(0, -Math.PI / 2, 0)
+      tool.add(label)
+    }
+    // LED no gap de baixo da escala
+    add(new THREE.CircleGeometry(0.0016, 16), glowMat,
+      scalePos(z, KNOB_RING_R, 180), [0, -Math.PI / 2, 0])
   }
 
-  // Saídas de ar laterais: uma em cada lado, com 80% da altura do corpo.
-  // Fenda escura rente à lateral, com lâminas finas no mesmo plano.
+  // Switches de luz (como a tomada da referência): placa rente à face e
+  // tecla retangular saindo do centro, levemente inclinada. Mais altos que antes.
+  CONTROL_Z.forEach((z, i) => {
+    const y = 0.024
+    add(new RoundedBoxGeometry(0.002, 0.026, 0.02, 2, 0.0008), rimMat,
+      [LEFT_X - 0.0005, y, z])
+    add(new RoundedBoxGeometry(0.0045, 0.018, 0.0095, 3, 0.0016), capMat,
+      [LEFT_X - 0.0015, y, z], [0, 0, -0.2])
+    // LED acima de cada switch, com rótulo acima dele
+    add(new THREE.CircleGeometry(0.0016, 16), glowMat,
+      [LEFT_X - 0.0004, 0.0455, z], [0, -Math.PI / 2, 0])
+    const label = buildLabel(`SW ${i + 1}`, 0.016, 0.0045)
+    label.position.set(LEFT_X - 0.0004, 0.0515, z)
+    label.rotation.set(0, -Math.PI / 2, 0)
+    tool.add(label)
+  })
+
+  // Saídas de ar laterais: uma em cada lado, a 80% da altura do corpo.
+  // Abertura escura com aro fino e 7 lâminas inclinadas para dentro, em grade
+  // regular. O corpo é sólido, então a profundidade é simulada pelas lâminas.
   const VENT_Z = 0.065
+  const VENT_L = 0.066 // comprimento da abertura (eixo z)
   const VENT_H = BODY_H * 0.8
-  const SLATS = 8
+  const VENT_FRAME = 0.0022 // espessura do aro
+  const SLATS = 7
   const SLAT_STEP = VENT_H / (SLATS + 1)
+  const SLAT_TILT = 0.45 // rad, inclinação das lâminas
   for (const side of [-1, 1]) {
     const sx = side * (BODY_W / 2 + EPS)
     const rot = [0, side * Math.PI / 2, 0]
-    add(new THREE.PlaneGeometry(0.066, VENT_H), recessMat, [sx, 0, VENT_Z], rot)
+    // abertura escura
+    add(new THREE.PlaneGeometry(VENT_L, VENT_H), recessMat, [sx, 0, VENT_Z], rot)
+    // aro: 4 barras finas em volta da abertura
+    const fx = side * (BODY_W / 2 + EPS + 0.0005)
+    add(new THREE.PlaneGeometry(VENT_L + 2 * VENT_FRAME, VENT_FRAME), rimMat,
+      [fx, VENT_H / 2 + VENT_FRAME / 2, VENT_Z], rot)
+    add(new THREE.PlaneGeometry(VENT_L + 2 * VENT_FRAME, VENT_FRAME), rimMat,
+      [fx, -VENT_H / 2 - VENT_FRAME / 2, VENT_Z], rot)
+    for (const dz of [-1, 1]) {
+      add(new THREE.PlaneGeometry(VENT_FRAME, VENT_H), rimMat,
+        [fx, 0, VENT_Z + dz * (VENT_L / 2 + VENT_FRAME / 2)], rot)
+    }
+    // lâminas: barras finas inclinadas, em frente à abertura
     for (let i = 0; i < SLATS; i++) {
-      add(new THREE.PlaneGeometry(0.06, 0.0022), bodyMat,
-        [side * (BODY_W / 2 + EPS + 0.0005),
-          -VENT_H / 2 + SLAT_STEP * (i + 1), VENT_Z], rot)
+      const slat = new THREE.Mesh(
+        new THREE.BoxGeometry(0.0045, 0.0016, VENT_L - 0.006), bodyMat)
+      slat.position.set(side * (BODY_W / 2 + 0.002),
+        -VENT_H / 2 + SLAT_STEP * (i + 1), VENT_Z)
+      slat.rotation.z = side * SLAT_TILT
+      tool.add(slat)
     }
   }
 
@@ -207,6 +286,13 @@ export function buildFluidTool() {
     add(new THREE.CylinderGeometry(0.0085, 0.0085, 0.0015, 32), recessMat,
       [x, BUTTON_Y, rearZ + 0.0008], [Math.PI / 2, 0, 0])
     add(REAR_BUTTON, mat, [x, BUTTON_Y, rearZ + 0.0015], [Math.PI / 2, 0, 0])
+  }
+  // LED acima de cada botão (entre o botão e a tela) e rótulo embaixo
+  for (const [i, x] of [-0.03, 0, 0.03].entries()) {
+    add(new THREE.CircleGeometry(0.0016, 16), glowMat, [x, -0.0135, rearZ + 0.0012])
+    const label = buildLabel(`BTN ${i + 1}`, 0.02, 0.0045)
+    label.position.set(x, -0.0465, rearZ + 0.0012)
+    tool.add(label)
   }
 
   // Topo, atrás do reservatório: grade de saída de ar com fendas

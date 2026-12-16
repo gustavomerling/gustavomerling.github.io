@@ -8,3 +8,4 @@
 - Project documentation created: GDD, roadmap, decisions log.
 - Step 3: fluid tool model built in code (body with rounded edges, details and sockets; handle with orange trigger; transparent tank and nozzle with liquid level). Added `/weapon` route to rotate and inspect the model.
 - Step 3 (details): fluid tool gets 2 knobs and 2 switches on the left side, one air vent per side at 80% of body height, and a rear LCD with a status bar, 4 shortcut tiles and 3 round buttons below it. Knobs, switches and buttons use rounded geometry.
+- Step 3 (refinements): air vents rebuilt as recessed openings with a frame and 7 angled louvers per side, same pattern on both sides. Switches made taller. Knobs get a circular scale with numbers 1 to 12 (open gap at the bottom holding the LED). Switches, knobs and rear buttons each get an LED and a placeholder label.
