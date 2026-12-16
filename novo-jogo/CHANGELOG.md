@@ -10,3 +10,4 @@
 - Step 3 (details): fluid tool gets 2 knobs and 2 switches on the left side, one air vent per side at 80% of body height, and a rear LCD with a status bar, 4 shortcut tiles and 3 round buttons below it. Knobs, switches and buttons use rounded geometry.
 - Step 3.1: `/weapon` viewer is interactive. Hover highlights and names a part; click nozzle and storage (spin, detach, reattach with counter-spin), switches (flip + LED), knobs (13 positions, 0 to 12, LED), trigger (pull) and buttons (press + LED).
 - Step 3 (refinements): air vents rebuilt as recessed openings with a frame and 7 angled louvers per side, same pattern on both sides. Switches made taller. Knobs get a circular scale with numbers 1 to 12 (open gap at the bottom holding the LED). Switches, knobs and rear buttons each get an LED and a placeholder label.
+- Step 3.2: air vents are now 14 flat black slots per side and on top, flush with the body (no recess, frame or louvers).

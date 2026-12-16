@@ -45,6 +45,23 @@ const FRONT_SOCKET_R = 0.03
 const EDGE_RADIUS = 0.008 // arredondamento das arestas (menor que a folga do aro de cima)
 const EPS = 0.0015 // distância para não brigar com a face (z-fighting)
 
+// Retângulo de cantos arredondados no plano XY, centrado na origem
+function roundedRectShape(w, h, r) {
+  const x = -w / 2
+  const y = -h / 2
+  const shape = new THREE.Shape()
+  shape.moveTo(x + r, y)
+  shape.lineTo(x + w - r, y)
+  shape.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false)
+  shape.lineTo(x + w, y + h - r)
+  shape.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false)
+  shape.lineTo(x + r, y + h)
+  shape.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false)
+  shape.lineTo(x, y + r)
+  shape.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false)
+  return shape
+}
+
 // Sólido de revolução a partir de um perfil [raio, altura] (eixo em +Y).
 // Usado para peças com bordas arredondadas (knobs e botões).
 function revolve(profile, segments = 32) {
@@ -103,6 +120,12 @@ export function buildFluidTool() {
     color: BODY_COLOR,
     metalness: 0.5,
     roughness: 0.4,
+  })
+  // Riscos de ar: preto chapado, rente à superfície (sem relevo)
+  const slatMat = new THREE.MeshStandardMaterial({
+    color: 0x050505,
+    roughness: 0.9,
+    side: THREE.DoubleSide,
   })
   const rimMat = new THREE.MeshStandardMaterial({
     color: RIM_COLOR,
@@ -263,38 +286,21 @@ export function buildFluidTool() {
   })
 
   // Saídas de ar laterais: uma em cada lado, a 80% da altura do corpo.
-  // Abertura escura com aro fino e 7 lâminas inclinadas para dentro, em grade
-  // regular. O corpo é sólido, então a profundidade é simulada pelas lâminas.
+  // 14 riscos pretos de cantos arredondados, rentes à superfície.
   const VENT_Z = 0.065
-  const VENT_L = 0.066 // comprimento da abertura (eixo z)
+  const VENT_L = 0.066 // comprimento da área de riscos (eixo z)
   const VENT_H = BODY_H * 0.8
-  const VENT_FRAME = 0.0022 // espessura do aro
-  const SLATS = 7
+  const SLATS = 14
   const SLAT_STEP = VENT_H / (SLATS + 1)
-  const SLAT_TILT = 0.45 // rad, inclinação das lâminas
+  const SLAT_T = 0.0016 // espessura do risco (altura na face)
+  const sideSlotGeo = new THREE.ShapeGeometry(
+    roundedRectShape(VENT_L - 0.006, SLAT_T, SLAT_T / 2), 6)
   for (const side of [-1, 1]) {
-    const sx = side * (BODY_W / 2 + EPS)
-    const rot = [0, side * Math.PI / 2, 0]
-    // abertura escura
-    add(new THREE.PlaneGeometry(VENT_L, VENT_H), recessMat, [sx, 0, VENT_Z], rot)
-    // aro: 4 barras finas em volta da abertura
-    const fx = side * (BODY_W / 2 + EPS + 0.0005)
-    add(new THREE.PlaneGeometry(VENT_L + 2 * VENT_FRAME, VENT_FRAME), rimMat,
-      [fx, VENT_H / 2 + VENT_FRAME / 2, VENT_Z], rot)
-    add(new THREE.PlaneGeometry(VENT_L + 2 * VENT_FRAME, VENT_FRAME), rimMat,
-      [fx, -VENT_H / 2 - VENT_FRAME / 2, VENT_Z], rot)
-    for (const dz of [-1, 1]) {
-      add(new THREE.PlaneGeometry(VENT_FRAME, VENT_H), rimMat,
-        [fx, 0, VENT_Z + dz * (VENT_L / 2 + VENT_FRAME / 2)], rot)
-    }
-    // lâminas: barras finas inclinadas, em frente à abertura
     for (let i = 0; i < SLATS; i++) {
-      const slat = new THREE.Mesh(
-        new THREE.BoxGeometry(0.0045, 0.0016, VENT_L - 0.006), bodyMat)
-      slat.position.set(side * (BODY_W / 2 + 0.002),
-        -VENT_H / 2 + SLAT_STEP * (i + 1), VENT_Z)
-      slat.rotation.z = side * SLAT_TILT
-      tool.add(slat)
+      const y = -VENT_H / 2 + SLAT_STEP * (i + 1)
+      // colado à face (0,2 mm acima), para parecer parte do corpo
+      add(sideSlotGeo, slatMat, [side * (BODY_W / 2 + 0.0002), y, VENT_Z],
+        [0, side * Math.PI / 2, 0])
     }
   }
 
@@ -327,14 +333,17 @@ export function buildFluidTool() {
     tool.add(label)
   }
 
-  // Topo, atrás do reservatório: grade de saída de ar com fendas
-  add(new THREE.PlaneGeometry(0.054, 0.024), rimMat,
-    [0, topY, 0.1], [-Math.PI / 2, 0, 0])
-  add(new THREE.PlaneGeometry(0.048, 0.018), recessMat,
-    [0, topY + 0.0004, 0.1], [-Math.PI / 2, 0, 0])
-  for (let i = 0; i < 4; i++) {
-    add(new THREE.BoxGeometry(0.04, 0.002, 0.0028), bodyMat,
-      [0, topY + 0.0012, 0.0915 + i * 0.0055])
+  // Topo, atrás do reservatório: saída de ar com 14 riscos pretos
+  const TOP_VENT_Z0 = 0.088 // início da área de riscos (eixo z)
+  const TOP_VENT_D = 0.024 // profundidade da área de riscos (eixo z)
+  const TOP_VENT_W = 0.04 // largura dos riscos (eixo x)
+  const TOP_SLOTS = 14
+  const TOP_SLOT_T = 0.0009
+  const topSlotGeo = new THREE.ShapeGeometry(
+    roundedRectShape(TOP_VENT_W, TOP_SLOT_T, TOP_SLOT_T / 2), 6)
+  for (let i = 0; i < TOP_SLOTS; i++) {
+    const z = TOP_VENT_Z0 + (TOP_VENT_D / (TOP_SLOTS + 1)) * (i + 1)
+    add(topSlotGeo, slatMat, [0, BODY_H / 2 + 0.0002, z], [-Math.PI / 2, 0, 0])
   }
 
   // Reservatório preso ao encaixe circular de cima (origem na face de cima)
