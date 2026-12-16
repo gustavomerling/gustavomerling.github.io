@@ -13,17 +13,15 @@ import { buildGround } from './Ground.js'
 
 const SWITCH_TILT = 0.2 // mesmo ângulo do visualizador (/weapon)
 
-// Pedestal da ferramenta no início: a traseira (LCD, menu) fica virada para o jogador
-const PEDESTAL_POS = new THREE.Vector3(0, 0, 0)
-const PEDESTAL_HEIGHT = 1.0
-const TOOL_CENTER_Y = PEDESTAL_HEIGHT + 0.45
+// Posição da ferramenta no início (antes do Play, sem pedestal): a traseira (LCD, menu) fica virada para o jogador
+const REST_POS = new THREE.Vector3(0, 1.45, 0)
+const TOOL_CENTER_Y = REST_POS.y
 
 // Ponto de partida: bem colado na traseira (LCD), para o menu ocupar a tela
 const START_POS = new THREE.Vector3(0, 0, 0.26)
 // Mão do jogador, em coordenadas da câmera (x direita, y cima, z frente)
 const HAND_OFFSET = new THREE.Vector3(0.2, -0.2, -0.55)
-const PICKUP_TIME = 0.9 // segundos da transição do pedestal para a mão
-const PEDESTAL_CENTER = new THREE.Vector3(PEDESTAL_POS.x, TOOL_CENTER_Y, PEDESTAL_POS.z)
+const PICKUP_TIME = 0.9 // segundos da transição da posição inicial para a mão
 // Esc (pausa): a ferramenta fica na frente da câmera, com a traseira (LCD) virada para o jogador
 const MENU_OFFSET = new THREE.Vector3(0, 0, -0.26)
 // Tab (segurado): a lateral esquerda da ferramenta vai para perto da câmera
@@ -56,6 +54,11 @@ const WALK_SWAY_X = 0
 const WALK_SWAY_Y = 0
 // Suavidade da aceleração do WASD (maior = pega velocidade e para mais rápido)
 const MOVE_SMOOTH = 8
+// Balanço do líquido com A/D: inclinação por m/s de movimento lateral, limite (rad), mola e amortecimento
+const SLOSH_GAIN = 0.05
+const SLOSH_MAX = 0.35
+const SLOSH_STIFF = 60
+const SLOSH_DAMP = 6
 
 const SKY_COLOR = 0xffffff // céu (fundo) e névoa, em branco
 
@@ -132,16 +135,9 @@ export default function Game() {
     // Chão com grid branca
     buildGround(scene)
 
-    // Pedestal com a ferramenta de fluido (vitrine para inspeção)
-    const pedestal = new THREE.Mesh(
-      new THREE.BoxGeometry(0.6, PEDESTAL_HEIGHT, 0.6),
-      new THREE.MeshStandardMaterial({ color: 0x3a4454, metalness: 0.3, roughness: 0.6 }),
-    )
-    pedestal.position.set(PEDESTAL_POS.x, PEDESTAL_HEIGHT / 2, PEDESTAL_POS.z)
-    scene.add(pedestal)
-
+    // Ferramenta de fluido (no início, flutua na altura dos olhos, sem pedestal)
     const fluidTool = buildFluidTool()
-    fluidTool.position.set(PEDESTAL_POS.x, TOOL_CENTER_Y, PEDESTAL_POS.z)
+    fluidTool.position.copy(REST_POS)
     scene.add(fluidTool)
     const parts = fluidTool.userData.parts
     const screen = parts.screen
@@ -191,7 +187,7 @@ export default function Game() {
       pitch: 0,
     }
 
-    // Ferramenta: 'menu' (no pedestal), 'pickup' (indo para a mão) ou 'carry' (na mão)
+    // Ferramenta: 'menu' (posição inicial), 'pickup' (indo para a mão) ou 'carry' (na mão)
     const weapon = {
       phase: 'menu',
       t: 0,
@@ -207,6 +203,8 @@ export default function Game() {
     const look = { yaw: 0, pitch: 0 }
     // Passo da arma: fase e intensidade do balanço
     const sway = { phase: 0, amount: 0 }
+    // Líquido: inclinação da superfície para o lado (rad) e sua velocidade, como mola
+    const slosh = { angle: 0, vel: 0 }
 
     // Clique no LCD: com o mouse livre usa a posição do ponteiro; com pointer lock usa o centro
     const raycaster = new THREE.Raycaster()
@@ -224,7 +222,7 @@ export default function Game() {
     }
     const controlHit = (clientX, clientY) => screenHit(clientX, clientY, controls)
 
-    // Play no LCD: a ferramenta sai do pedestal e vai para a mão
+    // Play no LCD: a ferramenta sai da posição inicial e vai para a mão
     screen.onPlay = () => {
       weapon.phase = 'pickup'
       weapon.t = 0
@@ -380,6 +378,7 @@ export default function Game() {
     const timer = new THREE.Timer()
     const forward = new THREE.Vector3()
     const right = new THREE.Vector3()
+    const surfaceUp = new THREE.Vector3()
 
     let frameId = 0
     const animate = (time) => {
@@ -446,7 +445,7 @@ export default function Game() {
       )
       camera.rotation.set(look.pitch, look.yaw, 0)
 
-      // Ferramenta: no pedestal até Play; depois vai para a mão e segue a câmera
+      // Ferramenta: na posição inicial até Play; depois vai para a mão e segue a câmera
       if (weapon.phase === 'return' || weapon.phase === 'paused') {
         // Pausa: a ferramenta fica na frente da câmera; no Esc ela chega lá suavemente
         const menuPos = MENU_OFFSET.clone().applyQuaternion(camera.quaternion).add(camera.position)
@@ -498,8 +497,16 @@ export default function Game() {
       }
       // Líquido do tanque: a superfície fica na horizontal, mesmo com a arma inclinada.
       // O nível é fixo por enquanto (o modelo define o nível inicial)
+      // Balanço do líquido com A/D: a superfície inclina para o lado oposto ao movimento
+      // (a água fica para trás), como mola com um pouco de oscilação
+      const lateralVel = moveVel.dot(right)
+      const sloshTarget = THREE.MathUtils.clamp(-lateralVel * SLOSH_GAIN, -SLOSH_MAX, SLOSH_MAX)
+      slosh.vel += (SLOSH_STIFF * (sloshTarget - slosh.angle) - SLOSH_DAMP * slosh.vel) * dt
+      slosh.angle += slosh.vel * dt
+      surfaceUp.set(0, 1, 0).multiplyScalar(Math.cos(slosh.angle))
+        .addScaledVector(right, Math.sin(slosh.angle))
       const tank = parts.tank
-      levelFluidTank(tank)
+      levelFluidTank(tank, surfaceUp)
       screen.update()
 
       renderer.render(scene, camera)

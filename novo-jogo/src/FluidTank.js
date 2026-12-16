@@ -138,17 +138,18 @@ function buildLiquidMesh(material) {
 const _n = new THREE.Vector3()
 const _inv = new THREE.Matrix4()
 
-// Superfície do líquido na horizontal do mundo. Recalcula o volume (cilindro cortado pelo plano)
-// com a orientação atual do tanque. Chamar a cada quadro, depois de mover a ferramenta.
-export function levelFluidTank(tank) {
+// Superfície do líquido na horizontal do mundo (ou inclinada, se surfaceUp for passado: normal no mundo).
+// Recalcula o volume (cilindro cortado pelo plano) com a orientação atual do tanque.
+// Chamar a cada quadro, depois de mover a ferramenta.
+export function levelFluidTank(tank, surfaceUp = UP) {
   tank.updateWorldMatrix(true, false)
   const mesh = tank.userData.liquid
   const pos = mesh.geometry.attributes.position.array
   const nor = mesh.geometry.attributes.normal.array
 
-  // "Para cima" do mundo, em coordenadas do tanque
+  // Normal da superfície (padrão: "para cima" do mundo), em coordenadas do tanque
   _inv.copy(tank.matrixWorld).invert()
-  _n.copy(UP).transformDirection(_inv)
+  _n.copy(surfaceUp).transformDirection(_inv)
   const ny = _n.y
   const nx = _n.x
   const nz = _n.z
