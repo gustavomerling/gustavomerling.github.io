@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Step 6e: the pool is made of balls. Each drop poured from the tool becomes a physical ball that stays in the game: it bounces on dry floor, sinks into the pool and piles up with the others. Balls are bigger (3.5 cm radius). The water surface shader is removed. Controls swapped: suck with the right mouse button, pour with the left one.
+
 - Step 6d: water jet collides with the floor. A drop that hits dry floor bounces once, loses energy and disappears shortly after, like a splash. Drops that hit the pool water still stop there.
 
 - Step 6b: pouring water. Hold the right mouse button with the tool in hand and a jet leaves the nozzle, aimed at the crosshair and falling with gravity. The tank level drops until empty, and the trigger pulls while pouring. Drops disappear on hitting the floor or the pool water. The pool does not change volume yet.

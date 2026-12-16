@@ -10,8 +10,8 @@ import {
 } from './FluidTool.js'
 import { SHAFT_L } from './FluidNozzle.js'
 import { levelFluidTank, TANK_LEVEL_MAX, TANK_LEVEL_MIN } from './FluidTank.js'
+import { createBalls, JET_GRAVITY } from './Balls.js'
 import { buildPoolArea, groundHeightAt, isInPool, POOL } from './Pool.js'
-import { createWaterJet, JET_GRAVITY } from './WaterJet.js'
 import { TRIGGER_PULL } from './WeaponInteractions.js'
 
 const SWITCH_TILT = 0.2 // mesmo ângulo do visualizador (/weapon)
@@ -145,15 +145,10 @@ export default function Game() {
     sun.position.set(5, 12, 8)
     scene.add(sun)
 
-    // Chão com grid branca e piscina com água
-    const pool = buildPoolArea(scene)
-    // Jato de água solto pela ferramenta (jogar água)
-    const jet = createWaterJet(scene)
-    // Onde a gota bate: a superfície da água na piscina (para), ou o chão fora dela (quica)
-    const dropSurface = {
-      heightAt: (x, z) => (isInPool(x, z) ? POOL.waterLevel : 0),
-      isFloorAt: (x, z) => !isInPool(x, z),
-    }
+    // Chão com grid branca e piscina
+    buildPoolArea(scene)
+    // Bolinhas da ferramenta (jogar água): ficam no jogo, na piscina ou no chão
+    const balls = createBalls(scene)
 
     // Pedestal com a ferramenta de fluido (vitrine para inspeção)
     const pedestal = new THREE.Mesh(
@@ -357,16 +352,16 @@ export default function Game() {
     document.addEventListener('mousemove', onMouseMove)
     canvas.addEventListener('click', onClick)
 
-    // Sugar: botão esquerdo apertado com a ferramenta na mão e o mouse capturado
-    // Jogar: botão direito apertado com a ferramenta na mão e o mouse capturado
+    // Sugar: botão direito apertado com a ferramenta na mão e o mouse capturado
+    // Jogar: botão esquerdo apertado com a ferramenta na mão e o mouse capturado
     const onPointerDown = (e) => {
       if (weapon.phase !== 'carry' || !isLocked()) return
-      if (e.button === 0) suck.held = true
-      if (e.button === 2 && !keys.inspect) pour.held = true
+      if (e.button === 2) suck.held = true
+      if (e.button === 0 && !keys.inspect) pour.held = true
     }
     const onPointerUp = (e) => {
-      if (e.button === 0) suck.held = false
-      if (e.button === 2) pour.held = false
+      if (e.button === 2) suck.held = false
+      if (e.button === 0) pour.held = false
     }
     // Botão direito não abre o menu do navegador sobre a cena
     const onContextMenu = (e) => e.preventDefault()
@@ -499,13 +494,6 @@ export default function Game() {
         }
       }
 
-      // Água: ondulações ao andar dentro da piscina
-      pool.update(dt, {
-        x: player.position.x,
-        z: player.position.z,
-        moving: moving && player.grounded && isInPool(player.position.x, player.position.z),
-      })
-
       // Aplica na câmera
       camera.position.set(
         player.position.x,
@@ -587,7 +575,7 @@ export default function Game() {
       const flightTime = tipPos.distanceTo(aimPoint) / JET_SPEED
       jetVel.copy(aimPoint).sub(tipPos).divideScalar(flightTime)
       jetVel.y += 0.5 * JET_GRAVITY * flightTime
-      jet.update(dt, pouring, tipPos, jetVel, dropSurface)
+      balls.update(dt, pouring, tipPos, jetVel)
 
       const triggerTarget = triggerRestX + ((sucking || pouring) ? TRIGGER_PULL : 0)
       parts.trigger.rotation.x += (triggerTarget - parts.trigger.rotation.x)
@@ -617,7 +605,7 @@ export default function Game() {
       window.removeEventListener('resize', onResize)
       document.removeEventListener('pointerlockchange', onLockChange)
       if (isLocked()) document.exitPointerLock()
-      jet.dispose()
+      balls.dispose()
       renderer.dispose()
       canvas.remove()
     }
