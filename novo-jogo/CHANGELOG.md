@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Step 3.5 and 3.6: LCD Email app (mock list of 4 messages, tap or D-pad to open, back to the list) and Dashboard app (4 indicators and an 8-hour water level bar chart, mock data). Hovering the mouse over the LCD selects the item under the pointer (no activation); clicking still activates.
 - Step 3.4: LCD calculator app with a 5-row keypad (digits, + - * /, C, ., =), chained operations and "Error" on division by zero. Touch taps the keys; knob 1 moves the selection, button 1 presses it, button 2 goes back to HOME and button 3 still pauses.
 - Step 3.4a: the 3 rear buttons are replaced by a round D-pad (up, right, down, left) with OK in the center. The LCD is navigable with it only: arrows move the selection (grid on HOME and calculator), OK activates, and left goes back when there is nothing to the left. Pause stays in the game menu. Button presses are no longer dropped while the part's animation is still running.
 - Step 3.4a (refinement): D-pad redrawn in dark tones, with arrow icons on each sector and an "OK" label in the center. The OK button is no longer orange, sits on a light ring that separates it from the sectors, and the whole pad is about 25% smaller.

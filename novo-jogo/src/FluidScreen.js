@@ -41,6 +41,50 @@ const LEVELS = [{ id: 'sandbox', name: 'Sandbox' }]
 const HOME = 'home'
 const MENU = 'menu'
 
+// Mensagens de mock do app Email (lista e leitura). Textos em inglês.
+const MAILS = [
+  {
+    from: 'Lab Ops',
+    subject: 'Pump 3 pressure drop',
+    body: [
+      'Pump 3 lost 12% pressure overnight.',
+      'Nothing is broken yet, but the reservoir',
+      'in Room 2 may run dry before noon.',
+      'Please check the valves before you move on.',
+    ],
+  },
+  {
+    from: 'Dr. Varga',
+    subject: 'Sample 14 results',
+    body: [
+      'The water sample from the pool came back',
+      'clean, with a slight mineral trace.',
+      'Good news: the sensors will read it fine.',
+    ],
+  },
+  {
+    from: 'Facilities',
+    subject: 'Maintenance notice',
+    body: [
+      'Power will be cut to the east wing',
+      'on Friday from 18:00 to 19:00.',
+      'Keep your tools with you during the outage.',
+    ],
+  },
+  {
+    from: 'Unknown',
+    subject: 'Do not open the vault',
+    body: [
+      'You opened it anyway, didn\'t you?',
+      'Never mind. Take the blue key.',
+    ],
+  },
+]
+const MAIL_VIEW = 'mail'
+const MAIL_READ = 'mail-read'
+const MAIL_BODY_TOP = BAR_H + 24
+const MAIL_LINE_H = 30
+
 // Calculadora: teclado em 5 linhas (a última linha é só "="). Ordem = ordem de seleção.
 const CALC_ROWS = [
   ['7', '8', '9', '/'],
@@ -105,6 +149,7 @@ export function buildFluidScreen() {
   let level = 0
   let sound = true
   let narrator = true
+  let mailIdx = 0 // mensagem aberta no app Email
   let lastKey = ''
   const calc = { display: '0', acc: null, op: null, fresh: true }
 
@@ -180,9 +225,10 @@ export function buildFluidScreen() {
     sel = 0
   }
 
-  // Tela de "voltar": app -> HOME; home e subtelas do menu -> MENU
+  // Tela de "voltar": leitura de email -> lista; app -> HOME; home e subtelas do menu -> MENU
   function back() {
     if (view === MENU) return
+    if (view === MAIL_READ) return goTo(MAIL_VIEW)
     goTo(isApp(view) ? HOME : MENU)
   }
 
@@ -200,6 +246,13 @@ export function buildFluidScreen() {
         { label: 'Credits', go: 'credits' },
         { label: 'Apps', go: HOME },
       ]
+    }
+    if (v === MAIL_VIEW) {
+      return MAILS.map((m, i) => ({
+        label: `${m.from}: ${m.subject}`,
+        act: () => { mailIdx = i },
+        go: MAIL_READ,
+      }))
     }
     if (v === 'options') {
       return [
@@ -234,7 +287,8 @@ export function buildFluidScreen() {
     if (view !== MENU) {
       ctx.textAlign = 'left'
       ctx.fillStyle = COLORS.dim
-      ctx.fillText(isApp(view) ? '< HOME' : '< MENU', 20, BAR_H / 2)
+      const backLabel = view === MAIL_READ ? '< MAIL' : isApp(view) ? '< HOME' : '< MENU'
+      ctx.fillText(backLabel, 20, BAR_H / 2)
     }
 
     // Centro: título da tela
@@ -244,6 +298,7 @@ export function buildFluidScreen() {
       levels: 'SELECT LEVEL',
       credits: 'CREDITS',
       [HOME]: 'NOVA OS',
+      [MAIL_READ]: 'Email',
     }
     const title = titles[view] ?? APPS.find((a) => a.id === view)?.name ?? ''
     ctx.textAlign = 'center'
@@ -370,6 +425,88 @@ export function buildFluidScreen() {
     })
   }
 
+  // Dashboard mock: 4 indicadores no topo e gráfico de barras do nível de água
+  const DASH_KPIS = [
+    { label: 'WATER', value: '72%' },
+    { label: 'PRESSURE', value: '3.2 bar' },
+    { label: 'POWER', value: '88%' },
+    { label: 'PUMPS', value: '2/3' },
+  ]
+  const DASH_WATER = [40, 46, 52, 61, 58, 70, 72, 68] // % por hora, últimas 8 h
+
+  function drawDashboard() {
+    const top = BAR_H + 16
+    const gap = 8
+    const kw = (W - 2 * PAD - 3 * gap) / 4
+    const kh = 96
+    DASH_KPIS.forEach((k, i) => {
+      const x = PAD + i * (kw + gap)
+      ctx.fillStyle = COLORS.tile
+      ctx.beginPath()
+      ctx.roundRect(x, top, kw, kh, 12)
+      ctx.fill()
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillStyle = COLORS.dim
+      ctx.font = font(18)
+      ctx.fillText(k.label, x + kw / 2, top + 26)
+      ctx.fillStyle = COLORS.text
+      ctx.font = font(k.value.length > 4 ? 24 : 34)
+      ctx.fillText(k.value, x + kw / 2, top + 62)
+    })
+
+    // Gráfico de barras
+    const cy = top + kh + 16
+    const ch = H - PAD - cy
+    ctx.fillStyle = COLORS.tile
+    ctx.beginPath()
+    ctx.roundRect(PAD, cy, W - 2 * PAD, ch, 12)
+    ctx.fill()
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = COLORS.dim
+    ctx.font = font(18)
+    ctx.fillText('WATER LEVEL · LAST 8 H', PAD + 14, cy + 22)
+
+    const plotTop = cy + 48
+    const plotBottom = cy + ch - 22
+    const plotH = plotBottom - plotTop
+    const bw = (W - 2 * PAD - 28 - 7 * 10) / DASH_WATER.length
+    DASH_WATER.forEach((v, i) => {
+      const h = (v / 100) * plotH
+      const x = PAD + 14 + i * (bw + 10)
+      ctx.fillStyle = i === DASH_WATER.length - 1 ? COLORS.tileEdge : '#2f6fa3'
+      ctx.beginPath()
+      ctx.roundRect(x, plotBottom - h, bw, h, 4)
+      ctx.fill()
+    })
+    ctx.textAlign = 'center'
+    ctx.fillStyle = COLORS.dim
+    ctx.font = font(16)
+    ctx.fillText('-7h', PAD + 14 + bw / 2, cy + ch - 10)
+    ctx.fillText('now', PAD + 14 + (DASH_WATER.length - 1) * (bw + 10) + bw / 2, cy + ch - 10)
+  }
+
+  // Leitura de email: remetente e assunto em destaque, corpo quebrado em linhas
+  function drawMail() {
+    const m = MAILS[mailIdx]
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = COLORS.dim
+    ctx.font = font(22)
+    ctx.fillText(`From: ${m.from}`, PAD, MAIL_BODY_TOP)
+    ctx.fillStyle = COLORS.text
+    ctx.font = font(28)
+    ctx.fillText(m.subject, PAD, MAIL_BODY_TOP + 40)
+    ctx.fillStyle = COLORS.tileEdge
+    ctx.fillRect(PAD, MAIL_BODY_TOP + 66, W - 2 * PAD, 2)
+    ctx.fillStyle = COLORS.text
+    ctx.font = font(22)
+    m.body.forEach((line, i) => {
+      ctx.fillText(line, PAD, MAIL_BODY_TOP + 96 + i * MAIL_LINE_H)
+    })
+  }
+
   function drawCredits() {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -426,6 +563,10 @@ export function buildFluidScreen() {
       drawClock(now)
     } else if (view === 'calc') {
       drawCalc()
+    } else if (view === MAIL_READ) {
+      drawMail()
+    } else if (view === 'dash') {
+      drawDashboard()
     } else {
       const app = APPS.find((a) => a.id === view)
       drawPlaceholder(app.name)
@@ -437,10 +578,24 @@ export function buildFluidScreen() {
   // Redesenha só quando a tela muda ou o segundo muda (relógio)
   function update() {
     const now = new Date()
-    const key = `${view}|${sel}|${paused}|${level}|${sound}|${narrator}|${calc.display}|${calc.op}|${calc.acc}|${now.toTimeString().slice(0, 8)}`
+    const key = `${view}|${sel}|${mailIdx}|${paused}|${level}|${sound}|${narrator}|${calc.display}|${calc.op}|${calc.acc}|${now.toTimeString().slice(0, 8)}`
     if (key === lastKey) return
     lastKey = key
     draw(now)
+  }
+
+  // Índice do elemento tocável sob o ponto (px, py) da tela atual; -1 se não há nenhum.
+  // Vale para a grade do HOME, as teclas da calculadora e as linhas das listas.
+  function indexAt(px, py) {
+    if (view === HOME) return APPS.findIndex((a) => inside(tileRect(a), px, py))
+    if (view === 'calc') return CALC_KEYS.findIndex((k) => inside(calcKeyRect(k), px, py))
+    const items = itemsFor(view)
+    if (!items) return -1
+    const step = LIST_ROW_H + LIST_GAP
+    const i = Math.floor((py - LIST_TOP) / step)
+    const inRow = (py - LIST_TOP) - i * step <= LIST_ROW_H
+    if (i >= 0 && i < items.length && inRow && px >= PAD && px <= W - PAD) return i
+    return -1
   }
 
   // Toque em coordenadas de textura (u, v de 0 a 1; v = 1 é o topo da tela)
@@ -449,28 +604,32 @@ export function buildFluidScreen() {
     const py = (1 - v) * H
     if (py < BAR_H) {
       if (view !== MENU && px < BACK_W) back()
-    } else if (view === HOME) {
-      const app = APPS.find((a) => inside(tileRect(a), px, py))
-      if (app) goTo(app.id)
-    } else if (view === 'calc') {
-      const i = CALC_KEYS.findIndex((k) => inside(calcKeyRect(k), px, py))
-      if (i >= 0) {
-        sel = i
-        calcPress(CALC_KEYS[i].label)
-      }
     } else {
-      const items = itemsFor(view)
-      if (items) {
-        const step = LIST_ROW_H + LIST_GAP
-        const i = Math.floor((py - LIST_TOP) / step)
-        const inRow = (py - LIST_TOP) - i * step <= LIST_ROW_H
-        if (i >= 0 && i < items.length && inRow && px >= PAD && px <= W - PAD) {
+      const i = indexAt(px, py)
+      if (i >= 0) {
+        if (view === HOME) goTo(APPS[i].id)
+        else if (view === 'calc') {
           sel = i
-          activate(items[i])
+          calcPress(CALC_KEYS[i].label)
+        } else {
+          sel = i
+          activate(itemsFor(view)[i])
         }
       }
     }
     lastKey = '' // força redesenho no próximo update
+  }
+
+  // Hover com o mouse: o item sob o ponteiro vira a seleção (sem ativar)
+  function hover(u, v) {
+    const px = u * W
+    const py = (1 - v) * H
+    if (py < BAR_H) return
+    const i = indexAt(px, py)
+    if (i >= 0 && i !== sel) {
+      sel = i
+      lastKey = ''
+    }
   }
 
   // Navegação na HOME (grade 2x2 de apps). Retorna false se não há vizinho.
@@ -534,6 +693,7 @@ export function buildFluidScreen() {
   return {
     mesh,
     tap,
+    hover,
     input,
     update,
     get view() { return view },

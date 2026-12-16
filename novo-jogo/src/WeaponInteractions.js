@@ -207,6 +207,8 @@ export function attachWeaponInteractions({ tool, camera, canvas, onHover }) {
     const hit = hitAt(e.clientX, e.clientY)
     const id = hit ? hit.object.userData.pickId : null
     canvas.style.cursor = id ? 'pointer' : 'default'
+    // Hover na tela LCD: o item sob o ponteiro fica selecionado
+    if (id === 'screen') screen.hover(hit.uv.x, hit.uv.y)
     if (id === hoverId) return
     if (hoverId && hoverId !== 'screen') setTint(hoverId, false)
     hoverId = id

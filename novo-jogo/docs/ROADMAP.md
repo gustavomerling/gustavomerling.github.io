@@ -14,8 +14,8 @@ Desenvolvimento em etapas pequenas. Cada etapa é validada pelo Gustavo antes da
 | 3.3a | Menu do jogo na tela LCD (tela inicial): Pause/Resume, Level, Options (som, voz da narradora), Credits e Apps (leva ao sistema atual). Knob 1 avança a seleção; botão 1 seleciona; botão 2 volta; botão 3 pausa/retoma. Toque também funciona. | Feito |
 | 3.4 | Calculadora na tela LCD (toque nos botões). | Feito |
 | 3.4a | Controle direcional (setas + OK) no lugar dos 3 botões da arma: a tela inteira passa a ser navegável só por ele. | Feito |
-| 3.5 | Email na tela LCD (lista de mensagens e leitura). | Pendente |
-| 3.6 | Dashboard na tela LCD (conteúdo a definir com o Gustavo). | Pendente |
+| 3.5 | Email na tela LCD (lista de mensagens e leitura). | Feito |
+| 3.6 | Dashboard na tela LCD (indicadores e gráfico de barras, mock). | Feito |
 | 4 | Juntar arma e jogador (arma na mão, acompanhando a câmera). | Pendente |
 | 5 | Piscina de água: o jogador pode andar dentro e o líquido se mexe. | Pendente |
 | 6 | Sugar e jogar água com a ferramenta. | Pendente |
