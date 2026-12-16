@@ -145,6 +145,7 @@ export function buildFluidScreen() {
   // Estado da tela e do jogo (o jogo em si ainda não existe; o estado fica aqui)
   let view = MENU
   let sel = 0 // item selecionado na lista atual
+  let started = false // Play foi apertado: o jogo começou
   let paused = false
   let level = 0
   let sound = true
@@ -236,11 +237,20 @@ export function buildFluidScreen() {
     paused = !paused
   }
 
+  // Play: a primeira vez inicia o jogo (avisa quem usa a tela via api.onPlay)
+  function play() {
+    if (started) return
+    started = true
+    if (api.onPlay) api.onPlay()
+  }
+
   // Itens das telas em lista. Cada item: label (texto), act (efeito) ou go (tela nova)
   function itemsFor(v) {
     if (v === MENU) {
       return [
-        { label: paused ? 'Resume' : 'Pause', act: togglePause },
+        started
+          ? { label: paused ? 'Resume' : 'Pause', act: togglePause }
+          : { label: 'Play', act: play },
         { label: `Level: ${LEVELS[level].name}`, go: 'levels' },
         { label: 'Options', go: 'options' },
         { label: 'Credits', go: 'credits' },
@@ -293,7 +303,7 @@ export function buildFluidScreen() {
 
     // Centro: título da tela
     const titles = {
-      [MENU]: paused ? 'GAME MENU · PAUSED' : 'GAME MENU · PLAYING',
+      [MENU]: !started ? 'GAME MENU · READY' : paused ? 'GAME MENU · PAUSED' : 'GAME MENU · PLAYING',
       options: 'OPTIONS',
       levels: 'SELECT LEVEL',
       credits: 'CREDITS',
@@ -578,7 +588,7 @@ export function buildFluidScreen() {
   // Redesenha só quando a tela muda ou o segundo muda (relógio)
   function update() {
     const now = new Date()
-    const key = `${view}|${sel}|${mailIdx}|${paused}|${level}|${sound}|${narrator}|${calc.display}|${calc.op}|${calc.acc}|${now.toTimeString().slice(0, 8)}`
+    const key = `${view}|${sel}|${mailIdx}|${started}|${paused}|${level}|${sound}|${narrator}|${calc.display}|${calc.op}|${calc.acc}|${now.toTimeString().slice(0, 8)}`
     if (key === lastKey) return
     lastKey = key
     draw(now)
@@ -690,16 +700,20 @@ export function buildFluidScreen() {
     lastKey = ''
   }
 
-  return {
+  const api = {
     mesh,
     tap,
     hover,
     input,
     update,
+    play, // aperta Play (uso do jogo, que faz o clique no LCD antes de começar)
+    onPlay: null, // função chamada quando Play é apertado (definida por quem usa a tela)
     get view() { return view },
+    get started() { return started },
     get paused() { return paused },
     get level() { return LEVELS[level].id },
     get sound() { return sound },
     get narrator() { return narrator },
   }
+  return api
 }

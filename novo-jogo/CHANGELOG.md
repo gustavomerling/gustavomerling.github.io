@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Step 4: the game starts with the fluid tool on a pedestal, the camera right against its back (LCD menu). Clicking Play on the LCD with the cursor sends the tool to the player's right hand, where it follows the camera. No movement before Play. Before Play the LCD menu shows only Play (after it, Pause/Resume).
+
 - Step 3.5 and 3.6: LCD Email app (mock list of 4 messages, tap or D-pad to open, back to the list) and Dashboard app (4 indicators and an 8-hour water level bar chart, mock data). Hovering the mouse over the LCD selects the item under the pointer (no activation); clicking still activates.
 - Step 3.4: LCD calculator app with a 5-row keypad (digits, + - * /, C, ., =), chained operations and "Error" on division by zero. Touch taps the keys; knob 1 moves the selection, button 1 presses it, button 2 goes back to HOME and button 3 still pauses.
 - Step 3.4a: the 3 rear buttons are replaced by a round D-pad (up, right, down, left) with OK in the center. The LCD is navigable with it only: arrows move the selection (grid on HOME and calculator), OK activates, and left goes back when there is nothing to the left. Pause stays in the game menu. Button presses are no longer dropped while the part's animation is still running.

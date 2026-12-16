@@ -16,7 +16,7 @@ Desenvolvimento em etapas pequenas. Cada etapa é validada pelo Gustavo antes da
 | 3.4a | Controle direcional (setas + OK) no lugar dos 3 botões da arma: a tela inteira passa a ser navegável só por ele. | Feito |
 | 3.5 | Email na tela LCD (lista de mensagens e leitura). | Feito |
 | 3.6 | Dashboard na tela LCD (indicadores e gráfico de barras, mock). | Feito |
-| 4 | Juntar arma e jogador (arma na mão, acompanhando a câmera). | Pendente |
+| 4 | Juntar arma e jogador: o jogo começa com a arma no pedestal, de frente para a câmera; clicar em Play no LCD (com o cursor) leva a arma para a mão, acompanhando a câmera. | Feito |
 | 5 | Piscina de água: o jogador pode andar dentro e o líquido se mexe. | Pendente |
 | 6 | Sugar e jogar água com a ferramenta. | Pendente |
 

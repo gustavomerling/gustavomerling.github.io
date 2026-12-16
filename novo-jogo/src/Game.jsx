@@ -1,11 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { buildFluidTool } from './FluidTool.js'
 
-// Vitrine da ferramenta: pedestal à frente do ponto de partida (provisório, etapa 3)
+// Pedestal da ferramenta no início: a traseira (LCD, menu) fica virada para o jogador
 const PEDESTAL_POS = new THREE.Vector3(0, 0, 0)
 const PEDESTAL_HEIGHT = 1.0
-const SHOWCASE_SPIN = 0.6 // radianos por segundo
+const TOOL_CENTER_Y = PEDESTAL_HEIGHT + 0.45
+
+// Ponto de partida: bem colado na traseira (LCD), para o menu ocupar a tela
+const START_POS = new THREE.Vector3(0, 0, 0.26)
+// Mão do jogador, em coordenadas da câmera (x direita, y cima, z frente)
+const HAND_OFFSET = new THREE.Vector3(0.2, -0.2, -0.55)
+const PICKUP_TIME = 0.9 // segundos da transição do pedestal para a mão
 
 // Alturas e velocidades (metros e metros por segundo)
 const EYE_STAND = 1.6
@@ -32,9 +38,11 @@ const KEY_MAP = {
   Space: 'jump',
 }
 
+// Suavização do início e do fim da transição
+const smoothstep = (k) => k * k * (3 - 2 * k)
+
 export default function Game() {
   const mountRef = useRef(null)
-  const [locked, setLocked] = useState(false)
 
   useEffect(() => {
     const mount = mountRef.current
@@ -88,22 +96,50 @@ export default function Game() {
     scene.add(pedestal)
 
     const fluidTool = buildFluidTool()
-    fluidTool.position.set(PEDESTAL_POS.x, PEDESTAL_HEIGHT + 0.45, PEDESTAL_POS.z)
+    fluidTool.position.set(PEDESTAL_POS.x, TOOL_CENTER_Y, PEDESTAL_POS.z)
     scene.add(fluidTool)
+    const screen = fluidTool.userData.parts.screen
 
-    // Estado do jogador
+    // Estado do jogador: começa colado na traseira da ferramenta, olhando reto para ela
+    // (na altura do centro da ferramenta). Antes do Play a altura não muda
     const player = {
-      position: new THREE.Vector3(0, 0, 5), // y = pé, no chão
+      position: START_POS.clone(), // y = pé, no chão
       velocityY: 0,
       grounded: true,
-      eyeHeight: EYE_STAND,
+      eyeHeight: TOOL_CENTER_Y - START_POS.y,
       yaw: 0,
       pitch: 0,
     }
 
+    // Ferramenta: 'menu' (no pedestal), 'pickup' (indo para a mão) ou 'carry' (na mão)
+    const weapon = { phase: 'menu', t: 0, fromPos: null, fromQuat: null }
+
+    // Clique no LCD: com o mouse livre usa a posição do ponteiro; com pointer lock usa o centro
+    const raycaster = new THREE.Raycaster()
+    const ndc = new THREE.Vector2()
+    const screenHit = (clientX, clientY) => {
+      if (isLocked()) {
+        ndc.set(0, 0)
+      } else {
+        const rect = canvas.getBoundingClientRect()
+        ndc.set(((clientX - rect.left) / rect.width) * 2 - 1,
+          -((clientY - rect.top) / rect.height) * 2 + 1)
+      }
+      raycaster.setFromCamera(ndc, camera)
+      return raycaster.intersectObject(screen.mesh, false)[0] ?? null
+    }
+
+    // Play no LCD: a ferramenta sai do pedestal e vai para a mão
+    screen.onPlay = () => {
+      weapon.phase = 'pickup'
+      weapon.t = 0
+      weapon.fromPos = fluidTool.position.clone()
+      weapon.fromQuat = fluidTool.quaternion.clone()
+      requestLock()
+    }
+
     // Mouse: só olha quando o pointer lock está ativo
     const isLocked = () => document.pointerLockElement === canvas
-    const onPointerLockChange = () => setLocked(isLocked())
 
     const requestLock = () => {
       if (isLocked()) return
@@ -118,6 +154,26 @@ export default function Game() {
       }
     }
 
+    // Antes de começar: mouse livre, sem movimento. Clique com o cursor na tela toca o LCD
+    // (Play). Depois de começar, clique captura o mouse
+    const onClick = (e) => {
+      if (weapon.phase === 'menu') {
+        const hit = screenHit(e.clientX, e.clientY)
+        if (hit) screen.tap(hit.uv.x, hit.uv.y)
+        return
+      }
+      requestLock()
+    }
+
+    // Hover no menu: o item sob o cursor fica selecionado, e o cursor vira mão
+    const onCanvasMove = (e) => {
+      if (weapon.phase !== 'menu') return
+      const hit = screenHit(e.clientX, e.clientY)
+      canvas.style.cursor = hit ? 'pointer' : 'default'
+      if (hit) screen.hover(hit.uv.x, hit.uv.y)
+    }
+    canvas.addEventListener('pointermove', onCanvasMove)
+
     const onMouseMove = (e) => {
       if (!isLocked()) return
       const dx = Math.max(-MAX_MOUSE_DELTA, Math.min(MAX_MOUSE_DELTA, e.movementX))
@@ -127,9 +183,8 @@ export default function Game() {
       player.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, player.pitch))
     }
 
-    document.addEventListener('pointerlockchange', onPointerLockChange)
     document.addEventListener('mousemove', onMouseMove)
-    canvas.addEventListener('click', requestLock)
+    canvas.addEventListener('click', onClick)
 
     // Teclado
     const keys = {
@@ -173,14 +228,17 @@ export default function Game() {
       timer.update(time)
       const dt = Math.min(timer.getDelta(), 0.05)
 
+      // Antes do Play, o jogador fica parado (só o menu da arma existe)
+      const idle = weapon.phase === 'menu'
+
       // Agachar e correr
-      const crouching = keys.crouch
-      const eyeTarget = crouching ? EYE_CROUCH : EYE_STAND
+      const crouching = !idle && keys.crouch
+      const eyeTarget = idle ? player.eyeHeight : crouching ? EYE_CROUCH : EYE_STAND
       player.eyeHeight += (eyeTarget - player.eyeHeight) * Math.min(1, EYE_LERP * dt)
 
       // Direção de movimento no plano do chão, seguindo o olhar
-      const moveX = (keys.right ? 1 : 0) - (keys.left ? 1 : 0)
-      const moveZ = (keys.forward ? 1 : 0) - (keys.back ? 1 : 0)
+      const moveX = idle ? 0 : (keys.right ? 1 : 0) - (keys.left ? 1 : 0)
+      const moveZ = idle ? 0 : (keys.forward ? 1 : 0) - (keys.back ? 1 : 0)
       const moving = moveX !== 0 || moveZ !== 0
 
       forward.set(-Math.sin(player.yaw), 0, -Math.cos(player.yaw))
@@ -199,7 +257,7 @@ export default function Game() {
       }
 
       // Pulo e gravidade
-      if (keys.jumpPressed && player.grounded && !crouching) {
+      if (keys.jumpPressed && player.grounded && !crouching && !idle) {
         player.velocityY = JUMP_SPEED
         player.grounded = false
       }
@@ -215,9 +273,6 @@ export default function Game() {
         }
       }
 
-      // Vitrine: gira devagar a ferramenta no pedestal
-      fluidTool.rotation.y += SHOWCASE_SPIN * dt
-
       // Aplica na câmera
       camera.position.set(
         player.position.x,
@@ -226,6 +281,22 @@ export default function Game() {
       )
       camera.rotation.set(player.pitch, player.yaw, 0)
 
+      // Ferramenta: no pedestal até Play; depois vai para a mão e segue a câmera
+      if (weapon.phase !== 'menu') {
+        const hand = HAND_OFFSET.clone().applyQuaternion(camera.quaternion).add(camera.position)
+        if (weapon.phase === 'pickup') {
+          weapon.t = Math.min(1, weapon.t + dt / PICKUP_TIME)
+          const k = smoothstep(weapon.t)
+          fluidTool.position.lerpVectors(weapon.fromPos, hand, k)
+          fluidTool.quaternion.slerpQuaternions(weapon.fromQuat, camera.quaternion, k)
+          if (weapon.t >= 1) weapon.phase = 'carry'
+        } else {
+          fluidTool.position.copy(hand)
+          fluidTool.quaternion.copy(camera.quaternion)
+        }
+      }
+      screen.update()
+
       renderer.render(scene, camera)
     }
     animate()
@@ -233,9 +304,10 @@ export default function Game() {
     // Limpeza ao desmontar (inclui o StrictMode, que monta duas vezes em dev)
     return () => {
       cancelAnimationFrame(frameId)
-      document.removeEventListener('pointerlockchange', onPointerLockChange)
       document.removeEventListener('mousemove', onMouseMove)
-      canvas.removeEventListener('click', requestLock)
+      canvas.removeEventListener('click', onClick)
+      canvas.removeEventListener('pointermove', onCanvasMove)
+      screen.onPlay = null
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('resize', onResize)
@@ -248,14 +320,6 @@ export default function Game() {
   return (
     <>
       <div ref={mountRef} className="scene" />
-      {!locked && (
-        <div className="hint" aria-hidden="true">
-          <p>Click to capture the mouse</p>
-          <p className="hint-small">
-            WASD move · Shift sprint · C crouch · Space jump · Esc releases the mouse
-          </p>
-        </div>
-      )}
     </>
   )
 }
