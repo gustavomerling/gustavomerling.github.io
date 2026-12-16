@@ -33,3 +33,4 @@ Formato: data — decisão — motivo (quando informado).
 | 2026-12-16 | Teclas provisórias: WASD anda, Shift corre, C agacha (segurar), Espaço pula. Ctrl não é usado (atalhos do navegador) | Ajuste pedido pelo Gustavo na etapa 2; mapeamento final continua em aberto no GDD |
 | 2026-12-16 | Mouse olha por contagem própria de movimento relativo (`movementX/Y`) com pointer lock, sem `PointerLockControls`; pitch limitado a ±~88° | Corrige o olhar que pulava nas bordas da tela |
 | 2026-12-16 | Política de cache: servidor de dev com `Cache-Control: no-store` e porta 5173 fixa (`strictPort`) | Mudanças aparecem por hot reload sem reiniciar o servidor |
+| 2026-12-16 | Modelo da arma feito em código (Three.js, sem arquivos externos), por partes: corpo, punho, gatilho, tanque, bico. Rota `/weapon` para inspeção e fotos | Pedido do Gustavo na etapa 3; modelagem em Blender ficou como alternativa se o procedural limitar |

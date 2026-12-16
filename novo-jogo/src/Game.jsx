@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import { buildFluidTool } from './FluidTool.js'
+
+// Vitrine da ferramenta: pedestal à frente do ponto de partida (provisório, etapa 3)
+const PEDESTAL_POS = new THREE.Vector3(0, 0, 0)
+const PEDESTAL_HEIGHT = 1.0
+const SHOWCASE_SPIN = 0.6 // radianos por segundo
 
 // Alturas e velocidades (metros e metros por segundo)
 const EYE_STAND = 1.6
@@ -72,6 +78,18 @@ export default function Game() {
     const grid = new THREE.GridHelper(200, 200, 0x4a9eff, 0x2a3a4d)
     grid.position.y = 0.01
     scene.add(grid)
+
+    // Pedestal com a ferramenta de fluido (vitrine para inspeção)
+    const pedestal = new THREE.Mesh(
+      new THREE.BoxGeometry(0.6, PEDESTAL_HEIGHT, 0.6),
+      new THREE.MeshStandardMaterial({ color: 0x3a4454, metalness: 0.3, roughness: 0.6 }),
+    )
+    pedestal.position.set(PEDESTAL_POS.x, PEDESTAL_HEIGHT / 2, PEDESTAL_POS.z)
+    scene.add(pedestal)
+
+    const fluidTool = buildFluidTool()
+    fluidTool.position.set(PEDESTAL_POS.x, PEDESTAL_HEIGHT + 0.45, PEDESTAL_POS.z)
+    scene.add(fluidTool)
 
     // Estado do jogador
     const player = {
@@ -196,6 +214,9 @@ export default function Game() {
           player.grounded = true
         }
       }
+
+      // Vitrine: gira devagar a ferramenta no pedestal
+      fluidTool.rotation.y += SHOWCASE_SPIN * dt
 
       // Aplica na câmera
       camera.position.set(
