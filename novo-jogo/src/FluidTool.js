@@ -5,16 +5,19 @@ import { buildFluidTank } from './FluidTank.js'
 import { buildFluidNozzle } from './FluidNozzle.js'
 
 // Corpo da ferramenta de fluido (a "arma" do MVP), montado por partes.
-// Corpo quadrado com arestas arredondadas e detalhes, com três encaixes:
+// Corpo quadrado com arestas arredondadas e três encaixes:
 // - topo: encaixe circular (para o tanque)
 // - base: encaixe quadrado (para o punho)
 // - frente: encaixe circular (para o bico)
+// Detalhes: 2 knobs e 2 switches na lateral esquerda, 1 saída de ar em cada
+// lateral, e a tela LCD na traseira com atalhos e 3 botões embaixo.
 // Origem no centro do corpo; a frente aponta para -Z. Unidades em metros.
 
 const BODY_COLOR = 0x5a6578
 const RIM_COLOR = 0xc9d1d9
 const RECESS_COLOR = 0x12161d
 const GLOW_COLOR = 0x4a9eff
+const KNOB_CAP_COLOR = 0xf2f4f6
 const LCD_COLOR = 0x2f7fd0
 const LCD_BAR_COLOR = 0x9fd4ff
 const ACCENT_COLOR = 0xff5a1f // laranja, mesmo acento do gatilho
@@ -31,6 +34,33 @@ const FRONT_SOCKET_R = 0.03
 
 const EDGE_RADIUS = 0.008 // arredondamento das arestas (menor que a folga do aro de cima)
 const EPS = 0.0015 // distância para não brigar com a face (z-fighting)
+
+// Sólido de revolução a partir de um perfil [raio, altura] (eixo em +Y).
+// Usado para peças com bordas arredondadas (knobs e botões).
+function revolve(profile, segments = 32) {
+  return new THREE.LatheGeometry(
+    profile.map(([r, y]) => new THREE.Vector2(r, y)),
+    segments,
+  )
+}
+
+// Knob: base redonda com borda arredondada, corpo cônico e tampa branca.
+// Altura total ~0.0131 m, eixo em +Y.
+const KNOB_BODY = revolve([
+  [0, 0], [0.0132, 0], [0.0140, 0.0008], [0.0136, 0.0020],
+  [0.0112, 0.0046], [0.0100, 0.0086], [0.0094, 0.0100],
+  [0.0084, 0.0106], [0, 0.0106],
+])
+const KNOB_CAP = revolve([
+  [0, 0], [0.0084, 0], [0.0088, 0.0007], [0.0084, 0.0016],
+  [0.0068, 0.0024], [0, 0.0026],
+])
+
+// Botão da traseira: topo levemente abaulado, borda arredondada. Eixo em +Y.
+const REAR_BUTTON = revolve([
+  [0, 0], [0.0062, 0], [0.0066, 0.0006], [0.0064, 0.0016],
+  [0.0054, 0.0024], [0, 0.0027],
+])
 
 export function buildFluidTool() {
   const tool = new THREE.Group()
@@ -54,6 +84,10 @@ export function buildFluidTool() {
     color: ACCENT_COLOR,
     roughness: 0.4,
   })
+  const capMat = new THREE.MeshStandardMaterial({
+    color: KNOB_CAP_COLOR,
+    roughness: 0.35,
+  })
   const glowMat = new THREE.MeshStandardMaterial({
     color: GLOW_COLOR,
     emissive: GLOW_COLOR,
@@ -73,105 +107,23 @@ export function buildFluidTool() {
     roughness: 0.3,
   })
 
-  const add = (geometry, material, position, rotation) => {
+  const add = (geometry, material, position, rotation, parent = tool) => {
     const mesh = new THREE.Mesh(geometry, material)
     if (position) mesh.position.set(...position)
     if (rotation) mesh.rotation.set(...rotation)
-    tool.add(mesh)
+    parent.add(mesh)
     return mesh
   }
 
   // Corpo quadrado com arestas arredondadas
   add(new RoundedBoxGeometry(BODY_W, BODY_H, BODY_D, 4, EDGE_RADIUS), bodyMat, [0, 0, 0])
 
-  // Ranhuras de ventilação nas duas laterais (com aro fino)
-  for (const side of [-1, 1]) {
-    const sx = side * (BODY_W / 2)
-    add(new THREE.BoxGeometry(0.0015, 0.058, 0.09), rimMat,
-      [sx + side * 0.0005, 0, 0.05])
-    for (const y of [0.025, 0.0, -0.025]) {
-      add(new THREE.BoxGeometry(0.004, 0.006, 0.08), recessMat,
-        [side * (BODY_W / 2 + 0.001), y, 0.05])
-    }
-  }
-
-  // Controles todos na lateral esquerda (ferramenta usada com a mão direita)
-  const LEFT_X = -(BODY_W / 2)
-
-  // Botões circulares: aro metálico, tampa e marca central
-  const buttons = [
-    { y: -0.02, r: 0.009, accent: false },
-    { y: -0.04, r: 0.008, accent: true },
-  ]
-  for (const b of buttons) {
-    const z = -0.04
-    add(new THREE.CylinderGeometry(b.r + 0.003, b.r + 0.003, 0.004, 24), rimMat,
-      [LEFT_X - 0.002, b.y, z], [0, 0, Math.PI / 2])
-    add(new THREE.CylinderGeometry(b.r, b.r, 0.01, 24), b.accent ? accentMat : rimMat,
-      [LEFT_X - 0.005, b.y, z], [0, 0, Math.PI / 2])
-    add(new THREE.CylinderGeometry(b.r * 0.35, b.r * 0.35, 0.003, 16), recessMat,
-      [LEFT_X - 0.0105, b.y, z], [0, 0, Math.PI / 2])
-  }
-
-  // Dois switches (chave de duas posições) com base, pinos de fim de curso,
-  // alavanca e LED de estado
-  for (const [i, y] of [[0, 0.035], [1, -0.005]]) {
-    const z = -0.075
-    add(new THREE.BoxGeometry(0.008, 0.018, 0.026), recessMat,
-      [LEFT_X - 0.003, y, z])
-    // pinos de fim de curso (em cima e embaixo da base)
-    add(new THREE.BoxGeometry(0.0035, 0.003, 0.004), rimMat,
-      [LEFT_X - 0.0045, y + 0.0105, z])
-    add(new THREE.BoxGeometry(0.0035, 0.003, 0.004), rimMat,
-      [LEFT_X - 0.0045, y - 0.0105, z])
-    // alavanca, inclinada (alterna entre as duas posições do switch)
-    add(new THREE.BoxGeometry(0.006, 0.007, 0.014), i === 0 ? accentMat : rimMat,
-      [LEFT_X - 0.008, y + 0.004, z], [0.5, 0, 0])
-    // pino de pivô da alavanca
-    add(new THREE.CylinderGeometry(0.0022, 0.0022, 0.009, 12), rimMat,
-      [LEFT_X - 0.0075, y + 0.004, z], [0, 0, Math.PI / 2])
-    // LED de estado acima do switch
-    add(new THREE.SphereGeometry(0.0025, 12, 8), glowMat,
-      [LEFT_X - 0.002, y + 0.0125, z - 0.012])
-  }
-
-  // Traseira (+z): tela LCD com aro, linhas de varredura e barras de nível
-  const rearZ = BODY_D / 2 + EPS
-  add(new THREE.PlaneGeometry(0.086, 0.056), rimMat, [0, 0.02, rearZ])
-  add(new THREE.PlaneGeometry(0.07, 0.042), lcdMat, [0, 0.02, rearZ + 0.001])
-  for (let i = 0; i < 6; i++) {
-    add(new THREE.PlaneGeometry(0.07, 0.0012), recessMat,
-      [0, 0.02 - 0.016 + i * 0.0064, rearZ + 0.0015])
-  }
-  for (let i = 0; i < 4; i++) {
-    add(new THREE.PlaneGeometry(0.0075, 0.0085), lcdBarMat,
-      [-0.027 + i * 0.0105, 0.0055, rearZ + 0.002])
-  }
-
-  // Traseira: grade de saída de ar quente, embaixo (aro, fundo e fendas)
-  add(new THREE.PlaneGeometry(0.078, 0.036), rimMat, [0, -0.037, rearZ])
-  add(new THREE.PlaneGeometry(0.07, 0.03), recessMat, [0, -0.037, rearZ + 0.0007])
-  for (let i = 0; i < 6; i++) {
-    add(new THREE.BoxGeometry(0.06, 0.0028, 0.003), bodyMat,
-      [0, -0.022 - i * 0.0056, rearZ + 0.0015])
-  }
-
-  // Topo, atrás do reservatório: grade de saída de ar com fendas
-  const topY = BODY_H / 2 + EPS
-  add(new THREE.PlaneGeometry(0.054, 0.024), rimMat,
-    [0, topY, 0.1], [-Math.PI / 2, 0, 0])
-  add(new THREE.PlaneGeometry(0.048, 0.018), recessMat,
-    [0, topY + 0.0004, 0.1], [-Math.PI / 2, 0, 0])
-  for (let i = 0; i < 4; i++) {
-    add(new THREE.BoxGeometry(0.04, 0.002, 0.0028), bodyMat,
-      [0, topY + 0.0012, 0.0915 + i * 0.0055])
-  }
-
   // Luz de estado no topo, à frente do encaixe circular
   add(new THREE.SphereGeometry(0.008, 16, 12), glowMat,
     [0, BODY_H / 2 - 0.002, -0.085])
 
   // Encaixe circular no topo: aro + fundo escuro
+  const topY = BODY_H / 2 + EPS
   add(new THREE.RingGeometry(TOP_SOCKET_R, TOP_SOCKET_R + 0.006, 48), rimMat,
     [0, topY, TOP_SOCKET_Z], [-Math.PI / 2, 0, 0])
   add(new THREE.CircleGeometry(TOP_SOCKET_R, 48), recessMat,
@@ -190,6 +142,82 @@ export function buildFluidTool() {
     [0, 0, frontZ], [0, Math.PI, 0])
   add(new THREE.CircleGeometry(FRONT_SOCKET_R, 40), recessMat,
     [0, 0, frontZ + 0.0005], [0, Math.PI, 0])
+
+  // Lateral esquerda (ferramenta usada com a mão direita): 2 switches e 2 knobs
+  const LEFT_X = -(BODY_W / 2)
+
+  // Um knob embaixo de cada switch (mesmas posições em z)
+  const KNOB_Z = [-0.075, -0.025]
+  const KNOB_Y = -0.01
+  for (const z of KNOB_Z) {
+    const knob = new THREE.Group()
+    knob.position.set(LEFT_X, KNOB_Y, z)
+    knob.rotation.set(0, 0, Math.PI / 2) // eixo do knob aponta para fora (-X)
+    tool.add(knob)
+    add(KNOB_BODY, recessMat, [0, 0, 0], null, knob) // base + corpo cônico
+    add(KNOB_CAP, capMat, [0, 0.0091, 0], null, knob) // tampa branca, afundada no corpo
+    add(new THREE.BoxGeometry(0.0016, 0.0008, 0.0055), recessMat,
+      [0, 0.0119, 0.0022], null, knob) // marca indicadora
+  }
+
+  // Switches de luz (como a tomada da referência): placa rente à face e
+  // tecla retangular saindo do centro, levemente inclinada
+  for (const z of [-0.075, -0.025]) {
+    const y = 0.03
+    add(new RoundedBoxGeometry(0.002, 0.016, 0.02, 2, 0.0008), rimMat,
+      [LEFT_X - 0.0005, y, z])
+    add(new RoundedBoxGeometry(0.0045, 0.0095, 0.0095, 3, 0.0016), capMat,
+      [LEFT_X - 0.0015, y, z], [0, 0, -0.2])
+  }
+
+  // Saídas de ar laterais: uma em cada lado, com 80% da altura do corpo.
+  // Fenda escura rente à lateral, com lâminas finas no mesmo plano.
+  const VENT_Z = 0.065
+  const VENT_H = BODY_H * 0.8
+  const SLATS = 8
+  const SLAT_STEP = VENT_H / (SLATS + 1)
+  for (const side of [-1, 1]) {
+    const sx = side * (BODY_W / 2 + EPS)
+    const rot = [0, side * Math.PI / 2, 0]
+    add(new THREE.PlaneGeometry(0.066, VENT_H), recessMat, [sx, 0, VENT_Z], rot)
+    for (let i = 0; i < SLATS; i++) {
+      add(new THREE.PlaneGeometry(0.06, 0.0022), bodyMat,
+        [side * (BODY_W / 2 + EPS + 0.0005),
+          -VENT_H / 2 + SLAT_STEP * (i + 1), VENT_Z], rot)
+    }
+  }
+
+  // Traseira (+z): tela LCD com aro, barra de status (hora) e 4 atalhos em blocos
+  const rearZ = BODY_D / 2 + EPS
+  add(new THREE.PlaneGeometry(0.086, 0.056), rimMat, [0, 0.02, rearZ])
+  add(new THREE.PlaneGeometry(0.07, 0.042), lcdMat, [0, 0.02, rearZ + 0.001])
+  // barra de status no topo da tela
+  add(new THREE.PlaneGeometry(0.058, 0.0055), lcdBarMat,
+    [0, 0.02 + 0.0145, rearZ + 0.002])
+  // 4 atalhos em grade 2x2
+  for (const [x, y] of [[-0.0165, 0.0005], [0.0165, 0.0005], [-0.0165, -0.0135], [0.0165, -0.0135]]) {
+    add(new THREE.PlaneGeometry(0.028, 0.0115), lcdBarMat,
+      [x, 0.02 + y, rearZ + 0.002])
+  }
+
+  // Três botões analógicos embaixo da tela: aro escuro fino + topo arredondado
+  // (o do meio em laranja)
+  const BUTTON_Y = -0.03
+  for (const [x, mat] of [[-0.03, capMat], [0, accentMat], [0.03, capMat]]) {
+    add(new THREE.CylinderGeometry(0.0085, 0.0085, 0.0015, 32), recessMat,
+      [x, BUTTON_Y, rearZ + 0.0008], [Math.PI / 2, 0, 0])
+    add(REAR_BUTTON, mat, [x, BUTTON_Y, rearZ + 0.0015], [Math.PI / 2, 0, 0])
+  }
+
+  // Topo, atrás do reservatório: grade de saída de ar com fendas
+  add(new THREE.PlaneGeometry(0.054, 0.024), rimMat,
+    [0, topY, 0.1], [-Math.PI / 2, 0, 0])
+  add(new THREE.PlaneGeometry(0.048, 0.018), recessMat,
+    [0, topY + 0.0004, 0.1], [-Math.PI / 2, 0, 0])
+  for (let i = 0; i < 4; i++) {
+    add(new THREE.BoxGeometry(0.04, 0.002, 0.0028), bodyMat,
+      [0, topY + 0.0012, 0.0915 + i * 0.0055])
+  }
 
   // Reservatório preso ao encaixe circular de cima (origem na face de cima)
   const tank = buildFluidTank()
