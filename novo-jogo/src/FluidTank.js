@@ -19,8 +19,12 @@ const TANK_R = 0.046
 const TANK_H = 0.14
 const BASE_END = 0.03 // fim da base sólida
 const GLASS_END = 0.11 // fim da seção transparente
-const LIQUID_LEVEL = 0.075 // nível do líquido dentro do vidro
+const LIQUID_LEVEL = 0.075 // nível do líquido (com o tanque na vertical)
 const WALL = 0.002
+const LIQUID_R = TANK_R - 0.006
+const LIQUID_SEGMENTS = 48
+
+const UP = new THREE.Vector3(0, 1, 0)
 
 export function buildFluidTank() {
   const tank = new THREE.Group()
@@ -53,6 +57,7 @@ export function buildFluidTank() {
     emissive: LIQUID_COLOR,
     emissiveIntensity: 0.6,
     roughness: 0.2,
+    side: THREE.DoubleSide,
   })
   const portMat = new THREE.MeshStandardMaterial({
     color: PORT_COLOR,
@@ -75,12 +80,13 @@ export function buildFluidTank() {
   // Base sólida
   add(cyl(TANK_R, BASE_END), bodyMat, [0, BASE_END / 2, 0])
 
-  // Seção transparente, com o líquido até o nível indicado
+  // Seção transparente
   add(cyl(TANK_R - WALL, GLASS_END - BASE_END), glassMat,
     [0, (BASE_END + GLASS_END) / 2, 0])
-  const liquidH = LIQUID_LEVEL - BASE_END
-  add(cyl(TANK_R - 0.006, liquidH), liquidMat,
-    [0, BASE_END + liquidH / 2, 0])
+
+  // Líquido: malha recalculada a cada quadro (ver levelFluidTank)
+  tank.userData.liquid = buildLiquidMesh(liquidMat)
+  tank.add(tank.userData.liquid)
 
   // Tampa sólida
   add(cyl(TANK_R, TANK_H - GLASS_END), bodyMat,
@@ -107,4 +113,94 @@ export function buildFluidTank() {
     [0, TANK_H, 0], [Math.PI / 2, 0, 0])
 
   return tank
+}
+
+// Malha do líquido: paredes, face de corte (superfície) e base. Tamanho fixo, reescrita a cada quadro.
+// Por segmento: 2 triângulos de parede (6 vértices), 1 de corte (3) e 1 de base (3) = 12 vértices
+function buildLiquidMesh(material) {
+  const count = LIQUID_SEGMENTS * 12
+  const geometry = new THREE.BufferGeometry()
+  const position = new THREE.BufferAttribute(new Float32Array(count * 3), 3)
+  const normal = new THREE.BufferAttribute(new Float32Array(count * 3), 3)
+  position.setUsage(THREE.DynamicDrawUsage)
+  normal.setUsage(THREE.DynamicDrawUsage)
+  geometry.setAttribute('position', position)
+  geometry.setAttribute('normal', normal)
+  const mesh = new THREE.Mesh(geometry, material)
+  mesh.frustumCulled = false
+  return mesh
+}
+
+const _n = new THREE.Vector3()
+const _inv = new THREE.Matrix4()
+
+// Superfície do líquido na horizontal do mundo. Recalcula o volume (cilindro cortado pelo plano)
+// com a orientação atual do tanque. Chamar a cada quadro, depois de mover a ferramenta.
+export function levelFluidTank(tank) {
+  tank.updateWorldMatrix(true, false)
+  const mesh = tank.userData.liquid
+  const pos = mesh.geometry.attributes.position.array
+  const nor = mesh.geometry.attributes.normal.array
+
+  // "Para cima" do mundo, em coordenadas do tanque
+  _inv.copy(tank.matrixWorld).invert()
+  _n.copy(UP).transformDirection(_inv)
+  const ny = _n.y
+  const nx = _n.x
+  const nz = _n.z
+  const R = LIQUID_R
+
+  // Altura do corte em cada ângulo: a superfície está em n·p = ny·LIQUID_LEVEL
+  const cut = new Float32Array(LIQUID_SEGMENTS + 1)
+  const far = ny >= 0 ? BASE_END : GLASS_END // extremidade oposta ao corte
+  for (let i = 0; i <= LIQUID_SEGMENTS; i++) {
+    const a = (i / LIQUID_SEGMENTS) * Math.PI * 2
+    const g = ny * LIQUID_LEVEL - R * (nx * Math.cos(a) + nz * Math.sin(a))
+    let h
+    if (Math.abs(ny) < 1e-4) h = g >= 0 ? GLASS_END : BASE_END
+    else h = Math.min(GLASS_END, Math.max(BASE_END, g / ny))
+    cut[i] = h
+  }
+
+  let k = 0
+  const put = (x, y, z, nx2, ny2, nz2) => {
+    pos[k * 3] = x
+    pos[k * 3 + 1] = y
+    pos[k * 3 + 2] = z
+    nor[k * 3] = nx2
+    nor[k * 3 + 1] = ny2
+    nor[k * 3 + 2] = nz2
+    k++
+  }
+  const rimX = (i) => R * Math.cos((i / LIQUID_SEGMENTS) * Math.PI * 2)
+  const rimZ = (i) => R * Math.sin((i / LIQUID_SEGMENTS) * Math.PI * 2)
+  const radX = (i) => Math.cos((i / LIQUID_SEGMENTS) * Math.PI * 2)
+  const radZ = (i) => Math.sin((i / LIQUID_SEGMENTS) * Math.PI * 2)
+
+  // No eixo, o plano sempre passa por LIQUID_LEVEL (o centro da face de corte)
+  const centerY = LIQUID_LEVEL
+
+  for (let i = 0; i < LIQUID_SEGMENTS; i++) {
+    const j = i + 1
+    // Parede: do fim oposto até o corte
+    const ax = rimX(i), az = rimZ(i), bx = rimX(j), bz = rimZ(j)
+    const nA = [radX(i), 0, radZ(i)], nB = [radX(j), 0, radZ(j)]
+    put(ax, far, az, ...nA)
+    put(bx, far, bz, ...nB)
+    put(bx, cut[j], bz, ...nB)
+    put(ax, far, az, ...nA)
+    put(bx, cut[j], bz, ...nB)
+    put(ax, cut[i], az, ...nA)
+    // Face de corte (a superfície, normal para cima do mundo)
+    put(0, centerY, 0, _n.x, _n.y, _n.z)
+    put(ax, cut[i], az, _n.x, _n.y, _n.z)
+    put(bx, cut[j], bz, _n.x, _n.y, _n.z)
+    // Base (normal para baixo do mundo)
+    put(0, far, 0, -_n.x, -_n.y, -_n.z)
+    put(bx, far, bz, -_n.x, -_n.y, -_n.z)
+    put(ax, far, az, -_n.x, -_n.y, -_n.z)
+  }
+
+  mesh.geometry.attributes.position.needsUpdate = true
+  mesh.geometry.attributes.normal.needsUpdate = true
 }

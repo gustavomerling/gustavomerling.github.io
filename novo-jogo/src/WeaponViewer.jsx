@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { buildFluidTool } from './FluidTool.js'
+import { levelFluidTank } from './FluidTank.js'
 import { attachWeaponInteractions } from './WeaponInteractions.js'
 
 // Visualizador da ferramenta de fluido em /weapon.
@@ -78,6 +79,7 @@ export default function WeaponViewer() {
       frameId = requestAnimationFrame(animate)
       interactions.update(Math.min(clock.getDelta(), 0.05))
       tool.userData.parts.screen.update()
+      levelFluidTank(tool.userData.parts.tank)
       controls.update()
       renderer.render(scene, camera)
     }

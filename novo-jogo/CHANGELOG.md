@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Step 4b: movement polish. The tool in hand lags behind the camera (inertia) and no longer bobs while walking. Mouse look is smoothed, and WASD accelerates and stops gradually. The liquid in the tank stays level with the world when the tool tilts: its surface is rebuilt every frame from the tank volume cut by a horizontal plane, also on the `/weapon` viewer.
+
 - Step 4a: in game, Esc pauses (the tool moves in front of the camera with the LCD showing Resume; the player does not move). Resume brings the tool back to the hand like Play. Holding Tab shows the left side of the tool close to the camera and frees the cursor. Physical controls are clickable during pause and with Tab held: D-pad and OK drive the LCD, knob 1 also moves its selection, knobs and switches turn and light their LED.
 
 - Step 4: the game starts with the fluid tool on a pedestal, the camera right against its back (LCD menu). Clicking Play on the LCD with the cursor sends the tool to the player's right hand, where it follows the camera. No movement before Play. Before Play the LCD menu shows only Play (after it, Pause/Resume).

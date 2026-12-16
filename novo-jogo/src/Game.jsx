@@ -8,6 +8,7 @@ import {
   LED_ON,
   LED_OFF,
 } from './FluidTool.js'
+import { levelFluidTank } from './FluidTank.js'
 
 const SWITCH_TILT = 0.2 // mesmo ângulo do visualizador (/weapon)
 
@@ -44,6 +45,16 @@ const GRAVITY = 14
 const MOUSE_SENSITIVITY = 0.0022 // radianos por pixel
 const MAX_MOUSE_DELTA = 200 // descarta saltos absurdos do navegador
 const PITCH_LIMIT = Math.PI / 2 - 0.05
+const LOOK_SMOOTH = 22 // suavidade do olhar: a câmera segue o alvo do mouse com um pequeno atraso
+
+// Inércia da arma na mão: ela alcança a posição da mão aos poucos (maior = mais rígida)
+const HAND_FOLLOW = 24
+const HAND_ROT_FOLLOW = 18
+// Balanço da arma ao andar (metros): desligado, a arma só segue a câmera com inércia
+const WALK_SWAY_X = 0
+const WALK_SWAY_Y = 0
+// Suavidade da aceleração do WASD (maior = pega velocidade e para mais rápido)
+const MOVE_SMOOTH = 8
 
 const KEY_MAP = {
   KeyW: 'forward',
@@ -166,7 +177,21 @@ export default function Game() {
     }
 
     // Ferramenta: 'menu' (no pedestal), 'pickup' (indo para a mão) ou 'carry' (na mão)
-    const weapon = { phase: 'menu', t: 0, fromPos: null, fromQuat: null, inspect: 0 }
+    const weapon = {
+      phase: 'menu',
+      t: 0,
+      fromPos: null,
+      fromQuat: null,
+      inspect: 0,
+      pos: new THREE.Vector3(), // posição suavizada na mão (inércia)
+      quat: new THREE.Quaternion(), // rotação suavizada na mão (inércia)
+    }
+    // Velocidade horizontal atual do jogador (para suavizar a aceleração)
+    const moveVel = new THREE.Vector3()
+    // Olhar suavizado: a câmera segue player.yaw/pitch (alvo do mouse) com atraso
+    const look = { yaw: 0, pitch: 0 }
+    // Passo da arma: fase e intensidade do balanço
+    const sway = { phase: 0, amount: 0 }
 
     // Clique no LCD: com o mouse livre usa a posição do ponteiro; com pointer lock usa o centro
     const raycaster = new THREE.Raycaster()
@@ -339,6 +364,11 @@ export default function Game() {
       timer.update(time)
       const dt = Math.min(timer.getDelta(), 0.05)
 
+      // Olhar suavizado (o alvo vem do mouse, sem saltos)
+      const lookK = 1 - Math.exp(-LOOK_SMOOTH * dt)
+      look.yaw += (player.yaw - look.yaw) * lookK
+      look.pitch += (player.pitch - look.pitch) * lookK
+
       // Antes do Play, o jogador fica parado (só o menu da arma existe)
       const idle = weapon.phase === 'menu' || weapon.phase === 'return' || weapon.phase === 'paused'
 
@@ -352,20 +382,20 @@ export default function Game() {
       const moveZ = idle ? 0 : (keys.forward ? 1 : 0) - (keys.back ? 1 : 0)
       const moving = moveX !== 0 || moveZ !== 0
 
-      forward.set(-Math.sin(player.yaw), 0, -Math.cos(player.yaw))
-      right.set(Math.cos(player.yaw), 0, -Math.sin(player.yaw))
+      forward.set(-Math.sin(look.yaw), 0, -Math.cos(look.yaw))
+      right.set(Math.cos(look.yaw), 0, -Math.sin(look.yaw))
 
       let speed = WALK_SPEED
       if (crouching) speed = CROUCH_SPEED
       else if (keys.sprint && moving && moveZ >= 0) speed = SPRINT_SPEED
 
-      if (moving) {
-        const wish = new THREE.Vector3()
-          .addScaledVector(forward, moveZ)
-          .addScaledVector(right, moveX)
-        if (wish.lengthSq() > 0) wish.normalize()
-        player.position.addScaledVector(wish, speed * dt)
-      }
+      // Velocidade suavizada: o WASD acelera e para aos poucos, sem trancos
+      const wish = new THREE.Vector3()
+        .addScaledVector(forward, moveZ)
+        .addScaledVector(right, moveX)
+      if (wish.lengthSq() > 0) wish.normalize()
+      moveVel.lerp(wish.multiplyScalar(speed), 1 - Math.exp(-MOVE_SMOOTH * dt))
+      player.position.addScaledVector(moveVel, dt)
 
       // Pulo e gravidade
       if (keys.jumpPressed && player.grounded && !crouching && !idle) {
@@ -390,7 +420,7 @@ export default function Game() {
         player.position.y + player.eyeHeight,
         player.position.z,
       )
-      camera.rotation.set(player.pitch, player.yaw, 0)
+      camera.rotation.set(look.pitch, look.yaw, 0)
 
       // Ferramenta: no pedestal até Play; depois vai para a mão e segue a câmera
       if (weapon.phase === 'return' || weapon.phase === 'paused') {
@@ -412,16 +442,38 @@ export default function Game() {
         const k = smoothstep(weapon.t)
         fluidTool.position.lerpVectors(weapon.fromPos, hand, k)
         fluidTool.quaternion.slerpQuaternions(weapon.fromQuat, camera.quaternion, k)
-        if (weapon.t >= 1) weapon.phase = 'carry'
+        if (weapon.t >= 1) {
+          weapon.phase = 'carry'
+          weapon.pos.copy(fluidTool.position)
+          weapon.quat.copy(fluidTool.quaternion)
+        }
       } else if (weapon.phase === 'carry') {
         // Tab: gira para mostrar a lateral esquerda (-X) para a câmera, enquanto segurado
         weapon.inspect += ((keys.inspect ? 1 : 0) - weapon.inspect) * Math.min(1, dt * INSPECT_SPEED)
         const k = weapon.inspect
-        const hand = HAND_OFFSET.clone().lerp(INSPECT_OFFSET, k)
+
+        // Balanço: sobe e desce de leve enquanto anda no chão
+        const walking = moving && player.grounded
+        sway.amount += ((walking ? 1 : 0) - sway.amount) * Math.min(1, dt * 6)
+        if (walking) sway.phase += dt * (keys.sprint && moveZ >= 0 ? 12 : 8)
+        const bob = new THREE.Vector3(
+          Math.cos(sway.phase) * WALK_SWAY_X,
+          -Math.abs(Math.sin(sway.phase)) * WALK_SWAY_Y,
+          0,
+        ).multiplyScalar(sway.amount)
+
+        // Alvo da mão, na câmera; a arma alcança o alvo aos poucos (inércia)
+        const target = HAND_OFFSET.clone().lerp(INSPECT_OFFSET, k).add(bob)
           .applyQuaternion(camera.quaternion).add(camera.position)
-        fluidTool.position.copy(hand)
-        fluidTool.quaternion.copy(camera.quaternion).multiply(IDENTITY_QUAT.clone().slerp(INSPECT_TURN, k))
+        const targetQuat = camera.quaternion.clone()
+          .multiply(IDENTITY_QUAT.clone().slerp(INSPECT_TURN, k))
+        weapon.pos.lerp(target, 1 - Math.exp(-HAND_FOLLOW * dt))
+        weapon.quat.slerp(targetQuat, 1 - Math.exp(-HAND_ROT_FOLLOW * dt))
+        fluidTool.position.copy(weapon.pos)
+        fluidTool.quaternion.copy(weapon.quat)
       }
+      // Líquido do tanque: a superfície fica na horizontal, mesmo com a arma inclinada
+      levelFluidTank(parts.tank)
       screen.update()
 
       renderer.render(scene, camera)
