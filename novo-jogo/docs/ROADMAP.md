@@ -23,6 +23,9 @@ Desenvolvimento em etapas pequenas. Cada etapa é validada pelo Gustavo antes da
 | 6a | Sugar água: segurar o botão esquerdo com a ferramenta na mão, mirando na piscina (até 6 m), enche o tanque até o topo. Gatilho puxa enquanto suga. Crosshair no centro da tela. A piscina ainda não baixa. | Feito |
 | 6b | Jogar água: soltar a água do tanque na direção mirada. | Feito |
 | 6c | Água da piscina diminui com o que foi sugado (fonte de verdade do volume). | Pendente |
+| 6d | Jato colide com o chão: a gota quica uma vez no chão seco (perdendo energia) e some em seguida, como respingo. Na água da piscina a gota para e some, como antes. | Feito |
+| 6e | Piscina feita de partículas (em vez da superfície contínua), que se mexem e ficam na mesma área e nível. Sem mudar o volume ainda (isso é a 6c). | Pendente |
+| 6f | Sugar com animação: ao segurar o botão esquerdo, partículas da piscina voam até o bico da ferramenta e entram no tanque. Depende da 6e. | Pendente |
 
 ## Notas
 

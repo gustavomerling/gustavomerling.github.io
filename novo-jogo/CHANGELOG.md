@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Step 6d: water jet collides with the floor. A drop that hits dry floor bounces once, loses energy and disappears shortly after, like a splash. Drops that hit the pool water still stop there.
+
 - Step 6b: pouring water. Hold the right mouse button with the tool in hand and a jet leaves the nozzle, aimed at the crosshair and falling with gravity. The tank level drops until empty, and the trigger pulls while pouring. Drops disappear on hitting the floor or the pool water. The pool does not change volume yet.
 
 - Step 6a: sucking water. Hold the left mouse button with the tool in hand, aiming at the pool (up to 6 m), and the tank level rises to the top. The trigger pulls while filling. A crosshair sits at the center of the screen, drawn in the 3D scene so the tool and walls cover it.

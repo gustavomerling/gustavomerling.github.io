@@ -149,8 +149,11 @@ export default function Game() {
     const pool = buildPoolArea(scene)
     // Jato de água solto pela ferramenta (jogar água)
     const jet = createWaterJet(scene)
-    // Altura onde a gota para: a superfície da água na piscina, ou o chão fora dela
-    const dropSurfaceAt = (x, z) => (isInPool(x, z) ? POOL.waterLevel : 0)
+    // Onde a gota bate: a superfície da água na piscina (para), ou o chão fora dela (quica)
+    const dropSurface = {
+      heightAt: (x, z) => (isInPool(x, z) ? POOL.waterLevel : 0),
+      isFloorAt: (x, z) => !isInPool(x, z),
+    }
 
     // Pedestal com a ferramenta de fluido (vitrine para inspeção)
     const pedestal = new THREE.Mesh(
@@ -584,7 +587,7 @@ export default function Game() {
       const flightTime = tipPos.distanceTo(aimPoint) / JET_SPEED
       jetVel.copy(aimPoint).sub(tipPos).divideScalar(flightTime)
       jetVel.y += 0.5 * JET_GRAVITY * flightTime
-      jet.update(dt, pouring, tipPos, jetVel, dropSurfaceAt)
+      jet.update(dt, pouring, tipPos, jetVel, dropSurface)
 
       const triggerTarget = triggerRestX + ((sucking || pouring) ? TRIGGER_PULL : 0)
       parts.trigger.rotation.x += (triggerTarget - parts.trigger.rotation.x)

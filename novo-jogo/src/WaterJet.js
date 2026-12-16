@@ -1,8 +1,9 @@
 import * as THREE from 'three'
 
 // Jato de água solto pela ferramenta (etapa 6b). Gotas pequenas saem do bico na direção
-// mirada, caem com gravidade e somem ao bater no chão ou na água. Um InstancedMesh com
-// tamanho fixo evita criar objetos a cada quadro. Unidades em metros e segundos.
+// mirada e caem com gravidade. Ao bater no chão, a gota quica uma vez (perdendo energia) e
+// some em seguida, como um respingo. Na água da piscina, a gota para e some. Um InstancedMesh
+// com tamanho fixo evita criar objetos a cada quadro. Unidades em metros e segundos.
 
 const MAX_DROPS = 240
 const SPAWN_RATE = 70 // gotas por segundo enquanto o jato está ligado
@@ -10,6 +11,9 @@ const SPREAD = 0.25 // m/s de variação lateral, para o jato não parecer um fi
 export const JET_GRAVITY = 9.8 // m/s², gravidade das gotas (a mira compensa a queda)
 const DROP_RADIUS = 0.007
 const MAX_LIFE = 3 // s, limite de segurança para gotas que não batem em nada
+const FLOOR_BOUNCE = 0.25 // fração da velocidade vertical que sobra no quique do chão
+const FLOOR_FRICTION = 0.5 // fração da velocidade horizontal que sobra no quique do chão
+const SPLASH_LIFE = 0.2 // s, tempo do respingo (quique) até a gota sumir
 const COLOR = 0x2f7fd0
 
 const _dummy = new THREE.Object3D()
@@ -32,6 +36,7 @@ export function createWaterJet(scene) {
     pos: new THREE.Vector3(),
     vel: new THREE.Vector3(),
     age: 0,
+    bounced: false, // já quicou no chão (o respingo some logo depois)
     alive: false,
   }))
   let next = 0 // próxima posição a reutilizar (anel)
@@ -42,6 +47,7 @@ export function createWaterJet(scene) {
     next = (next + 1) % MAX_DROPS
     d.alive = true
     d.age = 0
+    d.bounced = false
     d.pos.copy(origin)
     d.vel.copy(velocity)
     d.vel.x += (Math.random() - 0.5) * 2 * SPREAD
@@ -51,8 +57,9 @@ export function createWaterJet(scene) {
 
   return {
     // origin: ponta do bico (mundo). velocity: velocidade de saída das gotas (m/s).
-    // flowing: true enquanto a água sai. surfaceAt(x, z): altura onde a gota para.
-    update(dt, flowing, origin, velocity, surfaceAt) {
+    // flowing: true enquanto a água sai. surface: { heightAt(x, z), isFloorAt(x, z) }.
+    // heightAt é a altura onde a gota bate; isFloorAt diz se é chão sólido (quica) ou água (para).
+    update(dt, flowing, origin, velocity, surface) {
       if (flowing) {
         spawnAcc += SPAWN_RATE * dt
         while (spawnAcc >= 1) {
@@ -69,12 +76,26 @@ export function createWaterJet(scene) {
           d.age += dt
           d.vel.y -= JET_GRAVITY * dt
           d.pos.addScaledVector(d.vel, dt)
-          const floor = surfaceAt(d.pos.x, d.pos.z)
-          if (d.pos.y <= floor || d.age > MAX_LIFE) d.alive = false
+          const height = surface.heightAt(d.pos.x, d.pos.z)
+          if (d.pos.y <= height) {
+            if (!surface.isFloorAt(d.pos.x, d.pos.z) || d.bounced) {
+              // Água da piscina, ou o respingo já quicou: a gota some
+              d.alive = false
+            } else {
+              // Chão: quica para cima com menos energia e perde velocidade no plano
+              d.pos.y = height
+              d.vel.y = -d.vel.y * FLOOR_BOUNCE
+              d.vel.x *= FLOOR_FRICTION
+              d.vel.z *= FLOOR_FRICTION
+              d.bounced = true
+              d.age = Math.max(d.age, MAX_LIFE - SPLASH_LIFE)
+            }
+          }
+          if (d.age > MAX_LIFE) d.alive = false
         }
         if (d.alive) {
           _dummy.position.copy(d.pos)
-          _dummy.scale.setScalar(1)
+          _dummy.scale.setScalar(d.bounced ? 0.7 : 1)
         } else {
           // Gota apagada: escala zero, fora da vista
           _dummy.position.set(0, -1000, 0)
