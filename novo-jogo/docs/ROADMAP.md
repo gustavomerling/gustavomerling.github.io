@@ -5,7 +5,7 @@ Desenvolvimento em etapas pequenas. Cada etapa é validada pelo Gustavo antes da
 | # | Etapa | Status |
 | - | ----- | ------ |
 | 1 | Base do projeto com hello world. Política de cache no Vite para não precisar desligar e reiniciar o servidor. | Feito |
-| 1.5 | Verificação no servidor Vite já rodando na máquina do Gustavo (localhost dele). | Pendente |
+| 1.5 | Verificação no servidor Vite já rodando na máquina do Gustavo (localhost dele). | Feito |
 | 2 | Cena vazia com chão em grid e movimento WASD + mouse, com pointer lock. | Pendente |
 | 3 | Modelo 3D da arma do jogo (a ferramenta de fluido). | Pendente |
 | 4 | Juntar arma e jogador (arma na mão, acompanhando a câmera). | Pendente |
