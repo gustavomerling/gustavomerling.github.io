@@ -107,6 +107,7 @@ export function buildFluidHandle() {
   const trigger = new THREE.Mesh(triggerGeo, triggerMat)
   trigger.position.copy(TRIGGER_PIVOT)
   handle.add(trigger)
+  handle.userData.trigger = trigger
 
   // Eixo do pivô do gatilho (pino escuro atravessando a largura)
   const pin = new THREE.Mesh(

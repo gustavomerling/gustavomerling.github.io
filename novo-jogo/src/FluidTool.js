@@ -23,6 +23,15 @@ const LCD_COLOR = 0x2f7fd0
 const LCD_BAR_COLOR = 0x9fd4ff
 const ACCENT_COLOR = 0xff5a1f // laranja, mesmo acento do gatilho
 
+// Intensidade de emissão dos LEDs: acesos e apagados (o visualizador alterna)
+export const LED_ON = 1.6
+export const LED_OFF = 0.15
+
+// Knobs: 13 posições (0 a 12) em arco de 300°. A marca começa apontando para 0.
+export const KNOB_POSITIONS = 13
+export const KNOB_STEP = ((300 / (KNOB_POSITIONS - 1)) * Math.PI) / 180
+export const KNOB_ZERO_ANGLE = (240 * Math.PI) / 180 // rotação do spin para a posição 0
+
 const BODY_W = 0.12 // x
 const BODY_H = 0.13 // y
 const BODY_D = 0.24 // z (frente em -z)
@@ -139,6 +148,23 @@ export function buildFluidTool() {
     return mesh
   }
 
+  // LED com material próprio, para acender e apagar cada um separadamente
+  const led = (geometry, position, rotation = [0, 0, 0]) => {
+    const mesh = new THREE.Mesh(geometry, glowMat.clone())
+    mesh.position.set(...position)
+    mesh.rotation.set(...rotation)
+    mesh.material.emissiveIntensity = LED_OFF
+    tool.add(mesh)
+    return mesh
+  }
+
+  // Partes que o visualizador anima (ver parts no fim da função)
+  const knobSpins = []
+  const knobLeds = []
+  const switches = []
+  const buttonCaps = []
+  const buttonLeds = []
+
   // Corpo quadrado com arestas arredondadas
   add(new RoundedBoxGeometry(BODY_W, BODY_H, BODY_D, 4, EDGE_RADIUS), bodyMat, [0, 0, 0])
 
@@ -182,10 +208,15 @@ export function buildFluidTool() {
     knob.position.set(LEFT_X, KNOB_Y, z)
     knob.rotation.set(0, 0, Math.PI / 2) // eixo do knob aponta para fora (-X)
     tool.add(knob)
-    add(KNOB_BODY, recessMat, [0, 0, 0], null, knob) // base + corpo cônico
-    add(KNOB_CAP, capMat, [0, 0.0091, 0], null, knob) // tampa branca, afundada no corpo
+    // Grupo que gira em torno do próprio eixo (o visualizador usa)
+    const spin = new THREE.Group()
+    knob.add(spin)
+    knobSpins.push(spin)
+    spin.rotation.y = KNOB_ZERO_ANGLE
+    add(KNOB_BODY, recessMat, [0, 0, 0], null, spin) // base + corpo cônico
+    add(KNOB_CAP, capMat, [0, 0.0091, 0], null, spin) // tampa branca, afundada no corpo
     add(new THREE.BoxGeometry(0.0016, 0.0008, 0.0055), recessMat,
-      [0, 0.0119, 0.0022], null, knob) // marca indicadora
+      [0, 0.0119, 0.0022], null, spin) // marca indicadora
   }
 
   // Escala de cada knob, como na referência: anel fino + números 1 a 12 em arco.
@@ -201,16 +232,16 @@ export function buildFluidTool() {
     add(new THREE.RingGeometry(KNOB_RING_R, KNOB_RING_R + 0.0008, 64, 1,
       -Math.PI / 2 + RING_GAP / 2, 2 * Math.PI - RING_GAP), capMat,
       [LEFT_X - 0.0004, KNOB_Y, z], [0, -Math.PI / 2, 0])
-    for (let n = 1; n <= 12; n++) {
-      const deg = -150 + ((n - 1) * 300) / 11
+    for (let n = 0; n < KNOB_POSITIONS; n++) {
+      const deg = -150 + (n * 300) / (KNOB_POSITIONS - 1)
       const label = buildLabel(String(n), KNOB_NUM_W, KNOB_NUM_H)
       label.position.set(...scalePos(z, KNOB_NUM_R, deg))
       label.rotation.set(0, -Math.PI / 2, 0)
       tool.add(label)
     }
     // LED no gap de baixo da escala
-    add(new THREE.CircleGeometry(0.0016, 16), glowMat,
-      scalePos(z, KNOB_RING_R, 180), [0, -Math.PI / 2, 0])
+    knobLeds.push(led(new THREE.CircleGeometry(0.0016, 16),
+      scalePos(z, KNOB_RING_R, 180), [0, -Math.PI / 2, 0]))
   }
 
   // Switches de luz (como a tomada da referência): placa rente à face e
@@ -219,11 +250,12 @@ export function buildFluidTool() {
     const y = 0.024
     add(new RoundedBoxGeometry(0.002, 0.026, 0.02, 2, 0.0008), rimMat,
       [LEFT_X - 0.0005, y, z])
-    add(new RoundedBoxGeometry(0.0045, 0.018, 0.0095, 3, 0.0016), capMat,
+    const cap = add(new RoundedBoxGeometry(0.0045, 0.018, 0.0095, 3, 0.0016), capMat,
       [LEFT_X - 0.0015, y, z], [0, 0, -0.2])
     // LED acima de cada switch, com rótulo acima dele
-    add(new THREE.CircleGeometry(0.0016, 16), glowMat,
+    const switchLed = led(new THREE.CircleGeometry(0.0016, 16),
       [LEFT_X - 0.0004, 0.0455, z], [0, -Math.PI / 2, 0])
+    switches.push({ cap, led: switchLed })
     const label = buildLabel(`SW ${i + 1}`, 0.016, 0.0045)
     label.position.set(LEFT_X - 0.0004, 0.0515, z)
     label.rotation.set(0, -Math.PI / 2, 0)
@@ -285,11 +317,11 @@ export function buildFluidTool() {
   for (const [x, mat] of [[-0.03, capMat], [0, accentMat], [0.03, capMat]]) {
     add(new THREE.CylinderGeometry(0.0085, 0.0085, 0.0015, 32), recessMat,
       [x, BUTTON_Y, rearZ + 0.0008], [Math.PI / 2, 0, 0])
-    add(REAR_BUTTON, mat, [x, BUTTON_Y, rearZ + 0.0015], [Math.PI / 2, 0, 0])
+    buttonCaps.push(add(REAR_BUTTON, mat, [x, BUTTON_Y, rearZ + 0.0015], [Math.PI / 2, 0, 0]))
   }
   // LED acima de cada botão (entre o botão e a tela) e rótulo embaixo
   for (const [i, x] of [-0.03, 0, 0.03].entries()) {
-    add(new THREE.CircleGeometry(0.0016, 16), glowMat, [x, -0.0135, rearZ + 0.0012])
+    buttonLeds.push(led(new THREE.CircleGeometry(0.0016, 16), [x, -0.0135, rearZ + 0.0012]))
     const label = buildLabel(`BTN ${i + 1}`, 0.02, 0.0045)
     label.position.set(x, -0.0465, rearZ + 0.0012)
     tool.add(label)
@@ -320,6 +352,16 @@ export function buildFluidTool() {
   const handle = buildFluidHandle()
   handle.position.copy(handleSocket)
   tool.add(handle)
+
+  // Partes animadas pelo visualizador (/weapon)
+  tool.userData.parts = {
+    nozzle,
+    tank,
+    trigger: handle.userData.trigger,
+    knobs: knobSpins.map((spin, i) => ({ spin, led: knobLeds[i] })),
+    switches,
+    buttons: buttonCaps.map((cap, i) => ({ cap, led: buttonLeds[i] })),
+  }
 
   // Pontos de encaixe nomeados, para as próximas partes se prenderem neles
   tool.userData.sockets = {

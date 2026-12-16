@@ -1,14 +1,17 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { buildFluidTool } from './FluidTool.js'
+import { attachWeaponInteractions } from './WeaponInteractions.js'
 
 // Visualizador da ferramenta de fluido em /weapon.
 // Arrastar com o mouse gira, roda do mouse aproxima/afasta.
+// Clicar em uma parte (bico, armazenamento, chaves, knobs, gatilho, botões) a anima.
 // Não usa pointer lock. Serve para analisar o modelo e tirar fotos.
 
 export default function WeaponViewer() {
   const mountRef = useRef(null)
+  const [hovered, setHovered] = useState(null)
 
   useEffect(() => {
     const mount = mountRef.current
@@ -52,8 +55,15 @@ export default function WeaponViewer() {
     const tool = buildFluidTool()
     scene.add(tool)
 
-    // Expõe a câmera e a cena para leitura/captura pelo navegador
-    window.__weapon = { renderer, scene, camera, controls, tool }
+    const interactions = attachWeaponInteractions({
+      tool,
+      camera,
+      canvas,
+      onHover: setHovered,
+    })
+
+    // Expõe a câmera, a cena e as interações para leitura/captura pelo navegador
+    window.__weapon = { renderer, scene, camera, controls, tool, interactions }
 
     const onResize = () => {
       camera.aspect = window.innerWidth / window.innerHeight
@@ -62,9 +72,11 @@ export default function WeaponViewer() {
     }
     window.addEventListener('resize', onResize)
 
+    const clock = new THREE.Clock()
     let frameId = 0
     const animate = () => {
       frameId = requestAnimationFrame(animate)
+      interactions.update(Math.min(clock.getDelta(), 0.05))
       controls.update()
       renderer.render(scene, camera)
     }
@@ -73,6 +85,7 @@ export default function WeaponViewer() {
     return () => {
       cancelAnimationFrame(frameId)
       window.removeEventListener('resize', onResize)
+      interactions.dispose()
       controls.dispose()
       renderer.dispose()
       canvas.remove()
@@ -85,6 +98,7 @@ export default function WeaponViewer() {
       <div ref={mountRef} className="scene" />
       <div className="hint" aria-hidden="true" style={{ top: 'auto', bottom: 24, left: 24, transform: 'none', textAlign: 'left' }}>
         <p>Fluid tool</p>
+        <p className="hint-small">{hovered ?? 'Click a part to animate it'}</p>
         <p className="hint-small">Drag to rotate · Scroll to zoom</p>
       </div>
     </>

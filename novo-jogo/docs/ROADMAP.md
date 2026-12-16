@@ -8,6 +8,7 @@ Desenvolvimento em etapas pequenas. Cada etapa é validada pelo Gustavo antes da
 | 1.5 | Verificação no servidor Vite já rodando na máquina do Gustavo (localhost dele). | Feito |
 | 2 | Cena vazia com chão em grid e movimento WASD + mouse, com pointer lock. | Feito |
 | 3 | Modelo 3D da arma do jogo (a ferramenta de fluido). | Feito |
+| 3.1 | Visualizador `/weapon` interativo: clicar em bico, armazenamento, chaves, knobs, gatilho e botões, com destaque no hover, rotações e LEDs. Bico e armazenamento giram, se separam, encaixam e giram. | Feito |
 | 4 | Juntar arma e jogador (arma na mão, acompanhando a câmera). | Pendente |
 | 5 | Piscina de água: o jogador pode andar dentro e o líquido se mexe. | Pendente |
 | 6 | Sugar e jogar água com a ferramenta. | Pendente |
