@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Check, Crosshair, Dumbbell, Flame, Footprints, HeartPulse, Pencil, Play } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { CalendarDays, Check, Crosshair, Dumbbell, Flame, Footprints, HeartPulse, Pencil, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -144,6 +144,19 @@ function CheckinDialog({
   const [editCommute, setEditCommute] = useState(false);
   const [km, setKm] = useState('');
   const [walkMin, setWalkMin] = useState('');
+  const today = dayKey(new Date());
+  const yesterday = dayKey(new Date(Date.now() - 86_400_000));
+  const [day, setDay] = useState(today);
+  const [pickDay, setPickDay] = useState(false);
+  // Cada vez que abre, volta para hoje
+  useEffect(() => {
+    if (open) {
+      setDay(dayKey(new Date()));
+      setPickDay(false);
+    }
+  }, [open]);
+  const isToday = day === today;
+  const dayLabel = isToday ? 'Hoje' : day === yesterday ? 'Ontem' : fmtDay(day);
 
   const valid = (c: number) => c === SO_CARDIO || minutes - c >= MIN_STRENGTH;
   // Se o tempo diminuiu e o cardio escolhido não cabe mais, usa o maior que cabe
@@ -182,9 +195,37 @@ function CheckinDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92dvh] max-w-sm overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Treino de hoje</DialogTitle>
-          <DialogDescription>O treino é montado para caber no seu tempo.</DialogDescription>
+          <DialogTitle>{isToday ? 'Treino de hoje' : `Treino de ${dayLabel.toLowerCase()}`}</DialogTitle>
+          <DialogDescription>
+            {isToday ? 'O treino é montado para caber no seu tempo.' : 'Registre um treino que você já fez: monte e marque o que foi feito.'}
+          </DialogDescription>
         </DialogHeader>
+
+        <div className="space-y-2">
+          <div className="flex items-center gap-1.5 text-sm font-medium">
+            <CalendarDays className="size-4 text-primary" /> Quando foi?
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            <Chip selected={isToday && !pickDay} onClick={() => (setDay(today), setPickDay(false))}>
+              Hoje
+            </Chip>
+            <Chip selected={day === yesterday && !pickDay} onClick={() => (setDay(yesterday), setPickDay(false))}>
+              Ontem
+            </Chip>
+            <Chip selected={pickDay} onClick={() => setPickDay(true)}>
+              Outro dia
+            </Chip>
+          </div>
+          {pickDay && (
+            <Input
+              type="date"
+              max={today}
+              value={day}
+              onChange={(e) => e.target.value && e.target.value <= today && setDay(e.target.value)}
+              className="h-10 text-base"
+            />
+          )}
+        </div>
 
         <div className="space-y-2">
           <div className="text-sm font-medium">Quanto tempo você tem na academia?</div>
@@ -308,7 +349,7 @@ function CheckinDialog({
         )}
 
         <div className="rounded-xl bg-muted/60 p-3 text-center text-sm">
-          <span className="text-muted-foreground">Hoje: </span>
+          <span className="text-muted-foreground">{dayLabel}: </span>
           <span className="font-semibold">{resumo}</span>
         </div>
 
@@ -316,14 +357,19 @@ function CheckinDialog({
           size="lg"
           className="h-12 text-base"
           disabled={editCommute}
-          onClick={() => onStart(minutes, cardioMin, { groups: cardioOk === SO_CARDIO ? undefined : groups, walked: walkOn })}
+          onClick={() => onStart(minutes, cardioMin, { groups: cardioOk === SO_CARDIO ? undefined : groups, walked: walkOn, day: isToday ? undefined : day })}
         >
-          <Play /> Começar treino
+          <Play /> {isToday ? 'Começar treino' : 'Montar treino'}
         </Button>
       </DialogContent>
     </Dialog>
   );
 }
+
+const fmtDay = (day: string) => {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' }).replace(/\./g, '');
+};
 
 function Pill({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
   return (

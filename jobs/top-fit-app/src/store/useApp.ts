@@ -19,6 +19,7 @@ import {
   type Goal,
   type SessionExercise,
 } from '@/lib/training';
+import { dayKey } from '@/lib/dates';
 import { DEFAULT_THEME, type ThemePrefs } from '@/lib/theme';
 import { newId, type ActivityEntry, type MealEntry } from '@/lib/diary';
 
@@ -66,6 +67,8 @@ export type ReplaceResult = 'replaced' | 'removed' | 'none';
 export interface StartOptions {
   groups?: Grupo[];
   walked?: boolean;
+  /** Dia do treino (AAAA-MM-DD) quando for um checkin retroativo; ausente = agora. */
+  day?: string;
 }
 
 export interface AppData {
@@ -124,6 +127,15 @@ interface AppState extends AppData {
 export const levelCount = (s: Pick<AppState, 'profile' | 'checkins'>) => Math.max(0, s.checkins.length + (s.profile?.levelOffset ?? 0));
 
 export const useLevel = () => levelInfo(useApp(levelCount));
+
+/** Momento do checkin: agora, ou o mesmo horário no dia escolhido (sem passar de agora). */
+function checkinTime(day?: string) {
+  const now = new Date();
+  if (!day || day === dayKey(now)) return now.getTime();
+  const [y, m, d] = day.split('-').map(Number);
+  const t = new Date(y, m - 1, d, now.getHours(), now.getMinutes()).getTime();
+  return Math.min(t, now.getTime());
+}
 
 function ctxOf(s: AppState): GenContext {
   const p = s.profile!;
@@ -216,8 +228,12 @@ export const useApp = create<AppState>()(
         startCheckin: (minutes, cardio, opts = {}) =>
           set((s) => {
             const commute = opts.walked ? s.profile?.commute : undefined;
+            const now = checkinTime(opts.day);
+            const ctx = ctxOf(s);
+            // No retroativo, só conta o que veio antes daquele dia para a recuperação/variação
+            const history = ctx.history.filter((c) => new Date(c.date).getTime() < now);
             return {
-              active: generateCheckin(ctxOf(s), minutes, cardio, { groups: opts.groups, commute }),
+              active: generateCheckin({ ...ctx, history }, minutes, cardio, { groups: opts.groups, commute }, now),
               checkinPrefs: { minutes, cardio, walked: !!opts.walked },
             };
           }),
@@ -272,7 +288,13 @@ export const useApp = create<AppState>()(
           const a = get().active;
           if (!a) return null;
           const r = rating && (rating.effort || rating.note?.trim()) ? { ...rating, note: rating.note?.trim() || undefined } : undefined;
-          set((s) => ({ checkins: [...s.checkins, { ...a, rating: r, finishedAt: new Date().toISOString() }], active: null }));
+          // Retroativo (outro dia): termina no fim do tempo planejado daquele dia, não agora
+          const finishedAt =
+            dayKey(a.date) === dayKey(new Date()) ? new Date().toISOString() : new Date(new Date(a.date).getTime() + a.plannedMin * 60_000).toISOString();
+          set((s) => ({
+            checkins: [...s.checkins, { ...a, rating: r, finishedAt }].sort((x, y) => x.date.localeCompare(y.date)),
+            active: null,
+          }));
           return a.id;
         },
 
