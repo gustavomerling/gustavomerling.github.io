@@ -10,7 +10,7 @@ import {
 } from './FluidTool.js'
 import { levelFluidTank } from './FluidTank.js'
 import { buildGround } from './Ground.js'
-import { buildSoftbody } from './Softbody.js'
+import { buildSoftbody, BLOB_COLOR } from './Softbody.js'
 import { SHAFT_L } from './FluidNozzle.js'
 
 const SWITCH_TILT = 0.2 // mesmo ângulo do visualizador (/weapon)
@@ -74,6 +74,11 @@ const SUCK_RANGE = 8 // alcance da puxada (m)
 const SUCK_CONE = Math.cos(THREE.MathUtils.degToRad(20)) // cone de mira da puxada (cosseno do ângulo)
 const ABSORB_DIST = 0.4 // a gelatina puxada entra na arma (guardada) ao chegar a esta distância do centro da arma (m)
 const SHOOT_SPEED = 9 // velocidade com que a gelatina guardada sai pelo bico (m/s)
+
+// Goo guardada na arma (etapa 7c): o líquido do tanque sobe e vira goo azul; volta ao normal ao disparar
+const GOO_LEVEL = 0.095 // nível do líquido com goo guardada (m; vai de 0.03 a 0.11)
+const GOO_TINT = new THREE.Color(BLOB_COLOR)
+const GOO_FADE = 6 // velocidade da transição (por segundo)
 
 const KEY_MAP = {
   KeyW: 'forward',
@@ -158,6 +163,11 @@ export default function Game() {
     scene.add(fluidTool)
     const parts = fluidTool.userData.parts
     const screen = parts.screen
+    // Líquido do tanque: cor original, para voltar a ela quando não há goo guardada
+    const liquidMat = parts.tank.userData.liquid.material
+    const liquidTint = liquidMat.color.clone()
+    const levelBase = parts.tank.userData.level // nível normal do líquido
+    const gooFill = { v: 0 } // 0 = líquido normal, 1 = goo guardada (suavizado)
 
     // Controles físicos clicáveis no jogo (pausa e Tab): controle direcional, OK, knobs e chaves.
     // Knobs e chaves mudam de posição e acendem o LED; o knob 1 também avança a seleção do LCD
@@ -595,6 +605,11 @@ export default function Game() {
       surfaceUp.set(0, 1, 0).multiplyScalar(Math.cos(slosh.angle))
         .addScaledVector(right, Math.sin(slosh.angle))
       const tank = parts.tank
+      // Goo guardada: o nível sobe e a cor vira goo azul (suavizado)
+      gooFill.v += ((suck.stored ? 1 : 0) - gooFill.v) * (1 - Math.exp(-GOO_FADE * dt))
+      tank.userData.level = levelBase + (GOO_LEVEL - levelBase) * gooFill.v
+      liquidMat.color.copy(liquidTint).lerp(GOO_TINT, gooFill.v)
+      liquidMat.emissive.copy(liquidMat.color)
       levelFluidTank(tank, surfaceUp)
       screen.update()
 

@@ -91,11 +91,17 @@ export function buildSoftbody({ center, radius }) {
   geometry.computeVertexNormals()
   geometry.attributes.position.needsUpdate = true
 
+  // Aparência de goo: azul translúcido, com brilho úmido (verniz) e um pouco de luz interna
   const material = new THREE.MeshPhysicalMaterial({
     color: BLOB_COLOR,
-    roughness: 0.25,
+    emissive: BLOB_COLOR,
+    emissiveIntensity: 0.12,
+    roughness: 0.2,
     clearcoat: 1,
-    clearcoatRoughness: 0.15,
+    clearcoatRoughness: 0.08,
+    transparent: true,
+    opacity: 0.86,
+    depthWrite: false,
   })
   const mesh = new THREE.Mesh(geometry, material)
   // O limite de visão da malha é calculado uma vez, no início; a gelatina se move e sumia

@@ -33,6 +33,8 @@ Desenvolvimento em etapas pequenas. Cada etapa é validada pelo Gustavo antes da
 | 6h4 | Jogar devolve água à piscina, com a mesma física das partículas (o jato deixa de ser bolinhas). | Removida |
 | 7a | Gelatina azul (softbody, shape matching em JS): esfera que cai no chão, treme e colide com o jogador (ele não atravessa e a empurra). Sem interação com a ferramenta. | Feito |
 | 7b | Gelatina com a ferramenta: botão direito puxa a gelatina pela mira até a arma, que a guarda (some); botão esquerdo dispara a gelatina guardada pelo bico. | Feito |
+| 7c | Visual da gelatina e da arma: gelatina translúcida com brilho de goo; com goo guardada, o líquido do tanque sobe e fica azul (goo). Sem mudar sugar nem arremesso. | Feito |
+| 7d | Sugar e arremesso com leitura visual: fio de goo ligando a gelatina ao bico enquanto é puxada, e deformação da gelatina ao ser disparada. Depende da 7c. | Pendente |
 
 ## Notas
 
