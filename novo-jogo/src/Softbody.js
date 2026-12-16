@@ -19,6 +19,9 @@ const FLOOR_BOUNCE = 0.25 // quanto a massa quica ao bater no chão (0 a 1)
 const FLOOR_FRICTION = 4 // atrito no chão, por segundo (maior = para mais rápido)
 const PARTICLE_RADIUS = 0.04 // raio efetivo de cada massa na colisão com o jogador
 const DETAIL = 3 // subdivisão da esfera (mais = mais massas)
+const PULL_STIFF = 20 // puxada até um alvo: mola do centro de massa (maior = puxa mais rápido)
+const PULL_DAMP = 7 // amortecimento da puxada (maior = para no alvo sem passar)
+const PULL_MAX = 40 // aceleração máxima da puxada (m/s²)
 
 // Monta a gelatina: esfera com centro em `center` (y = pé, no chão) e raio `radius`
 export function buildSoftbody({ center, radius }) {
@@ -41,6 +44,10 @@ export function buildSoftbody({ center, radius }) {
     pos[3 * i + 1] += center.y
     pos[3 * i + 2] += center.z
   }
+
+  // Forma de repouso (com o centro em `center`), para voltar a ela ao ser disparada
+  const restPos = Float32Array.from(pos)
+  const restCenter = center.clone()
 
   // Arestas únicas da malha (pares de massas ligadas) e comprimento de repouso de cada uma
   const edgeSet = new Set()
@@ -167,6 +174,7 @@ export function buildSoftbody({ center, radius }) {
   const substep = (player) => {
     const h = SUB_DT
     addForces()
+    if (pulling) addPull()
     for (let i = 0; i < vel.length; i++) vel[i] += (acc[i] / MASS) * h
     for (let i = 0; i < pos.length; i++) pos[i] += vel[i] * h
 
@@ -203,6 +211,37 @@ export function buildSoftbody({ center, radius }) {
     updateCom()
   }
 
+  // Puxada: o centro de massa é atraído para `pullTarget` e a aceleração vai para todas as massas
+  const pullTarget = new THREE.Vector3()
+  let pulling = false
+  const addPull = () => {
+    let vx = 0
+    let vy = 0
+    let vz = 0
+    for (let i = 0; i < count; i++) {
+      vx += vel[3 * i]
+      vy += vel[3 * i + 1]
+      vz += vel[3 * i + 2]
+    }
+    let ax = PULL_STIFF * (pullTarget.x - com.x) - PULL_DAMP * (vx / count)
+    let ay = PULL_STIFF * (pullTarget.y - com.y) - PULL_DAMP * (vy / count)
+    let az = PULL_STIFF * (pullTarget.z - com.z) - PULL_DAMP * (vz / count)
+    const a = Math.hypot(ax, ay, az)
+    if (a > PULL_MAX) {
+      const s = PULL_MAX / a
+      ax *= s
+      ay *= s
+      az *= s
+    }
+    // Compensa a gravidade enquanto puxa, senão a gelatina afunda abaixo do alvo
+    ay += GRAVITY / MASS
+    for (let i = 0; i < count; i++) {
+      acc[3 * i] += MASS * ax
+      acc[3 * i + 1] += MASS * ay
+      acc[3 * i + 2] += MASS * az
+    }
+  }
+
   let accTime = 0
   return {
     mesh,
@@ -216,6 +255,32 @@ export function buildSoftbody({ center, radius }) {
         steps++
       }
       if (steps === MAX_SUBSTEPS) accTime = 0
+      geometry.attributes.position.needsUpdate = true
+      geometry.computeVertexNormals()
+    },
+    // Puxa a gelatina até `point` (ou solta, com null). Vale até ser trocado
+    setPull(point) {
+      pulling = point !== null
+      if (point) pullTarget.set(point.x, point.y, point.z)
+    },
+    // Centro de massa atual, copiado para `out`
+    getCenter(out) {
+      return out.copy(com)
+    },
+    // Dispara: a gelatina volta à forma de repouso centrada em `point`, com velocidade `speed` em `dir`
+    shoot(point, dir, speed) {
+      for (let i = 0; i < pos.length; i++) {
+        const axis = i % 3 === 0 ? 'x' : i % 3 === 1 ? 'y' : 'z'
+        pos[i] = restPos[i] - restCenter[axis] + point[axis]
+      }
+      for (let i = 0; i < count; i++) {
+        vel[3 * i] = dir.x * speed
+        vel[3 * i + 1] = dir.y * speed
+        vel[3 * i + 2] = dir.z * speed
+      }
+      pulling = false
+      accTime = 0
+      updateCom()
       geometry.attributes.position.needsUpdate = true
       geometry.computeVertexNormals()
     },

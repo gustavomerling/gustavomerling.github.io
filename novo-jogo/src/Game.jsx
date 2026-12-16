@@ -11,6 +11,7 @@ import {
 import { levelFluidTank } from './FluidTank.js'
 import { buildGround } from './Ground.js'
 import { buildSoftbody } from './Softbody.js'
+import { SHAFT_L } from './FluidNozzle.js'
 
 const SWITCH_TILT = 0.2 // mesmo ângulo do visualizador (/weapon)
 
@@ -67,6 +68,12 @@ const SKY_COLOR = 0xffffff // céu (fundo) e névoa, em branco
 const BLOB_RADIUS = 0.6
 const BLOB_CENTER = new THREE.Vector3(0, BLOB_RADIUS, -3)
 const PLAYER_RADIUS = 0.35 // raio do corpo do jogador para colisão com a gelatina
+
+// Gelatina com a ferramenta (etapa 7b): botão direito puxa até o bico; botão esquerdo arremessa
+const SUCK_RANGE = 8 // alcance da puxada (m)
+const SUCK_CONE = Math.cos(THREE.MathUtils.degToRad(20)) // cone de mira da puxada (cosseno do ângulo)
+const ABSORB_DIST = 0.4 // a gelatina puxada entra na arma (guardada) ao chegar a esta distância do centro da arma (m)
+const SHOOT_SPEED = 9 // velocidade com que a gelatina guardada sai pelo bico (m/s)
 
 const KEY_MAP = {
   KeyW: 'forward',
@@ -215,6 +222,13 @@ export default function Game() {
     const sway = { phase: 0, amount: 0 }
     // Líquido: inclinação da superfície para o lado (rad) e sua velocidade, como mola
     const slosh = { angle: 0, vel: 0 }
+    // Gelatina com a ferramenta: botão direito segurado (active) e se a gelatina está presa no bico
+    // active: botão direito segurado; held: gelatina já travada na puxada; stored: gelatina guardada na arma
+    const suck = { active: false, held: false, stored: false }
+    const aimDir = new THREE.Vector3()
+    const tipLocal = new THREE.Vector3(0, 0, -SHAFT_L)
+    const tipWorld = new THREE.Vector3()
+    const blobCenter = new THREE.Vector3()
 
     // Clique no LCD: com o mouse livre usa a posição do ponteiro; com pointer lock usa o centro
     const raycaster = new THREE.Raycaster()
@@ -261,6 +275,7 @@ export default function Game() {
       weapon.t = 0
       weapon.inspect = 0
       keys.inspect = false
+      suck.active = false
       weapon.fromPos = fluidTool.position.clone()
       weapon.fromQuat = fluidTool.quaternion.clone()
       screen.setPaused(true)
@@ -334,6 +349,32 @@ export default function Game() {
 
     document.addEventListener('mousemove', onMouseMove)
     canvas.addEventListener('click', onClick)
+
+    // Gelatina: botão direito segurado puxa (mirando); botão esquerdo, com a gelatina presa no bico,
+    // arremessa na direção da mira. Só com a ferramenta na mão e o mouse capturado
+    const onPointerDown = (e) => {
+      if (weapon.phase !== 'carry' || !isLocked() || keys.inspect) return
+      if (e.button === 2) suck.active = true
+      if (e.button === 0 && suck.stored) {
+        // Dispara a gelatina guardada pelo bico, na direção da mira
+        camera.getWorldDirection(aimDir)
+        fluidTool.updateMatrixWorld(true)
+        parts.nozzle.localToWorld(tipWorld.copy(tipLocal))
+        blobCenter.copy(tipWorld).addScaledVector(aimDir, BLOB_RADIUS + 0.05)
+        blob.shoot(blobCenter, aimDir, SHOOT_SPEED)
+        blob.mesh.visible = true
+        suck.stored = false
+      }
+    }
+    const onPointerUp = (e) => {
+      if (e.button === 2) suck.active = false
+    }
+    const onBlur = () => {
+      suck.active = false
+    }
+    canvas.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('pointerup', onPointerUp)
+    window.addEventListener('blur', onBlur)
 
     // Botão direito não abre o menu do navegador sobre a cena
     const onContextMenu = (e) => e.preventDefault()
@@ -448,15 +489,8 @@ export default function Game() {
       }
 
       // Gelatina: o jogador não atravessa (é empurrado para fora) e empurra a gelatina pelo corpo
-      blob.pushOut(player.position, PLAYER_RADIUS)
-      blob.step(dt, {
-        x: player.position.x,
-        z: player.position.z,
-        radius: PLAYER_RADIUS,
-        height: player.position.y + player.eyeHeight,
-        vx: moveVel.x,
-        vz: moveVel.z,
-      })
+      // Enquanto o botão direito puxa, a gelatina passa pelo jogador (não é empurrada por ele)
+      if (!suck.stored && !suck.active) blob.pushOut(player.position, PLAYER_RADIUS)
 
       // Aplica na câmera
       camera.position.set(
@@ -516,6 +550,40 @@ export default function Game() {
         fluidTool.position.copy(weapon.pos)
         fluidTool.quaternion.copy(weapon.quat)
       }
+      // Gelatina e ferramenta: com a arma na mão, botão direito puxa a gelatina (dentro do cone de
+      // mira) até o bico e ela fica presa lá; soltar o botão solta a gelatina
+      const grabbing = weapon.phase === 'carry' && suck.active && !keys.inspect && !suck.stored
+      if (grabbing) {
+        camera.getWorldDirection(aimDir)
+        blob.getCenter(blobCenter)
+        const toBlob = blobCenter.clone().sub(camera.position)
+        const inCone = toBlob.length() <= SUCK_RANGE && toBlob.normalize().dot(aimDir) >= SUCK_CONE
+        // Com a gelatina travada na puxada, ela segue a arma até entrar nela
+        if (!suck.held && inCone) suck.held = true
+        if (suck.held && blobCenter.distanceTo(fluidTool.position) < ABSORB_DIST) {
+          suck.stored = true
+          suck.held = false
+          suck.active = false
+          blob.setPull(null)
+          blob.mesh.visible = false
+        } else {
+          blob.setPull(suck.held ? fluidTool.position : null)
+        }
+      } else {
+        suck.held = false
+        blob.setPull(null)
+      }
+      if (!suck.stored) {
+        blob.step(dt, suck.active ? null : {
+          x: player.position.x,
+          z: player.position.z,
+          radius: PLAYER_RADIUS,
+          height: player.position.y + player.eyeHeight,
+          vx: moveVel.x,
+          vz: moveVel.z,
+        })
+      }
+
       // Líquido do tanque: a superfície fica na horizontal, mesmo com a arma inclinada.
       // O nível é fixo por enquanto (o modelo define o nível inicial)
       // Balanço do líquido com A/D: a superfície inclina para o lado oposto ao movimento
@@ -541,6 +609,9 @@ export default function Game() {
       canvas.removeEventListener('click', onClick)
       canvas.removeEventListener('contextmenu', onContextMenu)
       canvas.removeEventListener('pointermove', onCanvasMove)
+      canvas.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('blur', onBlur)
       screen.onPlay = null
       screen.onResume = null
       window.removeEventListener('keydown', onKeyDown)

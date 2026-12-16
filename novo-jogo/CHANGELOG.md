@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Step 7b: gelatin with the tool. Hold the right mouse button to pull the blob toward the tool (within a 20° aim cone, up to 8 m). When it reaches the tool it is stored inside and disappears; one blob at a time. Left click fires the stored blob from the nozzle along the aim, back in its resting shape. The player does not push the blob while it is being pulled.
+
 - Step 7a: blue gelatin blob (softbody). A sphere of mass points joined by springs, with internal pressure, so it bounces, wobbles and deforms on the floor. The player is stopped by its surface and pushes it with their walking speed. The blob is lighter to push (mass 0.4) and is no longer hidden by frustum culling when it moves. It does not react to the tool yet (step 7b).
 
 - Removed the pedestal: the tool floats at eye level at the start. The liquid in the tank tilts with A/D movement (spring with some wobble, capped at 20°), opposite to the direction of motion.
