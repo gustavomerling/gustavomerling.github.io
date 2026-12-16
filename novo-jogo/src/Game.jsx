@@ -1,6 +1,15 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
-import { buildFluidTool } from './FluidTool.js'
+import {
+  buildFluidTool,
+  KNOB_POSITIONS,
+  KNOB_STEP,
+  KNOB_ZERO_ANGLE,
+  LED_ON,
+  LED_OFF,
+} from './FluidTool.js'
+
+const SWITCH_TILT = 0.2 // mesmo ângulo do visualizador (/weapon)
 
 // Pedestal da ferramenta no início: a traseira (LCD, menu) fica virada para o jogador
 const PEDESTAL_POS = new THREE.Vector3(0, 0, 0)
@@ -12,9 +21,18 @@ const START_POS = new THREE.Vector3(0, 0, 0.26)
 // Mão do jogador, em coordenadas da câmera (x direita, y cima, z frente)
 const HAND_OFFSET = new THREE.Vector3(0.2, -0.2, -0.55)
 const PICKUP_TIME = 0.9 // segundos da transição do pedestal para a mão
+const PEDESTAL_CENTER = new THREE.Vector3(PEDESTAL_POS.x, TOOL_CENTER_Y, PEDESTAL_POS.z)
+// Esc (pausa): a ferramenta fica na frente da câmera, com a traseira (LCD) virada para o jogador
+const MENU_OFFSET = new THREE.Vector3(0, 0, -0.26)
+// Tab (segurado): a lateral esquerda da ferramenta vai para perto da câmera
+const INSPECT_OFFSET = new THREE.Vector3(0, -0.02, -0.3)
+const INSPECT_SPEED = 10 // suavidade de entrar e sair da visão de lado
+const INSPECT_TURN = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2)
+const IDENTITY_QUAT = new THREE.Quaternion()
 
 // Alturas e velocidades (metros e metros por segundo)
 const EYE_STAND = 1.6
+const EYE_MENU = TOOL_CENTER_Y - START_POS.y // menu: altura do início, dentro do corpo a câmera não fica
 const EYE_CROUCH = 0.9
 const EYE_LERP = 12 // suavidade da troca em pé/agachado
 const WALK_SPEED = 3.5
@@ -36,6 +54,7 @@ const KEY_MAP = {
   ShiftRight: 'sprint',
   KeyC: 'crouch',
   Space: 'jump',
+  Tab: 'inspect',
 }
 
 // Suavização do início e do fim da transição
@@ -98,7 +117,42 @@ export default function Game() {
     const fluidTool = buildFluidTool()
     fluidTool.position.set(PEDESTAL_POS.x, TOOL_CENTER_Y, PEDESTAL_POS.z)
     scene.add(fluidTool)
-    const screen = fluidTool.userData.parts.screen
+    const parts = fluidTool.userData.parts
+    const screen = parts.screen
+
+    // Controles físicos clicáveis no jogo (pausa e Tab): controle direcional, OK, knobs e chaves.
+    // Knobs e chaves mudam de posição e acendem o LED; o knob 1 também avança a seleção do LCD
+    const controls = []
+    const addControl = (obj, id) => obj.traverse((child) => {
+      if (!child.isMesh) return
+      child.userData.control = id
+      controls.push(child)
+    })
+    for (const [name, cap] of Object.entries(parts.dpad)) addControl(cap, name)
+    const knobPos = parts.knobs.map(() => 0)
+    const switchOn = parts.switches.map(() => false)
+    parts.knobs.forEach((k, i) => addControl(k.spin, `knob${i + 1}`))
+    parts.switches.forEach((sw, i) => addControl(sw.cap, `switch${i + 1}`))
+    const pressControl = (id) => {
+      const knob = /^knob(\d)$/.exec(id)
+      if (knob) {
+        const i = Number(knob[1]) - 1
+        knobPos[i] = (knobPos[i] + 1) % KNOB_POSITIONS
+        parts.knobs[i].spin.rotation.y = KNOB_ZERO_ANGLE - knobPos[i] * KNOB_STEP
+        parts.knobs[i].led.material.emissiveIntensity = knobPos[i] > 0 ? LED_ON : LED_OFF
+        if (i === 0) screen.input('knob1')
+        return
+      }
+      const sw = /^switch(\d)$/.exec(id)
+      if (sw) {
+        const i = Number(sw[1]) - 1
+        switchOn[i] = !switchOn[i]
+        parts.switches[i].cap.rotation.z = switchOn[i] ? SWITCH_TILT : -SWITCH_TILT
+        parts.switches[i].led.material.emissiveIntensity = switchOn[i] ? LED_ON : LED_OFF
+        return
+      }
+      screen.input(id) // controle direcional e OK
+    }
 
     // Estado do jogador: começa colado na traseira da ferramenta, olhando reto para ela
     // (na altura do centro da ferramenta). Antes do Play a altura não muda
@@ -106,18 +160,18 @@ export default function Game() {
       position: START_POS.clone(), // y = pé, no chão
       velocityY: 0,
       grounded: true,
-      eyeHeight: TOOL_CENTER_Y - START_POS.y,
+      eyeHeight: EYE_MENU,
       yaw: 0,
       pitch: 0,
     }
 
     // Ferramenta: 'menu' (no pedestal), 'pickup' (indo para a mão) ou 'carry' (na mão)
-    const weapon = { phase: 'menu', t: 0, fromPos: null, fromQuat: null }
+    const weapon = { phase: 'menu', t: 0, fromPos: null, fromQuat: null, inspect: 0 }
 
     // Clique no LCD: com o mouse livre usa a posição do ponteiro; com pointer lock usa o centro
     const raycaster = new THREE.Raycaster()
     const ndc = new THREE.Vector2()
-    const screenHit = (clientX, clientY) => {
+    const screenHit = (clientX, clientY, objects = [screen.mesh]) => {
       if (isLocked()) {
         ndc.set(0, 0)
       } else {
@@ -126,8 +180,9 @@ export default function Game() {
           -((clientY - rect.top) / rect.height) * 2 + 1)
       }
       raycaster.setFromCamera(ndc, camera)
-      return raycaster.intersectObject(screen.mesh, false)[0] ?? null
+      return raycaster.intersectObjects(objects, false)[0] ?? null
     }
+    const controlHit = (clientX, clientY) => screenHit(clientX, clientY, controls)
 
     // Play no LCD: a ferramenta sai do pedestal e vai para a mão
     screen.onPlay = () => {
@@ -137,6 +192,35 @@ export default function Game() {
       weapon.fromQuat = fluidTool.quaternion.clone()
       requestLock()
     }
+
+    // Resume: a ferramenta volta da frente da câmera para a mão, como no Play
+    screen.onResume = () => {
+      if (weapon.phase !== 'paused') return
+      weapon.phase = 'pickup'
+      weapon.t = 0
+      weapon.fromPos = fluidTool.position.clone()
+      weapon.fromQuat = fluidTool.quaternion.clone()
+      requestLock()
+    }
+
+    // Esc: a ferramenta vai para a frente da câmera e o jogo pausa (o jogador não se move)
+    const pauseGame = () => {
+      if (weapon.phase !== 'pickup' && weapon.phase !== 'carry') return
+      weapon.phase = 'return'
+      weapon.t = 0
+      weapon.inspect = 0
+      keys.inspect = false
+      weapon.fromPos = fluidTool.position.clone()
+      weapon.fromQuat = fluidTool.quaternion.clone()
+      screen.setPaused(true)
+      if (document.pointerLockElement === canvas) document.exitPointerLock()
+    }
+    // Perder o pointer lock pelo Esc também pausa (o navegador consome a tecla)
+    // Tab libera o cursor de propósito: nesse caso não pausa
+    const onLockChange = () => {
+      if (document.pointerLockElement !== canvas && !keys.inspect) pauseGame()
+    }
+    document.addEventListener('pointerlockchange', onLockChange)
 
     // Mouse: só olha quando o pointer lock está ativo
     const isLocked = () => document.pointerLockElement === canvas
@@ -157,9 +241,20 @@ export default function Game() {
     // Antes de começar: mouse livre, sem movimento. Clique com o cursor na tela toca o LCD
     // (Play). Depois de começar, clique captura o mouse
     const onClick = (e) => {
-      if (weapon.phase === 'menu') {
+      if (weapon.phase === 'menu' || weapon.phase === 'paused') {
         const hit = screenHit(e.clientX, e.clientY)
         if (hit) screen.tap(hit.uv.x, hit.uv.y)
+        else {
+          const c = controlHit(e.clientX, e.clientY)
+          if (c) pressControl(c.object.userData.control)
+        }
+        return
+      }
+      if (weapon.phase === 'return') return
+      // Tab segurado (mouse livre): clique nos controles físicos aciona a tela
+      if (weapon.phase === 'carry' && keys.inspect) {
+        const c = controlHit(e.clientX, e.clientY)
+        if (c) pressControl(c.object.userData.control)
         return
       }
       requestLock()
@@ -167,10 +262,13 @@ export default function Game() {
 
     // Hover no menu: o item sob o cursor fica selecionado, e o cursor vira mão
     const onCanvasMove = (e) => {
-      if (weapon.phase !== 'menu') return
+      const inMenu = weapon.phase === 'menu' || weapon.phase === 'paused'
+      const inspecting = weapon.phase === 'carry' && keys.inspect
+      if (!inMenu && !inspecting) return
       const hit = screenHit(e.clientX, e.clientY)
-      canvas.style.cursor = hit ? 'pointer' : 'default'
-      if (hit) screen.hover(hit.uv.x, hit.uv.y)
+      if (hit && inMenu) screen.hover(hit.uv.x, hit.uv.y)
+      const clickable = hit || controlHit(e.clientX, e.clientY)
+      canvas.style.cursor = clickable ? 'pointer' : 'default'
     }
     canvas.addEventListener('pointermove', onCanvasMove)
 
@@ -195,17 +293,30 @@ export default function Game() {
       sprint: false,
       crouch: false,
       jump: false,
+      inspect: false,
     }
     const onKeyDown = (e) => {
+      if (e.code === 'Escape') {
+        if (!e.repeat) pauseGame()
+        return
+      }
       const action = KEY_MAP[e.code]
       if (!action) return
       if (action === 'jump' && !e.repeat) keys.jumpPressed = true
       keys[action] = true
-      if (action === 'jump') e.preventDefault() // Espaço não rola a página
+      // Espaço e Tab não rolam a página nem trocam o foco
+      if (action === 'jump' || action === 'inspect') e.preventDefault()
+      // Tab: libera o cursor enquanto segurado
+      if (action === 'inspect' && !e.repeat && weapon.phase === 'carry' && isLocked()) {
+        document.exitPointerLock()
+      }
     }
     const onKeyUp = (e) => {
       const action = KEY_MAP[e.code]
-      if (action) keys[action] = false
+      if (!action) return
+      keys[action] = false
+      // Soltar Tab volta a capturar o mouse (se o navegador permitir)
+      if (action === 'inspect' && weapon.phase === 'carry') requestLock()
     }
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('keyup', onKeyUp)
@@ -229,7 +340,7 @@ export default function Game() {
       const dt = Math.min(timer.getDelta(), 0.05)
 
       // Antes do Play, o jogador fica parado (só o menu da arma existe)
-      const idle = weapon.phase === 'menu'
+      const idle = weapon.phase === 'menu' || weapon.phase === 'return' || weapon.phase === 'paused'
 
       // Agachar e correr
       const crouching = !idle && keys.crouch
@@ -282,18 +393,34 @@ export default function Game() {
       camera.rotation.set(player.pitch, player.yaw, 0)
 
       // Ferramenta: no pedestal até Play; depois vai para a mão e segue a câmera
-      if (weapon.phase !== 'menu') {
-        const hand = HAND_OFFSET.clone().applyQuaternion(camera.quaternion).add(camera.position)
-        if (weapon.phase === 'pickup') {
+      if (weapon.phase === 'return' || weapon.phase === 'paused') {
+        // Pausa: a ferramenta fica na frente da câmera; no Esc ela chega lá suavemente
+        const menuPos = MENU_OFFSET.clone().applyQuaternion(camera.quaternion).add(camera.position)
+        if (weapon.phase === 'return') {
           weapon.t = Math.min(1, weapon.t + dt / PICKUP_TIME)
           const k = smoothstep(weapon.t)
-          fluidTool.position.lerpVectors(weapon.fromPos, hand, k)
+          fluidTool.position.lerpVectors(weapon.fromPos, menuPos, k)
           fluidTool.quaternion.slerpQuaternions(weapon.fromQuat, camera.quaternion, k)
-          if (weapon.t >= 1) weapon.phase = 'carry'
+          if (weapon.t >= 1) weapon.phase = 'paused'
         } else {
-          fluidTool.position.copy(hand)
+          fluidTool.position.copy(menuPos)
           fluidTool.quaternion.copy(camera.quaternion)
         }
+      } else if (weapon.phase === 'pickup') {
+        const hand = HAND_OFFSET.clone().applyQuaternion(camera.quaternion).add(camera.position)
+        weapon.t = Math.min(1, weapon.t + dt / PICKUP_TIME)
+        const k = smoothstep(weapon.t)
+        fluidTool.position.lerpVectors(weapon.fromPos, hand, k)
+        fluidTool.quaternion.slerpQuaternions(weapon.fromQuat, camera.quaternion, k)
+        if (weapon.t >= 1) weapon.phase = 'carry'
+      } else if (weapon.phase === 'carry') {
+        // Tab: gira para mostrar a lateral esquerda (-X) para a câmera, enquanto segurado
+        weapon.inspect += ((keys.inspect ? 1 : 0) - weapon.inspect) * Math.min(1, dt * INSPECT_SPEED)
+        const k = weapon.inspect
+        const hand = HAND_OFFSET.clone().lerp(INSPECT_OFFSET, k)
+          .applyQuaternion(camera.quaternion).add(camera.position)
+        fluidTool.position.copy(hand)
+        fluidTool.quaternion.copy(camera.quaternion).multiply(IDENTITY_QUAT.clone().slerp(INSPECT_TURN, k))
       }
       screen.update()
 
@@ -308,9 +435,11 @@ export default function Game() {
       canvas.removeEventListener('click', onClick)
       canvas.removeEventListener('pointermove', onCanvasMove)
       screen.onPlay = null
+      screen.onResume = null
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('resize', onResize)
+      document.removeEventListener('pointerlockchange', onLockChange)
       if (isLocked()) document.exitPointerLock()
       renderer.dispose()
       canvas.remove()

@@ -233,8 +233,10 @@ export function buildFluidScreen() {
     goTo(isApp(view) ? HOME : MENU)
   }
 
+  // Resume (ao sair da pausa) avisa quem usa a tela via api.onResume
   function togglePause() {
     paused = !paused
+    if (!paused && api.onResume) api.onResume()
   }
 
   // Play: a primeira vez inicia o jogo (avisa quem usa a tela via api.onPlay)
@@ -708,6 +710,8 @@ export function buildFluidScreen() {
     update,
     play, // aperta Play (uso do jogo, que faz o clique no LCD antes de começar)
     onPlay: null, // função chamada quando Play é apertado (definida por quem usa a tela)
+    onResume: null, // função chamada quando Resume é apertado
+    setPaused(v) { paused = v }, // pausa pelo jogo (ex.: Esc), para o menu mostrar Resume
     get view() { return view },
     get started() { return started },
     get paused() { return paused },
