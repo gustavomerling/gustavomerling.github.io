@@ -1,8 +1,10 @@
 import * as THREE from 'three'
 
-// Tela LCD da traseira da ferramenta de fluido: um sistema operacional básico
-// desenhado num canvas. Tela inicial com 4 apps; barra de status com a hora.
-// Toque (clique) abre um app; "< HOME" na barra de status volta à tela inicial.
+// Tela LCD da traseira da ferramenta de fluido. Tela inicial = menu do jogo
+// (Pause/Resume, Level, Options, Credits e Apps). "Apps" abre o sistema básico:
+// tela com 4 apps e barra de status com a hora.
+// Entradas: toque (clique) em linhas e apps; knob 1 avança a seleção; botão 1 seleciona;
+// botão 2 volta; botão 3 pausa/retoma. Ver `input()`.
 // Textos de interface em inglês (ver DECISOES.md). Coordenadas do canvas em pixels.
 
 const W = 640
@@ -11,7 +13,10 @@ const BAR_H = 52
 const PAD = 24
 const TILE_W = (W - 3 * PAD) / 2
 const TILE_H = (H - BAR_H - 3 * PAD) / 2
-const BACK_W = 190 // área tocável de "< HOME" na barra de status
+const BACK_W = 190 // área tocável do botão "< ..." na barra de status
+const LIST_ROW_H = 50
+const LIST_GAP = 8
+const LIST_TOP = BAR_H + 16
 const FONT = 'bold {size}px monospace'
 
 const COLORS = {
@@ -30,7 +35,11 @@ const APPS = [
   { id: 'dash', name: 'Dashboard', icon: 'dash', col: 1, row: 1 },
 ]
 
+// Níveis do menu. O MVP tem um sandbox (ver GDD, seção 9).
+const LEVELS = [{ id: 'sandbox', name: 'Sandbox' }]
+
 const HOME = 'home'
+const MENU = 'menu'
 
 function tileRect(app) {
   return {
@@ -58,7 +67,13 @@ export function buildFluidScreen() {
     new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }),
   )
 
-  let screen = HOME
+  // Estado da tela e do jogo (o jogo em si ainda não existe; o estado fica aqui)
+  let view = MENU
+  let sel = 0 // item selecionado na lista atual
+  let paused = false
+  let level = 0
+  let sound = true
+  let narrator = true
   let lastKey = ''
 
   const font = (size) => FONT.replace('{size}', String(size))
@@ -67,14 +82,85 @@ export function buildFluidScreen() {
     return now.toTimeString().slice(0, 5)
   }
 
+  function isApp(v) {
+    return APPS.some((a) => a.id === v)
+  }
+
+  function goTo(v) {
+    view = v
+    sel = 0
+  }
+
+  // Tela de "voltar": app -> HOME; home e subtelas do menu -> MENU
+  function back() {
+    if (view === MENU) return
+    goTo(isApp(view) ? HOME : MENU)
+  }
+
+  function togglePause() {
+    paused = !paused
+  }
+
+  // Itens das telas em lista. Cada item: label (texto), act (efeito) ou go (tela nova)
+  function itemsFor(v) {
+    if (v === MENU) {
+      return [
+        { label: paused ? 'Resume' : 'Pause', act: togglePause },
+        { label: `Level: ${LEVELS[level].name}`, go: 'levels' },
+        { label: 'Options', go: 'options' },
+        { label: 'Credits', go: 'credits' },
+        { label: 'Apps', go: HOME },
+      ]
+    }
+    if (v === 'options') {
+      return [
+        { label: `Sound: ${sound ? 'ON' : 'OFF'}`, act: () => { sound = !sound } },
+        { label: `Narrator voice: ${narrator ? 'ON' : 'OFF'}`, act: () => { narrator = !narrator } },
+      ]
+    }
+    if (v === 'levels') {
+      return LEVELS.map((l, i) => ({
+        label: l.name,
+        act: () => { level = i },
+        go: MENU,
+      }))
+    }
+    return null
+  }
+
+  // Ativa o item selecionado: aplica o efeito e/ou troca de tela
+  function activate(item) {
+    if (!item) return
+    if (item.act) item.act()
+    if (item.go) goTo(item.go)
+  }
+
   function drawStatusBar(now) {
     ctx.fillStyle = COLORS.bar
     ctx.fillRect(0, 0, W, BAR_H)
     ctx.font = font(24)
     ctx.textBaseline = 'middle'
-    ctx.textAlign = 'left'
-    ctx.fillStyle = screen === HOME ? COLORS.text : COLORS.dim
-    ctx.fillText(screen === HOME ? 'NOVA OS' : '< HOME', 20, BAR_H / 2)
+
+    // Esquerda: botão de voltar (fora do menu principal)
+    if (view !== MENU) {
+      ctx.textAlign = 'left'
+      ctx.fillStyle = COLORS.dim
+      ctx.fillText(isApp(view) ? '< HOME' : '< MENU', 20, BAR_H / 2)
+    }
+
+    // Centro: título da tela
+    const titles = {
+      [MENU]: paused ? 'GAME MENU · PAUSED' : 'GAME MENU · PLAYING',
+      options: 'OPTIONS',
+      levels: 'SELECT LEVEL',
+      credits: 'CREDITS',
+      [HOME]: 'NOVA OS',
+    }
+    const title = titles[view] ?? APPS.find((a) => a.id === view)?.name ?? ''
+    ctx.textAlign = 'center'
+    ctx.fillStyle = COLORS.text
+    ctx.fillText(title, W / 2, BAR_H / 2)
+
     ctx.textAlign = 'right'
     ctx.fillStyle = COLORS.text
     ctx.fillText(timeText(now), W - 20, BAR_H / 2)
@@ -149,6 +235,39 @@ export function buildFluidScreen() {
     }
   }
 
+  // Lista vertical de itens; o item selecionado fica destacado
+  function drawList(items) {
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    items.forEach((item, i) => {
+      const y = LIST_TOP + i * (LIST_ROW_H + LIST_GAP)
+      ctx.fillStyle = i === sel ? COLORS.tileEdge : COLORS.tile
+      ctx.beginPath()
+      ctx.roundRect(PAD, y, W - 2 * PAD, LIST_ROW_H, 12)
+      ctx.fill()
+      ctx.fillStyle = COLORS.text
+      ctx.font = font(28)
+      ctx.fillText(item.label, PAD + 20, y + LIST_ROW_H / 2)
+    })
+  }
+
+  function drawCredits() {
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    const lines = [
+      ['novo-jogo', 36, COLORS.text],
+      ['working title', 22, COLORS.dim],
+      ['', 22, COLORS.dim],
+      ['Game design: Gustavo Merling', 24, COLORS.text],
+      ['Built with Claude', 24, COLORS.text],
+    ]
+    lines.forEach(([text, size, color], i) => {
+      ctx.fillStyle = color
+      ctx.font = font(size)
+      ctx.fillText(text, W / 2, BAR_H + 50 + i * 48)
+    })
+  }
+
   function drawClock(now) {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -177,12 +296,17 @@ export function buildFluidScreen() {
   function draw(now) {
     ctx.fillStyle = COLORS.bg
     ctx.fillRect(0, 0, W, H)
-    if (screen === HOME) {
+    const items = itemsFor(view)
+    if (items) {
+      drawList(items)
+    } else if (view === 'credits') {
+      drawCredits()
+    } else if (view === HOME) {
       drawHome()
-    } else if (screen === 'clock') {
+    } else if (view === 'clock') {
       drawClock(now)
     } else {
-      const app = APPS.find((a) => a.id === screen)
+      const app = APPS.find((a) => a.id === view)
       drawPlaceholder(app.name)
     }
     drawStatusBar(now)
@@ -192,7 +316,7 @@ export function buildFluidScreen() {
   // Redesenha só quando a tela muda ou o segundo muda (relógio)
   function update() {
     const now = new Date()
-    const key = `${screen}|${now.toTimeString().slice(0, 8)}`
+    const key = `${view}|${sel}|${paused}|${level}|${sound}|${narrator}|${now.toTimeString().slice(0, 8)}`
     if (key === lastKey) return
     lastKey = key
     draw(now)
@@ -203,13 +327,50 @@ export function buildFluidScreen() {
     const px = u * W
     const py = (1 - v) * H
     if (py < BAR_H) {
-      if (screen !== HOME && px < BACK_W) screen = HOME
-    } else if (screen === HOME) {
+      if (view !== MENU && px < BACK_W) back()
+    } else if (view === HOME) {
       const app = APPS.find((a) => inside(tileRect(a), px, py))
-      if (app) screen = app.id
+      if (app) goTo(app.id)
+    } else {
+      const items = itemsFor(view)
+      if (items) {
+        const step = LIST_ROW_H + LIST_GAP
+        const i = Math.floor((py - LIST_TOP) / step)
+        const inRow = (py - LIST_TOP) - i * step <= LIST_ROW_H
+        if (i >= 0 && i < items.length && inRow && px >= PAD && px <= W - PAD) {
+          sel = i
+          activate(items[i])
+        }
+      }
     }
     lastKey = '' // força redesenho no próximo update
   }
 
-  return { mesh, tap, update, get screen() { return screen } }
+  // Botões físicos da arma (ids vindos de WeaponInteractions):
+  // knob1 avança a seleção; button1 seleciona; button2 volta; button3 pausa/retoma.
+  function input(id) {
+    const items = itemsFor(view)
+    if (id === 'knob1' && items) {
+      sel = (sel + 1) % items.length
+    } else if (id === 'button1' && items) {
+      activate(items[sel])
+    } else if (id === 'button2') {
+      back()
+    } else if (id === 'button3') {
+      togglePause()
+    }
+    lastKey = ''
+  }
+
+  return {
+    mesh,
+    tap,
+    input,
+    update,
+    get view() { return view },
+    get paused() { return paused },
+    get level() { return LEVELS[level].id },
+    get sound() { return sound },
+    get narrator() { return narrator },
+  }
 }

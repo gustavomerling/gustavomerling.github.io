@@ -168,6 +168,8 @@ export function attachWeaponInteractions({ tool, camera, canvas, onHover }) {
     const p = pickById(id)
     if (!p || busy.has(id)) return Promise.resolve()
     busy.add(id)
+    // A tela LCD reage aos knobs e botões (menu do jogo); a animação segue em paralelo
+    parts.screen.input(id)
     return Promise.resolve()
       .then(() => p.act())
       .finally(() => busy.delete(id))
