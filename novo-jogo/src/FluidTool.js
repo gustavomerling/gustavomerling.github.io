@@ -20,7 +20,7 @@ const RIM_COLOR = 0xc9d1d9
 const RECESS_COLOR = 0x12161d
 const GLOW_COLOR = 0x4a9eff
 const KNOB_CAP_COLOR = 0xf2f4f6
-const ACCENT_COLOR = 0xff5a1f // laranja, mesmo acento do gatilho
+const PAD_COLOR = 0x111418 // controle da traseira: preto/escuro
 
 // Intensidade de emissão dos LEDs: acesos e apagados (o visualizador alterna)
 export const LED_ON = 1.6
@@ -82,11 +82,55 @@ const KNOB_CAP = revolve([
   [0.0068, 0.0024], [0, 0.0026],
 ])
 
-// Botão da traseira: topo levemente abaulado, borda arredondada. Eixo em +Y.
+// Botão OK do controle da traseira: topo levemente abaulado, borda arredondada.
+// Eixo em +Z (já girado), para o rótulo e a face ficarem voltados para a traseira.
 const REAR_BUTTON = revolve([
-  [0, 0], [0.0062, 0], [0.0066, 0.0006], [0.0064, 0.0016],
-  [0.0054, 0.0024], [0, 0.0027],
+  [0, 0], [0.0048, 0], [0.0051, 0.0005], [0.0049, 0.0013],
+  [0.0042, 0.0019], [0, 0.0022],
 ])
+REAR_BUTTON.rotateX(Math.PI / 2)
+
+// Setor de anel (raio interno a externo) entre os ângulos a0 e a1 no plano XY,
+// extrudado em +Z com borda suave. Visto da traseira: +X direita, +Y cima.
+function annularSectorGeometry(rIn, rOut, a0, a1) {
+  const shape = new THREE.Shape()
+  shape.moveTo(rOut * Math.cos(a0), rOut * Math.sin(a0))
+  shape.absarc(0, 0, rOut, a0, a1, false)
+  shape.lineTo(rIn * Math.cos(a1), rIn * Math.sin(a1))
+  shape.absarc(0, 0, rIn, a1, a0, true)
+  shape.closePath()
+  return new THREE.ExtrudeGeometry(shape, {
+    depth: 0.001,
+    bevelEnabled: true,
+    bevelThickness: 0.0003,
+    bevelSize: 0.0003,
+    bevelSegments: 2,
+    curveSegments: 24,
+  })
+}
+
+// Seta (triângulo apontando para cima; o chamador gira) em canvas, sobre plano transparente.
+function buildArrowIcon(size) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 128
+  canvas.height = 128
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = LABEL_COLOR
+  ctx.beginPath()
+  ctx.moveTo(64, 22)
+  ctx.lineTo(112, 104)
+  ctx.lineTo(16, 104)
+  ctx.closePath()
+  ctx.fill()
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  const material = new THREE.MeshBasicMaterial({
+    map: texture,
+    transparent: true,
+    depthWrite: false,
+  })
+  return new THREE.Mesh(new THREE.PlaneGeometry(size, size), material)
+}
 
 // Rótulo de placeholder: texto claro desenhado num canvas, sobre plano transparente.
 // Largura e altura em metros; o texto é só provisório.
@@ -135,9 +179,9 @@ export function buildFluidTool() {
     color: RECESS_COLOR,
     roughness: 0.9,
   })
-  const accentMat = new THREE.MeshStandardMaterial({
-    color: ACCENT_COLOR,
-    roughness: 0.4,
+  const padMat = new THREE.MeshStandardMaterial({
+    color: PAD_COLOR,
+    roughness: 0.5,
   })
   const capMat = new THREE.MeshStandardMaterial({
     color: KNOB_CAP_COLOR,
@@ -297,22 +341,31 @@ export function buildFluidTool() {
   screen.mesh.position.set(0, 0.02, rearZ + 0.001)
   tool.add(screen.mesh)
 
-  // Controle direcional embaixo da tela (estilo controle de TV): disco escuro com
-  // 4 setas em setores (cima, direita, baixo, esquerda) e OK no centro (laranja)
+  // Controle direcional embaixo da tela (estilo controle de TV): setores escuros com
+  // setas (cima, direita, baixo, esquerda) e OK no centro. Anel claro separa o OK
   const PAD_Y = -0.03
-  const PAD_R = 0.0205
+  const PAD_R = 0.0155 // raio externo dos setores
+  const PAD_IN = 0.0075 // raio interno dos setores (abre espaço para o OK)
   const PAD_GAP = 0.09 // rad entre setores
+  const SECTOR_HALF = (Math.PI / 2 - PAD_GAP) / 2
   add(new THREE.CylinderGeometry(PAD_R + 0.001, PAD_R + 0.001, 0.0012, 48), recessMat,
     [0, PAD_Y, rearZ + 0.0008], [Math.PI / 2, 0, 0])
-  // Ângulo de cada seta no eixo do cilindro (θ = 0 em -Z, após girar em X: +Y é θ = π)
-  const DIRS = { up: Math.PI, right: Math.PI / 2, down: 0, left: -Math.PI / 2 }
-  const SECTOR = Math.PI / 2 - PAD_GAP
-  for (const [name, theta] of Object.entries(DIRS)) {
-    const geo = new THREE.CylinderGeometry(PAD_R, PAD_R, 0.0015, 24, 1, false,
-      theta - SECTOR / 2, SECTOR)
-    dpadCaps[name] = add(geo, capMat, [0, PAD_Y, rearZ + 0.0015], [Math.PI / 2, 0, 0])
+  add(new THREE.RingGeometry(0.006, 0.0064, 48), rimMat, [0, PAD_Y, rearZ + 0.0015])
+  const DIRS = { up: Math.PI / 2, right: 0, down: -Math.PI / 2, left: Math.PI }
+  for (const [name, center] of Object.entries(DIRS)) {
+    const geo = annularSectorGeometry(PAD_IN, PAD_R, center - SECTOR_HALF, center + SECTOR_HALF)
+    const cap = add(geo, padMat, [0, PAD_Y, rearZ + 0.0015])
+    const icon = buildArrowIcon(0.0055)
+    icon.position.set(Math.cos(center) * 0.0115, Math.sin(center) * 0.0115, 0.0016)
+    icon.rotation.z = center - Math.PI / 2
+    cap.add(icon)
+    dpadCaps[name] = cap
   }
-  dpadCaps.ok = add(REAR_BUTTON, accentMat, [0, PAD_Y, rearZ + 0.0015], [Math.PI / 2, 0, 0])
+  const okCap = add(REAR_BUTTON, padMat, [0, PAD_Y, rearZ + 0.0021])
+  const okText = buildLabel('OK', 0.007, 0.003)
+  okText.position.z = 0.0024
+  okCap.add(okText)
+  dpadCaps.ok = okCap
 
   // Topo, atrás do reservatório: saída de ar com 14 riscos pretos
   const TOP_VENT_Z0 = 0.088 // início da área de riscos (eixo z)
