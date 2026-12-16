@@ -3,6 +3,8 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // GitHub Pages: o build commitado é servido em gustavomerling.github.io/novo-jogo/dist/
+  base: '/novo-jogo/dist/',
   plugins: [react()],
   server: {
     port: 5173,

@@ -9,9 +9,13 @@ import { groundHeightAt, isInPool, POOL } from './Pool.js'
 // Unidades em metros e segundos.
 
 export const MAX_BALLS = 2500
-export const BALL_RADIUS = 0.035
-const SPAWN_RATE = 70 // bolinhas por segundo enquanto a ferramenta joga
-const SPREAD = 0.25 // m/s de variação lateral, para o jato não parecer um fio perfeito
+// Raio que faz 100 bolinhas assentadas na piscina chegarem ao nível da água (medido em simulação,
+// topo do leito entre -0,28 e -0,18 m, com água em -0,25 m)
+export const BALL_RADIUS = 0.28
+// Bolinhas que começam na piscina, caindo e assentando no fundo até o nível da água
+const POOL_START_BALLS = 100
+const SPAWN_RATE = 10 // bolinhas por segundo enquanto a ferramenta joga: uma a cada 100 ms
+const SPREAD = 0 // m/s de variação lateral: o jato sai reto
 export const JET_GRAVITY = 9.8 // m/s², gravidade das bolinhas (a mira compensa a queda)
 const SUBSTEPS = 2 // passos de física por quadro (mais estável com muitas bolinhas)
 const RESTITUTION = 0.2 // quique (0 a 1) no chão e entre bolinhas
@@ -148,7 +152,41 @@ export function createBalls(scene) {
     }
   }
 
+  // Semeia a piscina com bolinhas paradas, em posições ao acaso acima da água (elas caem e assentam)
+  const inset = BALL_RADIUS
+  for (let k = 0; k < POOL_START_BALLS; k++) {
+    const origin = new THREE.Vector3(
+      POOL.x0 + inset + Math.random() * (POOL.x1 - POOL.x0 - 2 * inset),
+      Math.random() * 1.0 - 0.3,
+      POOL.z0 + inset + Math.random() * (POOL.z1 - POOL.z0 - 2 * inset),
+    )
+    spawn(origin, new THREE.Vector3())
+  }
+
   return {
+    // Colisão com o jogador (cilindro vertical de raio `radius` e altura `height`, pés em `p.y`).
+    // Empurra o jogador para fora das bolinhas que o atravessam, só na horizontal
+    pushPlayerOut(p, radius, height) {
+      for (let i = 0; i < MAX_BALLS; i++) {
+        if (!used[i]) continue
+        const a = i * 3
+        // Só bolinhas que estão na altura do corpo do jogador
+        if (pos[a + 1] + BALL_RADIUS < p.y || pos[a + 1] - BALL_RADIUS > p.y + height) continue
+        const dx = p.x - pos[a]
+        const dz = p.z - pos[a + 2]
+        const minD = radius + BALL_RADIUS
+        const d2 = dx * dx + dz * dz
+        if (d2 >= minD * minD) continue
+        const d = Math.sqrt(d2)
+        if (d < 1e-6) {
+          p.x += minD
+        } else {
+          const k = (minD - d) / d
+          p.x += dx * k
+          p.z += dz * k
+        }
+      }
+    },
     // flowing: true enquanto a ferramenta joga. origin: ponta do bico (mundo).
     // velocity: velocidade de saída das bolinhas (m/s)
     update(dt, flowing, origin, velocity) {

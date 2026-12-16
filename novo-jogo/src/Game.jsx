@@ -10,22 +10,20 @@ import {
 } from './FluidTool.js'
 import { SHAFT_L } from './FluidNozzle.js'
 import { levelFluidTank, TANK_LEVEL_MAX, TANK_LEVEL_MIN } from './FluidTank.js'
-import { createBalls, JET_GRAVITY } from './Balls.js'
-import { buildPoolArea, groundHeightAt, isInPool, POOL } from './Pool.js'
+import { createWater } from './Water.js'
+import { createWaterRenderer } from './WaterRenderer.js'
+import { buildPoolArea, groundHeightAt } from './Pool.js'
 import { TRIGGER_PULL } from './WeaponInteractions.js'
 
 const SWITCH_TILT = 0.2 // mesmo ângulo do visualizador (/weapon)
 
-// Sugar água: segurar o botão esquerdo com a ferramenta na mão, mirando na piscina
-const SUCK_RATE = 0.015 // m/s de subida do nível do líquido no tanque
-const SUCK_RANGE = 6 // m, distância máxima até a água mirada
+// Sugar (botão direito) e jogar (botão esquerdo) com a ferramenta na mão. A água é de
+// partículas (Water.js): sugar puxa a água do cone à frente do bico para dentro do tanque;
+// jogar devolve as partículas do tanque como jato. O nível do tanque mostra quanto há dentro
 const TRIGGER_SPEED = 30 // suavidade do gatilho (puxar e soltar)
-
-// Jogar água: segurar o botão direito com a ferramenta na mão. O jato sai da ponta do bico
-// na direção do crosshair e o nível do tanque desce até vazio
-const POUR_RATE = 0.02 // m/s de descida do nível do líquido no tanque
 const AIM_DISTANCE = 4 // m, ponto mirado à frente da câmera; o jato passa por ele
 const JET_SPEED = 8 // m/s, velocidade média de saída do jato até o ponto mirado
+const JET_GRAVITY = 9.8 // m/s², mesma gravidade da água (a mira compensa a queda)
 
 // Pedestal da ferramenta no início: a traseira (LCD, menu) fica virada para o jogador
 const PEDESTAL_POS = new THREE.Vector3(0, 0, 0)
@@ -56,6 +54,10 @@ const SPRINT_SPEED = 6.5
 const CROUCH_SPEED = 1.8
 const JUMP_SPEED = 4.6
 const GRAVITY = 14
+
+// Corpo do jogador que empurra a água (cilindro vertical, metros)
+const PLAYER_RADIUS = 0.35
+const PLAYER_HEIGHT = 1.7
 
 const MOUSE_SENSITIVITY = 0.0022 // radianos por pixel
 const MAX_MOUSE_DELTA = 200 // descarta saltos absurdos do navegador
@@ -102,6 +104,8 @@ export default function Game() {
     renderer.setSize(window.innerWidth, window.innerHeight)
     renderer.setClearColor(SKY_COLOR)
     const canvas = renderer.domElement
+    // Desenho da água como superfície contínua (passes extras na GPU)
+    const waterRenderer = createWaterRenderer(renderer)
     mount.appendChild(canvas)
 
     // Cena
@@ -147,8 +151,6 @@ export default function Game() {
 
     // Chão com grid branca e piscina
     buildPoolArea(scene)
-    // Bolinhas da ferramenta (jogar água): ficam no jogo, na piscina ou no chão
-    const balls = createBalls(scene)
 
     // Pedestal com a ferramenta de fluido (vitrine para inspeção)
     const pedestal = new THREE.Mesh(
@@ -164,6 +166,9 @@ export default function Game() {
     const parts = fluidTool.userData.parts
     const screen = parts.screen
     const triggerRestX = parts.trigger.rotation.x
+    // Água de partículas: piscina cheia; o tanque começa com o nível inicial do modelo
+    const tankSpan = TANK_LEVEL_MAX - TANK_LEVEL_MIN
+    const water = createWater({ tankStart: (parts.tank.userData.level - TANK_LEVEL_MIN) / tankSpan })
 
     // Controles físicos clicáveis no jogo (pausa e Tab): controle direcional, OK, knobs e chaves.
     // Knobs e chaves mudam de posição e acendem o LED; o knob 1 também avança a seleção do LCD
@@ -266,6 +271,8 @@ export default function Game() {
     const suck = { held: false }
     // Jogar água: true enquanto o botão direito está apertado com a ferramenta na mão
     const pour = { held: false }
+    // Só em desenvolvimento: permite testar sugar/jogar sem pointer lock (automação)
+    if (import.meta.env.DEV) window.__game = { suck, pour, player, water }
 
     // Esc: a ferramenta vai para a frente da câmera e o jogo pausa (o jogador não se move)
     const pauseGame = () => {
@@ -419,19 +426,13 @@ export default function Game() {
     const forward = new THREE.Vector3()
     const right = new THREE.Vector3()
 
-    // Mira na piscina: o centro da câmera cruza a superfície da água dentro da piscina, até SUCK_RANGE
+    // Mira, ponta do bico, ponto mirado e velocidade de saída do jato (reaproveitados)
     const aimDir = new THREE.Vector3()
-    // Jato: ponta do bico, ponto mirado e velocidade de saída (reaproveitados a cada quadro)
     const tipPos = new THREE.Vector3()
     const aimPoint = new THREE.Vector3()
     const jetVel = new THREE.Vector3()
-    const aimsAtPool = () => {
-      camera.getWorldDirection(aimDir)
-      if (aimDir.y >= -1e-4) return false
-      const t = (POOL.waterLevel - camera.position.y) / aimDir.y
-      if (t <= 0 || t > SUCK_RANGE) return false
-      return isInPool(camera.position.x + aimDir.x * t, camera.position.z + aimDir.z * t)
-    }
+    const toolState = { sucking: false, pouring: false, tip: tipPos, aimDir, jetVel }
+    const playerBody = { x: 0, z: 0, footY: 0, radius: PLAYER_RADIUS, height: PLAYER_HEIGHT }
 
     let frameId = 0
     const animate = (time) => {
@@ -552,20 +553,11 @@ export default function Game() {
         fluidTool.position.copy(weapon.pos)
         fluidTool.quaternion.copy(weapon.quat)
       }
-      // Sugar água: o nível sobe enquanto o botão está apertado e a água está mirada.
-      // O gatilho puxa só enquanto o tanque está enchendo
+      // Sugar enquanto o tanque tem espaço; jogar enquanto tem água. O gatilho puxa nos dois
       const tank = parts.tank
-      const sucking = suck.held && weapon.phase === 'carry' && !keys.inspect
-        && tank.userData.level < TANK_LEVEL_MAX && aimsAtPool()
-      if (sucking) {
-        tank.userData.level = Math.min(TANK_LEVEL_MAX, tank.userData.level + SUCK_RATE * dt)
-      }
-      // Jogar água: o nível desce enquanto o botão direito está apertado, até vazio
-      const pouring = pour.held && weapon.phase === 'carry' && !keys.inspect
-        && tank.userData.level > TANK_LEVEL_MIN
-      if (pouring) {
-        tank.userData.level = Math.max(TANK_LEVEL_MIN, tank.userData.level - POUR_RATE * dt)
-      }
+      const using = weapon.phase === 'carry' && !keys.inspect
+      const sucking = using && suck.held && water.fill < 1
+      const pouring = using && pour.held && !sucking && water.stored > 0
       // Jato: sai da ponta do bico e passa pelo ponto mirado à frente da câmera. A velocidade
       // de saída compensa a gravidade, para o jato cruzar a mira e não cair abaixo dela
       parts.nozzle.updateWorldMatrix(true, false)
@@ -575,7 +567,14 @@ export default function Game() {
       const flightTime = tipPos.distanceTo(aimPoint) / JET_SPEED
       jetVel.copy(aimPoint).sub(tipPos).divideScalar(flightTime)
       jetVel.y += 0.5 * JET_GRAVITY * flightTime
-      balls.update(dt, pouring, tipPos, jetVel)
+      toolState.sucking = sucking
+      toolState.pouring = pouring
+      playerBody.x = player.position.x
+      playerBody.z = player.position.z
+      playerBody.footY = player.position.y
+      water.update(dt, toolState, playerBody)
+      // Nível do tanque: o que entrou e saiu de partículas
+      tank.userData.level = TANK_LEVEL_MIN + water.fill * tankSpan
 
       const triggerTarget = triggerRestX + ((sucking || pouring) ? TRIGGER_PULL : 0)
       parts.trigger.rotation.x += (triggerTarget - parts.trigger.rotation.x)
@@ -585,7 +584,7 @@ export default function Game() {
       levelFluidTank(tank)
       screen.update()
 
-      renderer.render(scene, camera)
+      waterRenderer.render(scene, camera, water.points)
     }
     animate()
 
@@ -605,7 +604,8 @@ export default function Game() {
       window.removeEventListener('resize', onResize)
       document.removeEventListener('pointerlockchange', onLockChange)
       if (isLocked()) document.exitPointerLock()
-      balls.dispose()
+      water.dispose()
+      waterRenderer.dispose()
       renderer.dispose()
       canvas.remove()
     }

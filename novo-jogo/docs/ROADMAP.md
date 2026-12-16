@@ -25,8 +25,12 @@ Desenvolvimento em etapas pequenas. Cada etapa é validada pelo Gustavo antes da
 | 6c | Água da piscina diminui com o que foi sugado (fonte de verdade do volume). | Pendente |
 | 6d | Jato colide com o chão: a gota quica uma vez no chão seco (perdendo energia) e some em seguida, como respingo. Na água da piscina a gota para e some, como antes. | Feito |
 | 6e | Piscina feita de bolinhas (em vez da superfície contínua): cada gota jogada vira uma bolinha física que fica no jogo e se acumula na piscina. Sem mudar o volume ainda (isso é a 6c). Controles trocados: sugar com o direito, jogar com o esquerdo. Shader de água removido. | Feito |
-| 6g | Piscina inicial cheia de bolinhas (forma a definir: camada no fundo ou até o nível da água). | Pendente |
+| 6g | Piscina inicial cheia de bolinhas (forma a definir: camada no fundo ou até o nível da água). Substituída pela 6h1. | Substituída |
 | 6f | Sugar com animação: ao segurar o botão direito, partículas da piscina voam até o bico da ferramenta e entram no tanque. Depende da 6e. | Pendente |
+| 6h1 | Água de verdade (SPH, simulação de partículas em JS, sem dependência nova): a piscina tem água de partículas que assenta no nível. Substitui as 100 bolinhas iniciais. Ainda sem interação com o jogador nem com a ferramenta. | Pendente |
+| 6h2 | Jogador interage com a água: colide e afunda na piscina, sem travar. Substitui a colisão com bolinhas. | Pendente |
+| 6h3 | Sugar tira água da piscina e o volume da piscina diminui (substitui a 6c). | Pendente |
+| 6h4 | Jogar devolve água à piscina, com a mesma física das partículas (o jato deixa de ser bolinhas). | Pendente |
 
 ## Notas
 
