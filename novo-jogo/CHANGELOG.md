@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Step 6a: sucking water. Hold the left mouse button with the tool in hand, aiming at the pool (up to 6 m), and the tank level rises to the top. The trigger pulls while filling. A crosshair sits at the center of the screen, drawn in the 3D scene so the tool and walls cover it.
+
 - Step 5: pool in the sandbox. A 6 × 5 m basin, 1.2 m deep, that the player can walk into (the player's height follows the floor, down in the pool and up at the edge). The water is a moving surface with background waves and ripples when walking inside. The sky and fog are white, the grid is white and the floor is light grey.
 
 - Step 4b: movement polish. The tool in hand lags behind the camera (inertia) and no longer bobs while walking. Mouse look is smoothed, and WASD accelerates and stops gradually. The liquid in the tank stays level with the world when the tool tilts: its surface is rebuilt every frame from the tank volume cut by a horizontal plane, also on the `/weapon` viewer.

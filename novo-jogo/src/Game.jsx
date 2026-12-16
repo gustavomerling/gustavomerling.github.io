@@ -8,10 +8,16 @@ import {
   LED_ON,
   LED_OFF,
 } from './FluidTool.js'
-import { levelFluidTank } from './FluidTank.js'
-import { buildPoolArea, groundHeightAt, isInPool } from './Pool.js'
+import { levelFluidTank, TANK_LEVEL_MAX } from './FluidTank.js'
+import { buildPoolArea, groundHeightAt, isInPool, POOL } from './Pool.js'
+import { TRIGGER_PULL } from './WeaponInteractions.js'
 
 const SWITCH_TILT = 0.2 // mesmo ângulo do visualizador (/weapon)
+
+// Sugar água: segurar o botão esquerdo com a ferramenta na mão, mirando na piscina
+const SUCK_RATE = 0.015 // m/s de subida do nível do líquido no tanque
+const SUCK_RANGE = 6 // m, distância máxima até a água mirada
+const TRIGGER_SPEED = 30 // suavidade do gatilho (puxar e soltar)
 
 // Pedestal da ferramenta no início: a traseira (LCD, menu) fica virada para o jogador
 const PEDESTAL_POS = new THREE.Vector3(0, 0, 0)
@@ -104,6 +110,27 @@ export default function Game() {
     // para que o olhar só mude com movimento relativo do mouse.
     camera.rotation.order = 'YXZ'
 
+    // Crosshair: fica dentro da cena, preso à câmera a 1,2 m. Assim a arma e as paredes
+    // ficam na frente dele (teste de profundidade), como qualquer objeto do jogo
+    scene.add(camera)
+    const crosshair = new THREE.Group()
+    const crossMat = new THREE.MeshBasicMaterial({ color: 0xe6edf3, transparent: true, opacity: 0.85 })
+    const CROSS_Z = -1.2
+    const CROSS_LEN = 0.034
+    const CROSS_THICK = 0.0045
+    const CROSS_GAP = 0.008
+    for (const [w, h, x, y] of [
+      [CROSS_LEN, CROSS_THICK, -(CROSS_GAP + CROSS_LEN / 2), 0],
+      [CROSS_LEN, CROSS_THICK, CROSS_GAP + CROSS_LEN / 2, 0],
+      [CROSS_THICK, CROSS_LEN, 0, -(CROSS_GAP + CROSS_LEN / 2)],
+      [CROSS_THICK, CROSS_LEN, 0, CROSS_GAP + CROSS_LEN / 2],
+    ]) {
+      const bar = new THREE.Mesh(new THREE.PlaneGeometry(w, h), crossMat)
+      bar.position.set(x, y, CROSS_Z)
+      crosshair.add(bar)
+    }
+    camera.add(crosshair)
+
     // Luz
     scene.add(new THREE.HemisphereLight(0xdfe9f5, 0x1a2029, 1.2))
     const sun = new THREE.DirectionalLight(0xffffff, 1.5)
@@ -126,6 +153,7 @@ export default function Game() {
     scene.add(fluidTool)
     const parts = fluidTool.userData.parts
     const screen = parts.screen
+    const triggerRestX = parts.trigger.rotation.x
 
     // Controles físicos clicáveis no jogo (pausa e Tab): controle direcional, OK, knobs e chaves.
     // Knobs e chaves mudam de posição e acendem o LED; o knob 1 também avança a seleção do LCD
@@ -224,6 +252,9 @@ export default function Game() {
       requestLock()
     }
 
+    // Sugar água: true enquanto o botão esquerdo está apertado com a ferramenta na mão
+    const suck = { held: false }
+
     // Esc: a ferramenta vai para a frente da câmera e o jogo pausa (o jogador não se move)
     const pauseGame = () => {
       if (weapon.phase !== 'pickup' && weapon.phase !== 'carry') return
@@ -233,12 +264,14 @@ export default function Game() {
       keys.inspect = false
       weapon.fromPos = fluidTool.position.clone()
       weapon.fromQuat = fluidTool.quaternion.clone()
+      suck.held = false
       screen.setPaused(true)
       if (document.pointerLockElement === canvas) document.exitPointerLock()
     }
     // Perder o pointer lock pelo Esc também pausa (o navegador consome a tecla)
     // Tab libera o cursor de propósito: nesse caso não pausa
     const onLockChange = () => {
+      suck.held = false
       if (document.pointerLockElement !== canvas && !keys.inspect) pauseGame()
     }
     document.addEventListener('pointerlockchange', onLockChange)
@@ -305,6 +338,16 @@ export default function Game() {
     document.addEventListener('mousemove', onMouseMove)
     canvas.addEventListener('click', onClick)
 
+    // Sugar: botão esquerdo apertado com a ferramenta na mão e o mouse capturado
+    const onPointerDown = (e) => {
+      if (e.button === 0 && weapon.phase === 'carry' && isLocked()) suck.held = true
+    }
+    const onPointerUp = (e) => {
+      if (e.button === 0) suck.held = false
+    }
+    canvas.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('pointerup', onPointerUp)
+
     // Teclado
     const keys = {
       forward: false,
@@ -354,6 +397,17 @@ export default function Game() {
     const timer = new THREE.Timer()
     const forward = new THREE.Vector3()
     const right = new THREE.Vector3()
+
+    // Mira na piscina: o centro da câmera cruza a superfície da água dentro da piscina, até SUCK_RANGE
+    const aimDir = new THREE.Vector3()
+    const aimsAtPool = () => {
+      camera.getWorldDirection(aimDir)
+      if (aimDir.y >= -1e-4) return false
+      const t = (POOL.waterLevel - camera.position.y) / aimDir.y
+      if (t <= 0 || t > SUCK_RANGE) return false
+      return isInPool(camera.position.x + aimDir.x * t, camera.position.z + aimDir.z * t)
+    }
+
     let frameId = 0
     const animate = (time) => {
       frameId = requestAnimationFrame(animate)
@@ -480,8 +534,20 @@ export default function Game() {
         fluidTool.position.copy(weapon.pos)
         fluidTool.quaternion.copy(weapon.quat)
       }
+      // Sugar água: o nível sobe enquanto o botão está apertado e a água está mirada.
+      // O gatilho puxa só enquanto o tanque está enchendo
+      const tank = parts.tank
+      const sucking = suck.held && weapon.phase === 'carry' && !keys.inspect
+        && tank.userData.level < TANK_LEVEL_MAX && aimsAtPool()
+      if (sucking) {
+        tank.userData.level = Math.min(TANK_LEVEL_MAX, tank.userData.level + SUCK_RATE * dt)
+      }
+      const triggerTarget = triggerRestX + (sucking ? TRIGGER_PULL : 0)
+      parts.trigger.rotation.x += (triggerTarget - parts.trigger.rotation.x)
+        * Math.min(1, dt * TRIGGER_SPEED)
+
       // Líquido do tanque: a superfície fica na horizontal, mesmo com a arma inclinada
-      levelFluidTank(parts.tank)
+      levelFluidTank(tank)
       screen.update()
 
       renderer.render(scene, camera)
@@ -493,6 +559,8 @@ export default function Game() {
       cancelAnimationFrame(frameId)
       document.removeEventListener('mousemove', onMouseMove)
       canvas.removeEventListener('click', onClick)
+      canvas.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('pointerup', onPointerUp)
       canvas.removeEventListener('pointermove', onCanvasMove)
       screen.onPlay = null
       screen.onResume = null

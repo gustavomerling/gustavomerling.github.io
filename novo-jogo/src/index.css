@@ -22,6 +22,7 @@ body,
   cursor: pointer;
 }
 
+
 .hint {
   position: fixed;
   inset: 0;

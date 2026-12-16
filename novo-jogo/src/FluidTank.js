@@ -19,7 +19,8 @@ const TANK_R = 0.046
 const TANK_H = 0.14
 const BASE_END = 0.03 // fim da base sólida
 const GLASS_END = 0.11 // fim da seção transparente
-const LIQUID_LEVEL = 0.075 // nível do líquido (com o tanque na vertical)
+const LIQUID_LEVEL = 0.075 // nível inicial do líquido (com o tanque na vertical)
+export const TANK_LEVEL_MAX = GLASS_END // nível máximo: topo da seção transparente
 const WALL = 0.002
 const LIQUID_R = TANK_R - 0.006
 const LIQUID_SEGMENTS = 48
@@ -29,6 +30,8 @@ const UP = new THREE.Vector3(0, 1, 0)
 export function buildFluidTank() {
   const tank = new THREE.Group()
   tank.name = 'fluid-tank'
+  // Altura do líquido no eixo do tanque (m). Sobe ao sugar água (ver Game.jsx)
+  tank.userData.level = LIQUID_LEVEL
 
   const bodyMat = new THREE.MeshStandardMaterial({
     color: BODY_COLOR,
@@ -149,13 +152,14 @@ export function levelFluidTank(tank) {
   const nx = _n.x
   const nz = _n.z
   const R = LIQUID_R
+  const level = tank.userData.level
 
-  // Altura do corte em cada ângulo: a superfície está em n·p = ny·LIQUID_LEVEL
+  // Altura do corte em cada ângulo: a superfície está em n·p = ny·level
   const cut = new Float32Array(LIQUID_SEGMENTS + 1)
   const far = ny >= 0 ? BASE_END : GLASS_END // extremidade oposta ao corte
   for (let i = 0; i <= LIQUID_SEGMENTS; i++) {
     const a = (i / LIQUID_SEGMENTS) * Math.PI * 2
-    const g = ny * LIQUID_LEVEL - R * (nx * Math.cos(a) + nz * Math.sin(a))
+    const g = ny * level - R * (nx * Math.cos(a) + nz * Math.sin(a))
     let h
     if (Math.abs(ny) < 1e-4) h = g >= 0 ? GLASS_END : BASE_END
     else h = Math.min(GLASS_END, Math.max(BASE_END, g / ny))
@@ -177,8 +181,8 @@ export function levelFluidTank(tank) {
   const radX = (i) => Math.cos((i / LIQUID_SEGMENTS) * Math.PI * 2)
   const radZ = (i) => Math.sin((i / LIQUID_SEGMENTS) * Math.PI * 2)
 
-  // No eixo, o plano sempre passa por LIQUID_LEVEL (o centro da face de corte)
-  const centerY = LIQUID_LEVEL
+  // No eixo, o plano passa pelo nível do líquido (o centro da face de corte)
+  const centerY = level
 
   for (let i = 0; i < LIQUID_SEGMENTS; i++) {
     const j = i + 1

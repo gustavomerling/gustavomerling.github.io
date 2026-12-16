@@ -20,7 +20,9 @@ Desenvolvimento em etapas pequenas. Cada etapa é validada pelo Gustavo antes da
 | 4a | Controles da arma em jogo: Esc pausa (a arma vai para a frente da câmera, LCD com Resume, que traz a arma de volta como o Play); Tab segurado mostra a lateral esquerda perto da câmera, com cursor livre; clique nos controles físicos (setas, OK, knobs e chaves) aciona a tela e move knobs/chaves. | Feito |
 | 4b | Ajustes de movimento: inércia da arma na mão, balanço ao andar, suavidade do olhar e nível do líquido no tanque na horizontal (visual). | Feito |
 | 5 | Piscina de água: o jogador pode andar dentro e o líquido se mexe. | Feito |
-| 6 | Sugar e jogar água com a ferramenta. | Pendente |
+| 6a | Sugar água: segurar o botão esquerdo com a ferramenta na mão, mirando na piscina (até 6 m), enche o tanque até o topo. Gatilho puxa enquanto suga. Crosshair no centro da tela. A piscina ainda não baixa. | Feito |
+| 6b | Jogar água: soltar a água do tanque na direção mirada. | Pendente |
+| 6c | Água da piscina diminui com o que foi sugado (fonte de verdade do volume). | Pendente |
 
 ## Notas
 
