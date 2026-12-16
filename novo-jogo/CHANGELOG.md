@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Step 7a: blue gelatin blob (softbody). A sphere of mass points joined by springs, with internal pressure, so it bounces, wobbles and deforms on the floor. The player is stopped by its surface and pushes it with their walking speed. The blob is lighter to push (mass 0.4) and is no longer hidden by frustum culling when it moves. It does not react to the tool yet (step 7b).
+
 - Removed the pedestal: the tool floats at eye level at the start. The liquid in the tank tilts with A/D movement (spring with some wobble, capped at 20°), opposite to the direction of motion.
 
 - Removed all water and the pool (steps 5–6h4 dropped): the floor is a plain plane with the white grid, and the main scene renders directly without the water renderer. The fluid tool model and its LCD/controls stay as they are, with no suck/pour. The central mechanic is now goos, gelatins and softbodies (step 7, to be defined).

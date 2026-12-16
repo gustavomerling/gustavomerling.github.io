@@ -31,7 +31,8 @@ Desenvolvimento em etapas pequenas. Cada etapa é validada pelo Gustavo antes da
 | 6h2 | Jogador interage com a água: colide e afunda na piscina, sem travar. Substitui a colisão com bolinhas. | Removida |
 | 6h3 | Sugar tira água da piscina e o volume da piscina diminui (substitui a 6c). | Removida |
 | 6h4 | Jogar devolve água à piscina, com a mesma física das partículas (o jato deixa de ser bolinhas). | Removida |
-| 7 | Nova mecânica central: goos, gelatinas e softbodies (substitui a água; escopo a definir). | Pendente |
+| 7a | Gelatina azul (softbody, shape matching em JS): esfera que cai no chão, treme e colide com o jogador (ele não atravessa e a empurra). Sem interação com a ferramenta. | Feito |
+| 7b | Gelatina com a ferramenta: sugar com botão direito (puxa a gelatina até o bico) e arremessar com botão esquerdo. | Pendente |
 
 ## Notas
 

@@ -10,6 +10,7 @@ import {
 } from './FluidTool.js'
 import { levelFluidTank } from './FluidTank.js'
 import { buildGround } from './Ground.js'
+import { buildSoftbody } from './Softbody.js'
 
 const SWITCH_TILT = 0.2 // mesmo ângulo do visualizador (/weapon)
 
@@ -61,6 +62,11 @@ const SLOSH_STIFF = 60
 const SLOSH_DAMP = 6
 
 const SKY_COLOR = 0xffffff // céu (fundo) e névoa, em branco
+
+// Gelatina azul (etapa 7a): raio de repouso e centro (y = raio, apoiada no chão), à frente do jogador
+const BLOB_RADIUS = 0.6
+const BLOB_CENTER = new THREE.Vector3(0, BLOB_RADIUS, -3)
+const PLAYER_RADIUS = 0.35 // raio do corpo do jogador para colisão com a gelatina
 
 const KEY_MAP = {
   KeyW: 'forward',
@@ -134,6 +140,10 @@ export default function Game() {
 
     // Chão com grid branca
     buildGround(scene)
+
+    // Gelatina azul (softbody): colide com o jogador e com o chão
+    const blob = buildSoftbody({ center: BLOB_CENTER, radius: BLOB_RADIUS })
+    scene.add(blob.mesh)
 
     // Ferramenta de fluido (no início, flutua na altura dos olhos, sem pedestal)
     const fluidTool = buildFluidTool()
@@ -437,6 +447,17 @@ export default function Game() {
         }
       }
 
+      // Gelatina: o jogador não atravessa (é empurrado para fora) e empurra a gelatina pelo corpo
+      blob.pushOut(player.position, PLAYER_RADIUS)
+      blob.step(dt, {
+        x: player.position.x,
+        z: player.position.z,
+        radius: PLAYER_RADIUS,
+        height: player.position.y + player.eyeHeight,
+        vx: moveVel.x,
+        vz: moveVel.z,
+      })
+
       // Aplica na câmera
       camera.position.set(
         player.position.x,
@@ -527,6 +548,7 @@ export default function Game() {
       window.removeEventListener('resize', onResize)
       document.removeEventListener('pointerlockchange', onLockChange)
       if (isLocked()) document.exitPointerLock()
+      blob.dispose()
       renderer.dispose()
       canvas.remove()
     }
