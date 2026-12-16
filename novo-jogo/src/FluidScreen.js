@@ -41,6 +41,37 @@ const LEVELS = [{ id: 'sandbox', name: 'Sandbox' }]
 const HOME = 'home'
 const MENU = 'menu'
 
+// Calculadora: teclado em 5 linhas (a última linha é só "="). Ordem = ordem de seleção.
+const CALC_ROWS = [
+  ['7', '8', '9', '/'],
+  ['4', '5', '6', '*'],
+  ['1', '2', '3', '-'],
+  ['C', '0', '.', '+'],
+  ['='],
+]
+const CALC_KEYS = CALC_ROWS.flatMap((row, r) => row.map((label, c) => ({ label, r, c, n: row.length })))
+const CALC_GAP = 6
+const CALC_DISPLAY = { y: BAR_H + 10, h: 60 }
+const CALC_KEY_TOP = BAR_H + 80
+const CALC_KEY_H = 43
+
+function calcKeyRect(k) {
+  const w = (W - 2 * PAD - (k.n - 1) * CALC_GAP) / k.n
+  return {
+    x: PAD + k.c * (w + CALC_GAP),
+    y: CALC_KEY_TOP + k.r * (CALC_KEY_H + CALC_GAP),
+    w,
+    h: CALC_KEY_H,
+  }
+}
+
+function applyOp(a, op, b) {
+  if (op === '+') return a + b
+  if (op === '-') return a - b
+  if (op === '*') return a * b
+  return b === 0 ? null : a / b // null = erro
+}
+
 function tileRect(app) {
   return {
     x: PAD + app.col * (TILE_W + PAD),
@@ -75,8 +106,66 @@ export function buildFluidScreen() {
   let sound = true
   let narrator = true
   let lastKey = ''
+  const calc = { display: '0', acc: null, op: null, fresh: true }
 
   const font = (size) => FONT.replace('{size}', String(size))
+
+  function calcShow(v) {
+    if (v === null) return 'Error'
+    return String(Math.round(v * 1e8) / 1e8)
+  }
+
+  function calcNum() {
+    const n = Number(calc.display)
+    return Number.isNaN(n) ? 0 : n
+  }
+
+  function calcReset() {
+    calc.display = '0'
+    calc.acc = null
+    calc.op = null
+    calc.fresh = true
+  }
+
+  // Uma tecla da calculadora (toque ou botões da arma)
+  function calcPress(key) {
+    if (/^\d$/.test(key)) {
+      if (calc.fresh || calc.display === '0' || calc.display === 'Error') calc.display = key
+      else if (calc.display.replace(/[-.]/g, '').length < 12) calc.display += key
+      calc.fresh = false
+    } else if (key === '.') {
+      if (calc.fresh || calc.display === 'Error') calc.display = '0'
+      if (!calc.display.includes('.')) calc.display += '.'
+      calc.fresh = false
+    } else if (key === 'C') {
+      calcReset()
+    } else if (key === '=') {
+      if (!calc.op) return
+      calc.display = calcShow(applyOp(calc.acc, calc.op, calcNum()))
+      calc.acc = null
+      calc.op = null
+      calc.fresh = true
+    } else {
+      // operador: encadeia se já há uma conta pendente
+      const cur = calcNum()
+      if (calc.op && !calc.fresh) {
+        const r = applyOp(calc.acc, calc.op, cur)
+        if (r === null) {
+          calc.display = 'Error'
+          calc.acc = null
+          calc.op = null
+          calc.fresh = true
+          return
+        }
+        calc.acc = r
+        calc.display = calcShow(r)
+      } else if (!calc.op) {
+        calc.acc = cur
+      }
+      calc.op = key
+      calc.fresh = true
+    }
+  }
 
   function timeText(now) {
     return now.toTimeString().slice(0, 5)
@@ -251,6 +340,36 @@ export function buildFluidScreen() {
     })
   }
 
+  function drawCalc() {
+    ctx.textBaseline = 'middle'
+    // Visor: conta pendente à esquerda, número atual à direita
+    const d = CALC_DISPLAY
+    ctx.fillStyle = COLORS.bar
+    ctx.beginPath()
+    ctx.roundRect(PAD, d.y, W - 2 * PAD, d.h, 12)
+    ctx.fill()
+    ctx.textAlign = 'left'
+    ctx.fillStyle = COLORS.dim
+    ctx.font = font(22)
+    if (calc.op) ctx.fillText(`${calcShow(calc.acc)} ${calc.op}`, PAD + 14, d.y + d.h / 2)
+    ctx.textAlign = 'right'
+    ctx.fillStyle = COLORS.text
+    ctx.font = font(40)
+    ctx.fillText(calc.display, W - PAD - 14, d.y + d.h / 2)
+
+    ctx.textAlign = 'center'
+    CALC_KEYS.forEach((k, i) => {
+      const r = calcKeyRect(k)
+      ctx.fillStyle = i === sel ? COLORS.tileEdge : COLORS.tile
+      ctx.beginPath()
+      ctx.roundRect(r.x, r.y, r.w, r.h, 10)
+      ctx.fill()
+      ctx.fillStyle = COLORS.text
+      ctx.font = font(28)
+      ctx.fillText(k.label, r.x + r.w / 2, r.y + r.h / 2)
+    })
+  }
+
   function drawCredits() {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -305,6 +424,8 @@ export function buildFluidScreen() {
       drawHome()
     } else if (view === 'clock') {
       drawClock(now)
+    } else if (view === 'calc') {
+      drawCalc()
     } else {
       const app = APPS.find((a) => a.id === view)
       drawPlaceholder(app.name)
@@ -316,7 +437,7 @@ export function buildFluidScreen() {
   // Redesenha só quando a tela muda ou o segundo muda (relógio)
   function update() {
     const now = new Date()
-    const key = `${view}|${sel}|${paused}|${level}|${sound}|${narrator}|${now.toTimeString().slice(0, 8)}`
+    const key = `${view}|${sel}|${paused}|${level}|${sound}|${narrator}|${calc.display}|${calc.op}|${calc.acc}|${now.toTimeString().slice(0, 8)}`
     if (key === lastKey) return
     lastKey = key
     draw(now)
@@ -331,6 +452,12 @@ export function buildFluidScreen() {
     } else if (view === HOME) {
       const app = APPS.find((a) => inside(tileRect(a), px, py))
       if (app) goTo(app.id)
+    } else if (view === 'calc') {
+      const i = CALC_KEYS.findIndex((k) => inside(calcKeyRect(k), px, py))
+      if (i >= 0) {
+        sel = i
+        calcPress(CALC_KEYS[i].label)
+      }
     } else {
       const items = itemsFor(view)
       if (items) {
@@ -350,7 +477,11 @@ export function buildFluidScreen() {
   // knob1 avança a seleção; button1 seleciona; button2 volta; button3 pausa/retoma.
   function input(id) {
     const items = itemsFor(view)
-    if (id === 'knob1' && items) {
+    if (view === 'calc' && id === 'knob1') {
+      sel = (sel + 1) % CALC_KEYS.length
+    } else if (view === 'calc' && id === 'button1') {
+      calcPress(CALC_KEYS[sel].label)
+    } else if (id === 'knob1' && items) {
       sel = (sel + 1) % items.length
     } else if (id === 'button1' && items) {
       activate(items[sel])

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Step 3.4: LCD calculator app with a 5-row keypad (digits, + - * /, C, ., =), chained operations and "Error" on division by zero. Touch taps the keys; knob 1 moves the selection, button 1 presses it, button 2 goes back to HOME and button 3 still pauses.
 - Step 1: project base with Vite 8 + React 19, hello world page, dev server on port 5173 with no-store cache policy, and build/lint scripts.
 - Step 1.5: confirmed the hello world page renders on the Gustavo's running Vite server at localhost:5173.
 - Step 2: empty scene with grid floor (Three.js), WASD movement, mouse look with pointer lock, sprint (Shift), crouch (C, hold) and jump (Space). Mouse look uses relative movement only while locked.
