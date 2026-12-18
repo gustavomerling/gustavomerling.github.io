@@ -1,26 +1,57 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { User } from 'lucide-react';
 import { generateWorld, countBy, WORLD_SIZE } from './game/world';
-import { mountWorld } from './game/scene3d';
+import { mountWorld, type WorldScene } from './game/scene3d';
 
 function randomSeed(): string {
   return Math.random().toString(36).slice(2, 10);
 }
 
+/** Ferramenta ativa da toolbar. `null` = só navegar (arrastar e zoom). */
+type Tool = 'human' | null;
+
 export default function App() {
   const [seedInput, setSeedInput] = useState('mundo-1');
   const [seed, setSeed] = useState('mundo-1');
+  const [tool, setTool] = useState<Tool>(null);
 
   const world = useMemo(() => generateWorld(seed), [seed]);
   const stats = useMemo(() => countBy(world), [world]);
 
   const hostRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<WorldScene | null>(null);
+  const toolRef = useRef<Tool>(null);
+  useEffect(() => {
+    toolRef.current = tool;
+  }, [tool]);
+
+  useEffect(() => {
+    sceneRef.current?.setPlacing(tool === 'human');
+  }, [tool]);
+
   useEffect(() => {
     if (!hostRef.current) return;
-    return mountWorld(hostRef.current, world);
+    const scene = mountWorld(hostRef.current, world, {
+      onPick: (cell) => {
+        sceneRef.current?.spawnHuman(cell);
+        setTool(null);
+      },
+      // Só solta em terra, pedra ou areia livres: não em água nem em árvore.
+      canPick: (cell) => {
+        const c = world.columns[cell];
+        return c.ground !== 'water' && c.deco !== 'tree';
+      },
+    });
+    scene.setPlacing(toolRef.current === 'human');
+    sceneRef.current = scene;
+    return () => {
+      sceneRef.current = null;
+      scene.dispose();
+    };
   }, [world]);
 
   return (
-    <div className="app">
+    <div className={tool ? 'app placing' : 'app'}>
       <div ref={hostRef} className="stage" />
 
       <div className="hud">
@@ -47,6 +78,18 @@ export default function App() {
           {stats.trees} · pedras {stats.rocks}
         </div>
         <div className="hint">Arraste para mover · roda do mouse para zoom</div>
+      </div>
+
+      <div className="toolbar" role="toolbar" aria-label="Ferramentas">
+        <button
+          className={tool === 'human' ? 'tool active' : 'tool'}
+          aria-pressed={tool === 'human'}
+          aria-label="Humano"
+          title="Humano"
+          onClick={() => setTool(tool === 'human' ? null : 'human')}
+        >
+          <User size={22} />
+        </button>
       </div>
     </div>
   );

@@ -22,8 +22,23 @@ const VIEW_HALF_H = 36;
 /** Resolução reduzida: cada pixel da cena vira SCALE×SCALE pixels da tela (visual de pixel art). */
 const PIXEL_SCALE = 3 / 1.75; // era 3; resolução 75% maior
 
-/** Monta o mundo dentro de `container`. Devolve a função de limpeza. */
-export function mountWorld(container: HTMLElement, world: World): () => void {
+export interface WorldScene {
+  /** Modo de soltar: ligado, o tile sob o ponteiro ganha destaque e o clique chama `onPick`. */
+  setPlacing(on: boolean): void;
+  /** Solta um humano na célula: cai do alto e fica em pé no topo da coluna. */
+  spawnHuman(cell: number): void;
+  dispose(): void;
+}
+
+export interface WorldOptions {
+  /** Clique válido no modo de soltar. */
+  onPick(cell: number): void;
+  /** Diz se a célula aceita um humano (destaque e clique só valem nela). */
+  canPick(cell: number): boolean;
+}
+
+/** Monta o mundo dentro de `container`. */
+export function mountWorld(container: HTMLElement, world: World, opts: WorldOptions): WorldScene {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(1);
   renderer.shadowMap.enabled = true;
@@ -298,6 +313,106 @@ export function mountWorld(container: HTMLElement, world: World): () => void {
   controls.maxZoom = 4;
   controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
 
+  // Humanos: bonecos de blocos. Caem com gravidade simples até o topo da coluna e ficam ali.
+  const HUMAN_FALL = 3;
+  const GRAVITY = 40;
+  const humanGeo = new THREE.BoxGeometry(1, 1, 1);
+  const skinMat = new THREE.MeshLambertMaterial({ color: 0xf1c27d });
+  const shirtMat = new THREE.MeshLambertMaterial({ color: 0x2f6fb0 });
+  const pantsMat = new THREE.MeshLambertMaterial({ color: 0x3b3f4a });
+  // Partes: material, centro (x, y) no plano do boneco, tamanho (largura, altura, profundidade). Base em y = 0.
+  const HUMAN_PARTS: { mat: THREE.Material; x: number; y: number; size: [number, number, number] }[] = [
+    { mat: pantsMat, x: -0.15, y: 0.35, size: [0.26, 0.7, 0.26] },
+    { mat: pantsMat, x: 0.15, y: 0.35, size: [0.26, 0.7, 0.26] },
+    { mat: shirtMat, x: 0, y: 1.05, size: [0.5, 0.7, 0.3] },
+    { mat: shirtMat, x: -0.37, y: 1.025, size: [0.2, 0.65, 0.2] },
+    { mat: shirtMat, x: 0.37, y: 1.025, size: [0.2, 0.65, 0.2] },
+    { mat: skinMat, x: 0, y: 1.59, size: [0.38, 0.38, 0.38] },
+  ];
+  const humans: { group: THREE.Group; target: number; vy: number; landed: boolean }[] = [];
+  function spawnHuman(i: number) {
+    const group = new THREE.Group();
+    for (const p of HUMAN_PARTS) {
+      const part = new THREE.Mesh(humanGeo, p.mat);
+      part.position.set(p.x, p.y, 0);
+      part.scale.set(...p.size);
+      part.castShadow = true;
+      part.receiveShadow = true;
+      group.add(part);
+    }
+    const target = cols[i].h;
+    group.position.set((i % n) - half + 0.5, target + HUMAN_FALL, Math.floor(i / n) - half + 0.5);
+    scene.add(group);
+    humans.push({ group, target, vy: 0, landed: false });
+  }
+  function updateHumans(dt: number) {
+    for (const h of humans) {
+      if (h.landed) continue;
+      h.vy -= GRAVITY * dt;
+      const y = h.group.position.y + h.vy * dt;
+      if (y <= h.target) {
+        h.group.position.y = h.target;
+        h.vy = 0;
+        h.landed = true;
+      } else {
+        h.group.position.y = y;
+      }
+    }
+  }
+
+  // Seleção de tile: raycast no topo do terreno ou no chão da água. Só age no modo de soltar.
+  const canvas = renderer.domElement;
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  let placing = false;
+  const cellAt = (clientX: number, clientY: number): number => {
+    const rect = canvas.getBoundingClientRect();
+    ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hit = raycaster.intersectObjects([terrain, floor], false)[0];
+    if (!hit) return -1;
+    const cx = Math.min(n - 1, Math.max(0, Math.floor(hit.point.x + half)));
+    const cz = Math.min(n - 1, Math.max(0, Math.floor(hit.point.z + half)));
+    return idx(cx, cz);
+  };
+
+  // Destaque do tile sob o ponteiro: placa branca translúcida em cima da coluna.
+  const hoverGeo = new THREE.PlaneGeometry(1, 1);
+  hoverGeo.rotateX(-Math.PI / 2);
+  const hoverMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false });
+  const hover = new THREE.Mesh(hoverGeo, hoverMat);
+  hover.visible = false;
+  scene.add(hover);
+  const setHovered = (cell: number) => {
+    const show = placing && cell >= 0 && opts.canPick(cell);
+    hover.visible = show;
+    if (show) hover.position.set((cell % n) - half + 0.5, cols[cell].h + 0.02, Math.floor(cell / n) - half + 0.5);
+  };
+
+  let downX = 0;
+  let downY = 0;
+  const onDown = (e: PointerEvent) => {
+    downX = e.clientX;
+    downY = e.clientY;
+  };
+  const onMove = (e: PointerEvent) => {
+    if (placing) setHovered(cellAt(e.clientX, e.clientY));
+  };
+  const onLeave = () => setHovered(-1);
+  const onUp = (e: PointerEvent) => {
+    if (!placing || Math.hypot(e.clientX - downX, e.clientY - downY) > 5) return; // arraste não é clique
+    const cell = cellAt(e.clientX, e.clientY);
+    if (cell >= 0 && opts.canPick(cell)) opts.onPick(cell);
+  };
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerleave', onLeave);
+  canvas.addEventListener('pointerup', onUp);
+  const setPlacing = (on: boolean) => {
+    placing = on;
+    if (!on) setHovered(-1);
+  };
+
   function renderReflection() {
     const surfaceY = 2 * WATER_H;
     mirror.left = camera.left;
@@ -335,8 +450,11 @@ export function mountWorld(container: HTMLElement, world: World): () => void {
     render();
   }
 
+  let lastT = 0;
   function render() {
     const t = (performance.now() - start) / 1000;
+    updateHumans(Math.min(0.05, t - lastT));
+    lastT = t;
     updateFish(t);
     waterMaterial.uniforms.time.value = t;
     renderReflection();
@@ -355,9 +473,19 @@ export function mountWorld(container: HTMLElement, world: World): () => void {
   resize();
   loop();
 
-  return () => {
+  const dispose = () => {
     cancelAnimationFrame(raf);
     ro.disconnect();
+    canvas.removeEventListener('pointerdown', onDown);
+    canvas.removeEventListener('pointermove', onMove);
+    canvas.removeEventListener('pointerleave', onLeave);
+    canvas.removeEventListener('pointerup', onUp);
+    hoverGeo.dispose();
+    hoverMat.dispose();
+    humanGeo.dispose();
+    skinMat.dispose();
+    shirtMat.dispose();
+    pantsMat.dispose();
     controls.dispose();
     boxGeo.dispose();
     woodGeo.dispose();
@@ -381,4 +509,5 @@ export function mountWorld(container: HTMLElement, world: World): () => void {
     renderer.dispose();
     renderer.domElement.remove();
   };
+  return { setPlacing, spawnHuman, dispose };
 }

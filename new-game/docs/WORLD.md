@@ -22,6 +22,7 @@
 - Peixes: `FISH_CHANCE` (12%) das células de água ganham `fish` (direção), com semente própria, então não mexem nas árvores. Nadam dentro da célula (vai e volta ±0.25, a 0.5 de altura, dentro da água) com cabeça ondulando; animados por `requestAnimationFrame` em `render()`.
 - Árvores procedurais: tronco e galhos são cilindros instanciados (um InstancedMesh só), folhagem são icosaedros instanciados. Cada árvore tem escala, tom e galhos sorteados na semente.
 - Luz direcional do noroeste com shadow map 4096; sombras caem para +x.
+- Humanos (`spawnHuman`): boneco de blocos (~1.8 de altura) que cai com gravidade de 3 blocos acima até o topo da coluna. Entram pela toolbar (ícone `User` do lucide, em `App.tsx`) seguida de um clique no tile; com a ferramenta ativa, o tile sob o ponteiro ganha destaque (`setPlacing`). Não nascem em água nem em árvore. Somem ao gerar outra semente.
 
 ## Checagem do rio
 Gerar ~40 seeds e verificar que água toca pelo menos duas das quatro bordas, e que nenhuma célula de água tem só vizinho diagonal (`loneWaterCells` = 0). Script: bundlar `world.ts` com esbuild (`esbuild.buildSync` em modo ESM) e contar células de água nas bordas.
