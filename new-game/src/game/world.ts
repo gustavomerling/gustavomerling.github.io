@@ -7,7 +7,7 @@ export const WORLD_SIZE = 100;
 /** Altura do terreno (chão, areia, pedra) em blocos. */
 export const LAND_H = 2;
 /** Altura da água do rio em blocos. */
-export const WATER_H = 1;
+export const WATER_H = 1.8; // 10% abaixo da margem (LAND_H)
 
 /** Elevação acima da qual o chão vira pedra. */
 const ROCK_ELEV = 0.64;
@@ -90,6 +90,9 @@ export function generateWorld(seedText: string): World {
   // Rio: nasce numa borda e termina na borda oposta, então sempre cruza o mapa.
   const river = carveRiver(elev, rng, size);
 
+  // Um trecho de lagoa onde o rio alarga (o caminho continua de borda a borda).
+  addLagoon(river, rng, size);
+
   // Dá largura ao rio: vizinhos do caminho viram água com chance de 50%.
   const water = new Uint8Array(river);
   for (let y = 0; y < size; y++) {
@@ -121,14 +124,23 @@ export function generateWorld(seedText: string): World {
     }
   }
 
-  // Areia nas margens da água.
+  // Areia nas margens da água. Encostada na água sempre; mais larga onde o rio
+  // curva ou alarga (muita água por perto) e o ruído dá uma borda irregular.
+  // A areia não passa do nível da terra, para a margem não ficar alta sobre a água.
+  const bank = new Uint8Array(n);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const i = idx(x, y);
-      const c = columns[i];
-      if (c.ground === 'water') continue;
-      if (hasNeighborGround(columns, x, y, size, 'water')) c.ground = 'sand';
+      if (water[i]) continue;
+      if (hasNeighborGround(columns, x, y, size, 'water')) bank[i] = 1;
+      else if (countWater(water, x, y, size, 2) >= 9 && fbm(x / 5, y / 5, seed + 11, 2) > 0.5) bank[i] = 1;
     }
+  }
+  for (let i = 0; i < n; i++) {
+    if (!bank[i]) continue;
+    const c = columns[i];
+    c.ground = 'sand';
+    c.h = Math.min(c.h, LAND_H);
   }
 
   // Árvores: só no chão de grama, em regiões úmidas, sem encostar em outra árvore.
@@ -230,6 +242,52 @@ function carveRiver(elev: Float32Array, rng: () => number, size: number): Uint8A
     if (ok) return river;
   }
   return new Uint8Array(size * size);
+}
+
+/** Conta células de água num quadrado de raio `r` em volta de (x, y). */
+function countWater(water: Uint8Array, x: number, y: number, size: number, r: number): number {
+  let total = 0;
+  for (let dy = -r; dy <= r; dy++) {
+    for (let dx = -r; dx <= r; dx++) {
+      const ax = x + dx;
+      const ay = y + dy;
+      if (ax < 0 || ay < 0 || ax >= size || ay >= size) continue;
+      if (water[idx(ax, ay)]) total++;
+    }
+  }
+  return total;
+}
+
+/**
+ * Acrescenta ao rio um trecho de lagoa: um disco irregular em torno de um ponto do
+ * caminho, longe das bordas. Não remove nada do caminho, então o rio segue cruzando o mapa.
+ */
+function addLagoon(river: Uint8Array, rng: () => number, size: number): void {
+  const inner = 14;
+  const cells: number[] = [];
+  for (let y = inner; y < size - inner; y++) {
+    for (let x = inner; x < size - inner; x++) {
+      if (river[idx(x, y)]) cells.push(idx(x, y));
+    }
+  }
+  if (cells.length === 0) return;
+  const center = cells[Math.floor(rng() * cells.length)];
+  const cx = center % size;
+  const cy = Math.floor(center / size);
+  const radius = 2.5 + rng() * 1.5;
+  const phase = rng() * Math.PI * 2;
+  const reach = Math.ceil(radius * 1.5) + 1;
+  for (let dy = -reach; dy <= reach; dy++) {
+    for (let dx = -reach; dx <= reach; dx++) {
+      const ax = cx + dx;
+      const ay = cy + dy;
+      if (ax < 0 || ay < 0 || ax >= size || ay >= size) continue;
+      const d = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      const lim = radius * (1 + 0.25 * Math.sin(3 * ang + phase));
+      if (d <= lim) river[idx(ax, ay)] = 1;
+    }
+  }
 }
 
 function hasNeighborGround(columns: Column[], x: number, y: number, size: number, kind: GroundKind): boolean {
