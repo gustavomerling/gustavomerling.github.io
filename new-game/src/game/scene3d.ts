@@ -35,6 +35,13 @@ interface Human {
   /** Tempo até nova busca quando não há item disponível. */
   wait: number;
   bag: Record<ItemKind, number>;
+  /** Pivôs das pernas (quadril) e dos braços (ombro), balançados na caminhada. */
+  legs: THREE.Group[];
+  arms: THREE.Group[];
+  /** Fase do passo; avança enquanto anda. */
+  phase: number;
+  /** Amplitude atual do balanço (0 parado, 1 andando), suavizada. */
+  swing: number;
 }
 /** Altura em que os peixes nadam (entre o leito e a superfície). */
 const FISH_Y = 0.5;
@@ -392,25 +399,53 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     { mat: pantsMat, x: -0.15, y: 0.35, size: [0.26, 0.7, 0.26] },
     { mat: pantsMat, x: 0.15, y: 0.35, size: [0.26, 0.7, 0.26] },
     { mat: shirtMat, x: 0, y: 1.05, size: [0.5, 0.7, 0.3] },
-    { mat: shirtMat, x: -0.37, y: 1.025, size: [0.2, 0.65, 0.2] },
-    { mat: shirtMat, x: 0.37, y: 1.025, size: [0.2, 0.65, 0.2] },
+    { mat: shirtMat, x: -0.35, y: 1.025, size: [0.2, 0.65, 0.2] },
+    { mat: shirtMat, x: 0.35, y: 1.025, size: [0.2, 0.65, 0.2] },
     { mat: skinMat, x: 0, y: 1.59, size: [0.38, 0.38, 0.38] },
   ];
   const humans: Human[] = [];
+  // Membros: pivô na junta (quadril ou ombro) e a peça desenhada pendurada abaixo dele.
+  const HUMAN_LIMB_SWING = 0.7; // rad de balanço máximo das pernas e dos braços
   function spawnHuman(i: number) {
     const group = new THREE.Group();
-    for (const p of HUMAN_PARTS) {
+    const legs: THREE.Group[] = [];
+    const arms: THREE.Group[] = [];
+    // Membro sobe LIMB_OVERLAP acima da junta, por dentro do tronco: girar a peça não abre folga no encaixe.
+    const LIMB_OVERLAP = 0.12;
+    const addPart = (parent: THREE.Object3D, p: (typeof HUMAN_PARTS)[number], pivotY: number) => {
       const part = new THREE.Mesh(humanGeo, p.mat);
-      part.position.set(p.x, p.y, 0);
-      part.scale.set(...p.size);
+      part.position.set(0, p.y - pivotY + LIMB_OVERLAP / 2, 0); // x já vem do pivô
+      part.scale.set(p.size[0], p.size[1] + LIMB_OVERLAP, p.size[2]);
       part.castShadow = true;
       part.receiveShadow = true;
-      group.add(part);
+      parent.add(part);
+    };
+    for (const p of HUMAN_PARTS) {
+      const isLeg = p.mat === pantsMat;
+      const isArm = p.mat === shirtMat && p.y < 1.2 && p.x !== 0;
+      if (isLeg || isArm) {
+        const pivotY = isLeg ? 0.7 : 1.35;
+        const pivot = new THREE.Group();
+        pivot.position.set(p.x, pivotY, 0);
+        addPart(pivot, p, pivotY);
+        group.add(pivot);
+        (isLeg ? legs : arms).push(pivot);
+      } else {
+        const part = new THREE.Mesh(humanGeo, p.mat);
+        part.position.set(p.x, p.y, 0);
+        part.scale.set(...p.size);
+        part.castShadow = true;
+        part.receiveShadow = true;
+        group.add(part);
+      }
     }
     const target = cols[i].h;
     group.position.set((i % n) - half + 0.5, target + HUMAN_FALL, Math.floor(i / n) - half + 0.5);
     scene.add(group);
-    humans.push({ group, target, vy: 0, landed: false, cur: i, path: null, goal: i, prog: 0, wait: 0, bag: { branch: 0, stone: 0 } });
+    humans.push({
+      group, target, vy: 0, landed: false, cur: i, path: null, goal: i, prog: 0, wait: 0,
+      bag: { branch: 0, stone: 0 }, legs, arms, phase: 0, swing: 0,
+    });
   }
   // Caminho até o item livre mais próximo que ainda cabe na bolsa do humano. BFS em grade, sem água nem árvore.
   function findPath(h: Human): number[] | null {
@@ -508,6 +543,22 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         y += (ny - y) * h.prog;
       }
       h.group.position.set(x, y, z);
+
+      // Passada: pernas e braços balançam em oposição; parado, o balanço volta a zero.
+      const moving = !!(h.path && h.path.length);
+      h.phase += dt * WALK_SPEED * 4;
+      h.swing += ((moving ? 1 : 0) - h.swing) * Math.min(1, dt * 10);
+      const s = Math.sin(h.phase) * HUMAN_LIMB_SWING * h.swing;
+      h.legs[0].rotation.x = s;
+      h.legs[1].rotation.x = -s;
+      h.arms[0].rotation.x = -s;
+      h.arms[1].rotation.x = s;
+      if (moving) {
+        // Vira para a próxima célula do caminho.
+        const dx = cellX(h.path![0]) - cellX(h.cur);
+        const dz = cellZ(h.path![0]) - cellZ(h.cur);
+        if (dx || dz) h.group.rotation.y = Math.atan2(dx, dz);
+      }
     }
   }
 

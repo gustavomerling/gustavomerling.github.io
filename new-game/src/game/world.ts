@@ -52,8 +52,8 @@ export interface Tree {
 /** Altura do tronco em blocos, antes da escala da árvore. */
 export const TREE_TRUNK_H = 1.2;
 
-/** Chance de uma célula de grama úmida ter árvore (18% antes, −25% −25%). */
-const TREE_CHANCE = 0.10125;
+/** Chance de uma célula de grama úmida ter árvore (18% antes, −25% −25%, −50%: 5,0625%). */
+const TREE_CHANCE = 0.050625;
 
 /** Chance de uma célula de água ter um peixe. */
 const FISH_CHANCE = 0.12;
