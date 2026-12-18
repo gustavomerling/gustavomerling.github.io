@@ -62,10 +62,18 @@ interface Human {
   held: Record<ItemKind, THREE.Mesh>;
   /** Já montou a sua fogueira (cada humano monta no máximo uma). */
   fired: boolean;
-  /** Caminho atual é até um item ('item') ou até a beirada do lago para fazer a vara ('rod'). */
-  task: 'item' | 'rod';
+  /** Caminho atual é até um item ('item'), até a beirada do lago para fazer a vara ('rod') ou até um lugar para sentar ('sit'). */
+  task: 'item' | 'rod' | 'sit';
   /** Já fez a sua vara (cada humano faz no máximo uma). */
   rodded: boolean;
+  /** Célula onde está a sua vara (-1 = ainda não fez). */
+  rodCell: number;
+  /** Já pescou o seu peixe (depois disso para de pescar). */
+  caught: boolean;
+  /** Sentado ao lado da fogueira ou do rio, quando não tem nada para fazer. */
+  seated: boolean;
+  /** Quanto está sentado (0 em pé, 1 sentado), suavizado. */
+  seat: number;
   /** Tempo restante da tentativa de pesca atual (0 = não está pescando). */
   cast: number;
   /** Pose de pesca (0 fora, 1 com o braço estendido para a água), suavizada. */
@@ -456,6 +464,8 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
   const GATHER_ARM = -1.65; // rad, braço direito estendido para baixo e à frente
   const LIFT_TIME = 0.35; // s, depois de pegar: o braço sobe com o item na mão antes de andar
   const HIP_Y = 0.7; // altura do quadril (pivô das pernas e do tronco)
+  const SIT_LEG = Math.PI / 2; // rad, pernas na horizontal para a frente ao sentar (quadril a 90°)
+  const SIT_DROP = 0.4; // blocos, quanto o corpo desce ao sentar
   function spawnHuman(i: number) {
     const group = new THREE.Group();
     const legs: THREE.Group[] = [];
@@ -518,7 +528,8 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     humans.push({
       group, target, vy: 0, landed: false, cur: i, path: null, goal: i, prog: 0, wait: 0,
       bag: { branch: 0, stone: 0 }, legs, arms, phase: 0, swing: 0, torso, gather: 0, bend: 0,
-      lift: 0, held, fired: false, task: 'item', rodded: false, cast: 0, castPose: 0, rodShore: null, rodHand: null,
+      lift: 0, held, fired: false, task: 'item', rodded: false, rodCell: -1, caught: false, seated: false, seat: 0,
+      cast: 0, castPose: 0, rodShore: null, rodHand: null,
     });
   }
   // Fogueiras: dois galhos cruzados, três pedras em volta e uma chama que oscila. Uma por célula.
@@ -649,6 +660,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     h.arms[0].add(hand);
     h.rodShore = g;
     h.rodHand = hand;
+    h.rodCell = cell;
     h.group.rotation.y = Math.atan2(dx, dz);
     h.cast = FISH_TIME;
   }
@@ -657,12 +669,102 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     const target = fishAround(h.cur);
     if (target >= 0 && Math.random() < CATCH_CHANCE) {
       fishGone.add(target);
+      h.caught = true; // um peixe basta: para de pescar
       opts.onCatch();
     }
-    h.cast = fishAround(h.cur) >= 0 ? FISH_TIME : 0;
+    h.cast = !h.caught && fishAround(h.cur) >= 0 ? FISH_TIME : 0;
   }
 
-  // Caminho até o item livre mais próximo que ainda cabe na bolsa do humano. BFS em grade, sem água nem árvore.
+  // Quanto falta de cada item: o que a fogueira (se ainda não montou) e a vara (se ainda não fez) pedem. Até BAG_MAX.
+  function needs(h: Human, kind: ItemKind): boolean {
+    let want = h.fired ? 0 : FIRE_COST[kind];
+    if (kind === 'branch' && !h.rodded) want += ROD_COST.branch;
+    return h.bag[kind] < Math.min(want, BAG_MAX);
+  }
+  // Alvo de quem senta em c: água ou fogueira a 2 células (uma de folga, sem encostar). -1 = não serve.
+  function sitTarget(c: number): number {
+    const x = c % n;
+    const y = Math.floor(c / n);
+    const hit = (dx: number, dy: number): number => {
+      const ax = x + dx;
+      const ay = y + dy;
+      if (ax < 0 || ay < 0 || ax >= n || ay >= n) return -1;
+      const a = idx(ax, ay);
+      return cols[a].ground === 'water' || fireCells.has(a) ? a : -1;
+    };
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (hit(dx, dy) >= 0) return -1;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      if (Math.abs(dx) < 2 && Math.abs(dy) < 2) continue;
+      const a = hit(dx, dy);
+      if (a >= 0) return a;
+    }
+    return -1;
+  }
+  function findSitSpot(h: Human): number[] | null {
+    const prev = new Int32Array(n * n).fill(-1);
+    const seen = new Uint8Array(n * n);
+    const queue: number[] = [h.cur];
+    seen[h.cur] = 1;
+    for (let q = 0; q < queue.length; q++) {
+      const c = queue[q];
+      if (cols[c].ground !== 'water' && !fireCells.has(c) && !rodCells.has(c) && sitTarget(c) >= 0) {
+        const path: number[] = [];
+        for (let p = c; p !== h.cur; p = prev[p]) path.push(p);
+        return path.reverse();
+      }
+      const x = c % n;
+      const y = Math.floor(c / n);
+      for (const [dx, dy] of NEIGH) {
+        const ax = x + dx;
+        const ay = y + dy;
+        if (ax < 0 || ay < 0 || ax >= n || ay >= n) continue;
+        const a = idx(ax, ay);
+        if (seen[a] || cols[a].ground === 'water' || cols[a].deco === 'tree') continue;
+        seen[a] = 1;
+        prev[a] = c;
+        queue.push(a);
+      }
+    }
+    return null;
+  }
+  // Senta virado para a água ou para a fogueira que está a 2 células.
+  function faceSeat(h: Human) {
+    const t = sitTarget(h.cur);
+    if (t < 0) return;
+    h.group.rotation.y = Math.atan2((t % n) - (h.cur % n), Math.floor(t / n) - Math.floor(h.cur / n));
+  }
+  function startTask(h: Human, task: Human['task'], p: number[]) {
+    h.task = task;
+    h.seated = false;
+    h.path = p;
+    h.goal = p.length ? p[p.length - 1] : h.cur;
+    if (task !== 'sit') claimed.add(h.goal);
+    h.prog = 0;
+  }
+  // Sem nada urgente: pesca (se ainda não pescou), senão pega o que falta, senão senta junto da fogueira ou do rio.
+  function planIdle(h: Human) {
+    if (h.rodded && !h.caught && h.cur === h.rodCell && fishAround(h.cur) >= 0) {
+      h.cast = FISH_TIME; // volta a pescar na própria vara
+      return;
+    }
+    // Com galhos para a vara e ainda sem ela, vai à beirada com peixe; senão, vai pegar o que falta.
+    const rodPath = !h.rodded && h.bag.branch >= ROD_COST.branch ? findRodSpot(h) : null;
+    const p = rodPath ?? findPath(h);
+    if (p) {
+      startTask(h, rodPath ? 'rod' : 'item', p);
+      return;
+    }
+    const sit = findSitSpot(h);
+    if (!sit) return; // nenhum lugar para sentar: fica parado
+    if (sit.length === 0) {
+      h.seated = true;
+      faceSeat(h);
+    } else {
+      startTask(h, 'sit', sit);
+    }
+  }
+
+  // Caminho até o item livre mais próximo que o humano ainda precisa. BFS em grade, sem água nem árvore.
   function findPath(h: Human): number[] | null {
     const prev = new Int32Array(n * n).fill(-1);
     const seen = new Uint8Array(n * n);
@@ -671,7 +773,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     for (let q = 0; q < queue.length; q++) {
       const c = queue[q];
       const it = cols[c].item;
-      if (it && !gone.has(c) && !claimed.has(c) && h.bag[it.kind] < BAG_MAX) {
+      if (it && !gone.has(c) && !claimed.has(c) && needs(h, it.kind)) {
         const path: number[] = [];
         for (let p = c; p !== h.cur; p = prev[p]) path.push(p);
         return path.reverse();
@@ -755,18 +857,8 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         }
         h.wait -= dt;
         if (h.wait <= 0) {
-          // Com galhos para a vara e ainda sem ela, vai à beirada com peixe; senão, vai pegar um item.
-          const rodPath = !h.rodded && h.bag.branch >= ROD_COST.branch ? findRodSpot(h) : null;
-          const p = rodPath ?? findPath(h);
-          if (!p) {
-            h.wait = 0.5; // nada para pegar agora: tenta de novo daqui a pouco
-          } else {
-            h.task = rodPath ? 'rod' : 'item';
-            h.path = p;
-            h.goal = p.length ? p[p.length - 1] : h.cur;
-            claimed.add(h.goal);
-            h.prog = 0;
-          }
+          h.wait = 0.5; // reavalia daqui a pouco
+          planIdle(h);
         }
       }
       if (h.path && !busy) {
@@ -785,7 +877,10 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
             // Chegou à célula do destino: faz a vara na beirada, ou pega o item na própria célula (sem andar).
             claimed.delete(h.goal);
             if (h.task === 'rod') makeRod(h);
-            else collect(h, h.cur);
+            else if (h.task === 'sit') {
+              h.seated = true;
+              faceSeat(h);
+            } else collect(h, h.cur);
             h.path = null;
             h.prog = 0;
           }
@@ -805,7 +900,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         z += (nz - z) * h.prog;
         y += (ny - y) * h.prog;
       }
-      h.group.position.set(x, y, z);
+      h.group.position.set(x, y - SIT_DROP * h.seat, z);
 
       // Pose: passada (pernas e braços em oposição) ou gesto de pegar (tronco abaixa, braço direito estica).
       // Os dois se misturam por `bend`, suavizado, para a transição não dar salto.
@@ -813,6 +908,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       const reach = h.gather > 0 ? 1 : h.lift / LIFT_TIME;
       h.bend += (reach - h.bend) * Math.min(1, dt * 16);
       h.castPose += ((h.cast > 0 ? 1 : 0) - h.castPose) * Math.min(1, dt * 8);
+      h.seat += ((h.seated ? 1 : 0) - h.seat) * Math.min(1, dt * 6);
       // Pescando, a vara está na mão; fora, fica fixa na beirada.
       if (h.rodHand) h.rodHand.visible = h.cast > 0;
       if (h.rodShore) h.rodShore.visible = h.cast <= 0;
@@ -821,8 +917,9 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       h.swing += ((moving ? 1 : 0) - h.swing) * Math.min(1, dt * 10);
       const s = Math.sin(h.phase) * HUMAN_LIMB_SWING * h.swing * (1 - b);
       h.torso.rotation.x = GATHER_BEND * b;
-      h.legs[0].rotation.x = s;
-      h.legs[1].rotation.x = -s;
+      // Sentado, as pernas vão para a frente (SIT_LEG); andando, balançam como antes.
+      h.legs[0].rotation.x = s * (1 - h.seat) - SIT_LEG * h.seat;
+      h.legs[1].rotation.x = -s * (1 - h.seat) - SIT_LEG * h.seat;
       h.arms[0].rotation.x = -s + GATHER_ARM * b + CAST_ARM * h.castPose; // arms[0] é o direito (lado -x, o humano olha para +z)
       // O esquerdo compensa o tronco (fica pendurado) e ainda gira no sentido oposto ao direito.
       h.arms[1].rotation.x = s - GATHER_BEND * b - GATHER_ARM * b;
