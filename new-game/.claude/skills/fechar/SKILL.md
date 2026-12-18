@@ -1,0 +1,35 @@
+---
+name: fechar
+description: Fecha uma feature ou fix do new-game depois que o usuário aprovou o teste: roda o build, confere o diff e faz o commit. Use só quando o usuário disser que aprovou (ex.: /fechar). Não dá push.
+---
+
+# /fechar — fechar a tarefa e commitar
+
+Só execute depois de o usuário ter aprovado o teste. Se ele ainda não testou ou pediu ajustes, não commite.
+
+Mensagem extra do usuário (opcional): $ARGUMENTS
+
+## Passos
+
+1. **Build limpo.** Dentro de `new-game/`, rode `npm run build`. Se falhar, pare e corrija antes de commitar.
+
+2. **Conferir o que vai entrar.** Rode `git status` e `git diff` restrito a `new-game/`. Só entram arquivos desta tarefa. Não adicione:
+   - `node_modules/` e `dist/` (já estão no `new-game/.gitignore`);
+   - arquivos de outras tarefas que não sejam desta conversa;
+   - `.env`, credenciais ou arquivos de configuração local.
+   Se houver algo estranho no diff, pergunte antes.
+
+3. **Mensagem de commit.** Em português, no estilo curto:
+   - Primeira linha: `new-game: <o que mudou>` (até ~70 caracteres).
+   - Corpo opcional: 1 a 3 linhas com o porquê, se não for óbvio.
+   - Termine com a linha:
+     `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`
+
+4. **Commitar.** `git add new-game/<arquivos da tarefa>` (liste os arquivos, não use `git add .`), depois `git commit`. Use o usuário git já configurado; não altere config.
+
+5. **Não dê push.** Ao final, mostre o hash e a primeira linha do commit e avise que o push não foi feito. Se o usuário quiser, ele pede.
+
+## Regras
+- Nunca use `--no-verify` nem `--amend` sem pedido explícito.
+- Se o hook de commit falhar, investigue e corrija; não contorne.
+- Não crie branch sem pedido: o trabalho vai para a branch atual (`master`). Se estiver em `master` e o usuário quiser isolamento, pergunte antes.
