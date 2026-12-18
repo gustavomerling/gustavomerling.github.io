@@ -52,6 +52,9 @@ export interface Tree {
 /** Altura do tronco em blocos, antes da escala da árvore. */
 export const TREE_TRUNK_H = 1.2;
 
+/** Chance de uma célula de grama úmida ter árvore (18% antes, −25% −25%). */
+const TREE_CHANCE = 0.10125;
+
 /** Chance de uma célula de água ter um peixe. */
 const FISH_CHANCE = 0.12;
 
@@ -158,7 +161,7 @@ export function generateWorld(seedText: string): World {
       const c = columns[i];
       if (c.ground !== 'grass' || c.deco !== 'none') continue;
       if (hasNeighborDeco(columns, x, y, size)) continue;
-      if (moist[i] > 0.52 && rng() < 0.18) {
+      if (moist[i] > 0.52 && rng() < TREE_CHANCE) {
         c.deco = 'tree';
         c.tree = makeTree(rng);
       }
@@ -176,7 +179,8 @@ export function generateWorld(seedText: string): World {
 
 /** Sorteia uma árvore com galhos (3 a 5), todos saindo do tronco. */
 function makeTree(rng: () => number): Tree {
-  const scale = 0.8 + rng() * 0.6;
+  // Altura total (~5.5 a 7.1 blocos) = 3 a 4 vezes o humano (~1.8 blocos, ver spawnHuman).
+  const scale = 2.55 + rng() * 0.55;
   const tint = 0.85 + rng() * 0.3;
   const crown = 0.5 + rng() * 0.15;
   const n = 3 + Math.floor(rng() * 3);
