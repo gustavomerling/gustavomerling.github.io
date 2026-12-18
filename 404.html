@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Página não encontrada</title>
+  <script>
+    // Em 2026-12-07 os projetos foram reorganizados: jogos em /games/, o resto em /jobs/.
+    // Qualquer link antigo (/paramore/dist/#/x, /snippets/?a=b...) vai para o novo endereço.
+    (function () {
+      var moved = {
+        'cracha-paramore': 'jobs', 'helena-28': 'jobs', 'lullaballs': 'jobs', 'merry-go-post': 'jobs',
+        'paramore': 'jobs', 'snippets': 'jobs', 'top-fit-app': 'jobs', 'yuna': 'jobs',
+        'pointer-survivor': 'games', 'rubberband-gp': 'games'
+      };
+      var l = window.location;
+      // Jogo: rotas internas (ex.: /novo-jogo/dist/weapon) viram hash no index do build.
+      var game = '/novo-jogo/dist/';
+      if (l.pathname.indexOf(game) === 0) {
+        var rest = l.pathname.slice(game.length).replace(/\/+$/, '');
+        if (rest) l.replace(game + '#' + rest + l.search);
+      }
+      var first = l.pathname.split('/')[1];
+      if (moved.hasOwnProperty(first)) {
+        var path = l.pathname.charAt(l.pathname.length - 1) === '/' || l.pathname.indexOf('.', l.pathname.lastIndexOf('/')) !== -1
+          ? l.pathname : l.pathname + '/';
+        l.replace('/' + moved[first] + path + l.search + l.hash);
+      }
+    })();
+  </script>
+  <style>
+    body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; color: #222; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <p>Página não encontrada. <a href="/">Voltar ao início</a></p>
+</body>
+</html>
