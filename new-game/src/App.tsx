@@ -20,6 +20,10 @@ export default function App() {
   const [fires, setFires] = useState(0);
   /** Peixes fisgados pelos humanos neste mapa. */
   const [fished, setFished] = useState(0);
+  /** Madeira cortada pelos humanos neste mapa (cada humano guarda até 50). */
+  const [wood, setWood] = useState(0);
+  /** Machados feitos pelos humanos neste mapa. */
+  const [axes, setAxes] = useState(0);
 
   const world = useMemo(() => generateWorld(seed), [seed]);
   const stats = useMemo(() => countBy(world), [world]);
@@ -40,6 +44,8 @@ export default function App() {
     setCarried({ branch: 0, stone: 0 }); // outro mapa, outros humanos
     setFires(0);
     setFished(0);
+    setWood(0);
+    setAxes(0);
     const scene = mountWorld(hostRef.current, world, {
       onPick: (cell) => {
         sceneRef.current?.spawnHuman(cell);
@@ -51,6 +57,8 @@ export default function App() {
         setFires((f) => f + 1);
       },
       onCatch: () => setFished((f) => f + 1),
+      onWood: (amount) => setWood((w) => w + amount),
+      onAxe: () => setAxes((a) => a + 1),
       // Só solta em terra, pedra ou areia livres: não em água nem em árvore.
       canPick: (cell) => {
         const c = world.columns[cell];
@@ -93,7 +101,7 @@ export default function App() {
           {stats.trees} · pedras {stats.rocks}
         </div>
         <div className="stats">
-          Carregando: galhos {carried.branch} · pedras {carried.stone} · fogueiras {fires} · peixes {fished}
+          Carregando: galhos {carried.branch} · pedras {carried.stone} · fogueiras {fires} · peixes {fished} · machados {axes} · madeira {wood}
         </div>
         <div className="hint">Arraste para mover · roda do mouse para zoom</div>
       </div>

@@ -20,10 +20,22 @@ const BAG_MAX = 10;
 export const FIRE_COST = { branch: 3, stone: 2 };
 /** Custo da vara de pesca, tirado da bolsa do humano que a faz. A vara não vai para a bolsa: fica na beirada do lago. */
 const ROD_COST = { branch: 2 };
+/** Custo do machado, tirado da bolsa do humano que o faz. Fica na mão só enquanto corta. */
+const AXE_COST = { branch: 2, stone: 2 };
+/** Duração de um corte (uma árvore), em s. */
+const CHOP_TIME = 2;
+/** Madeira que cada árvore cortada dá ao humano. */
+const WOOD_PER_TREE = 50;
+/** Máximo de madeira que um humano guarda. Sem espaço, ele não corta mais. */
+const WOOD_MAX = 50;
+/** Tronco inclinado para a frente enquanto corta, em rad. */
+const CHOP_BEND = 0.3;
 /** Duração de uma tentativa de pesca, em s. */
 const FISH_TIME = 2.5;
 /** Chance de fisgar a cada tentativa, enquanto houver peixe ao lado da vara. */
 const CATCH_CHANCE = 0.5;
+/** Velocidade da simulação dos humanos (andar, coletar, pescar, cortar): 5 = cinco vezes o tempo real. */
+const SIM_SPEED = 5;
 /** Velocidade de caminhada, em células por segundo. */
 const WALK_SPEED = 2.5;
 
@@ -62,8 +74,8 @@ interface Human {
   held: Record<ItemKind, THREE.Mesh>;
   /** Já montou a sua fogueira (cada humano monta no máximo uma). */
   fired: boolean;
-  /** Caminho atual é até um item ('item'), até a beirada do lago para fazer a vara ('rod') ou até um lugar para sentar ('sit'). */
-  task: 'item' | 'rod' | 'sit';
+  /** Caminho atual é até um item ('item'), até a beirada do lago para fazer a vara ('rod'), até uma célula ao lado de árvore ('chop') ou até um lugar para sentar ('sit'). */
+  task: 'item' | 'rod' | 'chop' | 'sit';
   /** Já fez a sua vara (cada humano faz no máximo uma). */
   rodded: boolean;
   /** Célula onde está a sua vara (-1 = ainda não fez). */
@@ -81,6 +93,18 @@ interface Human {
   /** Vara na beirada (visível fora da pesca) e vara na mão direita (visível durante a pesca). */
   rodShore: THREE.Object3D | null;
   rodHand: THREE.Object3D | null;
+  /** Já fez o seu machado (cada humano faz no máximo um). */
+  axe: boolean;
+  /** Tempo restante do golpe de corte atual (0 = não está cortando). */
+  chop: number;
+  /** Pose de corte (0 fora, 1 cortando), suavizada. */
+  chopPose: number;
+  /** Árvore que está cortando (-1 = nenhuma). */
+  chopTree: number;
+  /** Madeira acumulada (50 por árvore cortada). */
+  wood: number;
+  /** Machado na mão direita (visível só enquanto corta). */
+  axeHand: THREE.Object3D | null;
 }
 /** Altura em que os peixes nadam (entre o leito e a superfície). */
 const FISH_Y = 0.5;
@@ -110,6 +134,10 @@ export interface WorldOptions {
   onFire(): void;
   /** Um humano fisgou um peixe. */
   onCatch(): void;
+  /** Um humano cortou uma árvore e ganhou essa madeira. */
+  onWood(amount: number): void;
+  /** Um humano fez um machado (os itens do custo já saíram da bolsa). */
+  onAxe(): void;
 }
 
 /** Monta o mundo dentro de `container`. */
@@ -264,6 +292,11 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     if (cols[i].deco !== 'tree') continue;
     trees.push({ i, x: (i % n) - half + 0.5, y: cols[i].h, z: Math.floor(i / n) - half + 0.5 });
   }
+  // Árvores cortadas: cada uma guarda o intervalo de instâncias do tronco e da copa (para esconder ao cortar).
+  const treeSlots = new Map<number, { w0: number; w1: number; l0: number; l1: number }>();
+  const choppedTrees = new Set<number>(); // árvores já cortadas (não bloqueiam mais)
+  const claimedTrees = new Set<number>(); // árvores que um humano está indo cortar
+  const solidTree = (a: number): boolean => cols[a].deco === 'tree' && !choppedTrees.has(a);
   const woodCount = trees.reduce((sum, t) => sum + 1 + cols[t.i].tree!.branches.length, 0);
   const leafCount = trees.reduce((sum, t) => sum + 1 + cols[t.i].tree!.branches.length, 0);
   const woodGeo = new THREE.CylinderGeometry(1, 1, 1, 6);
@@ -298,6 +331,8 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
   for (const t of trees) {
     const tree = cols[t.i].tree!;
     const s = tree.scale;
+    const w0 = w;
+    const l0 = l;
     const trunkTop = t.y + TREE_TRUNK_H * s;
     wood(t.x, t.y, t.z, 0, 1, 0, TREE_TRUNK_H * s, 0.08 * s);
     leafBlob(t.x, trunkTop + 0.45 * s, t.z, tree.crown * s, tree.tint);
@@ -310,6 +345,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       wood(t.x, by, t.z, dx, dy, dz, len, 0.05 * s);
       leafBlob(t.x + dx * len, by + dy * len, t.z + dz * len, b.leaf * s, tree.tint);
     }
+    treeSlots.set(t.i, { w0, w1: w, l0, l1: l });
   }
 
   // Peixes: nadam dentro da célula de água, de um lado para o outro, com a cabeça acompanhando o movimento.
@@ -530,6 +566,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       bag: { branch: 0, stone: 0 }, legs, arms, phase: 0, swing: 0, torso, gather: 0, bend: 0,
       lift: 0, held, fired: false, task: 'item', rodded: false, rodCell: -1, caught: false, seated: false, seat: 0,
       cast: 0, castPose: 0, rodShore: null, rodHand: null,
+      axe: false, chop: 0, chopPose: 0, chopTree: -1, wood: 0, axeHand: null,
     });
   }
   // Fogueiras: dois galhos cruzados, três pedras em volta e uma chama que oscila. Uma por célula.
@@ -590,6 +627,8 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
   const HAND_ROD_TILT = 1.2; // rad, vara na mão apontando para a frente e para cima
   const rodGeo = new THREE.CylinderGeometry(0.035, 0.035, 2.2, 5);
   rodGeo.translate(0, 1.1, 0); // base na origem, ponta para cima
+  const axeHandleGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.7, 5); // cabo (centro em y = 0.35 na mão)
+  const axeHeadGeo = new THREE.BoxGeometry(0.14, 0.12, 0.05); // lâmina na ponta do cabo
   const rodCells = new Set<number>();
   const NEIGH: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   // Célula de água vizinha com peixe ainda vivo, ou -1.
@@ -625,7 +664,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         const ay = y + dy;
         if (ax < 0 || ay < 0 || ax >= n || ay >= n) continue;
         const a = idx(ax, ay);
-        if (seen[a] || cols[a].ground === 'water' || cols[a].deco === 'tree') continue;
+        if (seen[a] || cols[a].ground === 'water' || solidTree(a)) continue;
         seen[a] = 1;
         prev[a] = c;
         queue.push(a);
@@ -675,10 +714,105 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     h.cast = !h.caught && fishAround(h.cur) >= 0 ? FISH_TIME : 0;
   }
 
+  // Machado: feito na célula do humano (gesto de coleta), com a bolsa. Fica na mão só ao cortar.
+  function canMakeAxe(h: Human): boolean {
+    return !h.axe && h.bag.branch >= AXE_COST.branch && h.bag.stone >= AXE_COST.stone;
+  }
+  function makeAxe(h: Human) {
+    h.bag.branch -= AXE_COST.branch;
+    h.bag.stone -= AXE_COST.stone;
+    h.axe = true;
+    const hand = new THREE.Group();
+    const handle = new THREE.Mesh(axeHandleGeo, branchMesh.material);
+    handle.position.y = 0.35;
+    handle.castShadow = true;
+    const head = new THREE.Mesh(axeHeadGeo, stoneMesh.material);
+    head.position.y = 0.68;
+    head.castShadow = true;
+    hand.add(handle, head);
+    hand.position.set(0, -0.68, 0);
+    hand.rotation.x = HAND_ROD_TILT;
+    hand.visible = false;
+    h.arms[0].add(hand);
+    h.axeHand = hand;
+    h.goal = h.cur;
+    h.path = null;
+    h.prog = 0;
+    h.gather = GATHER_TIME;
+    h.lift = 0;
+    opts.onAxe();
+  }
+  // Árvore sólida ao lado de c (não cortada e não reservada por outro humano), ou -1.
+  function treeNear(c: number): number {
+    const x = c % n;
+    const y = Math.floor(c / n);
+    for (const [dx, dy] of NEIGH) {
+      const ax = x + dx;
+      const ay = y + dy;
+      if (ax < 0 || ay < 0 || ax >= n || ay >= n) continue;
+      const a = idx(ax, ay);
+      if (solidTree(a) && !claimedTrees.has(a)) return a;
+    }
+    return -1;
+  }
+  // Célula livre mais próxima com árvore ao lado (quem corta fica nela, virado para a árvore). BFS em grade.
+  function findChopSpot(h: Human): { path: number[]; tree: number } | null {
+    const prev = new Int32Array(n * n).fill(-1);
+    const seen = new Uint8Array(n * n);
+    const queue: number[] = [h.cur];
+    seen[h.cur] = 1;
+    for (let q = 0; q < queue.length; q++) {
+      const c = queue[q];
+      const tree = claimed.has(c) ? -1 : treeNear(c);
+      if (tree >= 0) {
+        const path: number[] = [];
+        for (let p = c; p !== h.cur; p = prev[p]) path.push(p);
+        return { path: path.reverse(), tree };
+      }
+      const x = c % n;
+      const y = Math.floor(c / n);
+      for (const [dx, dy] of NEIGH) {
+        const ax = x + dx;
+        const ay = y + dy;
+        if (ax < 0 || ay < 0 || ax >= n || ay >= n) continue;
+        const a = idx(ax, ay);
+        if (seen[a] || cols[a].ground === 'water' || solidTree(a)) continue;
+        seen[a] = 1;
+        prev[a] = c;
+        queue.push(a);
+      }
+    }
+    return null;
+  }
+  // Chegou ao lado da árvore: vira para ela e começa o corte.
+  function startChop(h: Human) {
+    const t = h.chopTree;
+    h.group.rotation.y = Math.atan2(cellX(t) - cellX(h.cur), cellZ(t) - cellZ(h.cur));
+    h.chop = CHOP_TIME;
+  }
+  // Fim do corte: a árvore some (tronco, galhos e copa), libera o caminho e dá madeira até WOOD_MAX.
+  function finishChop(h: Human) {
+    const t = h.chopTree;
+    const s = treeSlots.get(t)!;
+    m.makeScale(0, 0, 0);
+    for (let k = s.w0; k < s.w1; k++) woodMesh.setMatrixAt(k, m);
+    for (let k = s.l0; k < s.l1; k++) leafMesh.setMatrixAt(k, m);
+    woodMesh.instanceMatrix.needsUpdate = true;
+    leafMesh.instanceMatrix.needsUpdate = true;
+    choppedTrees.add(t);
+    claimedTrees.delete(t);
+    const gain = Math.min(WOOD_PER_TREE, WOOD_MAX - h.wood);
+    h.wood += gain;
+    h.chop = 0;
+    h.chopTree = -1;
+    opts.onWood(gain);
+  }
+
   // Quanto falta de cada item: o que a fogueira (se ainda não montou) e a vara (se ainda não fez) pedem. Até BAG_MAX.
   function needs(h: Human, kind: ItemKind): boolean {
     let want = h.fired ? 0 : FIRE_COST[kind];
     if (kind === 'branch' && !h.rodded) want += ROD_COST.branch;
+    if (!h.axe) want += AXE_COST[kind];
     return h.bag[kind] < Math.min(want, BAG_MAX);
   }
   // Alvo de quem senta em c: água ou fogueira a 2 células (uma de folga, sem encostar). -1 = não serve.
@@ -719,7 +853,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         const ay = y + dy;
         if (ax < 0 || ay < 0 || ax >= n || ay >= n) continue;
         const a = idx(ax, ay);
-        if (seen[a] || cols[a].ground === 'water' || cols[a].deco === 'tree') continue;
+        if (seen[a] || cols[a].ground === 'water' || solidTree(a)) continue;
         seen[a] = 1;
         prev[a] = c;
         queue.push(a);
@@ -754,6 +888,14 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       startTask(h, rodPath ? 'rod' : 'item', p);
       return;
     }
+    // Sem item para pegar, com machado e espaço para madeira: corta a árvore mais próxima.
+    const chop = h.axe && h.wood < WOOD_MAX ? findChopSpot(h) : null;
+    if (chop) {
+      h.chopTree = chop.tree;
+      claimedTrees.add(chop.tree);
+      startTask(h, 'chop', chop.path);
+      return;
+    }
     const sit = findSitSpot(h);
     if (!sit) return; // nenhum lugar para sentar: fica parado
     if (sit.length === 0) {
@@ -785,7 +927,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         const ay = y + dy;
         if (ax < 0 || ay < 0 || ax >= n || ay >= n) continue;
         const a = idx(ax, ay);
-        if (seen[a] || cols[a].ground === 'water' || cols[a].deco === 'tree') continue;
+        if (seen[a] || cols[a].ground === 'water' || solidTree(a)) continue;
         seen[a] = 1;
         prev[a] = c;
         queue.push(a);
@@ -825,7 +967,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         continue;
       }
       // Depois de pegar um item, fica parado (sem procurar nem andar) até o gesto e a subida acabarem.
-      const busy = h.gather > 0 || h.lift > 0 || h.cast > 0;
+      const busy = h.gather > 0 || h.lift > 0 || h.cast > 0 || h.chop > 0;
       if (h.gather > 0) {
         h.gather -= dt;
         if (h.gather <= 0) {
@@ -846,6 +988,10 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
           // Durante a subida, dá o último passo até a célula do item, suave.
           h.prog = PICK_DIST + (1 - PICK_DIST) * (1 - h.lift / LIFT_TIME);
         }
+      } else if (h.chop > 0) {
+        // Cortando: o golpe termina e a árvore cai (ver finishChop).
+        h.chop -= dt;
+        if (h.chop <= 0) finishChop(h);
       } else if (h.cast > 0) {
         // Pescando: a tentativa termina; pode fisgar um peixe e começa outra se ainda houver peixe ao lado.
         h.cast -= dt;
@@ -853,6 +999,10 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       } else if (!h.path) {
         if (canBuildFire(h)) {
           buildFire(h);
+          continue;
+        }
+        if (canMakeAxe(h)) {
+          makeAxe(h);
           continue;
         }
         h.wait -= dt;
@@ -877,6 +1027,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
             // Chegou à célula do destino: faz a vara na beirada, ou pega o item na própria célula (sem andar).
             claimed.delete(h.goal);
             if (h.task === 'rod') makeRod(h);
+            else if (h.task === 'chop') startChop(h);
             else if (h.task === 'sit') {
               h.seated = true;
               faceSeat(h);
@@ -912,15 +1063,19 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       // Pescando, a vara está na mão; fora, fica fixa na beirada.
       if (h.rodHand) h.rodHand.visible = h.cast > 0;
       if (h.rodShore) h.rodShore.visible = h.cast <= 0;
+      // Cortando, o machado está na mão e a pose de corte entra suave.
+      h.chopPose += ((h.chop > 0 ? 1 : 0) - h.chopPose) * Math.min(1, dt * 8);
+      if (h.axeHand) h.axeHand.visible = h.chop > 0;
       const b = h.bend;
       h.phase += dt * WALK_SPEED * 4;
       h.swing += ((moving ? 1 : 0) - h.swing) * Math.min(1, dt * 10);
       const s = Math.sin(h.phase) * HUMAN_LIMB_SWING * h.swing * (1 - b);
-      h.torso.rotation.x = GATHER_BEND * b;
+      h.torso.rotation.x = GATHER_BEND * b + CHOP_BEND * h.chopPose;
       // Sentado, as pernas vão para a frente (SIT_LEG); andando, balançam como antes.
       h.legs[0].rotation.x = s * (1 - h.seat) - SIT_LEG * h.seat;
       h.legs[1].rotation.x = -s * (1 - h.seat) - SIT_LEG * h.seat;
-      h.arms[0].rotation.x = -s + GATHER_ARM * b + CAST_ARM * h.castPose; // arms[0] é o direito (lado -x, o humano olha para +z)
+      // Corte: o braço balança para a frente e para trás enquanto o golpe dura.
+      h.arms[0].rotation.x = -s + GATHER_ARM * b + CAST_ARM * h.castPose + h.chopPose * (-1.1 + 0.9 * Math.sin(h.chop * 9)); // arms[0] é o direito (lado -x, o humano olha para +z)
       // O esquerdo compensa o tronco (fica pendurado) e ainda gira no sentido oposto ao direito.
       h.arms[1].rotation.x = s - GATHER_BEND * b - GATHER_ARM * b;
       if (h.path && h.path.length) {
@@ -1025,7 +1180,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
   let lastT = 0;
   function render() {
     const t = (performance.now() - start) / 1000;
-    updateHumans(Math.min(0.05, t - lastT));
+    updateHumans(Math.min(0.05, t - lastT) * SIM_SPEED);
     lastT = t;
     updateFish(t);
     updateFires(t);
@@ -1057,6 +1212,8 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     hoverMat.dispose();
     humanGeo.dispose();
     rodGeo.dispose();
+    axeHandleGeo.dispose();
+    axeHeadGeo.dispose();
     flameGeo.dispose();
     flameMat.dispose();
     skinMat.dispose();
