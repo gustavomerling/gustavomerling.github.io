@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { User } from 'lucide-react';
-import { generateWorld, countBy, WORLD_SIZE } from './game/world';
+import { generateWorld, countBy, WORLD_SIZE, type ItemKind } from './game/world';
 import { mountWorld, type WorldScene } from './game/scene3d';
 
 function randomSeed(): string {
@@ -14,6 +14,8 @@ export default function App() {
   const [seedInput, setSeedInput] = useState('mundo-1');
   const [seed, setSeed] = useState('mundo-1');
   const [tool, setTool] = useState<Tool>(null);
+  /** Itens que os humanos já guardaram nas bolsas (cada humano leva até 10 de cada). */
+  const [carried, setCarried] = useState<Record<ItemKind, number>>({ branch: 0, stone: 0 });
 
   const world = useMemo(() => generateWorld(seed), [seed]);
   const stats = useMemo(() => countBy(world), [world]);
@@ -31,11 +33,13 @@ export default function App() {
 
   useEffect(() => {
     if (!hostRef.current) return;
+    setCarried({ branch: 0, stone: 0 }); // outro mapa, outros humanos
     const scene = mountWorld(hostRef.current, world, {
       onPick: (cell) => {
         sceneRef.current?.spawnHuman(cell);
         setTool(null);
       },
+      onCollect: (kind) => setCarried((c) => ({ ...c, [kind]: c[kind] + 1 })),
       // Só solta em terra, pedra ou areia livres: não em água nem em árvore.
       canPick: (cell) => {
         const c = world.columns[cell];
@@ -76,6 +80,9 @@ export default function App() {
         <div className="stats">
           Mapa {WORLD_SIZE}x{WORLD_SIZE} · água {stats.water} · areia {stats.sand} · árvores{' '}
           {stats.trees} · pedras {stats.rocks}
+        </div>
+        <div className="stats">
+          Carregando: galhos {carried.branch} · pedras {carried.stone}
         </div>
         <div className="hint">Arraste para mover · roda do mouse para zoom</div>
       </div>

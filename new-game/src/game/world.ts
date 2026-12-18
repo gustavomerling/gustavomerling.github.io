@@ -58,6 +58,18 @@ const TREE_CHANCE = 0.10125;
 /** Chance de uma célula de água ter um peixe. */
 const FISH_CHANCE = 0.12;
 
+/** Itens soltos no chão: chance de galho e de pedrinha por célula livre. */
+const BRANCH_CHANCE = 0.03;
+const STONE_CHANCE = 0.02;
+
+/** Item solto no chão (um humano pode coletar). */
+export type ItemKind = 'branch' | 'stone';
+export interface Item {
+  kind: ItemKind;
+  /** Rotação em torno do eixo vertical (radianos). */
+  yaw: number;
+}
+
 export interface Column {
   /** Altura da coluna em blocos (1x1x1). */
   h: number;
@@ -67,6 +79,8 @@ export interface Column {
   tree?: Tree;
   /** Peixe na superfície da água: direção (radianos). Só existe em água. */
   fish?: number;
+  /** Galho ou pedrinha solta sobre o chão (só em célula sem árvore). */
+  item?: Item;
 }
 
 export interface World {
@@ -172,6 +186,16 @@ export function generateWorld(seedText: string): World {
   const fishRng = createRng(seed ^ 0x2f1c3b);
   for (let i = 0; i < n; i++) {
     if (water[i] && fishRng() < FISH_CHANCE) columns[i].fish = fishRng() * Math.PI * 2;
+  }
+
+  // Itens soltos: galhos e pedrinhas em grama, terra ou areia livres. Semente própria, então não mudam o resto.
+  const itemRng = createRng(seed ^ 0x6a09e667);
+  for (let i = 0; i < n; i++) {
+    const c = columns[i];
+    if (c.deco !== 'none' || (c.ground !== 'grass' && c.ground !== 'dirt' && c.ground !== 'sand')) continue;
+    const r = itemRng();
+    if (r < BRANCH_CHANCE) c.item = { kind: 'branch', yaw: itemRng() * Math.PI * 2 };
+    else if (r < BRANCH_CHANCE + STONE_CHANCE) c.item = { kind: 'stone', yaw: itemRng() * Math.PI * 2 };
   }
 
   return { seed: seedText, size, columns };

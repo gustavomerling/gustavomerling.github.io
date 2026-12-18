@@ -1,7 +1,7 @@
 // Renderização 3D com Three.js: câmera ortográfica isométrica (2:1) e sombras reais de uma luz do noroeste.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { WORLD_SIZE, TREE_TRUNK_H, WATER_H, idx, type World, type GroundKind } from './world';
+import { WORLD_SIZE, TREE_TRUNK_H, WATER_H, idx, type World, type GroundKind, type ItemKind } from './world';
 
 const COLORS: Record<GroundKind, number> = {
   grass: 0x7cb34f,
@@ -13,6 +13,29 @@ const COLORS: Record<GroundKind, number> = {
 const TRUNK = 0x7a4f2a;
 const LEAVES = 0x2f7d3a;
 const FISH = 0xf2862e;
+const STONE = 0x7d8189;
+/** Quantos galhos e quantas pedras cada humano carrega. */
+const BAG_MAX = 10;
+/** Velocidade de caminhada, em células por segundo. */
+const WALK_SPEED = 2.5;
+
+/** Humano em cena: cai até o topo, depois anda até um item e guarda na bolsa. */
+interface Human {
+  group: THREE.Group;
+  target: number;
+  vy: number;
+  landed: boolean;
+  /** Célula atual (última que o humano pisou). */
+  cur: number;
+  /** Células a percorrer até o item-alvo; null = procurando. */
+  path: number[] | null;
+  goal: number;
+  /** Progresso (0 a 1) até a próxima célula do caminho. */
+  prog: number;
+  /** Tempo até nova busca quando não há item disponível. */
+  wait: number;
+  bag: Record<ItemKind, number>;
+}
 /** Altura em que os peixes nadam (entre o leito e a superfície). */
 const FISH_Y = 0.5;
 /** Camada só da água e dos peixes: fica fora da câmera espelho e da sombra. */
@@ -35,6 +58,8 @@ export interface WorldOptions {
   onPick(cell: number): void;
   /** Diz se a célula aceita um humano (destaque e clique só valem nela). */
   canPick(cell: number): boolean;
+  /** Um humano guardou um item na bolsa. */
+  onCollect(kind: ItemKind): void;
 }
 
 /** Monta o mundo dentro de `container`. */
@@ -287,6 +312,48 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     fishTail.instanceMatrix.needsUpdate = true;
   }
 
+  // Itens soltos: galhos (cilindro deitado) e pedrinhas (dodecaedro), uma instância por item.
+  const cellX = (c: number) => (c % n) - half + 0.5;
+  const cellZ = (c: number) => Math.floor(c / n) - half + 0.5;
+  const itemSlots = new Map<number, { mesh: THREE.InstancedMesh; k: number }>();
+  const gone = new Set<number>(); // itens já guardados
+  const claimed = new Set<number>(); // itens que um humano está indo pegar
+  const branchCells: number[] = [];
+  const stoneCells: number[] = [];
+  for (let i = 0; i < cols.length; i++) {
+    const it = cols[i].item;
+    if (it) (it.kind === 'branch' ? branchCells : stoneCells).push(i);
+  }
+  const branchGeo = new THREE.CylinderGeometry(1, 1, 1, 5);
+  branchGeo.rotateZ(Math.PI / 2); // eixo ao longo de x, comprimento 1 centrado na origem
+  const stoneGeo = new THREE.DodecahedronGeometry(1, 0);
+  const branchMesh = new THREE.InstancedMesh(branchGeo, new THREE.MeshLambertMaterial({ color: TRUNK }), branchCells.length);
+  const stoneMesh = new THREE.InstancedMesh(stoneGeo, new THREE.MeshLambertMaterial({ color: STONE }), stoneCells.length);
+  branchCells.forEach((cell, k) => {
+    const r = 0.05;
+    quat.setFromAxisAngle(yAxis, cols[cell].item!.yaw);
+    pos.set(cellX(cell), cols[cell].h + r, cellZ(cell));
+    scaleV.set(0.7, r, r);
+    m.compose(pos, quat, scaleV);
+    branchMesh.setMatrixAt(k, m);
+    itemSlots.set(cell, { mesh: branchMesh, k });
+  });
+  stoneCells.forEach((cell, k) => {
+    const yaw = cols[cell].item!.yaw;
+    const s = 0.2 + 0.1 * ((yaw / (Math.PI * 2)) % 1);
+    quat.setFromAxisAngle(yAxis, yaw);
+    pos.set(cellX(cell), cols[cell].h + s * 0.3, cellZ(cell));
+    scaleV.set(s, s * 0.55, s * 0.8);
+    m.compose(pos, quat, scaleV);
+    stoneMesh.setMatrixAt(k, m);
+    itemSlots.set(cell, { mesh: stoneMesh, k });
+  });
+  for (const mesh of [branchMesh, stoneMesh]) {
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+  }
+
   // Tudo que não é água nem peixe: sombras reais e sombreamento normal.
   woodMesh.count = w;
   leafMesh.count = l;
@@ -329,7 +396,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     { mat: shirtMat, x: 0.37, y: 1.025, size: [0.2, 0.65, 0.2] },
     { mat: skinMat, x: 0, y: 1.59, size: [0.38, 0.38, 0.38] },
   ];
-  const humans: { group: THREE.Group; target: number; vy: number; landed: boolean }[] = [];
+  const humans: Human[] = [];
   function spawnHuman(i: number) {
     const group = new THREE.Group();
     for (const p of HUMAN_PARTS) {
@@ -343,20 +410,104 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     const target = cols[i].h;
     group.position.set((i % n) - half + 0.5, target + HUMAN_FALL, Math.floor(i / n) - half + 0.5);
     scene.add(group);
-    humans.push({ group, target, vy: 0, landed: false });
+    humans.push({ group, target, vy: 0, landed: false, cur: i, path: null, goal: i, prog: 0, wait: 0, bag: { branch: 0, stone: 0 } });
   }
+  // Caminho até o item livre mais próximo que ainda cabe na bolsa do humano. BFS em grade, sem água nem árvore.
+  function findPath(h: Human): number[] | null {
+    const prev = new Int32Array(n * n).fill(-1);
+    const seen = new Uint8Array(n * n);
+    const queue: number[] = [h.cur];
+    seen[h.cur] = 1;
+    for (let q = 0; q < queue.length; q++) {
+      const c = queue[q];
+      const it = cols[c].item;
+      if (it && !gone.has(c) && !claimed.has(c) && h.bag[it.kind] < BAG_MAX) {
+        const path: number[] = [];
+        for (let p = c; p !== h.cur; p = prev[p]) path.push(p);
+        return path.reverse();
+      }
+      const x = c % n;
+      const y = Math.floor(c / n);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const ax = x + dx;
+        const ay = y + dy;
+        if (ax < 0 || ay < 0 || ax >= n || ay >= n) continue;
+        const a = idx(ax, ay);
+        if (seen[a] || cols[a].ground === 'water' || cols[a].deco === 'tree') continue;
+        seen[a] = 1;
+        prev[a] = c;
+        queue.push(a);
+      }
+    }
+    return null;
+  }
+
+  function collect(h: Human, cell: number) {
+    const kind = cols[cell].item!.kind;
+    gone.add(cell);
+    h.bag[kind]++;
+    const slot = itemSlots.get(cell);
+    if (slot) {
+      m.makeScale(0, 0, 0);
+      slot.mesh.setMatrixAt(slot.k, m);
+      slot.mesh.instanceMatrix.needsUpdate = true;
+    }
+    opts.onCollect(kind);
+  }
+
   function updateHumans(dt: number) {
     for (const h of humans) {
-      if (h.landed) continue;
-      h.vy -= GRAVITY * dt;
-      const y = h.group.position.y + h.vy * dt;
-      if (y <= h.target) {
-        h.group.position.y = h.target;
-        h.vy = 0;
-        h.landed = true;
-      } else {
-        h.group.position.y = y;
+      if (!h.landed) {
+        h.vy -= GRAVITY * dt;
+        const y = h.group.position.y + h.vy * dt;
+        if (y <= h.target) {
+          h.group.position.y = h.target;
+          h.vy = 0;
+          h.landed = true;
+        } else {
+          h.group.position.y = y;
+        }
+        continue;
       }
+      if (!h.path) {
+        h.wait -= dt;
+        if (h.wait > 0) continue;
+        const p = findPath(h);
+        if (!p) {
+          h.wait = 0.5; // nada para pegar agora: tenta de novo daqui a pouco
+          continue;
+        }
+        h.path = p;
+        h.goal = p.length ? p[p.length - 1] : h.cur;
+        claimed.add(h.goal);
+        h.prog = 0;
+      }
+      h.prog += WALK_SPEED * dt;
+      while (h.path.length && h.prog >= 1) {
+        h.prog -= 1;
+        h.cur = h.path.shift()!;
+      }
+      if (!h.path.length) {
+        if (h.cur === h.goal) {
+          claimed.delete(h.goal);
+          collect(h, h.cur);
+        }
+        h.path = null;
+        h.prog = 0;
+      }
+      // Posição: entre a célula atual e a próxima do caminho, com a altura interpolada.
+      let x = cellX(h.cur);
+      let z = cellZ(h.cur);
+      let y = cols[h.cur].h;
+      if (h.path && h.path.length) {
+        const nx = cellX(h.path[0]);
+        const nz = cellZ(h.path[0]);
+        const ny = cols[h.path[0]].h;
+        x += (nx - x) * h.prog;
+        z += (nz - z) * h.prog;
+        y += (ny - y) * h.prog;
+      }
+      h.group.position.set(x, y, z);
     }
   }
 
@@ -506,6 +657,10 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     fishMat.dispose();
     fishBody.dispose();
     fishTail.dispose();
+    branchGeo.dispose();
+    stoneGeo.dispose();
+    branchMesh.dispose();
+    stoneMesh.dispose();
     renderer.dispose();
     renderer.domElement.remove();
   };
