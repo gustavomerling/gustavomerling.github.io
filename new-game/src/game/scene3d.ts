@@ -16,6 +16,8 @@ const FISH = 0xf2862e;
 const STONE = 0x7d8189;
 /** Quantos galhos e quantas pedras cada humano carrega. */
 const BAG_MAX = 10;
+/** Custo de uma fogueira, tirado da bolsa do humano que a monta. */
+export const FIRE_COST = { branch: 3, stone: 2 };
 /** Velocidade de caminhada, em células por segundo. */
 const WALK_SPEED = 2.5;
 
@@ -52,6 +54,8 @@ interface Human {
   lift: number;
   /** Item segurado na mão direita (só um fica visível por vez). */
   held: Record<ItemKind, THREE.Mesh>;
+  /** Já montou a sua fogueira (cada humano monta no máximo uma). */
+  fired: boolean;
 }
 /** Altura em que os peixes nadam (entre o leito e a superfície). */
 const FISH_Y = 0.5;
@@ -77,6 +81,8 @@ export interface WorldOptions {
   canPick(cell: number): boolean;
   /** Um humano guardou um item na bolsa. */
   onCollect(kind: ItemKind): void;
+  /** Um humano montou uma fogueira (os itens do custo já saíram da bolsa). */
+  onFire(): void;
 }
 
 /** Monta o mundo dentro de `container`. */
@@ -485,9 +491,61 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     humans.push({
       group, target, vy: 0, landed: false, cur: i, path: null, goal: i, prog: 0, wait: 0,
       bag: { branch: 0, stone: 0 }, legs, arms, phase: 0, swing: 0, torso, gather: 0, bend: 0,
-      lift: 0, held,
+      lift: 0, held, fired: false,
     });
   }
+  // Fogueiras: dois galhos cruzados, três pedras em volta e uma chama que oscila. Uma por célula.
+  const flameGeo = new THREE.ConeGeometry(0.16, 0.5, 6);
+  const flameMat = new THREE.MeshBasicMaterial({ color: 0xff8a1f });
+  const fires: { flame: THREE.Mesh; phase: number }[] = [];
+  const fireCells = new Set<number>();
+  function canBuildFire(h: Human): boolean {
+    return !h.fired && h.bag.branch >= FIRE_COST.branch && h.bag.stone >= FIRE_COST.stone && !fireCells.has(h.cur);
+  }
+  // Monta a fogueira na célula do humano: tira o custo da bolsa e ele abaixa (gesto de coleta, sem item na mão).
+  function buildFire(h: Human) {
+    const cell = h.cur;
+    h.bag.branch -= FIRE_COST.branch;
+    h.bag.stone -= FIRE_COST.stone;
+    fireCells.add(cell);
+    h.fired = true;
+    const g = new THREE.Group();
+    g.position.set(cellX(cell), cols[cell].h, cellZ(cell));
+    for (const yaw of [0.6, -0.6]) {
+      const log = new THREE.Mesh(branchGeo, branchMesh.material);
+      log.position.y = 0.07;
+      log.rotation.y = yaw;
+      log.scale.set(0.75, 0.07, 0.07);
+      log.castShadow = true;
+      g.add(log);
+    }
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * Math.PI * 2 + 0.5;
+      const stone = new THREE.Mesh(stoneGeo, stoneMesh.material);
+      stone.position.set(Math.cos(a) * 0.4, 0.05, Math.sin(a) * 0.4);
+      stone.scale.set(0.14, 0.08, 0.11);
+      stone.castShadow = true;
+      g.add(stone);
+    }
+    const flame = new THREE.Mesh(flameGeo, flameMat);
+    flame.position.y = 0.36;
+    g.add(flame);
+    scene.add(g);
+    fires.push({ flame, phase: cell * 0.7 });
+    h.goal = cell;
+    h.path = null;
+    h.prog = 0;
+    h.gather = GATHER_TIME;
+    h.lift = 0;
+    opts.onFire();
+  }
+  function updateFires(t: number) {
+    for (const f of fires) {
+      const a = t * 9 + f.phase;
+      f.flame.scale.set(1 + 0.12 * Math.sin(a * 1.3), 1 + 0.18 * Math.sin(a) + 0.06 * Math.sin(a * 2.7), 1 + 0.12 * Math.cos(a * 1.1));
+    }
+  }
+
   // Caminho até o item livre mais próximo que ainda cabe na bolsa do humano. BFS em grade, sem água nem árvore.
   function findPath(h: Human): number[] | null {
     const prev = new Int32Array(n * n).fill(-1);
@@ -571,6 +629,10 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
           h.prog = PICK_DIST + (1 - PICK_DIST) * (1 - h.lift / LIFT_TIME);
         }
       } else if (!h.path) {
+        if (canBuildFire(h)) {
+          buildFire(h);
+          continue;
+        }
         h.wait -= dt;
         if (h.wait <= 0) {
           const p = findPath(h);
@@ -741,6 +803,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     updateHumans(Math.min(0.05, t - lastT));
     lastT = t;
     updateFish(t);
+    updateFires(t);
     waterMaterial.uniforms.time.value = t;
     renderReflection();
     renderer.render(scene, camera);
@@ -768,6 +831,8 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     hoverGeo.dispose();
     hoverMat.dispose();
     humanGeo.dispose();
+    flameGeo.dispose();
+    flameMat.dispose();
     skinMat.dispose();
     shirtMat.dispose();
     pantsMat.dispose();
