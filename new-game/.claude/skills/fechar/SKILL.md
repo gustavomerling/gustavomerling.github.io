@@ -29,6 +29,8 @@ Mensagem extra do usuário (opcional): $ARGUMENTS
 
 5. **Não dê push.** Ao final, mostre o hash e a primeira linha do commit e avise que o push não foi feito. Se o usuário quiser, ele pede.
 
+6. **Sugerir 3 próximas features.** Na mensagem final, sempre liste 3 sugestões curtas do que fazer em seguida no `new-game`, cada uma com uma linha de justificativa. Base: o que ficou pendente nesta conversa, lacunas no mapa (`docs/WORLD.md`) e as regras do `CLAUDE.md`. Não implemente nada; só sugira.
+
 ## Regras
 - Nunca use `--no-verify` nem `--amend` sem pedido explícito.
 - Se o hook de commit falhar, investigue e corrija; não contorne.
