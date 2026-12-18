@@ -18,6 +18,8 @@ export default function App() {
   const [carried, setCarried] = useState<Record<ItemKind, number>>({ branch: 0, stone: 0 });
   /** Fogueiras montadas pelos humanos neste mapa. */
   const [fires, setFires] = useState(0);
+  /** Peixes fisgados pelos humanos neste mapa. */
+  const [fished, setFished] = useState(0);
 
   const world = useMemo(() => generateWorld(seed), [seed]);
   const stats = useMemo(() => countBy(world), [world]);
@@ -37,6 +39,7 @@ export default function App() {
     if (!hostRef.current) return;
     setCarried({ branch: 0, stone: 0 }); // outro mapa, outros humanos
     setFires(0);
+    setFished(0);
     const scene = mountWorld(hostRef.current, world, {
       onPick: (cell) => {
         sceneRef.current?.spawnHuman(cell);
@@ -47,6 +50,7 @@ export default function App() {
         setCarried((c) => ({ branch: c.branch - FIRE_COST.branch, stone: c.stone - FIRE_COST.stone }));
         setFires((f) => f + 1);
       },
+      onCatch: () => setFished((f) => f + 1),
       // Só solta em terra, pedra ou areia livres: não em água nem em árvore.
       canPick: (cell) => {
         const c = world.columns[cell];
@@ -89,7 +93,7 @@ export default function App() {
           {stats.trees} · pedras {stats.rocks}
         </div>
         <div className="stats">
-          Carregando: galhos {carried.branch} · pedras {carried.stone} · fogueiras {fires}
+          Carregando: galhos {carried.branch} · pedras {carried.stone} · fogueiras {fires} · peixes {fished}
         </div>
         <div className="hint">Arraste para mover · roda do mouse para zoom</div>
       </div>

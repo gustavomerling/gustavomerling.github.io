@@ -18,6 +18,12 @@ const STONE = 0x7d8189;
 const BAG_MAX = 10;
 /** Custo de uma fogueira, tirado da bolsa do humano que a monta. */
 export const FIRE_COST = { branch: 3, stone: 2 };
+/** Custo da vara de pesca, tirado da bolsa do humano que a faz. A vara não vai para a bolsa: fica na beirada do lago. */
+const ROD_COST = { branch: 2 };
+/** Duração de uma tentativa de pesca, em s. */
+const FISH_TIME = 2.5;
+/** Chance de fisgar a cada tentativa, enquanto houver peixe ao lado da vara. */
+const CATCH_CHANCE = 0.5;
 /** Velocidade de caminhada, em células por segundo. */
 const WALK_SPEED = 2.5;
 
@@ -56,6 +62,17 @@ interface Human {
   held: Record<ItemKind, THREE.Mesh>;
   /** Já montou a sua fogueira (cada humano monta no máximo uma). */
   fired: boolean;
+  /** Caminho atual é até um item ('item') ou até a beirada do lago para fazer a vara ('rod'). */
+  task: 'item' | 'rod';
+  /** Já fez a sua vara (cada humano faz no máximo uma). */
+  rodded: boolean;
+  /** Tempo restante da tentativa de pesca atual (0 = não está pescando). */
+  cast: number;
+  /** Pose de pesca (0 fora, 1 com o braço estendido para a água), suavizada. */
+  castPose: number;
+  /** Vara na beirada (visível fora da pesca) e vara na mão direita (visível durante a pesca). */
+  rodShore: THREE.Object3D | null;
+  rodHand: THREE.Object3D | null;
 }
 /** Altura em que os peixes nadam (entre o leito e a superfície). */
 const FISH_Y = 0.5;
@@ -83,6 +100,8 @@ export interface WorldOptions {
   onCollect(kind: ItemKind): void;
   /** Um humano montou uma fogueira (os itens do custo já saíram da bolsa). */
   onFire(): void;
+  /** Um humano fisgou um peixe. */
+  onCatch(): void;
 }
 
 /** Monta o mundo dentro de `container`. */
@@ -289,7 +308,9 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
   // Cada peixe tem velocidade e fase derivadas do índice da célula (sem sorteio extra).
   const fishIdx: number[] = [];
   for (let i = 0; i < cols.length; i++) if (cols[i].fish !== undefined) fishIdx.push(i);
+  const fishGone = new Set<number>(); // peixes já fisgados (somem da água)
   const fish = fishIdx.map((i) => ({
+    cell: i,
     x: (i % n) - half + 0.5,
     z: Math.floor(i / n) - half + 0.5,
     yaw: cols[i].fish!,
@@ -313,6 +334,12 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
 
   function updateFish(t: number) {
     fish.forEach((f, k) => {
+      if (fishGone.has(f.cell)) {
+        m.makeScale(0, 0, 0);
+        fishBody.setMatrixAt(k, m);
+        fishTail.setMatrixAt(k, m);
+        return;
+      }
       const a = t * f.speed + f.phase;
       const off = Math.sin(a) * 0.25; // vai e volta sobre a direção sorteada
       const heading = f.yaw + (Math.cos(a) >= 0 ? 0 : Math.PI) + 0.25 * Math.sin(a * 2); // ondulação da cabeça
@@ -491,7 +518,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     humans.push({
       group, target, vy: 0, landed: false, cur: i, path: null, goal: i, prog: 0, wait: 0,
       bag: { branch: 0, stone: 0 }, legs, arms, phase: 0, swing: 0, torso, gather: 0, bend: 0,
-      lift: 0, held, fired: false,
+      lift: 0, held, fired: false, task: 'item', rodded: false, cast: 0, castPose: 0, rodShore: null, rodHand: null,
     });
   }
   // Fogueiras: dois galhos cruzados, três pedras em volta e uma chama que oscila. Uma por célula.
@@ -544,6 +571,95 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       const a = t * 9 + f.phase;
       f.flame.scale.set(1 + 0.12 * Math.sin(a * 1.3), 1 + 0.18 * Math.sin(a) + 0.06 * Math.sin(a * 2.7), 1 + 0.12 * Math.cos(a * 1.1));
     }
+  }
+
+  // Vara de pesca: fica fixa na beirada do lago, inclinada sobre a água. Quem a fez pesca ali até acabar o peixe ao alcance.
+  const CAST_ARM = -1.3; // rad, braço direito estendido para a frente, na direção da água
+  const ROD_TILT = 1.0; // rad, inclinação da vara para fora da beirada
+  const HAND_ROD_TILT = 1.2; // rad, vara na mão apontando para a frente e para cima
+  const rodGeo = new THREE.CylinderGeometry(0.035, 0.035, 2.2, 5);
+  rodGeo.translate(0, 1.1, 0); // base na origem, ponta para cima
+  const rodCells = new Set<number>();
+  const NEIGH: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  // Célula de água vizinha com peixe ainda vivo, ou -1.
+  function fishAround(cell: number): number {
+    const x = cell % n;
+    const y = Math.floor(cell / n);
+    for (const [dx, dy] of NEIGH) {
+      const ax = x + dx;
+      const ay = y + dy;
+      if (ax < 0 || ay < 0 || ax >= n || ay >= n) continue;
+      const a = idx(ax, ay);
+      if (cols[a].fish !== undefined && !fishGone.has(a)) return a;
+    }
+    return -1;
+  }
+  // Beirada livre mais próxima com peixe ao alcance. BFS em grade, como o de itens (sem água nem árvore).
+  function findRodSpot(h: Human): number[] | null {
+    const prev = new Int32Array(n * n).fill(-1);
+    const seen = new Uint8Array(n * n);
+    const queue: number[] = [h.cur];
+    seen[h.cur] = 1;
+    for (let q = 0; q < queue.length; q++) {
+      const c = queue[q];
+      if (!rodCells.has(c) && !claimed.has(c) && !fireCells.has(c) && fishAround(c) >= 0) {
+        const path: number[] = [];
+        for (let p = c; p !== h.cur; p = prev[p]) path.push(p);
+        return path.reverse();
+      }
+      const x = c % n;
+      const y = Math.floor(c / n);
+      for (const [dx, dy] of NEIGH) {
+        const ax = x + dx;
+        const ay = y + dy;
+        if (ax < 0 || ay < 0 || ax >= n || ay >= n) continue;
+        const a = idx(ax, ay);
+        if (seen[a] || cols[a].ground === 'water' || cols[a].deco === 'tree') continue;
+        seen[a] = 1;
+        prev[a] = c;
+        queue.push(a);
+      }
+    }
+    return null;
+  }
+  // Chegou à beirada: faz a vara com os galhos da bolsa, fixa a vara na célula, vira para a água e começa a pescar.
+  function makeRod(h: Human) {
+    const cell = h.cur;
+    const water = fishAround(cell);
+    if (water < 0) return; // outro humano já pescou o peixe desta beirada: não faz a vara
+    const dx = cellX(water) - cellX(cell);
+    const dz = cellZ(water) - cellZ(cell);
+    h.bag.branch -= ROD_COST.branch;
+    h.rodded = true;
+    rodCells.add(cell);
+    const g = new THREE.Group();
+    g.position.set(cellX(cell) + dx * 0.2, cols[cell].h, cellZ(cell) + dz * 0.2);
+    g.rotation.y = Math.atan2(dx, dz); // a vara (e o humano) apontam para a água
+    const rod = new THREE.Mesh(rodGeo, branchMesh.material);
+    rod.rotation.x = ROD_TILT;
+    rod.castShadow = true;
+    g.add(rod);
+    scene.add(g);
+    // Mesma vara, na mão direita: aparece só durante a pesca (ver updateHumans).
+    const hand = new THREE.Mesh(rodGeo, branchMesh.material);
+    hand.position.set(0, -0.68, 0); // ponta da mão, como os itens
+    hand.rotation.x = HAND_ROD_TILT;
+    hand.castShadow = true;
+    hand.visible = false;
+    h.arms[0].add(hand);
+    h.rodShore = g;
+    h.rodHand = hand;
+    h.group.rotation.y = Math.atan2(dx, dz);
+    h.cast = FISH_TIME;
+  }
+  // Fim de uma tentativa: pode fisgar um peixe ao alcance. Continua pescando enquanto houver peixe ao lado.
+  function castEnd(h: Human) {
+    const target = fishAround(h.cur);
+    if (target >= 0 && Math.random() < CATCH_CHANCE) {
+      fishGone.add(target);
+      opts.onCatch();
+    }
+    h.cast = fishAround(h.cur) >= 0 ? FISH_TIME : 0;
   }
 
   // Caminho até o item livre mais próximo que ainda cabe na bolsa do humano. BFS em grade, sem água nem árvore.
@@ -607,7 +723,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         continue;
       }
       // Depois de pegar um item, fica parado (sem procurar nem andar) até o gesto e a subida acabarem.
-      const busy = h.gather > 0 || h.lift > 0;
+      const busy = h.gather > 0 || h.lift > 0 || h.cast > 0;
       if (h.gather > 0) {
         h.gather -= dt;
         if (h.gather <= 0) {
@@ -628,6 +744,10 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
           // Durante a subida, dá o último passo até a célula do item, suave.
           h.prog = PICK_DIST + (1 - PICK_DIST) * (1 - h.lift / LIFT_TIME);
         }
+      } else if (h.cast > 0) {
+        // Pescando: a tentativa termina; pode fisgar um peixe e começa outra se ainda houver peixe ao lado.
+        h.cast -= dt;
+        if (h.cast <= 0) castEnd(h);
       } else if (!h.path) {
         if (canBuildFire(h)) {
           buildFire(h);
@@ -635,10 +755,13 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         }
         h.wait -= dt;
         if (h.wait <= 0) {
-          const p = findPath(h);
+          // Com galhos para a vara e ainda sem ela, vai à beirada com peixe; senão, vai pegar um item.
+          const rodPath = !h.rodded && h.bag.branch >= ROD_COST.branch ? findRodSpot(h) : null;
+          const p = rodPath ?? findPath(h);
           if (!p) {
             h.wait = 0.5; // nada para pegar agora: tenta de novo daqui a pouco
           } else {
+            h.task = rodPath ? 'rod' : 'item';
             h.path = p;
             h.goal = p.length ? p[p.length - 1] : h.cur;
             claimed.add(h.goal);
@@ -648,7 +771,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       }
       if (h.path && !busy) {
         h.prog += WALK_SPEED * dt;
-        if (h.path.length === 1 && h.prog >= PICK_DIST) {
+        if (h.task === 'item' && h.path.length === 1 && h.prog >= PICK_DIST) {
           // Último trecho: para a PICK_DIST do item e pega dali (não entra na célula).
           h.prog = PICK_DIST;
           claimed.delete(h.goal);
@@ -659,9 +782,10 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
             h.cur = h.path.shift()!;
           }
           if (!h.path.length) {
-            // Item na própria célula: pega sem andar.
+            // Chegou à célula do destino: faz a vara na beirada, ou pega o item na própria célula (sem andar).
             claimed.delete(h.goal);
-            collect(h, h.cur);
+            if (h.task === 'rod') makeRod(h);
+            else collect(h, h.cur);
             h.path = null;
             h.prog = 0;
           }
@@ -688,6 +812,10 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       // Depois de pegar, `bend` desce junto com `lift`: o tronco endireita e o braço (com o item) sobe.
       const reach = h.gather > 0 ? 1 : h.lift / LIFT_TIME;
       h.bend += (reach - h.bend) * Math.min(1, dt * 16);
+      h.castPose += ((h.cast > 0 ? 1 : 0) - h.castPose) * Math.min(1, dt * 8);
+      // Pescando, a vara está na mão; fora, fica fixa na beirada.
+      if (h.rodHand) h.rodHand.visible = h.cast > 0;
+      if (h.rodShore) h.rodShore.visible = h.cast <= 0;
       const b = h.bend;
       h.phase += dt * WALK_SPEED * 4;
       h.swing += ((moving ? 1 : 0) - h.swing) * Math.min(1, dt * 10);
@@ -695,7 +823,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       h.torso.rotation.x = GATHER_BEND * b;
       h.legs[0].rotation.x = s;
       h.legs[1].rotation.x = -s;
-      h.arms[0].rotation.x = -s + GATHER_ARM * b; // arms[0] é o direito (lado -x, o humano olha para +z)
+      h.arms[0].rotation.x = -s + GATHER_ARM * b + CAST_ARM * h.castPose; // arms[0] é o direito (lado -x, o humano olha para +z)
       // O esquerdo compensa o tronco (fica pendurado) e ainda gira no sentido oposto ao direito.
       h.arms[1].rotation.x = s - GATHER_BEND * b - GATHER_ARM * b;
       if (h.path && h.path.length) {
@@ -831,6 +959,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     hoverGeo.dispose();
     hoverMat.dispose();
     humanGeo.dispose();
+    rodGeo.dispose();
     flameGeo.dispose();
     flameMat.dispose();
     skinMat.dispose();
