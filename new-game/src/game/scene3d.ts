@@ -43,6 +43,15 @@ const SIM_SPEED = 5;
 /** Velocidade de caminhada, em células por segundo. */
 const WALK_SPEED = 2.5;
 
+/** Um bloco da construção: chão de madeira, parede ou só nivelar a célula da porta. */
+interface BuildStep {
+  i: number;
+  kind: 'floor' | 'wall' | 'door';
+}
+
+/** Tempo entre um bloco e o próximo, em segundos. */
+const BUILD_TIME = 0.15;
+
 /** Humano em cena: cai até o topo, depois anda até um item e guarda na bolsa. */
 /** Sítio de casa: origem (canto de cima-esquerda da planta), planta e caminho até a porta. */
 interface HouseSite {
@@ -87,11 +96,17 @@ interface Human {
   /** Já montou a sua fogueira (cada humano monta no máximo uma). */
   fired: boolean;
   /** Caminho atual é até um item ('item'), até a beirada do lago para fazer a vara ('rod'), até uma célula ao lado de árvore ('chop') ou até um lugar para sentar ('sit'). */
-  task: 'item' | 'rod' | 'chop' | 'sit' | 'house';
+  task: 'item' | 'rod' | 'chop' | 'sit' | 'house' | 'build';
   /** Já tem a sua casa planejada e construída (cada humano faz uma). */
   housed: boolean;
   /** Sítio escolhido para a casa, enquanto ele anda até a porta. */
   house: HouseSite | null;
+  /** Blocos que ainda faltam para terminar a casa (um por vez). */
+  build: BuildStep[];
+  /** Altura do chão da casa (nível do terreno nivelado). */
+  buildBase: number;
+  /** Tempo até colocar o próximo bloco. */
+  buildT: number;
   /** Já fez a sua vara (cada humano faz no máximo uma). */
   rodded: boolean;
   /** Célula onde está a sua vara (-1 = ainda não fez). */
@@ -587,7 +602,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       lift: 0, held, fired: false, task: 'item', rodded: false, rodCell: -1, caught: false, seated: false, seat: 0,
       cast: 0, castPose: 0, rodShore: null, rodHand: null,
       axe: false, chop: 0, chopPose: 0, chopTree: -1, wood: 0, axeHand: null,
-      housed: false, house: null,
+      housed: false, house: null, build: [], buildBase: 0, buildT: 0,
     });
   }
   // Fogueiras: dois galhos cruzados, três pedras em volta e uma chama que oscila. Uma por célula.
@@ -900,7 +915,6 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
   const wallGeo = new THREE.BoxGeometry(0.96, 1, 0.96);
   wallGeo.translate(0, 0.5, 0);
   const wallMat = new THREE.MeshLambertMaterial({ color: WALL_COLOR });
-  const ghostMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false });
   const doorGeo = new THREE.PlaneGeometry(0.5, 0.5);
   doorGeo.rotateX(-Math.PI / 2);
   const doorMat = new THREE.MeshBasicMaterial({ color: DOOR_COLOR, transparent: true, opacity: 0.85, depthWrite: false });
@@ -976,41 +990,91 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     terrain.instanceMatrix.needsUpdate = true;
     if (terrain.instanceColor) terrain.instanceColor.needsUpdate = true;
   }
-  // O humano planta a casa no sítio: nivela, põe chão de madeira, constrói a primeira parede e deixa o resto e a porta marcados.
+  // O humano planta a casa no sítio: nivela a base, marca a porta e deixa a fila de blocos (um por vez) para o humano colocar.
   function buildHouse(h: Human) {
     const s = h.house!;
     const { plan, ox, oy } = s;
     const at = (fx: number, fy: number) => idx(ox + fx, oy + fy);
     let base = Infinity;
     for (let fy = 0; fy < plan.h; fy++) for (let fx = 0; fx < plan.w; fx++) base = Math.min(base, cols[at(fx, fy)].h);
-    for (let fy = 0; fy < plan.h; fy++) for (let fx = 0; fx < plan.w; fx++) cols[at(fx, fy)].h = base;
-    for (const f of plan.floor) cols[at(f.x, f.y)].ground = 'wood';
-    for (let fy = 0; fy < plan.h; fy++) for (let fx = 0; fx < plan.w; fx++) refreshColumn(at(fx, fy));
 
-    // Primeira fileira das paredes (a de cima da planta) é construída, menos a porta, que fica prevista.
-    const isDoor = (w: { x: number; y: number }) => w.x === plan.door.x && w.y === plan.door.y;
-    for (const w of plan.walls) {
-      const i = at(w.x, w.y);
-      const built = w.y === 0 && !isDoor(w);
-      const mesh = new THREE.Mesh(wallGeo, built ? wallMat : ghostMat);
-      mesh.position.set(cellX(i), base, cellZ(i));
-      if (built) {
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        wallCells.add(i);
-      }
-      scene.add(mesh);
-    }
+    // Portas previstas: marcadores laranjas já no lugar (a da casa e a interna, do quarto). As células ficam livres.
     const dIdx = at(plan.door.x, plan.door.y);
     const door = new THREE.Mesh(doorGeo, doorMat);
     door.position.set(cellX(dIdx), base + 0.03, cellZ(dIdx));
     scene.add(door);
+    const iIdx = at(plan.innerDoor.x, plan.innerDoor.y);
+    const innerDoor = new THREE.Mesh(doorGeo, doorMat);
+    innerDoor.position.set(cellX(iIdx), base + 0.03, cellZ(iIdx));
+    scene.add(innerDoor);
 
+    // Ordem: chão de dentro, depois o anel de fora, depois o divisor do quarto, por último a célula da porta (só nivelada).
+    const isDoor = (w: { x: number; y: number }) => w.x === plan.door.x && w.y === plan.door.y;
+    const outer = (w: { x: number; y: number }) => w.x === 0 || w.y === 0 || w.x === plan.w - 1 || w.y === plan.h - 1;
+    const steps: BuildStep[] = plan.floor.map((f) => ({ i: at(f.x, f.y), kind: 'floor' as const }));
+    for (const w of plan.walls) if (!isDoor(w) && outer(w)) steps.push({ i: at(w.x, w.y), kind: 'wall' });
+    for (const w of plan.walls) if (!isDoor(w) && !outer(w)) steps.push({ i: at(w.x, w.y), kind: 'wall' });
+    steps.push({ i: dIdx, kind: 'door' });
+
+    h.build = steps;
+    h.buildBase = base;
+    h.buildT = 0;
     h.house = null;
     h.housed = true;
     h.path = null;
     h.prog = 0;
+    h.task = 'build';
     h.goal = h.cur;
+  }
+  // Próximo bloco da fila: anda até uma célula vizinha e só então coloca. Se já está em cima do bloco, sai dali primeiro.
+  function buildNext(h: Human) {
+    const s = h.build[0];
+    if (h.cur === s.i) {
+      for (const [dx, dy] of NEIGH) {
+        const x = (s.i % n) + dx;
+        const y = Math.floor(s.i / n) + dy;
+        if (x < 0 || y < 0 || x >= n || y >= n) continue;
+        const a = idx(x, y);
+        if (blocked(a)) continue;
+        const p = findPathTo(h, a);
+        if (p) {
+          h.path = p;
+          h.prog = 0;
+          return;
+        }
+      }
+      h.build.shift();
+      return;
+    }
+    const p = findPathTo(h, s.i);
+    if (!p) {
+      h.build.shift(); // sem caminho até o bloco: deixa para lá
+      return;
+    }
+    if (p.length > 1) {
+      // Vai até a célula vizinha ao bloco (o último passo é o próprio bloco, que não se entra).
+      h.path = p.slice(0, -1);
+      h.prog = 0;
+      return;
+    }
+    h.build.shift();
+    placeBlock(h, s);
+    h.buildT = BUILD_TIME;
+  }
+  // Coloca um bloco da construção: nivela a célula na altura da casa e põe o chão, a parede ou só a marcação da porta.
+  function placeBlock(h: Human, s: BuildStep) {
+    const c = cols[s.i];
+    c.h = h.buildBase;
+    if (s.kind === 'floor') c.ground = 'wood';
+    refreshColumn(s.i);
+    if (s.kind === 'wall') {
+      const mesh = new THREE.Mesh(wallGeo, wallMat);
+      mesh.position.set(cellX(s.i), h.buildBase, cellZ(s.i));
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+      wallCells.add(s.i);
+    }
   }
 
   // Sem nada urgente: pesca (se ainda não pescou), senão pega o que falta, senão senta junto da fogueira ou do rio.
@@ -1115,7 +1179,11 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       }
       // Depois de pegar um item, fica parado (sem procurar nem andar) até o gesto e a subida acabarem.
       const busy = h.gather > 0 || h.lift > 0 || h.cast > 0 || h.chop > 0;
-      if (h.gather > 0) {
+      if (h.build.length > 0 && !h.path) {
+        // Construindo a casa: sem caminho, espera o intervalo e vai até o próximo bloco (ou coloca, se já está ao lado).
+        if (h.buildT > 0) h.buildT -= dt;
+        else buildNext(h);
+      } else if (h.gather > 0) {
         h.gather -= dt;
         if (h.gather <= 0) {
           // Gesto acabou: o braço sobe com o item na mão (ver a pose abaixo). Ele continua parado a PICK_DIST do item.
@@ -1179,7 +1247,9 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
               h.seated = true;
               faceSeat(h);
             } else if (h.task === 'house') buildHouse(h);
-            else collect(h, h.cur);
+            else if (h.task === 'build') {
+              // Chegou ao lado do bloco: a fila (buildNext) coloca no próximo quadro.
+            } else collect(h, h.cur);
             h.path = null;
             h.prog = 0;
           }
