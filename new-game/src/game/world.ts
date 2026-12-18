@@ -22,7 +22,7 @@ function reliefSteps(e: number): number {
   return Math.min(RELIEF_MAX, Math.max(0, s));
 }
 
-export type GroundKind = 'grass' | 'sand' | 'dirt' | 'rock' | 'water';
+export type GroundKind = 'grass' | 'sand' | 'dirt' | 'rock' | 'water' | 'wood';
 export type Deco = 'none' | 'tree';
 /** Galho de uma árvore: sai do tronco e termina numa folhagem. */
 export interface Branch {

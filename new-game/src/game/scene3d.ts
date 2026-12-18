@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { WORLD_SIZE, TREE_TRUNK_H, WATER_H, idx, type World, type GroundKind, type ItemKind } from './world';
+import { generateHousePlan, type HousePlan } from './house';
 
 const COLORS: Record<GroundKind, number> = {
   grass: 0x7cb34f,
@@ -9,7 +10,10 @@ const COLORS: Record<GroundKind, number> = {
   sand: 0xe4d08a,
   water: 0x3f8fd2,
   rock: 0x8b8f97,
+  wood: 0xe0a85c,
 };
+const WALL_COLOR = 0xd9c7a0;
+const DOOR_COLOR = 0xff8a1f;
 const TRUNK = 0x7a4f2a;
 const LEAVES = 0x2f7d3a;
 const FISH = 0xf2862e;
@@ -40,6 +44,14 @@ const SIM_SPEED = 5;
 const WALK_SPEED = 2.5;
 
 /** Humano em cena: cai até o topo, depois anda até um item e guarda na bolsa. */
+/** Sítio de casa: origem (canto de cima-esquerda da planta), planta e caminho até a porta. */
+interface HouseSite {
+  ox: number;
+  oy: number;
+  plan: HousePlan;
+  path: number[];
+}
+
 interface Human {
   group: THREE.Group;
   target: number;
@@ -75,7 +87,11 @@ interface Human {
   /** Já montou a sua fogueira (cada humano monta no máximo uma). */
   fired: boolean;
   /** Caminho atual é até um item ('item'), até a beirada do lago para fazer a vara ('rod'), até uma célula ao lado de árvore ('chop') ou até um lugar para sentar ('sit'). */
-  task: 'item' | 'rod' | 'chop' | 'sit';
+  task: 'item' | 'rod' | 'chop' | 'sit' | 'house';
+  /** Já tem a sua casa planejada e construída (cada humano faz uma). */
+  housed: boolean;
+  /** Sítio escolhido para a casa, enquanto ele anda até a porta. */
+  house: HouseSite | null;
   /** Já fez a sua vara (cada humano faz no máximo uma). */
   rodded: boolean;
   /** Célula onde está a sua vara (-1 = ainda não fez). */
@@ -297,6 +313,10 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
   const choppedTrees = new Set<number>(); // árvores já cortadas (não bloqueiam mais)
   const claimedTrees = new Set<number>(); // árvores que um humano está indo cortar
   const solidTree = (a: number): boolean => cols[a].deco === 'tree' && !choppedTrees.has(a);
+  // Casas: células reservadas (planta escolhida ou construída), paredes construídas (bloqueiam a passagem).
+  const housed = new Set<number>();
+  const wallCells = new Set<number>();
+  const blocked = (a: number): boolean => cols[a].ground === 'water' || solidTree(a) || wallCells.has(a);
   const woodCount = trees.reduce((sum, t) => sum + 1 + cols[t.i].tree!.branches.length, 0);
   const leafCount = trees.reduce((sum, t) => sum + 1 + cols[t.i].tree!.branches.length, 0);
   const woodGeo = new THREE.CylinderGeometry(1, 1, 1, 6);
@@ -567,6 +587,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       lift: 0, held, fired: false, task: 'item', rodded: false, rodCell: -1, caught: false, seated: false, seat: 0,
       cast: 0, castPose: 0, rodShore: null, rodHand: null,
       axe: false, chop: 0, chopPose: 0, chopTree: -1, wood: 0, axeHand: null,
+      housed: false, house: null,
     });
   }
   // Fogueiras: dois galhos cruzados, três pedras em volta e uma chama que oscila. Uma por célula.
@@ -664,7 +685,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         const ay = y + dy;
         if (ax < 0 || ay < 0 || ax >= n || ay >= n) continue;
         const a = idx(ax, ay);
-        if (seen[a] || cols[a].ground === 'water' || solidTree(a)) continue;
+        if (seen[a] || blocked(a)) continue;
         seen[a] = 1;
         prev[a] = c;
         queue.push(a);
@@ -776,7 +797,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         const ay = y + dy;
         if (ax < 0 || ay < 0 || ax >= n || ay >= n) continue;
         const a = idx(ax, ay);
-        if (seen[a] || cols[a].ground === 'water' || solidTree(a)) continue;
+        if (seen[a] || blocked(a)) continue;
         seen[a] = 1;
         prev[a] = c;
         queue.push(a);
@@ -853,7 +874,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         const ay = y + dy;
         if (ax < 0 || ay < 0 || ax >= n || ay >= n) continue;
         const a = idx(ax, ay);
-        if (seen[a] || cols[a].ground === 'water' || solidTree(a)) continue;
+        if (seen[a] || blocked(a)) continue;
         seen[a] = 1;
         prev[a] = c;
         queue.push(a);
@@ -875,6 +896,123 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     if (task !== 'sit') claimed.add(h.goal);
     h.prog = 0;
   }
+  // Casa: planta procedural (reta, L ou T) com chão de madeira, primeira parede e porta prevista. Acha um sítio de terreno liso e livre.
+  const wallGeo = new THREE.BoxGeometry(0.96, 1, 0.96);
+  wallGeo.translate(0, 0.5, 0);
+  const wallMat = new THREE.MeshLambertMaterial({ color: WALL_COLOR });
+  const ghostMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false });
+  const doorGeo = new THREE.PlaneGeometry(0.5, 0.5);
+  doorGeo.rotateX(-Math.PI / 2);
+  const doorMat = new THREE.MeshBasicMaterial({ color: DOOR_COLOR, transparent: true, opacity: 0.85, depthWrite: false });
+  // Sítio livre: todas as células são terreno (grama, terra ou areia), sem árvore, item, fogueira, vara nem outra casa.
+  function siteFits(ox: number, oy: number, plan: HousePlan): boolean {
+    if (ox < 0 || oy < 0 || ox + plan.w > n || oy + plan.h > n) return false;
+    for (let fy = 0; fy < plan.h; fy++) {
+      for (let fx = 0; fx < plan.w; fx++) {
+        const i = idx(ox + fx, oy + fy);
+        const c = cols[i];
+        if (c.ground !== 'grass' && c.ground !== 'dirt' && c.ground !== 'sand') return false;
+        if (c.deco !== 'none' || c.item || housed.has(i) || fireCells.has(i) || rodCells.has(i)) return false;
+      }
+    }
+    return true;
+  }
+  // Escolhe a planta e o sítio mais perto do humano que tenha caminho até a porta. Reserva as células do sítio.
+  function findHouseSite(h: Human): HouseSite | null {
+    const plan = generateHousePlan();
+    const hx = h.cur % n;
+    const hy = Math.floor(h.cur / n);
+    const origins: { ox: number; oy: number; d: number }[] = [];
+    for (let oy = 0; oy + plan.h <= n; oy++) {
+      for (let ox = 0; ox + plan.w <= n; ox++) {
+        if (!siteFits(ox, oy, plan)) continue;
+        origins.push({ ox, oy, d: (ox - hx) ** 2 + (oy - hy) ** 2 });
+      }
+    }
+    origins.sort((a, b) => a.d - b.d);
+    for (const { ox, oy } of origins.slice(0, 40)) {
+      const path = findPathTo(h, idx(ox + plan.door.x, oy + plan.door.y));
+      if (!path) continue;
+      for (let fy = 0; fy < plan.h; fy++) for (let fx = 0; fx < plan.w; fx++) housed.add(idx(ox + fx, oy + fy));
+      return { ox, oy, plan, path };
+    }
+    return null;
+  }
+  // Caminho até uma célula específica (BFS, sem água, árvore nem parede).
+  function findPathTo(h: Human, goal: number): number[] | null {
+    const prev = new Int32Array(n * n).fill(-1);
+    const seen = new Uint8Array(n * n);
+    const queue: number[] = [h.cur];
+    seen[h.cur] = 1;
+    for (let q = 0; q < queue.length; q++) {
+      const c = queue[q];
+      if (c === goal) {
+        const path: number[] = [];
+        for (let p = c; p !== h.cur; p = prev[p]) path.push(p);
+        return path.reverse();
+      }
+      const x = c % n;
+      const y = Math.floor(c / n);
+      for (const [dx, dy] of NEIGH) {
+        const ax = x + dx;
+        const ay = y + dy;
+        if (ax < 0 || ay < 0 || ax >= n || ay >= n) continue;
+        const a = idx(ax, ay);
+        if (seen[a] || blocked(a)) continue;
+        seen[a] = 1;
+        prev[a] = c;
+        queue.push(a);
+      }
+    }
+    return null;
+  }
+  // Atualiza uma coluna no terreno (altura e cor) depois de mudar h ou ground.
+  function refreshColumn(i: number) {
+    const c = cols[i];
+    m.makeScale(1, c.h, 1);
+    m.setPosition(cellX(i), 0, cellZ(i));
+    terrain.setMatrixAt(i, m);
+    terrain.setColorAt(i, new THREE.Color(COLORS[c.ground]));
+    terrain.instanceMatrix.needsUpdate = true;
+    if (terrain.instanceColor) terrain.instanceColor.needsUpdate = true;
+  }
+  // O humano planta a casa no sítio: nivela, põe chão de madeira, constrói a primeira parede e deixa o resto e a porta marcados.
+  function buildHouse(h: Human) {
+    const s = h.house!;
+    const { plan, ox, oy } = s;
+    const at = (fx: number, fy: number) => idx(ox + fx, oy + fy);
+    let base = Infinity;
+    for (let fy = 0; fy < plan.h; fy++) for (let fx = 0; fx < plan.w; fx++) base = Math.min(base, cols[at(fx, fy)].h);
+    for (let fy = 0; fy < plan.h; fy++) for (let fx = 0; fx < plan.w; fx++) cols[at(fx, fy)].h = base;
+    for (const f of plan.floor) cols[at(f.x, f.y)].ground = 'wood';
+    for (let fy = 0; fy < plan.h; fy++) for (let fx = 0; fx < plan.w; fx++) refreshColumn(at(fx, fy));
+
+    // Primeira fileira das paredes (a de cima da planta) é construída, menos a porta, que fica prevista.
+    const isDoor = (w: { x: number; y: number }) => w.x === plan.door.x && w.y === plan.door.y;
+    for (const w of plan.walls) {
+      const i = at(w.x, w.y);
+      const built = w.y === 0 && !isDoor(w);
+      const mesh = new THREE.Mesh(wallGeo, built ? wallMat : ghostMat);
+      mesh.position.set(cellX(i), base, cellZ(i));
+      if (built) {
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        wallCells.add(i);
+      }
+      scene.add(mesh);
+    }
+    const dIdx = at(plan.door.x, plan.door.y);
+    const door = new THREE.Mesh(doorGeo, doorMat);
+    door.position.set(cellX(dIdx), base + 0.03, cellZ(dIdx));
+    scene.add(door);
+
+    h.house = null;
+    h.housed = true;
+    h.path = null;
+    h.prog = 0;
+    h.goal = h.cur;
+  }
+
   // Sem nada urgente: pesca (se ainda não pescou), senão pega o que falta, senão senta junto da fogueira ou do rio.
   function planIdle(h: Human) {
     if (h.rodded && !h.caught && h.cur === h.rodCell && fishAround(h.cur) >= 0) {
@@ -887,6 +1025,15 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     if (p) {
       startTask(h, rodPath ? 'rod' : 'item', p);
       return;
+    }
+    // Sem item para pegar: planta e constrói a casa (uma por humano), andando até a porta.
+    if (!h.housed) {
+      const site = findHouseSite(h);
+      if (site) {
+        h.house = site;
+        startTask(h, 'house', site.path);
+        return;
+      }
     }
     // Sem item para pegar, com machado e espaço para madeira: corta a árvore mais próxima.
     const chop = h.axe && h.wood < WOOD_MAX ? findChopSpot(h) : null;
@@ -927,7 +1074,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         const ay = y + dy;
         if (ax < 0 || ay < 0 || ax >= n || ay >= n) continue;
         const a = idx(ax, ay);
-        if (seen[a] || cols[a].ground === 'water' || solidTree(a)) continue;
+        if (seen[a] || blocked(a)) continue;
         seen[a] = 1;
         prev[a] = c;
         queue.push(a);
@@ -1031,7 +1178,8 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
             else if (h.task === 'sit') {
               h.seated = true;
               faceSeat(h);
-            } else collect(h, h.cur);
+            } else if (h.task === 'house') buildHouse(h);
+            else collect(h, h.cur);
             h.path = null;
             h.prog = 0;
           }
