@@ -42,6 +42,12 @@ interface Human {
   phase: number;
   /** Amplitude atual do balanço (0 parado, 1 andando), suavizada. */
   swing: number;
+  /** Tronco (tudo que não é perna), girando no quadril. */
+  torso: THREE.Group;
+  /** Tempo restante parado depois de pegar um item (0 = livre). */
+  gather: number;
+  /** Quanto do gesto de pegar está aplicado (0 em pé, 1 abaixado), suavizado. */
+  bend: number;
 }
 /** Altura em que os peixes nadam (entre o leito e a superfície). */
 const FISH_Y = 0.5;
@@ -406,10 +412,20 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
   const humans: Human[] = [];
   // Membros: pivô na junta (quadril ou ombro) e a peça desenhada pendurada abaixo dele.
   const HUMAN_LIMB_SWING = 0.7; // rad de balanço máximo das pernas e dos braços
+  // Coleta: tempo parado, inclinação do tronco no quadril e braço direito (relativo ao tronco) esticado para o chão.
+  const GATHER_TIME = 0.8; // s
+  const PICK_DIST = 0.5; // células: a que distância do item o humano para para pegar
+  const GATHER_BEND = 1.4; // rad, tronco quase na horizontal
+  const GATHER_ARM = -1.65; // rad, braço direito estendido para baixo e à frente
+  const HIP_Y = 0.7; // altura do quadril (pivô das pernas e do tronco)
   function spawnHuman(i: number) {
     const group = new THREE.Group();
     const legs: THREE.Group[] = [];
     const arms: THREE.Group[] = [];
+    // Tronco: cabeça, camisa e braços giram juntos no quadril. Pernas ficam direto no grupo.
+    const torso = new THREE.Group();
+    torso.position.set(0, HIP_Y, 0);
+    group.add(torso);
     // Membro sobe LIMB_OVERLAP acima da junta, por dentro do tronco: girar a peça não abre folga no encaixe.
     const LIMB_OVERLAP = 0.12;
     const addPart = (parent: THREE.Object3D, p: (typeof HUMAN_PARTS)[number], pivotY: number) => {
@@ -423,20 +439,25 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     for (const p of HUMAN_PARTS) {
       const isLeg = p.mat === pantsMat;
       const isArm = p.mat === shirtMat && p.y < 1.2 && p.x !== 0;
-      if (isLeg || isArm) {
-        const pivotY = isLeg ? 0.7 : 1.35;
+      if (isLeg) {
         const pivot = new THREE.Group();
-        pivot.position.set(p.x, pivotY, 0);
-        addPart(pivot, p, pivotY);
+        pivot.position.set(p.x, HIP_Y, 0);
+        addPart(pivot, p, HIP_Y);
         group.add(pivot);
-        (isLeg ? legs : arms).push(pivot);
+        legs.push(pivot);
+      } else if (isArm) {
+        const pivot = new THREE.Group();
+        pivot.position.set(p.x, 1.35 - HIP_Y, 0); // relativo ao tronco
+        addPart(pivot, p, 1.35);
+        torso.add(pivot);
+        arms.push(pivot);
       } else {
         const part = new THREE.Mesh(humanGeo, p.mat);
-        part.position.set(p.x, p.y, 0);
+        part.position.set(p.x, p.y - HIP_Y, 0); // relativo ao tronco
         part.scale.set(...p.size);
         part.castShadow = true;
         part.receiveShadow = true;
-        group.add(part);
+        torso.add(part);
       }
     }
     const target = cols[i].h;
@@ -444,7 +465,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     scene.add(group);
     humans.push({
       group, target, vy: 0, landed: false, cur: i, path: null, goal: i, prog: 0, wait: 0,
-      bag: { branch: 0, stone: 0 }, legs, arms, phase: 0, swing: 0,
+      bag: { branch: 0, stone: 0 }, legs, arms, phase: 0, swing: 0, torso, gather: 0, bend: 0,
     });
   }
   // Caminho até o item livre mais próximo que ainda cabe na bolsa do humano. BFS em grade, sem água nem árvore.
@@ -487,6 +508,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       slot.mesh.setMatrixAt(slot.k, m);
       slot.mesh.instanceMatrix.needsUpdate = true;
     }
+    h.gather = GATHER_TIME; // para e abaixa para pegar (ver updateHumans)
     opts.onCollect(kind);
   }
 
@@ -504,55 +526,78 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         }
         continue;
       }
-      if (!h.path) {
+      // Depois de pegar um item, fica parado (sem procurar nem andar) até o gesto acabar.
+      if (h.gather > 0) {
+        h.gather -= dt;
+        if (h.gather <= 0) {
+          // Gesto acabou: volta a ser a célula do item (ele parou a PICK_DIST antes dela).
+          h.cur = h.goal;
+          h.path = null;
+          h.prog = 0;
+        }
+      } else if (!h.path) {
         h.wait -= dt;
-        if (h.wait > 0) continue;
-        const p = findPath(h);
-        if (!p) {
-          h.wait = 0.5; // nada para pegar agora: tenta de novo daqui a pouco
-          continue;
+        if (h.wait <= 0) {
+          const p = findPath(h);
+          if (!p) {
+            h.wait = 0.5; // nada para pegar agora: tenta de novo daqui a pouco
+          } else {
+            h.path = p;
+            h.goal = p.length ? p[p.length - 1] : h.cur;
+            claimed.add(h.goal);
+            h.prog = 0;
+          }
         }
-        h.path = p;
-        h.goal = p.length ? p[p.length - 1] : h.cur;
-        claimed.add(h.goal);
-        h.prog = 0;
       }
-      h.prog += WALK_SPEED * dt;
-      while (h.path.length && h.prog >= 1) {
-        h.prog -= 1;
-        h.cur = h.path.shift()!;
-      }
-      if (!h.path.length) {
-        if (h.cur === h.goal) {
+      if (h.path && h.gather <= 0) {
+        h.prog += WALK_SPEED * dt;
+        if (h.path.length === 1 && h.prog >= PICK_DIST) {
+          // Último trecho: para a PICK_DIST do item e pega dali (não entra na célula).
+          h.prog = PICK_DIST;
           claimed.delete(h.goal);
-          collect(h, h.cur);
+          collect(h, h.goal); // define h.gather: fica parado
+        } else {
+          while (h.path.length && h.prog >= 1) {
+            h.prog -= 1;
+            h.cur = h.path.shift()!;
+          }
+          if (!h.path.length) {
+            // Item na própria célula: pega sem andar.
+            claimed.delete(h.goal);
+            collect(h, h.cur);
+            h.path = null;
+            h.prog = 0;
+          }
         }
-        h.path = null;
-        h.prog = 0;
       }
       // Posição: entre a célula atual e a próxima do caminho, com a altura interpolada.
+      // Parado para pegar, o caminho fica guardado e a posição continua no meio do trecho.
+      const moving = h.gather <= 0 && !!(h.path && h.path.length);
       let x = cellX(h.cur);
       let z = cellZ(h.cur);
       let y = cols[h.cur].h;
       if (h.path && h.path.length) {
-        const nx = cellX(h.path[0]);
-        const nz = cellZ(h.path[0]);
-        const ny = cols[h.path[0]].h;
+        const nx = cellX(h.path![0]);
+        const nz = cellZ(h.path![0]);
+        const ny = cols[h.path![0]].h;
         x += (nx - x) * h.prog;
         z += (nz - z) * h.prog;
         y += (ny - y) * h.prog;
       }
       h.group.position.set(x, y, z);
 
-      // Passada: pernas e braços balançam em oposição; parado, o balanço volta a zero.
-      const moving = !!(h.path && h.path.length);
+      // Pose: passada (pernas e braços em oposição) ou gesto de pegar (tronco abaixa, braço direito estica).
+      // Os dois se misturam por `bend`, suavizado, para a transição não dar salto.
+      h.bend += ((h.gather > 0 ? 1 : 0) - h.bend) * Math.min(1, dt * 10);
+      const b = h.bend;
       h.phase += dt * WALK_SPEED * 4;
       h.swing += ((moving ? 1 : 0) - h.swing) * Math.min(1, dt * 10);
-      const s = Math.sin(h.phase) * HUMAN_LIMB_SWING * h.swing;
+      const s = Math.sin(h.phase) * HUMAN_LIMB_SWING * h.swing * (1 - b);
+      h.torso.rotation.x = GATHER_BEND * b;
       h.legs[0].rotation.x = s;
       h.legs[1].rotation.x = -s;
-      h.arms[0].rotation.x = -s;
-      h.arms[1].rotation.x = s;
+      h.arms[0].rotation.x = -s + GATHER_ARM * b; // arms[0] é o direito (lado -x, o humano olha para +z)
+      h.arms[1].rotation.x = s - GATHER_BEND * b; // o esquerdo fica pendurado, compensando o tronco
       if (moving) {
         // Vira para a próxima célula do caminho.
         const dx = cellX(h.path![0]) - cellX(h.cur);
