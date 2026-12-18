@@ -29,6 +29,20 @@ export interface HousePlan {
   door: Cell;
   /** Porta interna: a abertura no divisor que dá para o quarto. */
   innerDoor: Cell;
+  /** Chão logo dentro da porta da casa. */
+  inside: Cell;
+  /** Paredes de fora que viram janela na fileira de cima. */
+  windows: Cell[];
+  /** Móveis previstos (o humano faz depois do telhado). */
+  furniture: FurnitureSpot[];
+}
+
+export type FurnitureKind = 'bed' | 'table' | 'chair' | 'chest';
+
+export interface FurnitureSpot extends Cell {
+  kind: FurnitureKind;
+  /** Direção para onde o móvel "olha" (rad em torno de y; 0 = +z). Cama: travesseiro do lado oposto. */
+  yaw: number;
 }
 
 /** Tamanhos de sala (largura x altura do chão). Cada sala pode ser girada. */
@@ -156,6 +170,19 @@ export function generateHousePlan(rnd: () => number = Math.random): HousePlan {
   }
   if (doors.length === 0) return generateHousePlan(rnd);
   const door = doors[Math.floor(rnd() * doors.length)];
+  const insideDir = N4.find(([dx, dy]) => inFloor.has(key(door.x + dx, door.y + dy)))!;
+  const inside = { x: door.x + insideDir[0], y: door.y + insideDir[1] };
+
+  // Janelas: paredes de fora com um chão encostado (não cantos), longe da porta, ~1 em cada 3.
+  const windows: Cell[] = [];
+  const outerWall = (c: Cell) => c.x === 0 || c.y === 0 || c.x === fw - 1 || c.y === fh - 1;
+  for (const w of walls) {
+    if (!outerWall(w) || Math.abs(w.x - door.x) + Math.abs(w.y - door.y) < 2) continue;
+    if (N4.filter(([dx, dy]) => inFloor.has(key(w.x + dx, w.y + dy))).length !== 1) continue;
+    if ((w.x + w.y) % 3 === 0 && rnd() < 0.8) windows.push(w);
+  }
+
+  const furniture = planFurniture(fw, inFloor, wallSet, door, inside, innerDoor);
 
   return {
     shape,
@@ -169,7 +196,115 @@ export function generateHousePlan(rnd: () => number = Math.random): HousePlan {
     walls,
     door,
     innerDoor,
+    inside,
+    windows,
+    furniture,
   };
+}
+
+/**
+ * Móveis: cama e baú no quarto (encostados na parede, longe da porta interna), mesa e cadeira na sala.
+ * Mesa, cadeira e baú bloqueiam a passagem; só ficam se o resto do chão continuar alcançável da porta.
+ */
+function planFurniture(
+  fw: number,
+  floor: Set<number>,
+  walls: Set<number>,
+  door: Cell,
+  inside: Cell,
+  innerDoor: Cell,
+): FurnitureSpot[] {
+  const key = (x: number, y: number) => y * fw + x;
+  const cell = (k: number): Cell => ({ x: k % fw, y: Math.floor(k / fw) });
+  const innerK = key(innerDoor.x, innerDoor.y);
+  const insideK = key(inside.x, inside.y);
+  // Sala = parte do chão ligada à porta sem passar pela porta interna; quarto = o resto.
+  const living = new Set<number>();
+  const stack = [insideK];
+  living.add(insideK);
+  while (stack.length) {
+    const k = stack.pop()!;
+    const { x, y } = cell(k);
+    for (const [dx, dy] of N4) {
+      const nk = key(x + dx, y + dy);
+      if (nk === innerK || !floor.has(nk) || living.has(nk)) continue;
+      living.add(nk);
+      stack.push(nk);
+    }
+  }
+  const near = (k: number, c: Cell) => {
+    const p = cell(k);
+    return Math.abs(p.x - c.x) + Math.abs(p.y - c.y);
+  };
+  const free = (k: number) => k !== innerK && near(k, innerDoor) > 1 && near(k, door) > 1;
+  const wallDir = (k: number): number | null => {
+    const { x, y } = cell(k);
+    for (const [dx, dy] of N4) if (walls.has(key(x + dx, y + dy))) return Math.atan2(-dx, -dy); // olha para longe da parede
+    return null;
+  };
+  const blockedSet = new Set<number>();
+  const used = new Set<number>();
+  // Todo chão livre continua alcançável a partir da porta?
+  const connected = (extra: number, extra2 = -1) => {
+    const seen = new Set<number>([insideK]);
+    const st = [insideK];
+    while (st.length) {
+      const k = st.pop()!;
+      const { x, y } = cell(k);
+      for (const [dx, dy] of N4) {
+        const nk = key(x + dx, y + dy);
+        if (!floor.has(nk) || seen.has(nk) || blockedSet.has(nk) || nk === extra || nk === extra2) continue;
+        seen.add(nk);
+        st.push(nk);
+      }
+    }
+    for (const k of floor) if (!blockedSet.has(k) && k !== extra && k !== extra2 && !seen.has(k)) return false;
+    return true;
+  };
+  const out: FurnitureSpot[] = [];
+  const place = (kind: FurnitureKind, cands: number[], blocks: boolean, yawOf: (k: number) => number | null) => {
+    for (const k of cands) {
+      if (used.has(k) || !free(k)) continue;
+      const yaw = yawOf(k);
+      if (yaw === null) continue;
+      if (blocks && !connected(k)) continue;
+      used.add(k);
+      if (blocks) blockedSet.add(k);
+      out.push({ ...cell(k), kind, yaw });
+      return k;
+    }
+    return -1;
+  };
+  const bedroom = [...floor].filter((k) => !living.has(k) && k !== innerK);
+  const livingList = [...living].filter((k) => k !== insideK);
+  const byFar = (from: Cell) => (a: number, b: number) => near(b, from) - near(a, from);
+  bedroom.sort(byFar(innerDoor));
+  // Cama: duas células (cabeceira na parede, pé na célula seguinte para longe dela). Bloqueia as duas.
+  for (const k of bedroom) {
+    if (!free(k)) continue;
+    const yaw = wallDir(k);
+    if (yaw === null) continue;
+    const p = cell(k);
+    const k2 = key(p.x + Math.round(Math.sin(yaw)), p.y + Math.round(Math.cos(yaw)));
+    if (!bedroom.includes(k2) || !free(k2) || !connected(k, k2)) continue;
+    used.add(k).add(k2);
+    blockedSet.add(k).add(k2);
+    out.push({ ...p, kind: 'bed', yaw });
+    break;
+  }
+  place('chest', bedroom, true, wallDir);
+  // Mesa de preferência sem parede encostada; cadeira ao lado, virada para a mesa.
+  livingList.sort((a, b) => (wallDir(a) === null ? 0 : 1) - (wallDir(b) === null ? 0 : 1) || byFar(door)(a, b));
+  const table = place('table', livingList, true, () => 0);
+  if (table >= 0) {
+    const t = cell(table);
+    const around = N4.map(([dx, dy]) => key(t.x + dx, t.y + dy)).filter((k) => floor.has(k));
+    place('chair', around, true, (k) => {
+      const p = cell(k);
+      return Math.atan2(t.x - p.x, t.y - p.y);
+    });
+  }
+  return out;
 }
 
 /** Tamanhos das partes de chão ligadas entre si (4 vizinhos). */

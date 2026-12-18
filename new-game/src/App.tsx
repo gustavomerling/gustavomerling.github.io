@@ -1,122 +1,158 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { User } from 'lucide-react';
-import { generateWorld, countBy, WORLD_SIZE, type ItemKind } from './game/world';
-import { mountWorld, FIRE_COST, type WorldScene } from './game/scene3d';
+// Telas (menu, jogo, pausa, fim) e ligação entre a interface e a cena. Sem lógica de jogo aqui.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Snapshot, ToolKind, WorldScene } from './game/config';
+import { mountWorld } from './game/scene3d';
+import { generateWorld } from './game/world';
+import { EndModal } from './ui/EndModal';
+import { HelpModal } from './ui/HelpModal';
+import { HumanPanel } from './ui/HumanPanel';
+import { MainMenu } from './ui/MainMenu';
+import { Objectives } from './ui/Objectives';
+import { PauseMenu } from './ui/PauseMenu';
+import { Roster } from './ui/Roster';
+import { Toasts, type Toast } from './ui/Toasts';
+import { Toolbar, TOOLS } from './ui/Toolbar';
+import { TopBar } from './ui/TopBar';
 
-function randomSeed(): string {
-  return Math.random().toString(36).slice(2, 10);
-}
-
-/** Ferramenta ativa da toolbar. `null` = só navegar (arrastar e zoom). */
-type Tool = 'human' | null;
+type Screen = 'menu' | 'game';
 
 export default function App() {
-  const [seedInput, setSeedInput] = useState('mundo-1');
-  const [seed, setSeed] = useState('mundo-1');
-  const [tool, setTool] = useState<Tool>(null);
-  /** Itens que os humanos já guardaram nas bolsas (cada humano leva até 10 de cada). */
-  const [carried, setCarried] = useState<Record<ItemKind, number>>({ branch: 0, stone: 0 });
-  /** Fogueiras montadas pelos humanos neste mapa. */
-  const [fires, setFires] = useState(0);
-  /** Peixes fisgados pelos humanos neste mapa. */
-  const [fished, setFished] = useState(0);
-  /** Madeira cortada pelos humanos neste mapa (cada humano guarda até 50). */
-  const [wood, setWood] = useState(0);
-  /** Machados feitos pelos humanos neste mapa. */
-  const [axes, setAxes] = useState(0);
+  const [screen, setScreen] = useState<Screen>('menu');
+  const [seed, setSeed] = useState('clareira');
+  const [gameKey, setGameKey] = useState(0); // muda para recomeçar do zero com a mesma semente
+  const [tool, setTool] = useState<ToolKind>('select');
+  const [speed, setSpeed] = useState(1);
+  const [paused, setPaused] = useState(false);
+  const [help, setHelp] = useState(false);
+  const [snap, setSnap] = useState<Snapshot | null>(null);
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [endSeen, setEndSeen] = useState({ won: false, lost: false });
 
   const world = useMemo(() => generateWorld(seed), [seed]);
-  const stats = useMemo(() => countBy(world), [world]);
-
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<WorldScene | null>(null);
-  const toolRef = useRef<Tool>(null);
-  useEffect(() => {
-    toolRef.current = tool;
-  }, [tool]);
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
 
-  useEffect(() => {
-    sceneRef.current?.setPlacing(tool === 'human');
-  }, [tool]);
+  const toast = useCallback((text: string, tone: Toast['tone']) => {
+    const id = Date.now() + Math.random();
+    setToasts((t) => [...t.slice(-4), { id, text, tone }]);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 5000);
+  }, []);
 
+  // Monta a cena (mundo novo ou recomeço).
   useEffect(() => {
     if (!hostRef.current) return;
-    setCarried({ branch: 0, stone: 0 }); // outro mapa, outros humanos
-    setFires(0);
-    setFished(0);
-    setWood(0);
-    setAxes(0);
     const scene = mountWorld(hostRef.current, world, {
-      onPick: (cell) => {
-        sceneRef.current?.spawnHuman(cell);
-        setTool(null);
+      onEvent: (text, tone) => {
+        if (screenRef.current === 'game') toast(text, tone);
       },
-      onCollect: (kind) => setCarried((c) => ({ ...c, [kind]: c[kind] + 1 })),
-      onFire: () => {
-        setCarried((c) => ({ branch: c.branch - FIRE_COST.branch, stone: c.stone - FIRE_COST.stone }));
-        setFires((f) => f + 1);
-      },
-      onCatch: () => setFished((f) => f + 1),
-      onWood: (amount) => setWood((w) => w + amount),
-      onAxe: () => setAxes((a) => a + 1),
-      // Só solta em terra, pedra ou areia livres: não em água nem em árvore.
-      canPick: (cell) => {
-        const c = world.columns[cell];
-        return c.ground !== 'water' && c.deco !== 'tree';
-      },
+      onSelect: () => {},
+      onToolDone: () => setTool('select'),
     });
-    scene.setPlacing(toolRef.current === 'human');
+    scene.setMenu(screenRef.current === 'menu');
     sceneRef.current = scene;
+    setSnap(scene.snapshot());
+    setEndSeen({ won: false, lost: false });
     return () => {
       sceneRef.current = null;
       scene.dispose();
     };
-  }, [world]);
+  }, [world, gameKey, toast]);
+
+  // Estado do jogo para a interface, 5 vezes por segundo.
+  useEffect(() => {
+    const id = setInterval(() => sceneRef.current && setSnap(sceneRef.current.snapshot()), 200);
+    return () => clearInterval(id);
+  }, []);
+
+  const scene = sceneRef.current;
+  const effectiveSpeed = paused || help || screen === 'menu' ? 0 : speed;
+  useEffect(() => sceneRef.current?.setSpeed(effectiveSpeed), [effectiveSpeed, gameKey, world]);
+  useEffect(() => sceneRef.current?.setTool(tool), [tool, gameKey, world]);
+  useEffect(() => sceneRef.current?.setMenu(screen === 'menu'), [screen, gameKey, world]);
+
+  const startGame = (s: string) => {
+    setSeed(s);
+    setGameKey((k) => k + 1);
+    setTool('select');
+    setSpeed(1);
+    setPaused(false);
+    setToasts([]);
+    setScreen('game');
+  };
+  const toMenu = () => {
+    setPaused(false);
+    setGameKey((k) => k + 1);
+    setScreen('menu');
+  };
+
+  // Atalhos: Esc pausa, espaço pausa/continua, 1-7 ferramentas.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (screen !== 'game' || document.activeElement instanceof HTMLInputElement) return;
+      if (e.key === 'Escape') {
+        if (help) setHelp(false);
+        else if (tool !== 'select') setTool('select');
+        else setPaused((p) => !p);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        setSpeed((s) => (s === 0 ? 1 : 0));
+      } else {
+        const t = TOOLS.find((x) => x.key === e.key);
+        if (t) setTool(t.id);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [screen, help, tool]);
+
+  const selected = snap?.humans.find((h) => h.id === snap.selected) ?? null;
+  const showEnd = snap && screen === 'game' && ((snap.won && !endSeen.won) || (snap.lost && !endSeen.lost));
 
   return (
-    <div className={tool ? 'app placing' : 'app'}>
+    <div className={`app tool-${tool}`}>
       <div ref={hostRef} className="stage" />
 
-      <div className="hud">
-        <div className="row">
-          <input
-            value={seedInput}
-            onChange={(e) => setSeedInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && setSeed(seedInput || randomSeed())}
-            aria-label="Semente"
-          />
-          <button onClick={() => setSeed(seedInput || randomSeed())}>Gerar</button>
-          <button
-            onClick={() => {
-              const s = randomSeed();
-              setSeedInput(s);
-              setSeed(s);
-            }}
-          >
-            Aleatório
-          </button>
-        </div>
-        <div className="stats">
-          Mapa {WORLD_SIZE}x{WORLD_SIZE} · água {stats.water} · areia {stats.sand} · árvores{' '}
-          {stats.trees} · pedras {stats.rocks}
-        </div>
-        <div className="stats">
-          Carregando: galhos {carried.branch} · pedras {carried.stone} · fogueiras {fires} · peixes {fished} · machados {axes} · madeira {wood}
-        </div>
-        <div className="hint">Arraste para mover · roda do mouse para zoom</div>
-      </div>
+      {screen === 'menu' && <MainMenu seed={seed} onStart={startGame} onHelp={() => setHelp(true)} />}
 
-      <div className="toolbar" role="toolbar" aria-label="Ferramentas">
-        <button
-          className={tool === 'human' ? 'tool active' : 'tool'}
-          aria-pressed={tool === 'human'}
-          aria-label="Humano"
-          title="Humano"
-          onClick={() => setTool(tool === 'human' ? null : 'human')}
-        >
-          <User size={22} />
-        </button>
-      </div>
+      {screen === 'game' && snap && (
+        <>
+          <TopBar snap={snap} speed={speed} onSpeed={setSpeed} onMenu={() => setPaused(true)} onHelp={() => setHelp(true)} />
+          <Roster humans={snap.humans} selected={snap.selected} onSelect={(id) => scene?.select(id)} />
+          <Objectives objectives={snap.objectives} />
+          {selected && (
+            <HumanPanel
+              human={selected}
+              following={snap.following}
+              onFollow={(on) => scene?.setFollow(on)}
+              onClose={() => scene?.select(null)}
+            />
+          )}
+          <Toolbar tool={tool} onTool={setTool} />
+          <Toasts toasts={toasts} />
+        </>
+      )}
+
+      {paused && screen === 'game' && (
+        <PauseMenu
+          seed={seed}
+          onResume={() => setPaused(false)}
+          onRestart={() => startGame(seed)}
+          onMenu={toMenu}
+          onHelp={() => setHelp(true)}
+        />
+      )}
+      {showEnd && (
+        <EndModal
+          won={snap.won && !endSeen.won}
+          day={snap.day}
+          onContinue={() => setEndSeen({ won: snap.won, lost: snap.lost })}
+          onRestart={() => startGame(seed)}
+          onMenu={toMenu}
+        />
+      )}
+      {help && <HelpModal onClose={() => setHelp(false)} />}
     </div>
   );
 }

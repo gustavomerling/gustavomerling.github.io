@@ -16,19 +16,31 @@
 7. Itens soltos (`Column.item`, semente própria): galho 3% e pedrinha 2% das células de grama, terra ou areia sem árvore. Pedrinhas são itens, não o chão `rock`.
 8. Árvores: só em grama com umidade > 0.52, 5,06% de chance (`TREE_CHANCE`, −50% do valor anterior de 10,1%, que já era −43,75% do antigo 18%), sem árvore vizinha. Altura total da árvore entre 3 e 4 vezes o humano (~5,5 a 7,1 blocos; escala 2,55 a 3,10 em `makeTree`). Cada árvore (`makeTree`) tem tronco (`TREE_TRUNK_H`), 3 a 5 galhos saindo do tronco, cada um com folhagem na ponta, e copa no topo. Sem pinheiros.
 
-## Renderização (`scene3d.ts`)
-- Three.js, câmera ortográfica com elevação atan(0.5) e azimute 45°.
-- Terreno: `InstancedMesh` de caixas, altura = `h`, cor por tipo. Célula de água fica sem caixa de terreno.
-- Água: uma placa transparente 99,6×99,6×`WATER_H` cobrindo o mapa (`opacity` 0.4). O terreno opaco atravessa a placa, então ela só aparece onde há rio. Reflexo: câmera espelho em y = 2·`WATER_H`, renderizada com plano de corte acima da água, amostrada num plano de água mascarado pelas células de água. Água, plano e peixes ficam na camada 1, fora do reflexo.
-- Peixes: `FISH_CHANCE` (12%) das células de água ganham `fish` (direção), com semente própria, então não mexem nas árvores. Nadam dentro da célula (vai e volta ±0.25, a 0.5 de altura, dentro da água) com cabeça ondulando; animados por `requestAnimationFrame` em `render()`.
-- Árvores procedurais: tronco e galhos são cilindros instanciados (um InstancedMesh só), folhagem são icosaedros instanciados. Cada árvore tem escala, tom e galhos sorteados na semente.
-- Luz direcional do noroeste com shadow map 4096; sombras caem para +x.
-- Itens: galhos (cilindro deitado) e pedrinhas (dodecaedro), um InstancedMesh por tipo; coletado = escala zero.
-- Coleta: o humano pousa, depois anda (BFS 4-vizinhos, sem água nem árvore, 2,5 células/s) até o item livre mais próximo que ele ainda precisa (`needs`: o que falta para a fogueira e a vara, nada além disso), guarda e repete. Bolsa: até 10 galhos e 10 pedras por humano. O HUD mostra o total carregado.
-- Sem nada para fazer (`planIdle`): pesca até fisgar um peixe (`Human.caught`, para ao primeiro); depois senta (`seated`) ao lado da fogueira ou da água (`findSitSpot`, `faceSeat`), virado para ela; pernas esticadas e corpo mais baixo (`SIT_LEG`, `SIT_DROP`). Se surgir algo a fazer, levanta e vai.
-- Fogueira: humano parado com 3 galhos e 2 pedras na bolsa (`FIRE_COST`) monta uma na própria célula (cada humano monta só uma, `Human.fired`; não repete na mesma célula): dois galhos cruzados, três pedras e uma chama que oscila (`updateFires`). Os itens saem da bolsa e o HUD conta as fogueiras (`onFire`).
-- Pesca: humano sem vara com 2 galhos (`ROD_COST`) na bolsa vai à beirada livre mais próxima com peixe ao alcance (célula de chão com água vizinha que tem peixe vivo), faz a vara ali (sai da bolsa, fica fixa na célula, inclinada para a água, `rodCells`) e pesca: tentativas de 2,5 s (`FISH_TIME`), 50% de fisgar (`CATCH_CHANCE`) por tentativa enquanto houver peixe na água vizinha e ele ainda não tiver pescado (para ao primeiro peixe). Peixe fisgado some (`fishGone`); o HUD conta em `onCatch`. Cada humano faz no máximo uma vara (`Human.rodded`).
-Humanos (`spawnHuman`): boneco de blocos (~1.8 de altura) que cai com gravidade de 3 blocos acima até o topo da coluna. Entram pela toolbar (ícone `User` do lucide, em `App.tsx`) seguida de um clique no tile; com a ferramenta ativa, o tile sob o ponteiro ganha destaque (`setPlacing`). Não nascem em água nem em árvore. Somem ao gerar outra semente. Andando, pernas e braços balançam em oposição (pivôs no quadril e no ombro, `HUMAN_LIMB_SWING`, fase avança com `WALK_SPEED`) e o boneco vira para a próxima célula; parado, o balanço volta a zero.
+## Renderização (`render/`)
+- Câmera ortográfica com elevação atan(0.5) e azimute 45° (`render/camera.ts`). A câmera não gira, então "posição na tela" é um produto escalar (`Screen.sx/sy/sd`), usado na transparência.
+- Resolução reduzida (`PIXEL_SCALE`) com `image-rendering: pixelated` (visual de pixel art).
+- Terreno: `InstancedMesh` de caixas, altura = `h`, cor por tipo (`COLORS` em `config.ts`, inclui `wood` e `path`). Célula de água fica sem caixa. `refresh(i)` depois de mudar `h`/`ground`.
+- Água: placa transparente 99,6×99,6×`WATER_H` + plano com reflexo (câmera espelho em y = 2·`WATER_H`, plano de corte, máscara das células de água). Reflexo renderizado a cada 2 quadros. Água e peixes na camada 1, fora do reflexo. `uLight` escurece a água à noite.
+- Peixes: `FISH_CHANCE` (12%) das células de água; nadam dentro da célula. Fisgado some e volta depois de `FISH_RESPAWN` (1 dia).
+- Árvores: tronco/galhos (cilindros) e folhagem (icosaedros) instanciados; cada árvore guarda o intervalo das instâncias. Cortada = escala zero; volta a crescer depois de `TREE_REGROW` (2 dias) restaurando as matrizes originais.
+- Itens: galhos e pedrinhas, um InstancedMesh por tipo; recolhido = escala zero (não voltam).
+- Casas (`render/buildings.ts`): paredes e janelas em InstancedMesh (capacidade fixa), porta com dobradiça que abre quando alguém chega perto, telhado de quatro águas por sala (cone de 4 lados girado 45°), móveis (cama de 2 células, mesa, cadeira, baú), pontes (3 tábuas por célula).
+- Sol/lua (`render/sky.ts`): dia de `DAY_LEN` = 600 s de simulação (2 min reais em 1x); noite a partir de `NIGHT_START` (21h) até 6h. Sol do noroeste girando ±0,5 rad e subindo ao meio-dia; fim de tarde alaranjado; noite = lua azulada fraca. Janelas acendem à noite.
+- Fogo (`render/fires.ts`): fogueiras e tochas com chama que oscila e brilho aditivo. Pool fixo de 8 `PointLight` que vai para as fontes mais perto do centro da câmera (não mudar a quantidade em jogo: recompila shaders).
+- Sombras: shadow map 4096, `autoUpdate` desligado; atualiza a cada 2 quadros só no passe principal (o reflexo não refaz a sombra).
+- Transparência (`render/occlusion.ts` + `fade.ts`): árvores, paredes e telhados entre a câmera e um humano ficam pontilhados (dither Bayer 4×4 no shader, atributo `aFade` por instância ou uniform `uFade` por mesh). Humano dentro de casa: o telhado some. A sombra não muda.
+
+## Simulação (`sim/`)
+- Humano: boneco de blocos (~1,8) que cai do alto até o topo da coluna. Necessidades: fome (cheia → vazia em 1,5 dia; vazia tira saúde, saúde 0 = morre), energia (cai acordado, volta dormindo, mais rápido na cama), saúde.
+- Tarefa (`Job`) = lista de passos: andar (BFS 4 vizinhos, `pathfind.ts`) e ação parada (animação, item na mão, duração ou condição). Reservas por chave (`tree:123`, `item:45`...) evitam dois humanos no mesmo alvo. Caminho bloqueado no meio = cancela e pensa de novo.
+- Prioridades (`brain.ts`): noite → dormir (cama, senão perto do fogo); fome < 45 → comer assado, assar, comer cru, pescar; fogueira; vara; estoque de 2 peixes; assar; machado; ordens do jogador; casa; móveis; picareta; tocha da porta; estoque (4 galhos, 6 pedras, 15 madeiras); lazer (sentar perto do fogo, passear).
+- Custos (`config.ts`): fogueira 3 galhos + 2 pedras; vara 2 galhos; machado 2 galhos + 2 pedras; picareta 2 galhos + 3 pedras + 4 madeiras; tocha 1 galho + 1 madeira; caminho 1 pedra; ponte 2 madeiras. Árvore dá 25 madeiras + 2 galhos; golpe de mineração dá 3 pedras.
+- Casa (`building.ts`): planta de `house.ts` no lugar livre mais perto (uma BFS: cada célula alcançável é candidata a porta; desnível ≤ 1). Fila: piso, 2 fileiras de parede (janelas na de cima), porta, telhado por sala (1 madeira por bloco, porta 2, telhado 8). Pronta = +2 no limite de humanos (`popCap` = 2 + 2 por casa). Depois: cama 10, mesa 6, cadeira 3, baú 5; e uma tocha marcada ao lado da entrada.
+- Ordens do jogador (`input.ts`): cortar (árvore), minerar (pedra), caminho (arrastar; sobre a água vira ponte), tocha, apagar.
+- Objetivos (`simulation.ts`): 13 metas; todas feitas = vitória (o jogo continua). Todos mortos = fim (pode soltar outro).
+
+## Teste da simulação sem tela
+Bundlar com esbuild (`--platform=node --alias:three=./node_modules/three`) um script que gera o mundo, cria `createCtx(new THREE.Scene(), ...)`, `createSimulation(ctx, viewVazio, makeModel)`, solta um humano e chama `update(0.25)` por alguns dias. Imprimir os avisos e `st.stats`. Roda 6 dias de jogo em ~150 ms.
 
 ## Checagem do rio
 Gerar ~40 seeds e verificar que água toca pelo menos duas das quatro bordas, e que nenhuma célula de água tem só vizinho diagonal (`loneWaterCells` = 0). Script: bundlar `world.ts` com esbuild (`esbuild.buildSync` em modo ESM) e contar células de água nas bordas.
