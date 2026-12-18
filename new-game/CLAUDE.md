@@ -17,7 +17,7 @@ Protótipo em React + Vite + TypeScript. Hoje é só o gerador de mapa (sem joga
 - Sombras: reais, via shadow map. Luz em `scene3d.ts` (vem do noroeste, cai para +x).
 
 ## Comandos
-- `npm run build` (tsc -b + vite build). Rodar antes de dar uma tarefa como pronta.
+- `npm run build` (tsc -b + vite build). Não precisa rodar sempre: o usuário testa no navegador e reporta erros.
 - `npm run dev` para ver no navegador (http://localhost:5173/, com HMR).
 
 ## Economia de leitura

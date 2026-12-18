@@ -48,6 +48,10 @@ interface Human {
   gather: number;
   /** Quanto do gesto de pegar está aplicado (0 em pé, 1 abaixado), suavizado. */
   bend: number;
+  /** Tempo restante de subida com o item na mão, depois de pegar (0 = fora). */
+  lift: number;
+  /** Item segurado na mão direita (só um fica visível por vez). */
+  held: Record<ItemKind, THREE.Mesh>;
 }
 /** Altura em que os peixes nadam (entre o leito e a superfície). */
 const FISH_Y = 0.5;
@@ -413,10 +417,11 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
   // Membros: pivô na junta (quadril ou ombro) e a peça desenhada pendurada abaixo dele.
   const HUMAN_LIMB_SWING = 0.7; // rad de balanço máximo das pernas e dos braços
   // Coleta: tempo parado, inclinação do tronco no quadril e braço direito (relativo ao tronco) esticado para o chão.
-  const GATHER_TIME = 0.8; // s
+  const GATHER_TIME = 0.45; // s
   const PICK_DIST = 0.5; // células: a que distância do item o humano para para pegar
   const GATHER_BEND = 1.4; // rad, tronco quase na horizontal
   const GATHER_ARM = -1.65; // rad, braço direito estendido para baixo e à frente
+  const LIFT_TIME = 0.35; // s, depois de pegar: o braço sobe com o item na mão antes de andar
   const HIP_Y = 0.7; // altura do quadril (pivô das pernas e do tronco)
   function spawnHuman(i: number) {
     const group = new THREE.Group();
@@ -460,12 +465,27 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         torso.add(part);
       }
     }
+    // Itens na mão direita: ficam escondidos até o humano pegar um. Ponta do braço = fim da peça, em y = -0.65.
+    const handItem = (geo: THREE.BufferGeometry, mat: THREE.Material, scale: [number, number, number]) => {
+      const item = new THREE.Mesh(geo, mat);
+      item.position.set(0, -0.68, 0);
+      item.scale.set(...scale);
+      item.castShadow = true;
+      item.visible = false;
+      arms[0].add(item);
+      return item;
+    };
+    const held = {
+      branch: handItem(branchGeo, branchMesh.material as THREE.Material, [0.5, 0.06, 0.06]),
+      stone: handItem(stoneGeo, stoneMesh.material as THREE.Material, [0.14, 0.08, 0.11]),
+    };
     const target = cols[i].h;
     group.position.set((i % n) - half + 0.5, target + HUMAN_FALL, Math.floor(i / n) - half + 0.5);
     scene.add(group);
     humans.push({
       group, target, vy: 0, landed: false, cur: i, path: null, goal: i, prog: 0, wait: 0,
       bag: { branch: 0, stone: 0 }, legs, arms, phase: 0, swing: 0, torso, gather: 0, bend: 0,
+      lift: 0, held,
     });
   }
   // Caminho até o item livre mais próximo que ainda cabe na bolsa do humano. BFS em grade, sem água nem árvore.
@@ -509,6 +529,8 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       slot.mesh.instanceMatrix.needsUpdate = true;
     }
     h.gather = GATHER_TIME; // para e abaixa para pegar (ver updateHumans)
+    h.lift = 0;
+    h.held[kind].visible = true; // o item aparece na mão direita
     opts.onCollect(kind);
   }
 
@@ -526,14 +548,27 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
         }
         continue;
       }
-      // Depois de pegar um item, fica parado (sem procurar nem andar) até o gesto acabar.
+      // Depois de pegar um item, fica parado (sem procurar nem andar) até o gesto e a subida acabarem.
+      const busy = h.gather > 0 || h.lift > 0;
       if (h.gather > 0) {
         h.gather -= dt;
         if (h.gather <= 0) {
-          // Gesto acabou: volta a ser a célula do item (ele parou a PICK_DIST antes dela).
+          // Gesto acabou: o braço sobe com o item na mão (ver a pose abaixo). Ele continua parado a PICK_DIST do item.
+          h.lift = LIFT_TIME;
+        }
+      } else if (h.lift > 0) {
+        h.lift -= dt;
+        if (h.lift <= 0) {
+          // Subida acabou: chegou à célula do item (a posição já estava lá, sem salto).
+          h.lift = 0;
+          h.held.branch.visible = false;
+          h.held.stone.visible = false;
           h.cur = h.goal;
           h.path = null;
           h.prog = 0;
+        } else if (h.path) {
+          // Durante a subida, dá o último passo até a célula do item, suave.
+          h.prog = PICK_DIST + (1 - PICK_DIST) * (1 - h.lift / LIFT_TIME);
         }
       } else if (!h.path) {
         h.wait -= dt;
@@ -549,7 +584,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
           }
         }
       }
-      if (h.path && h.gather <= 0) {
+      if (h.path && !busy) {
         h.prog += WALK_SPEED * dt;
         if (h.path.length === 1 && h.prog >= PICK_DIST) {
           // Último trecho: para a PICK_DIST do item e pega dali (não entra na célula).
@@ -572,7 +607,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       }
       // Posição: entre a célula atual e a próxima do caminho, com a altura interpolada.
       // Parado para pegar, o caminho fica guardado e a posição continua no meio do trecho.
-      const moving = h.gather <= 0 && !!(h.path && h.path.length);
+      const moving = !busy && !!(h.path && h.path.length);
       let x = cellX(h.cur);
       let z = cellZ(h.cur);
       let y = cols[h.cur].h;
@@ -588,7 +623,9 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
 
       // Pose: passada (pernas e braços em oposição) ou gesto de pegar (tronco abaixa, braço direito estica).
       // Os dois se misturam por `bend`, suavizado, para a transição não dar salto.
-      h.bend += ((h.gather > 0 ? 1 : 0) - h.bend) * Math.min(1, dt * 10);
+      // Depois de pegar, `bend` desce junto com `lift`: o tronco endireita e o braço (com o item) sobe.
+      const reach = h.gather > 0 ? 1 : h.lift / LIFT_TIME;
+      h.bend += (reach - h.bend) * Math.min(1, dt * 16);
       const b = h.bend;
       h.phase += dt * WALK_SPEED * 4;
       h.swing += ((moving ? 1 : 0) - h.swing) * Math.min(1, dt * 10);
@@ -597,9 +634,10 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       h.legs[0].rotation.x = s;
       h.legs[1].rotation.x = -s;
       h.arms[0].rotation.x = -s + GATHER_ARM * b; // arms[0] é o direito (lado -x, o humano olha para +z)
-      h.arms[1].rotation.x = s - GATHER_BEND * b; // o esquerdo fica pendurado, compensando o tronco
-      if (moving) {
-        // Vira para a próxima célula do caminho.
+      // O esquerdo compensa o tronco (fica pendurado) e ainda gira no sentido oposto ao direito.
+      h.arms[1].rotation.x = s - GATHER_BEND * b - GATHER_ARM * b;
+      if (h.path && h.path.length) {
+        // Vira para a próxima célula do caminho (também ao pegar e subir).
         const dx = cellX(h.path![0]) - cellX(h.cur);
         const dz = cellZ(h.path![0]) - cellZ(h.cur);
         if (dx || dz) h.group.rotation.y = Math.atan2(dx, dz);
