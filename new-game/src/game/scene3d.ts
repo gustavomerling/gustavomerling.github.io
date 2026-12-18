@@ -13,6 +13,11 @@ const COLORS: Record<GroundKind, number> = {
 const TRUNK = 0x7a4f2a;
 const LEAVES = 0x2f7d3a;
 const FISH = 0xf2862e;
+/** Altura em que os peixes nadam (entre o leito e a superfície). */
+const FISH_Y = 0.5;
+/** Camada só da água e dos peixes: fica fora da câmera espelho e da sombra. */
+const WATER_LAYER = 1;
+const REFLECT_SIZE = 512;
 const VIEW_HALF_H = 36;
 /** Resolução reduzida: cada pixel da cena vira SCALE×SCALE pixels da tela (visual de pixel art). */
 const PIXEL_SCALE = 3 / 1.75; // era 3; resolução 75% maior
@@ -53,8 +58,9 @@ export function mountWorld(container: HTMLElement, world: World): () => void {
   const n = WORLD_SIZE;
   const half = n / 2;
   const cols = world.columns;
+  const start = performance.now();
 
-  // Terreno: uma caixa por coluna, altura = h, instanciadas.
+  // Terreno: uma caixa por coluna, altura = h, instanciadas. Célula de água fica de fora (escala zero): a água é o próprio bloco.
   const boxGeo = new THREE.BoxGeometry(1, 1, 1);
   boxGeo.translate(0, 0.5, 0);
   const terrain = new THREE.InstancedMesh(boxGeo, new THREE.MeshLambertMaterial(), n * n);
@@ -64,7 +70,8 @@ export function mountWorld(container: HTMLElement, world: World): () => void {
     for (let x = 0; x < n; x++) {
       const i = idx(x, y);
       const c = cols[i];
-      m.makeScale(1, c.h, 1);
+      const isWater = c.ground === 'water';
+      m.makeScale(1, isWater ? 0 : c.h, 1);
       m.setPosition(x - half + 0.5, 0, y - half + 0.5);
       terrain.setMatrixAt(i, m);
       terrain.setColorAt(i, col.setHex(COLORS[c.ground]));
@@ -73,6 +80,92 @@ export function mountWorld(container: HTMLElement, world: World): () => void {
   terrain.castShadow = true;
   terrain.receiveShadow = true;
   scene.add(terrain);
+
+  // Base do mapa: chão de terra em y = 0.02, por cima do preto (aparece por baixo da água, onde não há terreno).
+  const floorGeo = new THREE.PlaneGeometry(n, n);
+  floorGeo.rotateX(-Math.PI / 2);
+  floorGeo.translate(0, 0.02, 0); // um pouco acima de y=0, por cima do que está preto
+  const floor = new THREE.Mesh(floorGeo, new THREE.MeshLambertMaterial({ color: COLORS.dirt }));
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // Água: uma placa transparente de 99,6×99,6×WATER_H cobrindo o mapa. O terreno opaco atravessa a placa,
+  // então ela só aparece onde não há terreno (o rio).
+  const waterCells: number[] = [];
+  for (let i = 0; i < cols.length; i++) if (cols[i].ground === 'water') waterCells.push(i);
+  const waterMat = new THREE.MeshLambertMaterial({ color: COLORS.water, transparent: true, opacity: 0.4, depthWrite: false });
+  const waterGeo = new THREE.BoxGeometry(n - 0.4, WATER_H, n - 0.4); // 99.6: não encosta na borda do terreno, evita clipping
+  waterGeo.translate(0, WATER_H / 2, 0);
+  const waterBox = new THREE.Mesh(waterGeo, waterMat);
+  waterBox.layers.set(WATER_LAYER);
+  waterBox.receiveShadow = true;
+  scene.add(waterBox);
+
+  // Máscara de água (uma texel por célula) para o plano de reflexo só aparecer sobre a água.
+  const maskData = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) maskData.fill(cols[i].ground === 'water' ? 255 : 0, i * 4, i * 4 + 4);
+  const mask = new THREE.DataTexture(maskData, n, n);
+  mask.magFilter = THREE.NearestFilter;
+  mask.minFilter = THREE.NearestFilter;
+  mask.needsUpdate = true;
+
+  // Reflexo: uma câmera espelho (refletida em y = WATER_H) renderiza o que está acima da água
+  // para uma textura; o plano da água amostra essa textura pela projeção da própria câmera espelho.
+  const reflectRT = new THREE.WebGLRenderTarget(REFLECT_SIZE, REFLECT_SIZE);
+  const mirror = new THREE.OrthographicCamera();
+  const texMatrix = new THREE.Matrix4();
+  const bias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+  const clipAbove = new THREE.Plane(new THREE.Vector3(0, 1, 0), -WATER_H); // só o que está acima da água entra no reflexo
+  const planeGeo = new THREE.PlaneGeometry(n, n);
+  planeGeo.rotateX(-Math.PI / 2);
+  planeGeo.translate(0, WATER_H, 0);
+  const waterMaterial = new THREE.ShaderMaterial({
+    uniforms: {
+      tReflect: { value: reflectRT.texture },
+      texMatrix: { value: texMatrix },
+      mask: { value: mask },
+      tint: { value: new THREE.Color(COLORS.water) },
+      time: { value: 0 },
+      uHalf: { value: half },
+      uN: { value: n },
+    },
+    vertexShader: `
+      uniform mat4 texMatrix;
+      uniform float uHalf;
+      uniform float uN;
+      varying vec4 vRefl;
+      varying vec2 vCell;
+      varying vec3 vWorld;
+      void main() {
+        vWorld = position;
+        vRefl = texMatrix * vec4(position, 1.0);
+        vCell = (position.xz + uHalf) / uN;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D tReflect;
+      uniform sampler2D mask;
+      uniform vec3 tint;
+      uniform float time;
+      varying vec4 vRefl;
+      varying vec2 vCell;
+      varying vec3 vWorld;
+      void main() {
+        if (texture2D(mask, vCell).r < 0.5) discard;
+        vec2 uv = vRefl.xy / vRefl.w;
+        uv += 0.004 * vec2(sin(vWorld.z * 4.0 + time * 1.5), cos(vWorld.x * 3.5 - time * 1.2));
+        vec3 refl = texture2D(tReflect, uv).rgb;
+        gl_FragColor = vec4(mix(tint, refl, 0.5), 0.45);
+        #include <colorspace_fragment>
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+  });
+  const waterPlane = new THREE.Mesh(planeGeo, waterMaterial);
+  waterPlane.layers.set(WATER_LAYER);
+  scene.add(waterPlane);
 
   // Árvores procedurais: tronco e galhos são cilindros instanciados (mesma geometria,
   // esticados entre dois pontos); a copa e a ponta de cada galho são blocos de folhagem.
@@ -128,38 +221,58 @@ export function mountWorld(container: HTMLElement, world: World): () => void {
       leafBlob(t.x + dx * len, by + dy * len, t.z + dz * len, b.leaf * s, tree.tint);
     }
   }
-  // Peixes: boiam na superfície da água. Corpo elipsoide e cauda cônica, orientados pela direção sorteada.
+
+  // Peixes: nadam dentro da célula de água, de um lado para o outro, com a cabeça acompanhando o movimento.
+  // Cada peixe tem velocidade e fase derivadas do índice da célula (sem sorteio extra).
   const fishIdx: number[] = [];
   for (let i = 0; i < cols.length; i++) if (cols[i].fish !== undefined) fishIdx.push(i);
+  const fish = fishIdx.map((i) => ({
+    x: (i % n) - half + 0.5,
+    z: Math.floor(i / n) - half + 0.5,
+    yaw: cols[i].fish!,
+    phase: ((i * 0.618) % 1) * Math.PI * 2,
+    speed: 0.7 + ((i * 0.377) % 1) * 0.6,
+  }));
   const fishBodyGeo = new THREE.SphereGeometry(1, 8, 6);
   const fishTailGeo = new THREE.ConeGeometry(1, 1, 4);
   fishTailGeo.rotateZ(Math.PI / 2); // ponta para -x (cauda)
   fishTailGeo.translate(-0.5, 0, 0); // base encostada na origem
   const fishMat = new THREE.MeshLambertMaterial({ color: FISH });
-  const fishBody = new THREE.InstancedMesh(fishBodyGeo, fishMat, fishIdx.length);
-  const fishTail = new THREE.InstancedMesh(fishTailGeo, fishMat, fishIdx.length);
+  const fishBody = new THREE.InstancedMesh(fishBodyGeo, fishMat, fish.length);
+  const fishTail = new THREE.InstancedMesh(fishTailGeo, fishMat, fish.length);
   const yAxis = new THREE.Vector3(0, 1, 0);
-  fishIdx.forEach((i, k) => {
-    const fx = (i % n) - half + 0.5;
-    const fz = Math.floor(i / n) - half + 0.5;
-    const yaw = cols[i].fish!;
-    const ux = Math.cos(yaw);
-    const uz = Math.sin(yaw);
-    quat.setFromAxisAngle(yAxis, -yaw); // eixo +x local aponta para (cos yaw, 0, sin yaw)
-    pos.set(fx, WATER_H + 0.01, fz);
-    scaleV.set(0.16, 0.05, 0.06);
-    m.compose(pos, quat, scaleV);
-    fishBody.setMatrixAt(k, m);
-    pos.set(fx - ux * 0.16, WATER_H + 0.01, fz - uz * 0.16);
-    scaleV.set(0.1, 0.07, 0.07);
-    m.compose(pos, quat, scaleV);
-    fishTail.setMatrixAt(k, m);
-  });
+  fishBody.layers.set(WATER_LAYER);
+  fishTail.layers.set(WATER_LAYER);
+  // Instâncias movem a cada quadro: o culling pela caixa inicial poderia esconder todos os peixes.
+  fishBody.frustumCulled = false;
+  fishTail.frustumCulled = false;
   scene.add(fishBody, fishTail);
-  for (const mesh of [fishBody, fishTail]) {
-    mesh.castShadow = true;
+
+  function updateFish(t: number) {
+    fish.forEach((f, k) => {
+      const a = t * f.speed + f.phase;
+      const off = Math.sin(a) * 0.25; // vai e volta sobre a direção sorteada
+      const heading = f.yaw + (Math.cos(a) >= 0 ? 0 : Math.PI) + 0.25 * Math.sin(a * 2); // ondulação da cabeça
+      const hx = Math.cos(heading);
+      const hz = Math.sin(heading);
+      const x = f.x + Math.cos(f.yaw) * off;
+      const z = f.z + Math.sin(f.yaw) * off;
+      const y = FISH_Y + 0.03 * Math.sin(a * 2);
+      quat.setFromAxisAngle(yAxis, -heading); // eixo +x local aponta para (cos heading, 0, sin heading)
+      pos.set(x, y, z);
+      scaleV.set(0.16, 0.05, 0.06);
+      m.compose(pos, quat, scaleV);
+      fishBody.setMatrixAt(k, m);
+      pos.set(x - hx * 0.16, y, z - hz * 0.16);
+      scaleV.set(0.1, 0.07, 0.07);
+      m.compose(pos, quat, scaleV);
+      fishTail.setMatrixAt(k, m);
+    });
+    fishBody.instanceMatrix.needsUpdate = true;
+    fishTail.instanceMatrix.needsUpdate = true;
   }
 
+  // Tudo que não é água nem peixe: sombras reais e sombreamento normal.
   woodMesh.count = w;
   leafMesh.count = l;
   for (const mesh of [woodMesh, leafMesh]) {
@@ -175,6 +288,7 @@ export function mountWorld(container: HTMLElement, world: World): () => void {
   const d = 200;
   camera.position.set(Math.cos(el) * Math.cos(az) * d, Math.sin(el) * d, Math.cos(el) * Math.sin(az) * d);
   camera.lookAt(0, 0, 0);
+  camera.layers.enable(WATER_LAYER);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableRotate = false;
@@ -183,6 +297,28 @@ export function mountWorld(container: HTMLElement, world: World): () => void {
   controls.minZoom = 0.4;
   controls.maxZoom = 4;
   controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+
+  function renderReflection() {
+    const surfaceY = 2 * WATER_H;
+    mirror.left = camera.left;
+    mirror.right = camera.right;
+    mirror.top = camera.top;
+    mirror.bottom = camera.bottom;
+    mirror.near = camera.near;
+    mirror.far = camera.far;
+    mirror.updateProjectionMatrix();
+    mirror.position.set(camera.position.x, surfaceY - camera.position.y, camera.position.z);
+    mirror.up.set(0, 1, 0);
+    mirror.lookAt(controls.target.x, surfaceY - controls.target.y, controls.target.z);
+    mirror.updateMatrixWorld();
+    texMatrix.multiplyMatrices(bias, mirror.projectionMatrix).multiply(mirror.matrixWorldInverse);
+
+    renderer.clippingPlanes = [clipAbove];
+    renderer.setRenderTarget(reflectRT);
+    renderer.render(scene, mirror);
+    renderer.setRenderTarget(null);
+    renderer.clippingPlanes = [];
+  }
 
   function resize() {
     const w = container.clientWidth;
@@ -200,17 +336,28 @@ export function mountWorld(container: HTMLElement, world: World): () => void {
   }
 
   function render() {
+    const t = (performance.now() - start) / 1000;
+    updateFish(t);
+    waterMaterial.uniforms.time.value = t;
+    renderReflection();
     renderer.render(scene, camera);
   }
 
+  // Animação contínua: peixes nadam e a água ondula.
+  let raf = 0;
+  const loop = () => {
+    raf = requestAnimationFrame(loop);
+    render();
+  };
+
   const ro = new ResizeObserver(resize);
   ro.observe(container);
-  controls.addEventListener('change', render);
   resize();
+  loop();
 
   return () => {
+    cancelAnimationFrame(raf);
     ro.disconnect();
-    controls.removeEventListener('change', render);
     controls.dispose();
     boxGeo.dispose();
     woodGeo.dispose();
@@ -218,6 +365,19 @@ export function mountWorld(container: HTMLElement, world: World): () => void {
     terrain.dispose();
     woodMesh.dispose();
     leafMesh.dispose();
+    floorGeo.dispose();
+    floor.material.dispose();
+    waterGeo.dispose();
+    waterMat.dispose();
+    planeGeo.dispose();
+    waterMaterial.dispose();
+    mask.dispose();
+    reflectRT.dispose();
+    fishBodyGeo.dispose();
+    fishTailGeo.dispose();
+    fishMat.dispose();
+    fishBody.dispose();
+    fishTail.dispose();
     renderer.dispose();
     renderer.domElement.remove();
   };

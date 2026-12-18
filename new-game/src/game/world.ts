@@ -5,9 +5,9 @@ import { fbm } from './noise';
 export const WORLD_SIZE = 100;
 
 /** Altura do terreno (chão, areia, pedra) em blocos. */
-export const LAND_H = 2;
+export const LAND_H = 1;
 /** Altura da água do rio em blocos. */
-export const WATER_H = 1.8; // 10% abaixo da margem (LAND_H)
+export const WATER_H = 0.9; // 10% abaixo da margem (LAND_H)
 
 /** Elevação acima da qual o chão vira pedra. */
 const ROCK_ELEV = 0.64;
@@ -53,7 +53,7 @@ export interface Tree {
 export const TREE_TRUNK_H = 1.2;
 
 /** Chance de uma célula de água ter um peixe. */
-const FISH_CHANCE = 0.04;
+const FISH_CHANCE = 0.12;
 
 export interface Column {
   /** Altura da coluna em blocos (1x1x1). */
@@ -113,6 +113,9 @@ export function generateWorld(seedText: string): World {
       }
     }
   }
+
+  // Nenhuma água pode tocar outra só na diagonal: célula sem vizinho lateral de água sai.
+  dropDiagonalOnly(water, size);
 
   const columns: Column[] = new Array(n);
   for (let y = 0; y < size; y++) {
@@ -247,12 +250,33 @@ function carveRiver(elev: Float32Array, rng: () => number, size: number): Uint8A
         }
       }
       if (nx < 0) break; // preso num beco: tenta de novo com outro ponto
+      // Passo na diagonal: marca também a célula de canto, para o rio ficar ligado lateralmente.
+      if (nx !== cx && ny !== cy) river[idx(nx, cy)] = 1;
       cx = nx;
       cy = ny;
     }
     if (ok) return river;
   }
   return new Uint8Array(size * size);
+}
+
+/** Remove água que não tem vizinho de água nas 4 direções (só encosta na diagonal). */
+function dropDiagonalOnly(water: Uint8Array, size: number): void {
+  const lonely: number[] = [];
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = idx(x, y);
+      if (!water[i]) continue;
+      const lateral =
+        (x > 0 && water[idx(x - 1, y)]) ||
+        (x < size - 1 && water[idx(x + 1, y)]) ||
+        (y > 0 && water[idx(x, y - 1)]) ||
+        (y < size - 1 && water[idx(x, y + 1)]);
+      if (!lateral) lonely.push(i);
+    }
+  }
+  // Tirar uma célula sem vizinho lateral não muda o vizinho lateral de nenhuma outra.
+  for (const i of lonely) water[i] = 0;
 }
 
 /** Conta células de água num quadrado de raio `r` em volta de (x, y). */
