@@ -5,7 +5,7 @@ description: Fecha uma feature ou fix do new-game depois que o usuário aprovou 
 
 # /fechar — fechar a tarefa e commitar
 
-Só execute depois de o usuário ter aprovado o teste. Se ele ainda não testou ou pediu ajustes, não commite.
+Digitar `/fechar` é a aprovação do usuário. Não peça confirmação extra nem pergunte de novo antes de commitar: rode o build e siga os passos. Ajustes pendentes na mesma conversa entram no commit junto. Se a mensagem do usuário for pedido de ajuste (sem `/fechar`), não commite.
 
 Mensagem extra do usuário (opcional): $ARGUMENTS
 
