@@ -18,6 +18,7 @@
 ## Renderização (`scene3d.ts`)
 - Three.js, câmera ortográfica com elevação atan(0.5) e azimute 45°.
 - Terreno: `InstancedMesh` de caixas, altura = `h`, cor por tipo.
+- Peixes: `FISH_CHANCE` (4%) das células de água ganham `fish` (direção), com semente própria, então não mexem nas árvores. Renderizados como corpo + cauda, boiando logo acima da superfície (a água é bloco opaco, então peixe dentro dela ficaria escondido).
 - Árvores procedurais: tronco e galhos são cilindros instanciados (um InstancedMesh só), folhagem são icosaedros instanciados. Cada árvore tem escala, tom e galhos sorteados na semente.
 - Luz direcional do noroeste com shadow map 4096; sombras caem para +x.
 

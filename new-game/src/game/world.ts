@@ -52,6 +52,9 @@ export interface Tree {
 /** Altura do tronco em blocos, antes da escala da árvore. */
 export const TREE_TRUNK_H = 1.2;
 
+/** Chance de uma célula de água ter um peixe. */
+const FISH_CHANCE = 0.04;
+
 export interface Column {
   /** Altura da coluna em blocos (1x1x1). */
   h: number;
@@ -59,6 +62,8 @@ export interface Column {
   deco: Deco;
   /** Só existe quando deco === 'tree'. */
   tree?: Tree;
+  /** Peixe na superfície da água: direção (radianos). Só existe em água. */
+  fish?: number;
 }
 
 export interface World {
@@ -155,6 +160,12 @@ export function generateWorld(seedText: string): World {
         c.tree = makeTree(rng);
       }
     }
+  }
+
+  // Peixes: só na água, com semente própria para não mudar o resto do mapa.
+  const fishRng = createRng(seed ^ 0x2f1c3b);
+  for (let i = 0; i < n; i++) {
+    if (water[i] && fishRng() < FISH_CHANCE) columns[i].fish = fishRng() * Math.PI * 2;
   }
 
   return { seed: seedText, size, columns };

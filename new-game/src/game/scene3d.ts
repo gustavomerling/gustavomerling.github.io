@@ -1,7 +1,7 @@
 // Renderização 3D com Three.js: câmera ortográfica isométrica (2:1) e sombras reais de uma luz do noroeste.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { WORLD_SIZE, TREE_TRUNK_H, idx, type World, type GroundKind } from './world';
+import { WORLD_SIZE, TREE_TRUNK_H, WATER_H, idx, type World, type GroundKind } from './world';
 
 const COLORS: Record<GroundKind, number> = {
   grass: 0x7cb34f,
@@ -12,6 +12,7 @@ const COLORS: Record<GroundKind, number> = {
 };
 const TRUNK = 0x7a4f2a;
 const LEAVES = 0x2f7d3a;
+const FISH = 0xf2862e;
 const VIEW_HALF_H = 36;
 /** Resolução reduzida: cada pixel da cena vira SCALE×SCALE pixels da tela (visual de pixel art). */
 const PIXEL_SCALE = 3 / 1.75; // era 3; resolução 75% maior
@@ -127,6 +128,38 @@ export function mountWorld(container: HTMLElement, world: World): () => void {
       leafBlob(t.x + dx * len, by + dy * len, t.z + dz * len, b.leaf * s, tree.tint);
     }
   }
+  // Peixes: boiam na superfície da água. Corpo elipsoide e cauda cônica, orientados pela direção sorteada.
+  const fishIdx: number[] = [];
+  for (let i = 0; i < cols.length; i++) if (cols[i].fish !== undefined) fishIdx.push(i);
+  const fishBodyGeo = new THREE.SphereGeometry(1, 8, 6);
+  const fishTailGeo = new THREE.ConeGeometry(1, 1, 4);
+  fishTailGeo.rotateZ(Math.PI / 2); // ponta para -x (cauda)
+  fishTailGeo.translate(-0.5, 0, 0); // base encostada na origem
+  const fishMat = new THREE.MeshLambertMaterial({ color: FISH });
+  const fishBody = new THREE.InstancedMesh(fishBodyGeo, fishMat, fishIdx.length);
+  const fishTail = new THREE.InstancedMesh(fishTailGeo, fishMat, fishIdx.length);
+  const yAxis = new THREE.Vector3(0, 1, 0);
+  fishIdx.forEach((i, k) => {
+    const fx = (i % n) - half + 0.5;
+    const fz = Math.floor(i / n) - half + 0.5;
+    const yaw = cols[i].fish!;
+    const ux = Math.cos(yaw);
+    const uz = Math.sin(yaw);
+    quat.setFromAxisAngle(yAxis, -yaw); // eixo +x local aponta para (cos yaw, 0, sin yaw)
+    pos.set(fx, WATER_H + 0.01, fz);
+    scaleV.set(0.16, 0.05, 0.06);
+    m.compose(pos, quat, scaleV);
+    fishBody.setMatrixAt(k, m);
+    pos.set(fx - ux * 0.16, WATER_H + 0.01, fz - uz * 0.16);
+    scaleV.set(0.1, 0.07, 0.07);
+    m.compose(pos, quat, scaleV);
+    fishTail.setMatrixAt(k, m);
+  });
+  scene.add(fishBody, fishTail);
+  for (const mesh of [fishBody, fishTail]) {
+    mesh.castShadow = true;
+  }
+
   woodMesh.count = w;
   leafMesh.count = l;
   for (const mesh of [woodMesh, leafMesh]) {
