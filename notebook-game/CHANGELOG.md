@@ -1,5 +1,18 @@
 # Changelog — Cadeia de Descobertas
 
+## [19/12/2024] - Fix: Concordância de Gênero nos Relacionamentos
+
+### Corrigido
+- **Relacionamentos agora respeitam o gênero do remetente:**
+  - Remetentes masculinos recebem: irmão, primo, melhor amigo, ex-namorado, vizinho
+  - Remetentes femininas recebem: irmã, prima, melhor amiga, ex-namorada, vizinha
+  - Elimina erros como "Ana (ex-namorado)" ou "Lucas (melhor amiga)"
+
+### Arquivos Modificados
+- `src/game/story.ts` — Array `RELATIONSHIPS` separado por gênero (male/female)
+
+---
+
 ## [19/12/2026] - Feature: Sistema de Cadeia de Descobertas
 
 ### Implementado

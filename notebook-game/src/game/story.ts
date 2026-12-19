@@ -48,19 +48,24 @@ const NAMES = {
   female: ['Marina', 'Julia', 'Ana', 'Beatriz', 'Clara', 'Laura', 'Sofia', 'Fernanda', 'Carla', 'Renata'],
 };
 
-const RELATIONSHIPS = [
-  { text: 'irmão', reveals: 'parentesco' },
-  { text: 'irmã', reveals: 'parentesco' },
-  { text: 'primo', reveals: 'parentesco' },
-  { text: 'prima', reveals: 'parentesco' },
-  { text: 'melhor amigo', reveals: 'amizade' },
-  { text: 'melhor amiga', reveals: 'amizade' },
-  { text: 'ex-namorado', reveals: 'relacionamento passado' },
-  { text: 'ex-namorada', reveals: 'relacionamento passado' },
-  { text: 'colega de trabalho', reveals: 'trabalho' },
-  { text: 'vizinho', reveals: 'vizinhança' },
-  { text: 'vizinha', reveals: 'vizinhança' },
-];
+const RELATIONSHIPS = {
+  male: [
+    { text: 'irmão', reveals: 'parentesco' },
+    { text: 'primo', reveals: 'parentesco' },
+    { text: 'melhor amigo', reveals: 'amizade' },
+    { text: 'ex-namorado', reveals: 'relacionamento passado' },
+    { text: 'colega de trabalho', reveals: 'trabalho' },
+    { text: 'vizinho', reveals: 'vizinhança' },
+  ],
+  female: [
+    { text: 'irmã', reveals: 'parentesco' },
+    { text: 'prima', reveals: 'parentesco' },
+    { text: 'melhor amiga', reveals: 'amizade' },
+    { text: 'ex-namorada', reveals: 'relacionamento passado' },
+    { text: 'colega de trabalho', reveals: 'trabalho' },
+    { text: 'vizinha', reveals: 'vizinhança' },
+  ],
+};
 
 const PLACES = [
   'Sítio Antigo', 'Casa da Serra', 'Praia das Conchas', 'Chalé do Lago',
@@ -183,7 +188,7 @@ function generatePassword(difficulty: Difficulty, place: string): { password: st
 export function generateStory(difficulty: Difficulty): StoryData {
   const senderGender = Math.random() < 0.5 ? 'female' : 'male';
   const sender = pick(senderGender === 'female' ? NAMES.female : NAMES.male);
-  const relationshipData = pick(RELATIONSHIPS);
+  const relationshipData = pick(senderGender === 'male' ? RELATIONSHIPS.male : RELATIONSHIPS.female);
   const place = pick(PLACES);
   const date = `${Math.floor(Math.random() * 28) + 1}/${Math.floor(Math.random() * 12) + 1}/2024`;
   const { password, hint } = generatePassword(difficulty, place);
