@@ -3,11 +3,12 @@ import { corridor } from './plans/corridor';
 import { reception } from './plans/reception';
 import { SpaceView } from './SpaceView';
 import { Elevator } from './elevator/Elevator';
-import { DeliveryBox } from './box/DeliveryBox';
+import { PlacedItems } from './items/PlacedItems';
+import { Routine } from './routine/Routine';
 
 const PLANS = [apartment, corridor, reception];
 
-/** Os três espaços 3D, o elevador entre eles e a caixa. */
+/** Os três espaços 3D, o elevador, os itens soltos e os pontos da rotina. */
 export function World() {
   return (
     <>
@@ -17,7 +18,8 @@ export function World() {
         <SpaceView key={p.id} plan={p} />
       ))}
       <Elevator />
-      <DeliveryBox />
+      <PlacedItems />
+      <Routine />
     </>
   );
 }

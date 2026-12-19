@@ -19,3 +19,14 @@ Cada `PlanDef` (`src/world/plans/`) tem `place` (origem, rotação, altura do pi
 - Unidades 2 e 3 foram para x 8–9 e 10–11, porque o apartamento (6 m) ocupa x 1,5–7,5 do lado de cima do corredor.
 - Recepção girada 90° (ver acima).
 - A caixa do primeiro dia fica em (2,5; 9; 0,55), em frente à porta.
+- Cafeteira e notebooks saíram da planta do apartamento: são interativos e ficam em `world/routine`, com posições em `game/places.ts`.
+
+## Pontos da rotina (`game/places.ts`)
+| Ponto | Mundo |
+|---|---|
+| Notebook do trabalho / recebido | (7,1; 9,74; −2,15) / (7,1; 9,74; −1,25), tela para −x |
+| Cafeteira | (4,05; 9; −4,55) |
+| Cama (alvo do E) | centro (2,4; 9,28; −3,85), 1,4 × 1,9 |
+| Mesa do iFood (recepção) | (9,5; 0,75; 4,1) |
+| Acordar | (3,7; 9; −2,4), olhando 30° |
+| Apartamento (`inApartment`) | x 1,5–7,5, z −5–0 |

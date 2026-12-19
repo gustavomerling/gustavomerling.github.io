@@ -5,6 +5,7 @@ const CONTROLS: [string, string][] = [
   ['Shift', 'correr'],
   ['Mouse', 'olhar'],
   ['E', 'interagir'],
+  ['C', 'celular'],
   ['Esc', 'pausar'],
 ];
 

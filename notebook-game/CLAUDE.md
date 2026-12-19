@@ -1,7 +1,8 @@
 # Caixa sem remetente (notebook-game)
 
 Jogo de investigação em primeira pessoa. React + Vite + TypeScript + React Three Fiber + Rapier + Zustand.
-Agora: apartamento, corredor e recepção em 3D, andar com WASD + mouse + Shift, E para portas, elevador e caixa.
+Agora: apartamento, corredor e recepção em 3D (WASD + mouse + Shift, E para interagir, C celular) e o loop diário completo:
+caixa e bilhete (dia 1) → café → trabalho no notebook → iFood → investigação → dormir → próximo dia.
 
 ## Para onde ir (leia só o que a tarefa pedir)
 | Assunto | Documento |

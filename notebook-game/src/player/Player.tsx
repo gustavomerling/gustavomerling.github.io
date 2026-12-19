@@ -1,14 +1,15 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { CapsuleCollider, RigidBody, useRapier, type RapierCollider, type RapierRigidBody } from '@react-three/rapier';
-import { Vector3 } from 'three';
+import { Vector3, type PerspectiveCamera } from 'three';
 import { PLAYER } from '../game/constants';
 import { debugParams } from '../game/debugParams';
 import { useGame } from '../game/store';
 import { playerBridge } from './playerBridge';
 import { useKeyboard } from './useKeyboard';
 import { walkVelocity } from './movement';
-import { HeldBox } from './HeldBox';
+import { HeldItem } from './HeldItem';
+import { seatPose } from '../game/places';
 
 const CENTER = PLAYER.halfHeight + PLAYER.radius; // pés → centro da cápsula
 const GRAVITY = 20;
@@ -59,8 +60,26 @@ export function Player() {
       fallSpeed.current = 0;
       return;
     }
+    const to = playerBridge.pendingTo;
+    if (to) {
+      rb.setTranslation({ x: to.pos[0], y: to.pos[1] + CENTER + 0.05, z: to.pos[2] }, true);
+      camera.rotation.set(0, (to.yawDeg * Math.PI) / 180, 0, 'YXZ');
+      playerBridge.pendingTo = null;
+      fallSpeed.current = 0;
+      return;
+    }
 
-    const active = useGame.getState().locked || debugParams.shot;
+    // Sentado no notebook: câmera travada na frente da tela (o mouse move o cursor dela) e o corpo parado.
+    const g = useGame.getState();
+    if (g.seat) {
+      const cam = camera as PerspectiveCamera;
+      const pose = seatPose(g.seat, cam.fov, cam.aspect);
+      camera.position.set(...pose.eye);
+      camera.lookAt(...pose.target);
+      return;
+    }
+
+    const active = (g.locked || debugParams.shot) && !g.modal;
     camera.getWorldDirection(dir);
     walkVelocity(active ? keys.current : NO_KEYS, dir, vel);
     fallSpeed.current = Math.min(fallSpeed.current + GRAVITY * dt, 30);
@@ -76,7 +95,7 @@ export function Player() {
     const bobY = speed > 0.1 ? Math.sin(bob.current * 2) * 0.025 : 0;
     const feet = next.y - CENTER;
     // tremor leve enquanto o elevador viaja
-    const shake = useGame.getState().elevator.moving ? (Math.random() - 0.5) * 0.006 : 0;
+    const shake = g.elevator.moving ? (Math.random() - 0.5) * 0.006 : 0;
     camera.position.set(next.x + shake, feet + PLAYER.eye + bobY + shake, next.z);
     playerBridge.pos.set(next.x, feet, next.z);
   });
@@ -87,7 +106,7 @@ export function Player() {
       <RigidBody ref={body} type="kinematicPosition" colliders={false} position={[sx, sy + CENTER + 0.05, sz]} enabledRotations={[false, false, false]}>
         <CapsuleCollider ref={collider} args={[PLAYER.halfHeight, PLAYER.radius]} />
       </RigidBody>
-      <HeldBox />
+      <HeldItem />
     </>
   );
 }

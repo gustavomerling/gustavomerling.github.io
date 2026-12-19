@@ -4,7 +4,12 @@ import { Vector3 } from 'three';
 export const playerBridge = {
   pos: new Vector3(),
   pendingDy: 0,
+  /** Teleporte absoluto (pés) com o olhar para `yawDeg`, aplicado no próximo quadro. */
+  pendingTo: null as { pos: [number, number, number]; yawDeg: number } | null,
   teleportBy(dy: number) {
     this.pendingDy += dy;
+  },
+  teleportTo(pos: [number, number, number], yawDeg: number) {
+    this.pendingTo = { pos, yawDeg };
   },
 };

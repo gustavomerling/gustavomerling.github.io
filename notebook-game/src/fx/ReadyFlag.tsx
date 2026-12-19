@@ -20,9 +20,9 @@ export function ReadyFlag() {
       window.__gameReady = true;
       window.__gameLook = (y, p) => camera.rotation.set((p * Math.PI) / 180, (y * Math.PI) / 180, 0, 'YXZ');
       window.__gameDebug = () => {
-        const { elevator, box, prompt, openDoors } = useGame.getState();
+        const { elevator, held, placed, day, phase, minutes, prompt, openDoors } = useGame.getState();
         const p = playerBridge.pos;
-        return { pos: [p.x, p.y, p.z].map((n) => +n.toFixed(2)), prompt, elevator, box, openDoors };
+        return { pos: [p.x, p.y, p.z].map((n) => +n.toFixed(2)), prompt, elevator, held, placed, day, phase, minutes, openDoors };
       };
     }
   });

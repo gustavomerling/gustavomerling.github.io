@@ -21,15 +21,13 @@ export const apartment: PlanDef = {
     { id: 'apt-entrance', hinge: [0.5, 5], closed: [1.5, 5], open: [0.5, 4] },
     { id: 'apt-bathroom', hinge: [4.2, 2], closed: [5.1, 2], open: [4.2, 1.1] },
   ],
+  // Cafeteira e notebooks são interativos: ficam em world/routine (posições em game/places.ts).
   furniture: [
     { kind: 'bed', rect: [0.2, 0.2, 1.4, 1.9] },
     { kind: 'coffeeTable', rect: [2.3, 0.25, 1.2, 0.7] },
-    { kind: 'coffeeMachine', rect: [2.4, 0.3, 0.3, 0.3] },
     { kind: 'chair', rect: [2.5, 1.05, 0.4, 0.4] },
     { kind: 'chair', rect: [2.95, 1.05, 0.4, 0.4] },
     { kind: 'desk', rect: [5.3, 2.5, 0.7, 1.8] },
-    { kind: 'laptop', rect: [5.4, 2.7, 0.4, 0.3] },
-    { kind: 'laptop', rect: [5.4, 3.6, 0.4, 0.3] },
     { kind: 'deskChair', rect: [4.7, 3.1, 0.45, 0.45] },
     { kind: 'sink', rect: [4.15, 0.15, 0.4, 0.55] },
     { kind: 'toilet', rect: [4.65, 0.15, 0.5, 0.4] },
