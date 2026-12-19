@@ -9,28 +9,28 @@ export interface MailMessage {
 }
 
 /** Caixa de entrada de exemplo por perfil. */
-export const MAILBOXES: Record<OsProfile, MailMessage[]> = {
+const BASE_MAILBOXES: Record<OsProfile, MailMessage[]> = {
   work: [
     {
       id: 'w1',
       from: 'Equipe Financeiro',
       subject: 'Fechamento do mês',
       time: '08:12',
-      body: 'Bom dia,\n\nA planilha de custos já está atualizada na pasta Trabalho. Falta só a sua conferência antes da reunião de quinta.\n\nAbraços.',
+      body: 'Bom dia, {name}.\n\nA planilha de custos já está atualizada na pasta Trabalho. Falta só a sua conferência antes da reunião de quinta.\n\nAbraços.',
     },
     {
       id: 'w2',
       from: 'Fornecedor Aurora',
       subject: 'Renovação do contrato',
       time: 'Ontem',
-      body: 'Prezado,\n\nSegue em anexo a minuta de renovação. Pedimos atenção à cláusula 9ª, que trata do aviso prévio.\n\nAtenciosamente,\nEquipe Aurora.',
+      body: 'Prezado(a) {name},\n\nSegue em anexo a minuta de renovação. Pedimos atenção à cláusula 9ª, que trata do aviso prévio.\n\nAtenciosamente,\nEquipe Aurora.',
     },
     {
       id: 'w3',
       from: 'Recursos Humanos',
       subject: 'Lembrete de férias',
       time: 'Seg',
-      body: 'Olá,\n\nSeu saldo de férias está disponível para agendamento até o fim do trimestre. Responda este e-mail com as datas de preferência.',
+      body: 'Olá, {name}.\n\nSeu saldo de férias está disponível para agendamento até o fim do trimestre. Responda este e-mail com as datas de preferência.',
     },
   ],
   case: [
@@ -57,3 +57,19 @@ export const MAILBOXES: Record<OsProfile, MailMessage[]> = {
     },
   ],
 };
+
+/**
+ * Retorna a caixa de entrada personalizada com o nome do jogador.
+ * Se o nome não for fornecido, usa uma saudação genérica.
+ */
+export function getMailbox(profile: OsProfile, playerName: string | null): MailMessage[] {
+  const name = playerName || 'você';
+  return BASE_MAILBOXES[profile].map((msg) => ({
+    ...msg,
+    body: msg.body.replace(/\{name\}/g, name),
+  }));
+}
+
+/** Legacy export para manter compatibilidade. */
+export const MAILBOXES = BASE_MAILBOXES;
+

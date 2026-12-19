@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, Mail } from 'lucide-react';
 import { useGame } from '../../game/store';
-import { MAILBOXES, type MailMessage } from '../data/mail';
+import { getMailbox, type MailMessage } from '../data/mail';
 
 /** Caixa de entrada somente leitura, com lista e leitura da mensagem. */
 export function MailApp() {
   const profile = useGame((s) => s.osProfile);
-  const messages = MAILBOXES[profile];
+  const playerName = useGame((s) => s.playerName);
+  const messages = getMailbox(profile, playerName);
   const [openId, setOpenId] = useState<string | null>(null);
   const [read, setRead] = useState<Set<string>>(new Set());
 

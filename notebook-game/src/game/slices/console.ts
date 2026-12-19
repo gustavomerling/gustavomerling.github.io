@@ -5,6 +5,8 @@ export interface ConsoleSlice {
   consoleOpen: boolean;
   /** Jogador sem gravidade e sem colisão (comando noclip). */
   noclip: boolean;
+  /** Libera notebooks fora da rotina (comando noroutine). */
+  noroutine: boolean;
   consoleLog: string[];
   setConsoleOpen: (open: boolean) => void;
   runCommand: (raw: string) => void;
@@ -13,7 +15,8 @@ export interface ConsoleSlice {
 export const createConsoleSlice: Slice<ConsoleSlice> = (set, get) => ({
   consoleOpen: false,
   noclip: false,
-  consoleLog: ['Digite "noclip" para voar sem gravidade e sem colisão.'],
+  noroutine: false,
+  consoleLog: ['Digite "noclip" para voar ou "noroutine" para usar notebooks livremente.'],
 
   setConsoleOpen: (consoleOpen) => set({ consoleOpen }),
 
@@ -25,6 +28,14 @@ export const createConsoleSlice: Slice<ConsoleSlice> = (set, get) => ({
       set((s) => ({
         noclip,
         consoleLog: [...s.consoleLog, `> ${cmd}`, noclip ? 'noclip ativado' : 'noclip desativado'],
+      }));
+      return;
+    }
+    if (cmd === 'noroutine') {
+      const noroutine = !get().noroutine;
+      set((s) => ({
+        noroutine,
+        consoleLog: [...s.consoleLog, `> ${cmd}`, noroutine ? 'noroutine ativado (notebooks livres)' : 'noroutine desativado'],
       }));
       return;
     }

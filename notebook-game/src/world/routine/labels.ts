@@ -6,6 +6,8 @@ import { SCREEN, type SeatId } from '../../game/places';
 export function laptopLabel(id: SeatId): string | null {
   const s = useGame.getState();
   if (s.held) return null;
+  // noroutine: sempre permite usar
+  if (s.noroutine) return id === 'work' ? 'Trabalhar' : 'Investigar';
   if (id === 'work') return s.phase === 'work' ? 'Trabalhar' : null;
   return s.phase === 'investigate' || s.phase === 'sleep' ? 'Investigar' : null;
 }

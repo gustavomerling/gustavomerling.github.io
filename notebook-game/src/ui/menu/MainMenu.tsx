@@ -1,4 +1,5 @@
 import { useGame } from '../../game/store';
+import { clearGameData } from '../../game/slices/menu';
 
 export function MainMenu() {
   const showDifficulty = useGame((s) => s.showDifficulty);
@@ -21,6 +22,9 @@ export function MainMenu() {
           Sair
         </button>
       </div>
+      <button className="menu-btn-clear" onClick={clearGameData} title="Limpar todos os dados salvos">
+        Limpar dados
+      </button>
     </div>
   );
 }

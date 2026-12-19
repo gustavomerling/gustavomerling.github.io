@@ -1,5 +1,38 @@
 # Changelog — Cadeia de Descobertas
 
+## [19/12/2024] - Feature: Personalização com Nome do Jogador + Comando `noroutine`
+
+### Implementado
+- **Captura do nome do jogador com persistência**
+  - Tela inicial pergunta o nome antes do menu principal
+  - Nome salvo em `localStorage` (chave: `notebook-game-player-name`)
+  - Bilhete personalizado: "{Nome},\nSe esta caixa chegou até você..."
+  - E-mails de trabalho personalizados: "Bom dia, {Nome}."
+  - Botão "Limpar dados" no menu (canto inferior direito) remove o nome e recarrega
+
+- **Comando `noroutine` para uso livre dos notebooks**
+  - Digite `'` para abrir console, depois `noroutine` para ativar
+  - Permite usar notebooks fora da rotina (facilita testes e exploração)
+  - Notebooks sempre disponíveis quando ativado
+
+### Arquivos Criados
+- `src/ui/menu/NameEntry.tsx` — Tela de entrada de nome
+
+### Arquivos Modificados
+- `src/game/slices/menu.ts` — Estado `playerName`, persistência em `localStorage`, função `clearGameData()`
+- `src/game/slices/console.ts` — Comando `noroutine` e flag `noroutine`
+- `src/ui/menu/MainMenu.tsx` — Botão "Limpar dados"
+- `src/ui/menu/Menu.tsx` — Exibe `NameEntry` quando nome não está salvo
+- `src/os/data/mail.ts` — Função `getMailbox(profile, playerName)` que substitui `{name}` nos e-mails
+- `src/os/apps/MailApp.tsx` — Usa `getMailbox` para e-mails personalizados
+- `src/world/routine/labels.ts` — Notebooks verificam `noroutine` antes da fase
+- `src/styles/menu.css` — Estilos `.name-entry`, `.name-entry-form`, `.name-entry-input`, `.menu-btn-clear`
+- `docs/ARCHITECTURE.md` — Documentado fluxo de captura de nome e comando `noroutine`
+- `docs/CONTROLS.md` — Documentado comando `noroutine`
+- `AGENTS.md` — Atualizada descrição do menu
+
+---
+
 ## [19/12/2024] - Fix: Concordância de Gênero nos Relacionamentos
 
 ### Corrigido
