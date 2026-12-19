@@ -1,15 +1,20 @@
-import { Axe, Eraser, Flame, Footprints, MousePointer2, Pickaxe, UserPlus } from 'lucide-react';
+import { MousePointer2, UserPlus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { ToolKind } from '../game/config';
+import { tr } from '../i18n';
 
-export const TOOLS: { id: ToolKind; key: string; label: string; hint: string; icon: ReactNode }[] = [
-  { id: 'select', key: '1', label: 'Selecionar', hint: 'Clique num humano para ver o inventário', icon: <MousePointer2 size={22} /> },
-  { id: 'human', key: '2', label: 'Humano', hint: 'Clique num tile livre para soltar um humano', icon: <UserPlus size={22} /> },
-  { id: 'chop', key: '3', label: 'Cortar', hint: 'Clique numa árvore para marcar o corte', icon: <Axe size={22} /> },
-  { id: 'mine', key: '4', label: 'Minerar', hint: 'Clique num bloco de pedra para marcar', icon: <Pickaxe size={22} /> },
-  { id: 'path', key: '5', label: 'Caminho', hint: 'Arraste para pintar caminho (1 pedra) ou ponte sobre a água (2 madeiras)', icon: <Footprints size={22} /> },
-  { id: 'torch', key: '6', label: 'Tocha', hint: 'Clique onde quer uma tocha (1 galho + 1 madeira)', icon: <Flame size={22} /> },
-  { id: 'erase', key: '7', label: 'Apagar', hint: 'Arraste para tirar marcações', icon: <Eraser size={22} /> },
+/** Ferramentas da barra (o resto os humanos fazem sozinhos): `label` e `hint` são getters, lidos na hora de desenhar (seguem o idioma atual). */
+export const TOOLS: { id: ToolKind; key: string; readonly label: string; readonly hint: string; icon: ReactNode }[] = [
+  {
+    id: 'select', key: '1', icon: <MousePointer2 size={22} />,
+    get label() { return tr('Selecionar', 'Select'); },
+    get hint() { return tr('Clique num humano para ver o inventário', 'Click a human to see their inventory'); },
+  },
+  {
+    id: 'human', key: '2', icon: <UserPlus size={22} />,
+    get label() { return tr('Humano', 'Human'); },
+    get hint() { return tr('Clique num tile livre para soltar um humano', 'Click a free tile to drop a human'); },
+  },
 ];
 
 export function Toolbar({ tool, onTool }: { tool: ToolKind; onTool(t: ToolKind): void }) {
@@ -17,7 +22,7 @@ export function Toolbar({ tool, onTool }: { tool: ToolKind; onTool(t: ToolKind):
   return (
     <div className="toolbar-wrap">
       <div className="tool-hint">{active.hint}</div>
-      <div className="toolbar panel" role="toolbar" aria-label="Ferramentas">
+      <div className="toolbar panel" role="toolbar" aria-label={tr('Ferramentas', 'Tools')}>
         {TOOLS.map((t) => (
           <button
             key={t.id}

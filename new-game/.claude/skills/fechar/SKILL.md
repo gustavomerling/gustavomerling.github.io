@@ -14,7 +14,7 @@ Mensagem extra do usuário (opcional): $ARGUMENTS
 1. **Build limpo.** Dentro de `new-game/`, rode `npm run build`. Se falhar, pare e corrija antes de commitar.
 
 2. **Conferir o que vai entrar.** Rode `git status` e `git diff` restrito a `new-game/`. Só entram arquivos desta tarefa. Não adicione:
-   - `node_modules/` e `dist/` (já estão no `new-game/.gitignore`);
+   - `node_modules/` (está no `new-game/.gitignore`). A `dist/` entra sempre, recém-buildada: é o que o GitHub Pages serve (base `/new-game/dist/`);
    - arquivos de outras tarefas que não sejam desta conversa;
    - `.env`, credenciais ou arquivos de configuração local.
    Se houver algo estranho no diff, pergunte antes.

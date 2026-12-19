@@ -1,8 +1,11 @@
 // Telas (menu, jogo, pausa, fim) e ligação entre a interface e a cena. Sem lógica de jogo aqui.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Snapshot, ToolKind, WorldScene } from './game/config';
+import type { Objective, Snapshot, ToolKind, WorldScene } from './game/config';
 import { mountWorld } from './game/scene3d';
 import { generateWorld } from './game/world';
+import { getLang, setLang, type Lang } from './i18n';
+import { randomSeed } from './ui/seed';
+import { AchievementModal } from './ui/AchievementModal';
 import { EndModal } from './ui/EndModal';
 import { HelpModal } from './ui/HelpModal';
 import { HumanPanel } from './ui/HumanPanel';
@@ -18,7 +21,7 @@ type Screen = 'menu' | 'game';
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('menu');
-  const [seed, setSeed] = useState('clareira');
+  const [seed, setSeed] = useState(randomSeed); // mundo novo a cada vez que abre o jogo
   const [gameKey, setGameKey] = useState(0); // muda para recomeçar do zero com a mesma semente
   const [tool, setTool] = useState<ToolKind>('select');
   const [speed, setSpeed] = useState(1);
@@ -27,6 +30,15 @@ export default function App() {
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [endSeen, setEndSeen] = useState({ won: false, lost: false });
+  const [lang, setLangState] = useState<Lang>(getLang());
+  const changeLang = (l: Lang) => {
+    setLang(l);
+    setLangState(l);
+  };
+  /** Conquistas a mostrar (uma por vez, com o jogo pausado) e objetivos já vistos. */
+  const [achievements, setAchievements] = useState<Objective[]>([]);
+  const doneRef = useRef(new Set<string>());
+  const lastSpeed = useRef(1);
 
   const world = useMemo(() => generateWorld(seed), [seed]);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -54,6 +66,8 @@ export default function App() {
     sceneRef.current = scene;
     setSnap(scene.snapshot());
     setEndSeen({ won: false, lost: false });
+    doneRef.current = new Set();
+    setAchievements([]);
     return () => {
       sceneRef.current = null;
       scene.dispose();
@@ -67,7 +81,20 @@ export default function App() {
   }, []);
 
   const scene = sceneRef.current;
-  const effectiveSpeed = paused || help || screen === 'menu' ? 0 : speed;
+  // Objetivo novo cumprido: entra na fila de conquistas.
+  useEffect(() => {
+    if (!snap || screen !== 'game') return;
+    const fresh = snap.objectives.filter((o) => o.done && !doneRef.current.has(o.id));
+    if (!fresh.length) return;
+    for (const o of fresh) doneRef.current.add(o.id);
+    setAchievements((q) => [...q, ...fresh]);
+  }, [snap, screen]);
+  useEffect(() => {
+    if (speed > 0) lastSpeed.current = speed;
+  }, [speed]);
+
+  const achievement = screen === 'game' ? achievements[0] : undefined;
+  const effectiveSpeed = paused || help || achievement || screen === 'menu' ? 0 : speed;
   useEffect(() => sceneRef.current?.setSpeed(effectiveSpeed), [effectiveSpeed, gameKey, world]);
   useEffect(() => sceneRef.current?.setTool(tool), [tool, gameKey, world]);
   useEffect(() => sceneRef.current?.setMenu(screen === 'menu'), [screen, gameKey, world]);
@@ -91,13 +118,20 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (screen !== 'game' || document.activeElement instanceof HTMLInputElement) return;
+      if (achievement) {
+        if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setAchievements((q) => q.slice(1));
+        }
+        return;
+      }
       if (e.key === 'Escape') {
         if (help) setHelp(false);
         else if (tool !== 'select') setTool('select');
         else setPaused((p) => !p);
       } else if (e.key === ' ') {
         e.preventDefault();
-        setSpeed((s) => (s === 0 ? 1 : 0));
+        setSpeed((s) => (s === 0 ? lastSpeed.current : 0));
       } else {
         const t = TOOLS.find((x) => x.key === e.key);
         if (t) setTool(t.id);
@@ -105,7 +139,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, help, tool]);
+  }, [screen, help, tool, achievement]);
 
   const selected = snap?.humans.find((h) => h.id === snap.selected) ?? null;
   const showEnd = snap && screen === 'game' && ((snap.won && !endSeen.won) || (snap.lost && !endSeen.lost));
@@ -114,7 +148,7 @@ export default function App() {
     <div className={`app tool-${tool}`}>
       <div ref={hostRef} className="stage" />
 
-      {screen === 'menu' && <MainMenu seed={seed} onStart={startGame} onHelp={() => setHelp(true)} />}
+      {screen === 'menu' && <MainMenu seed={seed} lang={lang} onLang={changeLang} onStart={startGame} onHelp={() => setHelp(true)} />}
 
       {screen === 'game' && snap && (
         <>
@@ -137,6 +171,8 @@ export default function App() {
       {paused && screen === 'game' && (
         <PauseMenu
           seed={seed}
+          lang={lang}
+          onLang={changeLang}
           onResume={() => setPaused(false)}
           onRestart={() => startGame(seed)}
           onMenu={toMenu}
@@ -150,6 +186,14 @@ export default function App() {
           onContinue={() => setEndSeen({ won: snap.won, lost: snap.lost })}
           onRestart={() => startGame(seed)}
           onMenu={toMenu}
+        />
+      )}
+      {achievement && snap && !showEnd && (
+        <AchievementModal
+          objective={achievement}
+          done={snap.objectives.filter((o) => o.done).length}
+          total={snap.objectives.length}
+          onClose={() => setAchievements((q) => q.slice(1))}
         />
       )}
       {help && <HelpModal onClose={() => setHelp(false)} />}

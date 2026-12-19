@@ -1,38 +1,40 @@
-import { FastForward, CircleQuestionMark, Menu, Moon, Pause, Play, Sun, Users } from 'lucide-react';
+import { CircleQuestionMark, Menu, Moon, Pause, Sun, Users } from 'lucide-react';
 import type { Snapshot } from '../game/config';
+import { tr } from '../i18n';
+import { VillageStats } from './VillageStats';
 
-const SPEEDS = [
-  { v: 0, label: 'Pausar', icon: <Pause size={16} /> },
-  { v: 1, label: 'Velocidade 1x', icon: <Play size={16} /> },
-  { v: 2, label: 'Velocidade 2x', icon: <FastForward size={16} /> },
-  { v: 4, label: 'Velocidade 4x', icon: <><FastForward size={16} /><FastForward size={16} className="overlap" /></> },
-];
+/** Pausa e as 4 velocidades (1 = tempo real; ver SPEED_MULT). */
+const SPEEDS = [0, 1, 2, 3, 4];
 
 /** Dia e hora, velocidade, população e menu. */
 export function TopBar(p: { snap: Snapshot; speed: number; onSpeed(s: number): void; onMenu(): void; onHelp(): void }) {
   const { snap } = p;
   return (
     <div className="topbar panel">
-      <div className={`clock ${snap.night ? 'night' : 'day'}`} title={snap.night ? 'Noite' : 'Dia'}>
+      <div className={`clock ${snap.night ? 'night' : 'day'}`} title={snap.night ? tr('Noite', 'Night') : tr('Dia', 'Day')}>
         {snap.night ? <Moon size={18} /> : <Sun size={18} />}
-        <span>Dia {snap.day}</span>
+        <span>{tr('Dia', 'Day')} {snap.day}</span>
         <b>{snap.clock}</b>
       </div>
-      <div className="seg" role="group" aria-label="Velocidade">
-        {SPEEDS.map((s) => (
-          <button key={s.v} className={p.speed === s.v ? 'on' : ''} title={s.label} aria-label={s.label} onClick={() => p.onSpeed(s.v)}>
-            {s.icon}
-          </button>
-        ))}
+      <div className="seg" role="group" aria-label={tr('Velocidade', 'Speed')}>
+        {SPEEDS.map((v) => {
+          const label = v ? tr(`Velocidade ${v}`, `Speed ${v}`) : tr('Pausar (espaço)', 'Pause (space)');
+          return (
+            <button key={v} className={p.speed === v ? 'on' : ''} title={label} aria-label={label} onClick={() => p.onSpeed(v)}>
+              {v ? <span className="speed-num">{v}</span> : <Pause size={16} />}
+            </button>
+          );
+        })}
       </div>
-      <div className="pop" title="Humanos vivos / limite (cada casa pronta libera mais 2)">
+      <div className="pop" title={tr('Humanos vivos / limite (cada casa pronta e cada andar liberam mais 2)', 'Living humans / limit (each finished house and each floor add 2)')}>
         <Users size={16} />
         {snap.alive}/{snap.popCap}
       </div>
-      <button className="btn ghost icon" title="Como jogar" aria-label="Como jogar" onClick={p.onHelp}>
+      <VillageStats v={snap.village} />
+      <button className="btn ghost icon" title={tr('Como jogar', 'How to play')} aria-label={tr('Como jogar', 'How to play')} onClick={p.onHelp}>
         <CircleQuestionMark size={18} />
       </button>
-      <button className="btn ghost icon" title="Menu (Esc)" aria-label="Menu" onClick={p.onMenu}>
+      <button className="btn ghost icon" title={tr('Menu (Esc)', 'Menu (Esc)')} aria-label="Menu" onClick={p.onMenu}>
         <Menu size={18} />
       </button>
     </div>

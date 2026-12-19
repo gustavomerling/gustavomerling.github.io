@@ -1,7 +1,7 @@
 // Boneco de blocos do humano: partes, itens na mão direita e poses de cada ação.
 import * as THREE from 'three';
 
-export type HandItem = 'branch' | 'stone' | 'axe' | 'pickaxe' | 'rod' | 'fish' | 'cooked' | 'plank' | 'torch';
+export type HandItem = 'branch' | 'stone' | 'axe' | 'pickaxe' | 'rod' | 'fish' | 'cooked' | 'plank' | 'torch' | 'hoe' | 'shovel' | 'bucket' | 'veg' | 'egg';
 export type Anim = 'idle' | 'walk' | 'gather' | 'chop' | 'mine' | 'fish' | 'build' | 'cook' | 'eat' | 'sit' | 'sleep';
 const ANIMS: Anim[] = ['idle', 'walk', 'gather', 'chop', 'mine', 'fish', 'build', 'cook', 'eat', 'sit', 'sleep'];
 
@@ -20,6 +20,10 @@ export interface HumanAssets {
   stone: THREE.MeshLambertMaterial;
   fish: THREE.MeshLambertMaterial;
   cooked: THREE.MeshLambertMaterial;
+  veg: THREE.MeshLambertMaterial;
+  egg: THREE.MeshLambertMaterial;
+  bucket: THREE.MeshLambertMaterial;
+  hat: THREE.MeshLambertMaterial;
   flame: THREE.MeshBasicMaterial;
   ring: THREE.MeshBasicMaterial;
   ringGeo: THREE.RingGeometry;
@@ -50,6 +54,10 @@ export function createHumanAssets(wood: THREE.MeshLambertMaterial, stone: THREE.
     stone,
     fish: new THREE.MeshLambertMaterial({ color: 0xf2862e }),
     cooked: new THREE.MeshLambertMaterial({ color: 0x9a5a2a }),
+    veg: new THREE.MeshLambertMaterial({ color: 0xe8862a }),
+    egg: new THREE.MeshLambertMaterial({ color: 0xf4eedc }),
+    bucket: new THREE.MeshLambertMaterial({ color: 0x5f7f99 }),
+    hat: new THREE.MeshLambertMaterial({ color: 0x5a3e22 }),
     flame: new THREE.MeshBasicMaterial({ color: 0xffa030 }),
     ring: new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.9, depthWrite: false }),
     ringGeo,
@@ -60,7 +68,7 @@ export function createHumanAssets(wood: THREE.MeshLambertMaterial, stone: THREE.
     shirts: new Map(),
     dispose() {
       for (const g of [box, rodGeo, stickGeo, flameGeo, fishGeo, ringGeo]) g.dispose();
-      for (const m of [a.skin, a.pants, a.hair, a.fish, a.cooked, a.flame, a.ring, ...a.shirts.values()]) m.dispose();
+      for (const m of [a.skin, a.pants, a.hair, a.fish, a.cooked, a.veg, a.egg, a.bucket, a.hat, a.flame, a.ring, ...a.shirts.values()]) m.dispose();
     },
   };
   return a;
@@ -79,7 +87,8 @@ export interface HumanModel {
   phase: number;
 }
 
-export function createHumanModel(a: HumanAssets, shirtColor: number): HumanModel {
+/** hat: visitante (chapéu de aba larga). */
+export function createHumanModel(a: HumanAssets, shirtColor: number, hat = false): HumanModel {
   let shirt = a.shirts.get(shirtColor);
   if (!shirt) {
     shirt = new THREE.MeshLambertMaterial({ color: shirtColor });
@@ -110,6 +119,10 @@ export function createHumanModel(a: HumanAssets, shirtColor: number): HumanModel
   torso.add(part(shirt, 0, 1.05 - HIP_Y, [0.5, 0.7, 0.3]));
   torso.add(part(a.skin, 0, 1.59 - HIP_Y, [0.38, 0.38, 0.38]));
   torso.add(part(a.hair, 0, 1.8 - HIP_Y, [0.4, 0.08, 0.4]));
+  if (hat) {
+    torso.add(part(a.hat, 0, 1.84 - HIP_Y, [0.7, 0.05, 0.7]));
+    torso.add(part(a.hat, 0, 1.93 - HIP_Y, [0.4, 0.16, 0.4]));
+  }
   const arms: THREE.Group[] = [];
   for (const x of [-0.35, 0.35]) {
     const pivot = new THREE.Group();
@@ -152,6 +165,11 @@ export function createHumanModel(a: HumanAssets, shirtColor: number): HumanModel
     cooked: mount(mesh(a.fishGeo, a.cooked, [0.16, 0.06, 0.07])),
     plank: mount(mesh(a.box, a.wood, [0.12, 0.06, 0.45])),
     torch: mount(torch, 1.0),
+    hoe: mount(tool(a.stone, [0.05, 0.05, 0.22]), 1.2),
+    shovel: mount(tool(a.stone, [0.2, 0.25, 0.03]), 1.2),
+    bucket: mount(mesh(a.box, a.bucket, [0.22, 0.2, 0.22], -0.1)),
+    veg: mount(mesh(a.fishGeo, a.veg, [0.08, 0.13, 0.08])),
+    egg: mount(mesh(a.fishGeo, a.egg, [0.06, 0.08, 0.06])),
   };
   const ring = new THREE.Mesh(a.ringGeo, a.ring);
   ring.position.y = 0.03;

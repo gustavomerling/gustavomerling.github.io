@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges">
+  <!-- Bloco isométrico de grama com uma casinha em cima -->
+  <polygon points="32,22 60,36 32,50 4,36" fill="#7cb34f"/>
+  <polygon points="4,36 32,50 32,62 4,48" fill="#a0784a"/>
+  <polygon points="60,36 32,50 32,62 60,48" fill="#7d5a35"/>
+  <polygon points="22,30 34,36 34,24 22,18" fill="#d9c7a0"/>
+  <polygon points="34,36 44,31 44,19 34,24" fill="#b8a47e"/>
+  <polygon points="20,19 33,4 46,18 34,25" fill="#9a4a32"/>
+  <polygon points="20,19 33,4 22,11" fill="#b85a3e"/>
+  <polygon points="37,25 41,23 41,28 37,30" fill="#ffd27a"/>
+</svg>

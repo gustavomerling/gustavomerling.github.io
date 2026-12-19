@@ -22,7 +22,7 @@ function reliefSteps(e: number): number {
   return Math.min(RELIEF_MAX, Math.max(0, s));
 }
 
-export type GroundKind = 'grass' | 'sand' | 'dirt' | 'rock' | 'water' | 'wood' | 'path';
+export type GroundKind = 'grass' | 'sand' | 'dirt' | 'rock' | 'water' | 'wood' | 'path' | 'soil';
 export type Deco = 'none' | 'tree';
 /** Galho de uma árvore: sai do tronco e termina numa folhagem. */
 export interface Branch {
@@ -222,72 +222,28 @@ function makeTree(rng: () => number): Tree {
 }
 
 /**
- * Caminha da borda de partida até a borda oposta, seguindo o vale (menor elevação)
- * e puxado em direção a um ponto da borda de chegada. Tenta várias vezes até chegar.
+ * Rio reto da face de baixo/esquerda da tela (y = fim do mapa) até a face de cima/direita (y = 0):
+ * uma linha quase reta (inclinação pequena) com uma ondulação leve, sem curvas.
+ * `elev` fica no parâmetro por compatibilidade (o rio não segue mais o vale).
  */
-function carveRiver(elev: Float32Array, rng: () => number, size: number): Uint8Array {
+function carveRiver(_elev: Float32Array, rng: () => number, size: number): Uint8Array {
   const far = size - 1;
-  const margin = 6;
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const side = Math.floor(rng() * 4); // 0: topo→base, 1: base→topo, 2: esquerda→direita, 3: direita→esquerda
-    const along = margin + Math.floor(rng() * (size - 2 * margin));
-    const alongEnd = margin + Math.floor(rng() * (size - 2 * margin));
-    let sx: number, sy: number, tx: number, ty: number;
-    let reached: (x: number, y: number) => boolean;
-    if (side === 0) {
-      sx = along; sy = 0; tx = alongEnd; ty = far;
-      reached = (_x, y) => y >= far;
-    } else if (side === 1) {
-      sx = along; sy = far; tx = alongEnd; ty = 0;
-      reached = (_x, y) => y <= 0;
-    } else if (side === 2) {
-      sx = 0; sy = along; tx = far; ty = alongEnd;
-      reached = (x) => x >= far;
-    } else {
-      sx = far; sy = along; tx = 0; ty = alongEnd;
-      reached = (x) => x <= 0;
-    }
-
-    const river = new Uint8Array(size * size);
-    let cx = sx;
-    let cy = sy;
-    let ok = false;
-    for (let step = 0; step < size * 4; step++) {
-      river[idx(cx, cy)] = 1;
-      if (reached(cx, cy)) {
-        ok = true;
-        break;
-      }
-      let nx = -1;
-      let ny = -1;
-      let best = Infinity;
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          if (dx === 0 && dy === 0) continue;
-          const ax = cx + dx;
-          const ay = cy + dy;
-          if (ax < 0 || ay < 0 || ax >= size || ay >= size) continue;
-          if (river[idx(ax, ay)]) continue;
-          const dist = Math.hypot(ax - tx, ay - ty);
-          const cost = elev[idx(ax, ay)] * 0.3 + dist * 0.02 + rng() * 0.005;
-          if (cost < best) {
-            best = cost;
-            nx = ax;
-            ny = ay;
-          }
-        }
-      }
-      if (nx < 0) break; // preso num beco: tenta de novo com outro ponto
-      // Passo na diagonal: marca também a célula de canto, para o rio ficar ligado lateralmente.
-      if (nx !== cx && ny !== cy) river[idx(nx, cy)] = 1;
-      cx = nx;
-      cy = ny;
-    }
-    if (ok) return river;
+  const river = new Uint8Array(size * size);
+  const x0 = 22 + rng() * (size - 44);
+  const x1 = Math.max(8, Math.min(size - 9, x0 + (rng() - 0.5) * 16));
+  const phase = rng() * Math.PI * 2;
+  const freq = 0.08 + rng() * 0.05;
+  let prev = -1;
+  for (let y = far; y >= 0; y--) {
+    const t = (far - y) / far;
+    const x = Math.round(x0 + (x1 - x0) * t + Math.sin(y * freq + phase) * 1.2);
+    // Mudou de coluna: preenche entre as duas para o rio ficar ligado lateralmente.
+    if (prev >= 0) for (let k = Math.min(prev, x); k <= Math.max(prev, x); k++) river[idx(k, y + 1)] = 1;
+    river[idx(x, y)] = 1;
+    prev = x;
   }
-  return new Uint8Array(size * size);
+  return river;
 }
-
 /** Remove água que não tem vizinho de água nas 4 direções (só encosta na diagonal). */
 function dropDiagonalOnly(water: Uint8Array, size: number): void {
   const lonely: number[] = [];

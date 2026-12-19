@@ -1,6 +1,7 @@
 // Transparência: árvores, paredes e telhados que estão entre a câmera e um humano ficam pontilhados (dither).
 // Humano dentro de casa: o telhado some. Também abre a porta quando alguém chega perto.
-import type { Human } from '../sim/types';
+import { WALL_ROWS } from '../config';
+import type { House, Human } from '../sim/types';
 import type { Ctx } from '../ctx';
 import type { Screen, ScreenBox } from './camera';
 import type { createBuildings } from './buildings';
@@ -18,6 +19,7 @@ export function createOcclusion(
   buildings: ReturnType<typeof createBuildings>,
 ) {
   const boxes: ScreenBox[] = [];
+  const cut = new Map<House, number>();
   /** O objeto está na frente (mais perto da câmera) de algum humano e cobre ele na tela. */
   const covers = (b: ScreenBox, margin: number) => {
     for (const hb of boxes) if (b.d > hb.d + margin && screen.overlaps(b, hb)) return true;
@@ -37,17 +39,32 @@ export function createOcclusion(
       const target = boxes.length && !choppedAt.has(o.cell) && covers(o.box, 0.3) ? TREE_FADE : 1;
       if (o.fade !== target) trees.setFade(o, approach(o.fade, target, k));
     }
+    // Andar mais baixo com alguém dentro, por casa (-1 = ninguém): tudo acima dele some (corte do prédio).
+    cut.clear();
+    for (const v of buildings.houseVisuals) {
+      let lv = -1;
+      for (const h of humans) {
+        if (!h.alive || !v.house.floor.has(h.cur)) continue;
+        const l = Math.max(0, Math.floor((h.m.group.position.y - v.house.base + 0.3) / WALL_ROWS));
+        if (lv < 0 || l < lv) lv = l;
+      }
+      cut.set(v.house, lv);
+    }
     for (const o of buildings.wallOcc) {
-      const target = boxes.length && covers(o.box, 0.6) ? WALL_FADE : 1;
+      const lv = cut.get(o.house) ?? -1;
+      const above = lv >= 0 && o.row >= (lv + 1) * WALL_ROWS;
+      const target = above ? 0 : boxes.length && covers(o.box, 0.6) ? WALL_FADE : 1;
       if (o.fade !== target) buildings.setWallFade(o, approach(o.fade, target, k));
     }
     for (const v of buildings.houseVisuals) {
-      const inside = humans.some((h) => v.house.floor.has(h.cur));
+      const lv = cut.get(v.house) ?? -1;
+      const inside = lv >= 0;
       for (const r of v.roofs) {
         const target = inside ? 0 : covers(r.box, 0.5) ? ROOF_FADE : 1;
         r.fade.value = approach(r.fade.value, target, k);
         r.mesh.visible = r.fade.value > 0.02;
       }
+      for (const u of v.upper) u.obj.visible = !inside || u.level <= lv;
       if (v.doorPivot) {
         const dx = ctx.cellX(v.house.doorCell);
         const dz = ctx.cellZ(v.house.doorCell);

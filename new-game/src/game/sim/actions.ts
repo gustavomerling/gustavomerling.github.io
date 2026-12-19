@@ -1,10 +1,11 @@
 // Tarefas dos humanos. Cada uma vira uma lista de passos: andar até um lugar e fazer uma ação ali.
 import {
   BAG_MAX, BRANCH_PER_TREE, CATCH_CHANCE, CHOP_TIME, COOK_TIME, COST, CRAFT_TIME, EAT_TIME, FISH_TIME, GATHER_TIME,
-  MINE_TIME, STONE_PER_MINE, WOOD_PER_TREE, type Cost, type Res,
+  FOOD_VALUE, MINE_TIME, STONE_PER_MINE, TOOL_NAME, WOOD_PER_TREE, type Cost, type Food, type Res, type ToolName,
 } from '../config';
 import type { Ctx } from '../ctx';
 import { holdItem } from '../humanModel';
+import { tr } from '../../i18n';
 import { LAND_H, type ItemKind } from '../world';
 import type { State } from './state';
 import type { Human, Job, Step, View } from './types';
@@ -55,12 +56,13 @@ export function createActions(ctx: Ctx, st: State, view: View) {
     const p = st.search(h.cur, (c) => st.itemAt(c) === kind && !st.reserved.has(`item:${c}`), maxNodes);
     if (!p) return null;
     const target = p.length ? p[p.length - 1] : h.cur;
-    const name = kind === 'branch' ? 'um galho' : 'uma pedra';
+    const branch = kind === 'branch';
     return newJob(
       [
-        walk(p, `Indo pegar ${name}`),
+        walk(p, branch ? tr('Indo pegar um galho', 'Going to pick up a branch') : tr('Indo pegar uma pedra', 'Going to pick up a stone')),
         act({
-          anim: 'gather', dur: GATHER_TIME, hold: kind, status: `Pegando ${name}`,
+          anim: 'gather', dur: GATHER_TIME, hold: kind,
+          status: branch ? tr('Pegando um galho', 'Picking up a branch') : tr('Pegando uma pedra', 'Picking up a stone'),
           start: (h) => {
             if (st.itemAt(target) !== kind) return false;
             st.gone.add(target);
@@ -83,9 +85,9 @@ export function createActions(ctx: Ctx, st: State, view: View) {
     const t = tree;
     return newJob(
       [
-        walk(p, 'Indo cortar uma árvore'),
+        walk(p, tr('Indo cortar uma árvore', 'Going to chop a tree')),
         act({
-          anim: 'chop', dur: CHOP_TIME, hold: 'axe', face: t, status: 'Cortando árvore',
+          anim: 'chop', dur: CHOP_TIME, hold: 'axe', face: t, status: tr('Cortando árvore', 'Chopping a tree'), trade: 'lenhador',
           start: () => (st.solidTree(t) ? undefined : false),
           done: (h) => {
             if (!st.solidTree(t)) return;
@@ -111,9 +113,9 @@ export function createActions(ctx: Ctx, st: State, view: View) {
     const r = rock;
     return newJob(
       [
-        walk(p, 'Indo minerar pedra'),
+        walk(p, tr('Indo minerar pedra', 'Going to mine stone')),
         act({
-          anim: 'mine', dur: MINE_TIME, hold: 'pickaxe', face: r, status: 'Minerando pedra',
+          anim: 'mine', dur: MINE_TIME, hold: 'pickaxe', face: r, status: tr('Minerando pedra', 'Mining stone'), trade: 'pedreiro',
           start: () => (st.isRock(r) ? undefined : false),
           done: (h) => {
             const c = cols[r];
@@ -129,7 +131,7 @@ export function createActions(ctx: Ctx, st: State, view: View) {
             if (st.mineMarks.has(r)) marks();
             give(h, 'stone', STONE_PER_MINE);
             st.stats.mined++;
-            if (st.stats.mined === 1) ctx.event(`${h.name} minerou o primeiro bloco de pedra.`, 'good');
+            if (st.stats.mined === 1) ctx.event(tr(`${h.name} minerou o primeiro bloco de pedra.`, `${h.name} mined the first stone block.`), 'good');
           },
         }),
       ],
@@ -145,7 +147,7 @@ export function createActions(ctx: Ctx, st: State, view: View) {
     const spot = p.length ? p[p.length - 1] : h.cur;
     const tryCatch = (): Step =>
       act({
-        anim: 'fish', dur: FISH_TIME, hold: 'rod', status: 'Pescando',
+        anim: 'fish', dur: FISH_TIME, hold: 'rod', status: tr('Pescando', 'Fishing'), trade: 'pescador',
         start: (h) => {
           const wc = st.fishAround(h.cur);
           if (wc < 0) return false;
@@ -157,12 +159,12 @@ export function createActions(ctx: Ctx, st: State, view: View) {
             st.fishGone.set(wc, ctx.time.sim);
             give(h, 'fish', 1);
             st.stats.fish++;
-            if (st.stats.fish === 1) ctx.event(`${h.name} pescou o primeiro peixe!`, 'good');
+            if (st.stats.fish === 1) ctx.event(tr(`${h.name} pescou o primeiro peixe!`, `${h.name} caught the first fish!`), 'good');
           }
           if (h.inv.fish + h.inv.cooked < want && h.inv.fish < BAG_MAX.fish && st.fishAround(h.cur) >= 0) h.job!.steps.unshift(tryCatch());
         },
       });
-    return newJob([walk(p, 'Indo pescar'), tryCatch()], [`shore:${spot}`]);
+    return newJob([walk(p, tr('Indo pescar', 'Going fishing')), tryCatch()], [`shore:${spot}`]);
   }
   function cookJob(h: Human): Job | null {
     if (h.inv.fish <= 0 || !st.fireCells.size) return null;
@@ -172,37 +174,55 @@ export function createActions(ctx: Ctx, st: State, view: View) {
     const f = fire;
     const cook = (): Step =>
       act({
-        anim: 'cook', dur: COOK_TIME, hold: 'fish', face: f, status: 'Assando peixe',
+        anim: 'cook', dur: COOK_TIME, hold: 'fish', face: f, status: tr('Assando peixe', 'Grilling fish'), trade: 'pescador',
         start: (h) => (h.inv.fish > 0 ? undefined : false),
         done: (h) => {
           h.inv.fish--;
           give(h, 'cooked', 1);
           st.stats.cooked++;
-          if (st.stats.cooked === 1) ctx.event(`${h.name} assou o primeiro peixe.`, 'good');
+          if (st.stats.cooked === 1) ctx.event(tr(`${h.name} assou o primeiro peixe.`, `${h.name} grilled the first fish.`), 'good');
           if (h.inv.fish > 0 && h.inv.cooked < BAG_MAX.cooked) h.job!.steps.unshift(cook());
         },
       });
-    return newJob([walk(p, 'Indo até a fogueira'), cook()]);
+    return newJob([walk(p, tr('Indo até a fogueira', 'Going to the campfire')), cook()]);
   }
-  function eatJob(kind: 'fish' | 'cooked'): Job {
+  const foodStatus = (kind: Food) =>
+    ({
+      cooked: tr('Comendo peixe assado', 'Eating grilled fish'),
+      fish: tr('Comendo peixe cru', 'Eating raw fish'),
+      veg: tr('Comendo legumes', 'Eating vegetables'),
+      egg: tr('Comendo ovo', 'Eating an egg'),
+    })[kind];
+  function eatJob(kind: Food): Job {
     return newJob([
       act({
-        anim: 'eat', dur: EAT_TIME, hold: kind, status: kind === 'cooked' ? 'Comendo peixe assado' : 'Comendo peixe cru',
+        anim: 'eat', dur: EAT_TIME, hold: kind, status: foodStatus(kind),
         done: (h) => {
           if (h.inv[kind] <= 0) return;
           h.inv[kind]--;
-          h.hunger = Math.min(100, h.hunger + (kind === 'cooked' ? 55 : 22));
+          h.hunger = Math.min(100, h.hunger + FOOD_VALUE[kind]);
         },
       }),
     ]);
   }
+  /** Come a melhor comida que tem (ou null). Cru só com muita fome. */
+  function eatBest(h: Human, starving: boolean): Job | null {
+    for (const k of ['cooked', 'veg', 'egg'] as Food[]) if (h.inv[k] > 0) return eatJob(k);
+    if (starving && h.inv.fish > 0) return eatJob('fish');
+    return null;
+  }
+  const foodCount = (h: Human) => h.inv.fish + h.inv.cooked + h.inv.veg + h.inv.egg;
+
+  /** Hora de dormir: muito cansado, ou de noite e meio cansado (quem já descansou vive a noite). */
+  const sleepy = (h: Human) => h.energy < 20 || (ctx.isNight() && h.energy < 60);
 
   // --- Dormir: na cama, senão perto do fogo, senão onde estiver ---
   function sleepJob(h: Human): Job {
-    const awake = (h: Human) => (!ctx.isNight() && h.energy >= 60) || h.energy >= 100;
+    // Acorda descansado, mesmo de noite (e segue a vida no escuro).
+    const awake = (h: Human) => h.energy >= 100;
     const sleep = (at?: Step['at']): Step =>
       act({
-        anim: 'sleep', at, status: at ? 'Dormindo na cama' : 'Dormindo no chão',
+        anim: 'sleep', at, status: at ? tr('Dormindo na cama', 'Sleeping in bed') : tr('Dormindo no chão', 'Sleeping on the ground'),
         start: (h) => {
           h.sleeping = true;
           h.inBed = !!at;
@@ -213,14 +233,28 @@ export function createActions(ctx: Ctx, st: State, view: View) {
           h.inBed = false;
         },
       });
-    const bed = h.house?.bed;
-    if (bed && st.furnCells.has(bed.cells[0])) {
+    const H = h.house;
+    const bed = H?.beds[H.residents.indexOf(h.id)];
+    const S = H?.storeys;
+    if (bed && bed.level > 0 && S) {
+      // Cama num andar de cima: vai até o pé da escada e sobe.
+      const p = st.search(h.cur, (c) => c === S.landing);
+      if (p) return newJob([walk(p, tr('Indo para a cama', 'Going to bed')), sleep({ x: bed.x, y: bed.y, z: bed.z, yaw: bed.yaw, lift: 0.3 })]);
+    } else if (bed && st.furnCells.has(bed.cells[0])) {
       const p = st.search(h.cur, (c) => st.adj(c, (a) => bed.cells.includes(a)) >= 0);
-      if (p) return newJob([walk(p, 'Indo para a cama'), sleep({ x: bed.x, y: bed.y, z: bed.z, yaw: bed.yaw, lift: 0.3 })]);
+      if (p) return newJob([walk(p, tr('Indo para a cama', 'Going to bed')), sleep({ x: bed.x, y: bed.y, z: bed.z, yaw: bed.yaw, lift: 0.3 })]);
+    }
+    // Sem cama própria (criança, recém-chegado): dorme no chão de casa.
+    if (H?.finished || H?.expanding) {
+      const p = st.search(h.cur, (c) => H.floor.has(c) && !st.reserved.has(`floor:${c}`) && c !== H.insideCell, 3000);
+      if (p) {
+        const spot = p.length ? p[p.length - 1] : h.cur;
+        return newJob([walk(p, tr('Indo dormir em casa', 'Going home to sleep')), sleep()], [`floor:${spot}`]);
+      }
     }
     if (st.fireCells.size) {
       const p = st.search(h.cur, (c) => !st.fireCells.has(c) && st.adj(c, (a) => st.fireCells.has(a)) >= 0, 3000);
-      if (p) return newJob([walk(p, 'Indo dormir perto do fogo'), sleep()]);
+      if (p) return newJob([walk(p, tr('Indo dormir perto do fogo', 'Going to sleep by the fire')), sleep()]);
     }
     return newJob([sleep()]);
   }
@@ -233,9 +267,9 @@ export function createActions(ctx: Ctx, st: State, view: View) {
     const f = spot;
     return newJob(
       [
-        walk(p, 'Indo montar a fogueira'),
+        walk(p, tr('Indo montar a fogueira', 'Going to build a campfire')),
         act({
-          anim: 'gather', dur: CRAFT_TIME, hold: 'branch', face: f, status: 'Montando a fogueira',
+          anim: 'gather', dur: CRAFT_TIME, hold: 'branch', face: f, status: tr('Montando a fogueira', 'Building a campfire'),
           start: (h) => (has(h, COST.fire) && st.freeGround(f) ? undefined : false),
           done: (h) => {
             pay(h, COST.fire);
@@ -243,25 +277,25 @@ export function createActions(ctx: Ctx, st: State, view: View) {
             view.addFire(f);
             h.fire = f;
             st.stats.fires++;
-            ctx.event(`${h.name} acendeu uma fogueira.`, 'good');
+            ctx.event(tr(`${h.name} acendeu uma fogueira.`, `${h.name} lit a campfire.`), 'good');
           },
         }),
       ],
       [`fire:${f}`],
     );
   }
-  function craftJob(tool: 'rod' | 'axe' | 'pickaxe'): Job {
-    const name = { rod: 'uma vara de pesca', axe: 'um machado', pickaxe: 'uma picareta' }[tool];
+  function craftJob(tool: ToolName): Job {
+    const name = TOOL_NAME[tool];
     return newJob([
       act({
-        anim: 'gather', dur: CRAFT_TIME, hold: 'stone', status: `Fazendo ${name}`,
+        anim: 'gather', dur: CRAFT_TIME, hold: 'stone', status: tr(`Fazendo ${name}`, `Making ${name}`),
         start: (h) => (has(h, COST[tool]) ? undefined : false),
         done: (h) => {
           pay(h, COST[tool]);
           h.tools[tool] = true;
           if (tool === 'axe') st.stats.axes++;
           if (tool === 'pickaxe') st.stats.pickaxes++;
-          ctx.event(`${h.name} fez ${name}.`, 'good');
+          ctx.event(tr(`${h.name} fez ${name}.`, `${h.name} made ${name}.`), 'good');
         },
       }),
     ]);
@@ -286,6 +320,11 @@ export function createActions(ctx: Ctx, st: State, view: View) {
   function makeOrGet(h: Human, cost: Cost, make: () => Job | null): Job | null {
     return has(h, cost) ? make() : acquireFor(h, cost);
   }
+  /** Tarefa para conseguir a ferramenta (fazer ou buscar material), ou null se já tem. */
+  function needTool(h: Human, tool: ToolName): Job | null {
+    if (h.tools[tool]) return null;
+    return makeOrGet(h, COST[tool], () => craftJob(tool));
+  }
 
   // --- Ordens do jogador: caminho (ponte sobre a água) e tocha ---
   const pathCost = (a: number): Cost => (st.bridgeOk(a) ? COST.bridge : COST.path);
@@ -297,10 +336,10 @@ export function createActions(ctx: Ctx, st: State, view: View) {
     const t = target;
     return newJob(
       [
-        walk(p, st.bridgeOk(t) ? 'Indo fazer uma ponte' : 'Indo fazer caminho'),
+        walk(p, st.bridgeOk(t) ? tr('Indo fazer uma ponte', 'Going to build a bridge') : tr('Indo fazer caminho', 'Going to lay a path')),
         act({
-          anim: 'build', dur: st.bridgeOk(t) ? 2 : 1, hold: st.bridgeOk(t) ? 'plank' : 'stone', face: t,
-          status: st.bridgeOk(t) ? 'Montando a ponte' : 'Assentando pedras no caminho',
+          anim: 'build', dur: st.bridgeOk(t) ? 2 : 1, hold: st.bridgeOk(t) ? 'plank' : 'stone', face: t, trade: 'pedreiro',
+          status: st.bridgeOk(t) ? tr('Montando a ponte', 'Building the bridge') : tr('Assentando pedras no caminho', 'Laying stones on the path'),
           start: (h) => (has(h, pathCost(t)) && st.pathMarks.has(t) ? undefined : false),
           done: (h) => {
             st.pathMarks.delete(t);
@@ -311,7 +350,7 @@ export function createActions(ctx: Ctx, st: State, view: View) {
               cols[t].h = LAND_H; // anda no tablado, na altura da margem
               view.addBridge(t);
               st.stats.paths++;
-              if (!st.stats.bridges++) ctx.event(`${h.name} fez a primeira ponte.`, 'good');
+              if (!st.stats.bridges++) ctx.event(tr(`${h.name} fez a primeira ponte.`, `${h.name} built the first bridge.`), 'good');
               return;
             }
             if (!st.pathOk(t)) return;
@@ -339,9 +378,9 @@ export function createActions(ctx: Ctx, st: State, view: View) {
     const t = target;
     return newJob(
       [
-        walk(p, 'Indo pôr uma tocha'),
+        walk(p, tr('Indo pôr uma tocha', 'Going to place a torch')),
         act({
-          anim: 'build', dur: 1.5, hold: 'torch', face: t, status: 'Acendendo uma tocha',
+          anim: 'build', dur: 1.5, hold: 'torch', face: t, status: tr('Acendendo uma tocha', 'Lighting a torch'),
           start: (h) => (has(h, COST.torch) && st.torchMarks.has(t) ? undefined : false),
           done: (h) => {
             st.torchMarks.delete(t);
@@ -351,7 +390,7 @@ export function createActions(ctx: Ctx, st: State, view: View) {
             st.torchCells.add(t);
             view.addTorch(t);
             st.stats.torches++;
-            if (st.stats.torches === 1) ctx.event(`${h.name} acendeu a primeira tocha.`, 'good');
+            if (st.stats.torches === 1) ctx.event(tr(`${h.name} acendeu a primeira tocha.`, `${h.name} lit the first torch.`), 'good');
           },
         }),
       ],
@@ -395,19 +434,25 @@ export function createActions(ctx: Ctx, st: State, view: View) {
       if (p) {
         const seat = p.length ? p[p.length - 1] : h.cur;
         return newJob(
-          [walk(p, 'Indo descansar perto do fogo'), act({ anim: 'sit', dur: 10 + Math.random() * 10, face: fire, status: 'Descansando perto do fogo' })],
+          [
+            walk(p, tr('Indo descansar perto do fogo', 'Going to rest by the fire')),
+            act({ anim: 'sit', dur: 10 + Math.random() * 10, face: fire, status: tr('Descansando perto do fogo', 'Resting by the fire') }),
+          ],
           [`seat:${seat}`],
         );
       }
     }
     let k = 0;
     const p = st.search(h.cur, (c) => c !== h.cur && ++k > 8 && Math.random() < 0.05, 400);
-    if (!p) return newJob([act({ anim: 'idle', dur: 3, status: 'À toa' })]);
-    return newJob([walk(p, 'Passeando'), act({ anim: 'idle', dur: 2 + Math.random() * 3, status: 'Olhando em volta' })]);
+    if (!p) return newJob([act({ anim: 'idle', dur: 3, status: tr('À toa', 'Idle') })]);
+    return newJob([
+      walk(p, tr('Passeando', 'Wandering around')),
+      act({ anim: 'idle', dur: 2 + Math.random() * 3, status: tr('Olhando em volta', 'Looking around') }),
+    ]);
   }
 
   return {
-    has, pay, give, newJob, endJob, abort, walk, act, face, acquire, makeOrGet,
-    collectJob, chopJob, mineJob, fishJob, cookJob, eatJob, sleepJob, fireJob, craftJob, ordersJob, leisureJob,
+    has, pay, give, newJob, endJob, abort, walk, act, face, acquire, makeOrGet, needTool, foodCount, marks,
+    collectJob, chopJob, mineJob, fishJob, cookJob, eatJob, eatBest, sleepJob, sleepy, fireJob, craftJob, ordersJob, leisureJob,
   };
 }

@@ -1,12 +1,15 @@
 // Monta o jogo: renderer, módulos de render (render/), simulação (sim/) e entrada (input.ts), e roda o loop.
 // Os detalhes moram nos módulos; aqui só a ligação entre eles.
 import * as THREE from 'three';
-import { DAY_LEN, SIM_SPEED, STONE, TRUNK, type Snapshot, type WorldOptions, type WorldScene } from './config';
+import { DAY_LEN, SPEED_MULT, STONE, TRUNK, type Snapshot, type WorldOptions, type WorldScene } from './config';
 import { createCtx } from './ctx';
 import { createHumanAssets, createHumanModel } from './humanModel';
 import { createInput } from './input';
+import { createAnimalsView } from './render/animals';
 import { createBuildings } from './render/buildings';
 import { createCamera } from './render/camera';
+import { createFarmView } from './render/farm';
+import { createFences } from './render/fences';
 import { createFires } from './render/fires';
 import { createItems } from './render/items';
 import { createMarks } from './render/marks';
@@ -48,6 +51,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
   const buildings = createBuildings(ctx, screen, terrain.boxGeo);
   const fires = createFires(ctx, woodMat, stoneMat, items.branchGeo, items.stoneGeo);
   const humanAssets = createHumanAssets(woodMat, stoneMat);
+  const fences = createFences(ctx, terrain.boxGeo);
 
   const view: View = {
     refreshColumn: terrain.refresh,
@@ -63,12 +67,19 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       buildings.addBridge(cell, alongX);
     },
     addWall: buildings.addWall,
+    removeWall: buildings.removeWall,
+    addFence: fences.addFence,
     addDoor: buildings.addDoor,
     addRoof: buildings.addRoof,
     addFurniture: buildings.addFurniture,
+    addStair: buildings.addStair,
+    addSlab: buildings.addSlab,
+    raiseRoofs: buildings.raiseRoofs,
     addHouse: buildings.addHouse,
   };
-  const sim = createSimulation(ctx, view, (shirt) => createHumanModel(humanAssets, shirt));
+  const sim = createSimulation(ctx, view, (shirt, kind) => createHumanModel(humanAssets, shirt, kind === 'visitor'));
+  const farm = createFarmView(ctx, sim.st);
+  const animals = createAnimalsView(ctx, sim.st);
   const water = createWater(ctx, sim.st.fishGone);
   const marks = createMarks(ctx, sim.st);
   const occlusion = createOcclusion(ctx, screen, sim.st.humans, trees, buildings);
@@ -104,14 +115,16 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     last = now;
     frame++;
     const t = (now - start) / 1000;
-    sim.update(menu ? 0 : realDt * SIM_SPEED * speed);
-    sim.pose(realDt * SIM_SPEED * Math.max(speed, 1), input.selected);
+    sim.update(menu ? 0 : realDt * SPEED_MULT[speed]);
+    sim.pose(realDt * SPEED_MULT[Math.max(speed, 1)], input.selected);
     input.update(realDt);
     const dayF = sky.update();
     buildings.windowMat.emissive.setHex(0xffb24a).multiplyScalar(0.9 * (1 - dayF));
     fires.update(t, realDt, 1 - dayF, input.controls.target);
     water.update(t, 0.3 + 0.7 * dayF);
     marks.update(t);
+    farm.update();
+    animals.update(t);
     occlusion(realDt, sim.st.choppedAt);
     // Reflexo e sombra em quadros alternados.
     if (frame % 2 === 0) water.renderReflection(renderer, camera, input.controls.target);
@@ -139,6 +152,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       humans: sim.st.humans.map(sim.humanInfo),
       alive: sim.st.aliveCount(),
       popCap: sim.st.popCap(),
+      village: sim.villageInfo(),
       objectives: sim.objectives(),
       won: sim.won(),
       lost: sim.lost(),

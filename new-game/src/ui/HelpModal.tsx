@@ -1,31 +1,42 @@
 import { X } from 'lucide-react';
+import { tr } from '../i18n';
 
 export function HelpModal({ onClose }: { onClose(): void }) {
   return (
     <div className="overlay dim" onClick={onClose}>
       <div className="menu-card help" onClick={(e) => e.stopPropagation()}>
-        <button className="btn ghost icon close" onClick={onClose} aria-label="Fechar">
+        <button className="btn ghost icon close" onClick={onClose} aria-label={tr('Fechar', 'Close')}>
           <X size={18} />
         </button>
-        <h2>Como jogar</h2>
+        <h2>{tr('Como jogar', 'How to play')}</h2>
         <p>
-          Os humanos vivem sozinhos: pegam galhos e pedras, acendem fogueira, fazem vara e pescam, assam o peixe, fazem machado,
-          cortam árvores, constroem a casa (piso, paredes, janelas, porta e telhado), mobiliam (cama, mesa, cadeira, baú) e fazem
-          picareta. De noite vão dormir: na cama, se tiverem, ou perto do fogo. Com fome e sem peixe, podem morrer.
+          {tr(
+            'Os humanos vivem sozinhos: pegam galhos e pedras, acendem fogueira, pescam e assam peixe, fazem ferramentas, cortam árvores, constroem e mobiliam a casa. Depois a vila cresce: cada casa ganha uma roça (arar, plantar, regar com balde, colher legumes), um caminho de pedra até a vizinha, uma ponte sobre o rio e um cercado onde domesticam galinhas que botam ovos. Dormem quando estão cansados (na cama, se tiverem, ou perto do fogo) e, descansados, podem seguir acordados de noite.',
+            'Humans live on their own: they gather branches and stones, light a campfire, fish and cook, make tools, chop trees, then build and furnish a house. Then the village grows: each house gets a farm (till, plant, water with a bucket, harvest vegetables), a stone path to the neighbor, a bridge over the river and a pen where they tame egg-laying chickens. They sleep when tired (in bed if they have one, or by the fire) and, once rested, may stay awake at night.',
+          )}
         </p>
-        <p>Você dá as ordens com a barra de baixo. Elas passam na frente da casa.</p>
+        <p>
+          {tr(
+            'Cada humano tem um ofício (agricultor, lenhador, pedreiro, pastor ou pescador): faz primeiro o seu trabalho e faz mais rápido. Quem chega sem casa pode dividir a de quem mora sozinho; a casa ganha um quarto novo com outra cama. Um casal com duas camas e bem alimentado pode ter um filho, que cresce em dois dias. De vez em quando chega um visitante pela borda: traz um presente e às vezes fica.',
+            'Each human has a trade (farmer, woodcutter, mason, herder or fisher): they do that work first, and faster. Newcomers without a home can share the house of someone living alone; the house gets a new room with another bed. A well-fed couple with two beds can have a child, who grows up in two days. Now and then a visitor arrives from the edge: they bring a gift and sometimes stay.',
+          )}
+        </p>
         <ul>
-          <li><b>1 Selecionar</b>: clique num humano para ver o inventário, as necessidades e o que está fazendo.</li>
-          <li><b>2 Humano</b>: solte um humano. Cabem 2, e mais 2 a cada casa pronta.</li>
-          <li><b>3 Cortar</b>: marque árvores (precisa de machado).</li>
-          <li><b>4 Minerar</b>: marque blocos de pedra cinza (faz picareta se precisar). Cada golpe tira um bloco e dá 3 pedras.</li>
-          <li><b>5 Caminho</b>: arraste para pintar; cada ladrilho gasta 1 pedra e andar nele é mais rápido. Sobre a água vira ponte (2 madeiras): o rio corta o mapa, e a ponte leva ao outro lado.</li>
-          <li><b>6 Tocha</b>: marque onde quer luz à noite (1 galho + 1 madeira).</li>
-          <li><b>7 Apagar</b>: arraste para tirar marcações.</li>
+          <li>{tr('1 Selecionar: clique num humano para ver ofício, inventário, necessidades e o que está fazendo.', '1 Select: click a human to see their trade, inventory, needs and what they are doing.')}</li>
+          <li>{tr('2 Humano: solte um humano. Cabem 2, e mais 2 a cada casa pronta e a cada andar.', '2 Human: drop a human. Room for 2, plus 2 per finished house and per floor.')}</li>
+          <li>{tr('A vila cresce sozinha: casa cheia (uma cama por morador) vira prédio, com escada interna, até 4 andares. Cada andar ganha uma cama e +2 de população.', 'The village grows on its own: a full house (one bed per resident) becomes a building with an inner staircase, up to 4 floors. Each floor adds a bed and +2 population.')}</li>
         </ul>
+        <p>
+          {tr(
+            'Cada objetivo cumprido mostra uma conquista e pausa o jogo. Todos feitos = vitória.',
+            'Each completed objective shows an achievement and pauses the game. Complete them all to win.',
+          )}
+        </p>
         <p className="muted">
-          Câmera: arraste (ou botão direito nas ferramentas de pintar), roda para zoom, WASD ou setas. Espaço pausa, Esc abre o menu.
-          Árvores, paredes e telhados ficam transparentes quando um humano está atrás ou dentro de casa.
+          {tr(
+            'Velocidades: 1 = tempo real, 2 = 5×, 3 = 10×, 4 = 20×; espaço pausa, Esc abre o menu. Câmera: arraste, roda para zoom, WASD ou setas. Árvores, paredes e telhados ficam transparentes quando um humano está atrás ou dentro de casa.',
+            'Speeds: 1 = real time, 2 = 5×, 3 = 10×, 4 = 20×; space pauses, Esc opens the menu. Camera: drag, wheel to zoom, WASD or arrows. Trees, walls and roofs turn transparent when a human is behind them or inside a house.',
+          )}
         </p>
       </div>
     </div>

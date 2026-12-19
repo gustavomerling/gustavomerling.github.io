@@ -7,6 +7,7 @@ import type { Ctx } from './ctx';
 import type { Screen } from './render/camera';
 import type { Simulation } from './sim/simulation';
 import { idx } from './world';
+import { tr } from '../i18n';
 
 interface InputDeps {
   ctx: Ctx;
@@ -21,7 +22,7 @@ interface InputDeps {
   /** Copa e tronco (para marcar árvore clicando nela). */
   treeMeshes: THREE.Object3D[];
   treeOwner(mesh: THREE.Object3D, instance: number): number;
-  setHover(c: number, valid: boolean): void;
+  setHover(c: number, valid: boolean, size?: number): void;
 }
 
 export function createInput(d: InputDeps) {
@@ -96,19 +97,43 @@ export function createInput(d: InputDeps) {
         return (st.pathOk(c) && cols[c].ground !== 'path') || st.bridgeOk(c);
       case 'torch':
         return st.torchOk(c);
+      case 'farm':
+        return st.tillOk(c);
+      case 'pen':
+        return !!sim.pens.fits(c);
+      case 'level':
+        return st.levelOk(c) && (levelTarget < 0 || cols[c].h !== levelTarget);
+      case 'storey': {
+        const H = sim.storeys.houseAt(c);
+        return !!H && !sim.storeys.why(H);
+      }
       case 'erase':
-        return st.pathMarks.has(c) || st.torchMarks.has(c) || st.mineMarks.has(c) || st.chopMarks.has(c);
+        return st.pathMarks.has(c) || st.torchMarks.has(c) || st.mineMarks.has(c) || st.chopMarks.has(c) || st.farmMarks.has(c) || st.levelMarks.has(c) || !!st.penCells[c];
       default:
         return false;
     }
   };
-  const hover = (c: number) => d.setHover(menu || tool === 'select' ? -1 : c, c >= 0 && validFor(c));
+  /** Nivelar: altura da célula onde o arraste começou. */
+  let levelTarget = -1;
+  const hover = (c: number) => d.setHover(menu || tool === 'select' ? -1 : c, c >= 0 && validFor(c), tool === 'pen' ? 5 : 1);
   function apply(c: number, toggle: boolean) {
     if (c < 0) return;
     if (tool === 'path') {
       if (validFor(c) && !st.pathMarks.has(c)) st.pathMarks.add(c);
+    } else if (tool === 'farm') {
+      if (validFor(c)) st.farmMarks.add(c);
+    } else if (tool === 'level') {
+      if (levelTarget >= 0 && st.levelOk(c)) sim.terra.mark(c, levelTarget);
+    } else if (tool === 'storey') {
+      const H = sim.storeys.houseAt(c);
+      if (!H) ctx.event(tr('Clique numa casa pronta para subir um andar.', 'Click a finished house to add a floor.'), 'bad');
+      else sim.storeys.order(H);
+    } else if (tool === 'pen') {
+      if (!sim.pens.place(c)) ctx.event(tr('O cercado (5×5) precisa de chão livre e quase plano.', 'The pen (5×5) needs clear, nearly flat ground.'), 'bad');
     } else if (tool === 'erase') {
-      for (const s of [st.pathMarks, st.torchMarks, st.mineMarks, st.chopMarks]) s.delete(c);
+      for (const s of [st.pathMarks, st.torchMarks, st.mineMarks, st.chopMarks, st.farmMarks]) s.delete(c);
+      st.levelMarks.delete(c);
+      sim.pens.remove(c);
     } else if (tool === 'chop' || tool === 'mine' || tool === 'torch') {
       const set = tool === 'chop' ? st.chopMarks : tool === 'mine' ? st.mineMarks : st.torchMarks;
       if (set.has(c) && toggle) set.delete(c);
@@ -141,7 +166,7 @@ export function createInput(d: InputDeps) {
       }
     }
   }
-  const painter = () => tool === 'path' || tool === 'erase';
+  const painter = () => tool === 'path' || tool === 'erase' || tool === 'farm' || tool === 'level';
 
   let downX = 0;
   let downY = 0;
@@ -153,6 +178,7 @@ export function createInput(d: InputDeps) {
     if (menu || e.button !== 0 || !painter()) return;
     painting = true;
     lastPaint = cellAt(e.clientX, e.clientY);
+    levelTarget = tool === 'level' && lastPaint >= 0 ? cols[lastPaint].h : -1;
     apply(lastPaint, false);
   };
   const onMove = (e: PointerEvent) => {
@@ -169,6 +195,7 @@ export function createInput(d: InputDeps) {
   const onUp = (e: PointerEvent) => {
     const wasPainting = painting;
     painting = false;
+    levelTarget = -1;
     if (menu || e.button !== 0 || wasPainting || Math.hypot(e.clientX - downX, e.clientY - downY) > 5) return; // arraste não é clique
     if (tool === 'select') {
       selected = humanAt(e.clientX, e.clientY);
@@ -178,7 +205,7 @@ export function createInput(d: InputDeps) {
       const c = cellAt(e.clientX, e.clientY);
       if (c < 0 || !st.canSpawn(c)) return;
       if (st.aliveCount() >= st.popCap()) {
-        ctx.event(`Limite de ${st.popCap()} humanos. Termine uma casa para caber mais 2.`, 'bad');
+        ctx.event(tr(`Limite de ${st.popCap()} humanos. Termine uma casa para caber mais 2.`, `Limit of ${st.popCap()} humans. Finish a house to fit 2 more.`), 'bad');
         return;
       }
       sim.spawn(c);

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Trophy } from 'lucide-react';
 import type { Objective } from '../game/config';
+import { tr } from '../i18n';
 
 /** Lista de objetivos; todos feitos = vitória. */
 export function Objectives({ objectives }: { objectives: Objective[] }) {
@@ -10,7 +11,7 @@ export function Objectives({ objectives }: { objectives: Objective[] }) {
     <div className="objectives panel">
       <button className="obj-head" onClick={() => setOpen(!open)}>
         <Trophy size={16} />
-        <span>Objetivos</span>
+        <span>{tr('Objetivos', 'Objectives')}</span>
         <b>
           {done}/{objectives.length}
         </b>

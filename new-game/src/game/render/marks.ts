@@ -1,11 +1,13 @@
-// Marcações do jogador: caminho = ladrilho amarelo no chão; cortar/minerar/tocha = losango colorido flutuando.
-// E o destaque do tile sob o ponteiro (branco = vale, vermelho = não vale).
+// Marcações: ladrilhos coloridos no chão (caminho = amarelo, roça = verde, cerca a fazer = marrom,
+// nivelar = azul na altura alvo); cortar/minerar/tocha = losango colorido flutuando.
+// E o destaque sob o ponteiro (branco = vale, vermelho = não vale), de 1 célula ou da área da ferramenta.
 import * as THREE from 'three';
 import type { Ctx } from '../ctx';
 import type { State } from '../sim/state';
 import { TREE_TRUNK_H } from '../world';
 
 const PIN_CAP = 3000;
+const TILE = { path: 0xffd34d, farm: 0x7fdc5a, fence: 0xb07a45, level: 0x5ab8ff } as const;
 
 export function createMarks(ctx: Ctx, st: State) {
   const { cols, N, scene } = ctx;
@@ -13,7 +15,7 @@ export function createMarks(ctx: Ctx, st: State) {
   const col = new THREE.Color();
   const tileGeo = new THREE.PlaneGeometry(0.9, 0.9);
   tileGeo.rotateX(-Math.PI / 2);
-  const tiles = new THREE.InstancedMesh(tileGeo, new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.45, depthWrite: false }), N);
+  const tiles = new THREE.InstancedMesh(tileGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false }), N);
   tiles.count = 0;
   tiles.frustumCulled = false;
   tiles.renderOrder = 1;
@@ -36,12 +38,23 @@ export function createMarks(ctx: Ctx, st: State) {
   function rebuild() {
     version = st.marksVersion;
     let k = 0;
-    for (const c of st.pathMarks) {
-      m.makeTranslation(ctx.cellX(c), cols[c].h + 0.04, ctx.cellZ(c));
-      tiles.setMatrixAt(k++, m);
+    const tile = (c: number, y: number, color: number) => {
+      if (k >= N) return;
+      m.makeTranslation(ctx.cellX(c), y + 0.04, ctx.cellZ(c));
+      tiles.setMatrixAt(k, m);
+      tiles.setColorAt(k++, col.setHex(color));
+    };
+    for (const c of st.pathMarks) tile(c, cols[c].h, TILE.path);
+    for (const c of st.farmMarks) tile(c, cols[c].h, TILE.farm);
+    for (const [c, target] of st.levelMarks) tile(c, target, TILE.level);
+    for (const p of st.pens) {
+      if (p.finished) continue;
+      for (const c of p.fence) if (!p.built.has(c)) tile(c, cols[c].h, TILE.fence);
+      if (!p.gateBuilt) tile(p.gate, cols[p.gate].h, TILE.fence);
     }
     tiles.count = k;
     tiles.instanceMatrix.needsUpdate = true;
+    if (tiles.instanceColor) tiles.instanceColor.needsUpdate = true;
     let p = 0;
     const pin = (c: number, y: number, color: number) => {
       if (p >= PIN_CAP) return;
@@ -68,11 +81,12 @@ export function createMarks(ctx: Ctx, st: State) {
         rebuild();
       }
     },
-    /** Destaque do tile; `c` < 0 esconde. */
-    setHover(c: number, valid: boolean) {
+    /** Destaque centrado em `c` (`size` × `size` células); `c` < 0 esconde. */
+    setHover(c: number, valid: boolean, size = 1) {
       hover.visible = c >= 0;
       if (c < 0) return;
       hoverMat.color.setHex(valid ? 0xffffff : 0xff5050);
+      hover.scale.set(size, 1, size);
       hover.position.set(ctx.cellX(c), cols[c].h + 0.05, ctx.cellZ(c));
     },
   };

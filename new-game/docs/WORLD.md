@@ -8,7 +8,7 @@
 
 ## Pipeline de `generateWorld(seed)`
 1. `elev` (fBm escala 26) e `moist` (fBm escala 20) para cada célula.
-2. `carveRiver(elev, rng, size)`: escolhe uma borda de partida e a oposta; caminha 8-vizinhos com custo `elev*0.3 + dist*0.02 + ruído` até a borda de chegada. Até 40 tentativas.
+2. `carveRiver(elev, rng, size)`: rio reto da face de baixo/esquerda da tela (y = 99) até a de cima/direita (y = 0): linha de x0 (22 a 78) a x1 (x0 ± 8) com ondulação senoidal de ±1,2 célula; quando a coluna muda entre duas linhas, preenche entre elas (ligação lateral). Não segue o relevo.
 3. `addLagoon`: um disco irregular (raio 2.5 a 4) em um ponto do rio longe das bordas, que alarga o rio. Só adiciona água, então o rio continua de borda a borda.
 4. Largura do rio: vizinhos do caminho viram água com 50% de chance. Passo diagonal no caminho marca também a célula de canto, e `dropDiagonalOnly` tira água que só encosta na diagonal: toda água tem vizinho lateral.
 5. Colunas: água → `WATER_H`; senão `LAND_H + reliefSteps(elev)` com `ground` = pedra (elev alto), terra (umidade < 0.36) ou grama.
@@ -25,7 +25,7 @@
 - Árvores: tronco/galhos (cilindros) e folhagem (icosaedros) instanciados; cada árvore guarda o intervalo das instâncias. Cortada = escala zero; volta a crescer depois de `TREE_REGROW` (2 dias) restaurando as matrizes originais.
 - Itens: galhos e pedrinhas, um InstancedMesh por tipo; recolhido = escala zero (não voltam).
 - Casas (`render/buildings.ts`): paredes e janelas em InstancedMesh (capacidade fixa), porta com dobradiça que abre quando alguém chega perto, telhado de quatro águas por sala (cone de 4 lados girado 45°), móveis (cama de 2 células, mesa, cadeira, baú), pontes (3 tábuas por célula).
-- Sol/lua (`render/sky.ts`): dia de `DAY_LEN` = 600 s de simulação (2 min reais em 1x); noite a partir de `NIGHT_START` (21h) até 6h. Sol do noroeste girando ±0,5 rad e subindo ao meio-dia; fim de tarde alaranjado; noite = lua azulada fraca. Janelas acendem à noite.
+- Sol/lua (`render/sky.ts`): dia de `DAY_LEN` = 600 s de simulação (10 min reais na velocidade 1; `SPEED_MULT` = 1, 5, 10, 20 nas velocidades 1 a 4); noite a partir de `NIGHT_START` (21h) até 6h. Sol do noroeste girando ±0,5 rad e subindo ao meio-dia; fim de tarde alaranjado; noite = lua azulada fraca. Janelas acendem à noite.
 - Fogo (`render/fires.ts`): fogueiras e tochas com chama que oscila e brilho aditivo. Pool fixo de 8 `PointLight` que vai para as fontes mais perto do centro da câmera (não mudar a quantidade em jogo: recompila shaders).
 - Sombras: shadow map 4096, `autoUpdate` desligado; atualiza a cada 2 quadros só no passe principal (o reflexo não refaz a sombra).
 - Transparência (`render/occlusion.ts` + `fade.ts`): árvores, paredes e telhados entre a câmera e um humano ficam pontilhados (dither Bayer 4×4 no shader, atributo `aFade` por instância ou uniform `uFade` por mesh). Humano dentro de casa: o telhado some. A sombra não muda.
@@ -33,11 +33,21 @@
 ## Simulação (`sim/`)
 - Humano: boneco de blocos (~1,8) que cai do alto até o topo da coluna. Necessidades: fome (cheia → vazia em 1,5 dia; vazia tira saúde, saúde 0 = morre), energia (cai acordado, volta dormindo, mais rápido na cama), saúde.
 - Tarefa (`Job`) = lista de passos: andar (BFS 4 vizinhos, `pathfind.ts`) e ação parada (animação, item na mão, duração ou condição). Reservas por chave (`tree:123`, `item:45`...) evitam dois humanos no mesmo alvo. Caminho bloqueado no meio = cancela e pensa de novo.
-- Prioridades (`brain.ts`): noite → dormir (cama, senão perto do fogo); fome < 45 → comer assado, assar, comer cru, pescar; fogueira; vara; estoque de 2 peixes; assar; machado; ordens do jogador; casa; móveis; picareta; tocha da porta; estoque (4 galhos, 6 pedras, 15 madeiras); lazer (sentar perto do fogo, passear).
+- Sono (`actions.sleepy`): dorme com energia < 20, ou de noite com energia < 60; acorda com energia cheia, mesmo de noite (e segue a vida no escuro). Exausto (< 5) larga a tarefa.
+- Prioridades (`brain.ts`): sono → dormir (cama, senão perto do fogo); fome < 45 → comer assado, assar, comer cru, pescar; fogueira; vara; estoque de 2 peixes; assar; machado; ordens do jogador; casa; móveis; picareta; tocha da porta; estoque (4 galhos, 6 pedras, 15 madeiras); lazer (sentar perto do fogo, passear).
 - Custos (`config.ts`): fogueira 3 galhos + 2 pedras; vara 2 galhos; machado 2 galhos + 2 pedras; picareta 2 galhos + 3 pedras + 4 madeiras; tocha 1 galho + 1 madeira; caminho 1 pedra; ponte 2 madeiras. Árvore dá 25 madeiras + 2 galhos; golpe de mineração dá 3 pedras.
 - Casa (`building.ts`): planta de `house.ts` no lugar livre mais perto (uma BFS: cada célula alcançável é candidata a porta; desnível ≤ 1). Fila: piso, 2 fileiras de parede (janelas na de cima), porta, telhado por sala (1 madeira por bloco, porta 2, telhado 8). Pronta = +2 no limite de humanos (`popCap` = 2 + 2 por casa). Depois: cama 10, mesa 6, cadeira 3, baú 5; e uma tocha marcada ao lado da entrada.
-- Ordens do jogador (`input.ts`): cortar (árvore), minerar (pedra), caminho (arrastar; sobre a água vira ponte), tocha, apagar.
-- Objetivos (`simulation.ts`): 13 metas; todas feitas = vitória (o jogo continua). Todos mortos = fim (pode soltar outro).
+- Barra de ferramentas: só Selecionar e Humano (o resto a vila faz sozinha). O código das ordens continua em `input.ts`: cortar (árvore), minerar (pedra), caminho (arrastar; sobre a água vira ponte), tocha, roça (arrastar), cercado (clique, 5×5), nivelar (arrastar; alvo = altura da célula inicial), apagar.
+- Ofícios (`brain.ts`): agricultor, lenhador, pedreiro, pastor, pescador (o menos comum na chegada). Faz o seu trabalho primeiro e 1,5× mais rápido (`Step.trade`).
+- Roça (`farm.ts`): enxada ara (`ground: 'soil'`), planta, balde regado no rio (4 cargas), cresce em 1 dia regada (35% seca), colheita = 3 legumes e replanta. Cada casa mobiliada marca uma roça 3×2.
+- Cercado (`pens.ts`) e galinhas (`animals.ts`): cerca 1 madeira por poste, porteira 2 (bloqueia humanos só a cerca). 10 galinhas soltas no começo (repõe ao amanhecer); humano leva uma no colo até o cercado (até 4); cada uma bota ovo a cada ~0,4 dia.
+- Obras automáticas (`village.ts`): caminho de pedra da porta até a casa pronta mais perto (ou fogueira) e uma ponte no trecho mais curto de rio (até 8).
+- Prédio (`storeys.ts`, automático em `brain.ts`): casa pronta, mobiliada e cheia (moradores ≥ camas ≥ 2) ganha andares, um de cada vez, até `MAX_LEVELS` (4). Poço da escada numa célula do térreo encostada numa parede (patamar do lado oposto; não pode isolar o chão). Cada andar: escada (4 madeiras), piso (1 madeira por 3 células, sem o poço), 2 fileiras de parede (janelas na de cima), cama (10). Telhados sobem ao pôr o piso. Humanos só andam no térreo: sobem pela escada até o patamar e ficam lá em cima pela posição do passo (`Step.at`). Cada andar pronto = +2 no `popCap` e +1 cama (mais moradores sem ampliação). Visual: humano dentro de casa esconde tudo acima do andar dele (paredes, pisos, escadas, móveis, telhado).
+- Obra (`building.ts`): o próximo bloco é o do mesmo tipo/fileira mais perto do último colocado (a parede sobe em sequência).
+- Casa dividida (`household.ts` + `annex.ts`): quem não tem casa mora com quem mora sozinho numa casa mobiliada; a casa ganha um quarto novo (abertura na parede, piso, paredes, telhado, cama).
+- Filhos (`family.ts`): ao amanhecer, casa com 2 adultos e 2 camas, com lugar na vila, 60%; intervalo de 2 dias. Criança brinca perto de casa, os pais levam comida, cresce em 2 dias e vai fazer a própria casa.
+- Visitantes (`visitors.ts`): a cada ~1,2 dia, de dia, chega pela borda, senta na fogueira, dá um presente e vai embora (40% ficam se houver lugar). Não contam na população.
+- Objetivos (`simulation.ts`): 23 metas; todas feitas = vitória (o jogo continua). Todos mortos = fim (pode soltar outro).
 
 ## Teste da simulação sem tela
 Bundlar com esbuild (`--platform=node --alias:three=./node_modules/three`) um script que gera o mundo, cria `createCtx(new THREE.Scene(), ...)`, `createSimulation(ctx, viewVazio, makeModel)`, solta um humano e chama `update(0.25)` por alguns dias. Imprimir os avisos e `st.stats`. Roda 6 dias de jogo em ~150 ms.
