@@ -12,6 +12,9 @@ import { DoorFrame } from './parts/DoorFrame';
 import { CeilingLight } from './parts/CeilingLight';
 import { Furniture } from './furniture/Furniture';
 
+/** Laje do teto: grossa para o sol não atravessar. */
+const CEILING_T = 0.4;
+
 /** Desenha um espaço a partir da planta: piso, teto, paredes, rodapés, portas, móveis e luzes. */
 export function SpaceView({ plan }: { plan: PlanDef }) {
   const { place, size } = plan;
@@ -19,7 +22,7 @@ export function SpaceView({ plan }: { plan: PlanDef }) {
   const trims = useMemo(() => baseboards(walls.solid, place.y), [walls, place.y]);
   const spans = useMemo(() => doorSpans(plan.doors), [plan]);
   const floor = useMemo(() => rectToBox(place, 0, 0, size[0], size[1], -0.2, 0), [place, size]);
-  const ceiling = useMemo(() => rectToBox(place, -WALL_T / 2, -WALL_T / 2, size[0] + WALL_T, size[1] + WALL_T, WALL_H - 0.02, WALL_H + 0.15), [place, size]);
+  const ceiling = useMemo(() => rectToBox(place, -WALL_T / 2, -WALL_T / 2, size[0] + WALL_T, size[1] + WALL_T, WALL_H - 0.02, WALL_H + CEILING_T), [place, size]);
   const patches = useMemo(
     () => (plan.floorPatches ?? []).map((p) => ({ box: rectToBox(place, ...p.rect, 0, 0.004), texture: p.texture })),
     [plan, place],

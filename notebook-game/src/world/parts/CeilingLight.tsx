@@ -54,9 +54,10 @@ export function CeilingLight({ position, intensity = 5 }: Props) {
         color="#ffeedd"
         castShadow
         shadow-mapSize={[512, 512]}
-        shadow-bias={-0.0008}
-        shadow-normalBias={0.03}
-        shadow-camera-near={0.05}
+        // sem bias e com near longe da lâmpada: senão a luz do cômodo vizinho vaza nas quinas das paredes
+        shadow-bias={0}
+        shadow-normalBias={0.01}
+        shadow-camera-near={0.25}
         shadow-camera-far={10}
       />
       <primitive object={target} position={[0.001, -2, 0]} />

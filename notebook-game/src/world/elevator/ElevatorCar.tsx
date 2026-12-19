@@ -41,8 +41,9 @@ export function ElevatorCar() {
           </mesh>
       </RigidBody>
       <group position={[0, y, 0]}>
-      <mesh position={[CX, WALL_H + 0.05, CZ]} receiveShadow>
-        <boxGeometry args={[W, 0.1, D]} />
+      {/* teto grosso e por cima das paredes, fazendo sombra: senão o sol entra na cabine */}
+      <mesh position={[CX + WALL_T / 2, WALL_H + 0.2, CZ]} castShadow receiveShadow>
+        <boxGeometry args={[W + WALL_T, 0.4, D + WALL_T * 2]} />
         <meshStandardMaterial color="#c9cccc" metalness={0.5} roughness={0.4} />
       </mesh>
       <CeilingLight position={[CX, WALL_H, CZ]} intensity={3} />

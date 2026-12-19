@@ -1,4 +1,6 @@
-import { FLOOR_Y } from '../../game/constants';
+import { FLOOR_Y, WALL_T } from '../../game/constants';
+
+const H = WALL_T / 2;
 import type { PlanDef } from '../plan/types';
 
 // Apartamento estúdio 6 × 5 m. A entrada (embaixo, à esquerda) dá para o corredor.
@@ -8,7 +10,7 @@ export const apartment: PlanDef = {
   size: [6, 5],
   floorColor: '#ffffff',
   floorTexture: 'wood',
-  floorPatches: [{ rect: [4.06, 0.06, 1.88, 1.88], texture: 'smallTile' }],
+  floorPatches: [{ rect: [4 + H, H, 2 - WALL_T, 2 - WALL_T], texture: 'smallTile' }],
   wallColor: '#c4c8c6',
   walls: [
     { a: [0, 0], b: [6, 0], openings: [{ from: 2, to: 4, bottom: 0.9, top: 2.1, glass: true }] },

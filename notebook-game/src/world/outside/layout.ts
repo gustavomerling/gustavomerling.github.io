@@ -1,5 +1,8 @@
 import type { TextureKind } from '../materials/textures';
 import type { WorldBox } from '../plan/types';
+import { WALL_T } from '../../game/constants';
+
+const H = WALL_T / 2; // meia parede: o volume encosta na face de fora das paredes
 
 // Área externa, em coordenadas do mundo. A recepção abre para oeste (porta de vidro em x = 6):
 // calçada, faixa de grama, rua e a calçada do outro lado. Os andares de cima avançam sobre pilotis (x 0–6).
@@ -28,8 +31,8 @@ export const LANE_DASHES: WorldBox[] = Array.from({ length: 24 }, (_, i) => box(
 
 /** Volume do prédio que não é visitado: 1º e 2º andares sobre os pilotis e as unidades vizinhas do 3º. */
 export const BUILDING_MASS: WorldBox[] = [
-  box(-0.06, 14.06, 2.8, 8.8, -5.06, 2.06),
-  box(7.56, 14.06, 8.8, 11.8, -5.06, -0.06),
+  box(-H, 14 + H, 2.8, 8.8, -5 - H, 2 + H),
+  box(7.5 + H, 14 + H, 8.8, 12.1, -5 - H, -H), // topo = teto do 3º (9 + 2,7 + 0,4),
 ];
 
 /** Pilares sob o prédio. */

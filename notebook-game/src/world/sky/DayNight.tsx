@@ -10,6 +10,8 @@ import { Moon } from './Moon';
 
 const SKY_SCALE = 900;
 const SHADOW_HALF = 17;
+// Sombra ortográfica com profundidade de ~90 m: bias negativo vira centímetros de luz vazando nas quinas
+// (parede/teto, parede/piso). O mapa já grava as faces de trás das caixas, então não precisa de bias.
 
 /** Céu que acompanha o relógio do jogo: céu físico, sol com sombra, luz ambiente, estrelas e lua de noite. */
 export function DayNight() {
@@ -76,8 +78,8 @@ export function DayNight() {
         ref={sun}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0005}
-        shadow-normalBias={0.02}
+        shadow-bias={0}
+        shadow-normalBias={0.008}
       />
     </>
   );

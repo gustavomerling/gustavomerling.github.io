@@ -1,6 +1,6 @@
 // Medidas do mundo, em metros. 1 quadrado da planta = 1 m.
 export const WALL_H = 2.7;
-export const WALL_T = 0.12;
+export const WALL_T = 0.18;
 export const DOOR_H = 2.1;
 
 /** Altura do piso de cada andar. O apartamento e o corredor ficam no 3º andar. */

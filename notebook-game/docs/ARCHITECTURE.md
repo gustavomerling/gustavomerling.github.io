@@ -49,5 +49,6 @@ src/
 ## Luz, sombra e espelhos
 - **Céu:** `skyAt(minutes)` dá a direção do sol (+x leste, −z norte; o sol passa pelo norte) e as cores. Como o relógio só anda no notebook, o dia passa durante o trabalho e a noite na investigação. `skyNow` é lido por postes, fachadas e lua.
 - **Sombras:** sol (mapa 2048 cobrindo o prédio) e cada luminária (spot 512). A sombra de uma luminária só é refeita com o jogador a menos de 8 m (`shadow.autoUpdate = false`). Vidros não fazem sombra (o sol entra). Peças novas: `castShadow`/`receiveShadow` (o `Part` já faz).
+- **Bias de sombra:** sol e luminárias usam `bias = 0` e `normalBias` pequeno (o mapa grava as faces de trás das caixas). Bias negativo ou `near` muito perto da lâmpada fazem a luz vazar nas quinas parede/teto/piso, inclusive do cômodo vizinho. Teto que deve barrar o sol precisa de `castShadow` (ex.: cabine do elevador).
 - **Corpo do jogador:** fica na camada `PLAYER_LAYER` (1). A câmera não vê essa camada; a câmera dos espelhos e as câmeras de sombra a habilitam.
 - **Espelhos:** `Mirror` usa o `Reflector` do three e redesenha a cena; só reflete com a câmera dentro de `range`. Dois espelhos nunca devem estar ativos juntos (alcances que não se cruzam).

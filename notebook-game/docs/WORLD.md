@@ -13,7 +13,8 @@ Cada `PlanDef` (`src/world/plans/`) tem `place` (origem, rotação, altura do pi
 - Cabine do elevador: mundo x 12–14, z 0–2, porta na face oeste (z 0,3–1,7). `FLOOR_Y = { lobby: 0, apt: 9 }`.
 - Portas seguem o desenho: `hinge`, `closed`, `open`. O vão na parede é aberto sozinho quando a porta está sobre a parede (`buildWalls`). Portas duplas encostadas viram um vão só.
 - Janelas: `openings` com `bottom`, `top` e `glass: true`.
-- A parede de cima do corredor entre x 1,5 e 7,5 pertence ao apartamento. O corredor tem um vão ali de x 1,44 a 7,56 (inclui as quinas, meia espessura de cada lado) para as paredes não se sobreporem (z-fighting). Paredes compartilhadas: só um espaço a desenha.
+- A parede de cima do corredor entre x 1,5 e 7,5 pertence ao apartamento. O corredor tem um vão ali de x 1,41 a 7,59 (inclui as quinas, meia espessura de cada lado) para as paredes não se sobreporem (z-fighting). Paredes compartilhadas: só um espaço a desenha.
+- Paredes têm 18 cm (`WALL_T`) e lajes de teto 40 cm (crescem para cima): grossas para a luz não atravessar. O `BUILDING_MASS` encosta na face de fora das paredes (± `WALL_T / 2`) e o topo das unidades vizinhas acompanha o teto do 3º (12,1).
 
 ## Mudanças em relação ao documento
 - Unidades 2 e 3 foram para x 8–9 e 10–11, porque o apartamento (6 m) ocupa x 1,5–7,5 do lado de cima do corredor.
