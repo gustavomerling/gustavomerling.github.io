@@ -1,13 +1,11 @@
-// Visual das casas: paredes e janelas (InstancedMesh com fade), porta que abre, telhado de quatro águas
+// Visual das casas: paredes e janelas (InstancedMesh; somem na casa de boneca), porta que abre, telhado de quatro águas
 // por sala e móveis (cama, mesa, cadeira, baú).
 import * as THREE from 'three';
 import { levelY, ROOF_COLOR, SLAB_T, WALL_COLOR, WALL_ROWS, WINDOW_COLOR } from '../config';
 import type { Ctx } from '../ctx';
-import { addFadeAttribute, fadeInstancedMaterial, fadeMeshMaterial } from '../fade';
 import type { FurnitureSpot } from '../house';
 import { idx, LAND_H } from '../world';
 import type { House } from '../sim/types';
-import type { Screen, ScreenBox } from './camera';
 
 const WALL_CAP = 6000;
 const WINDOW_CAP = 1500;
@@ -17,34 +15,32 @@ const WINDOW_OPACITY = 0.2;
 export interface WallOcc {
   window: boolean;
   house: House;
+  cell: number;
   /** Fileira absoluta (andar = row / WALL_ROWS). */
   row: number;
   k: number;
-  box: ScreenBox;
-  fade: number;
+  /** Escondida pela casa de boneca. */
+  hidden: boolean;
+  /** Removida (passagem aberta na ampliação). */
+  gone?: boolean;
 }
 
 export interface HouseVisual {
   house: House;
   doorPivot: THREE.Object3D | null;
   doorOpen: number;
-  roofs: { mesh: THREE.Mesh; fade: { value: number }; box: ScreenBox; y: number; rh: number; cx: number; cz: number; w: number; d: number }[];
-  /** Pisos, escadas e móveis dos andares de cima (somem quando alguém está num andar de baixo). */
-  upper: { level: number; obj: THREE.Object3D }[];
+  roofs: THREE.Mesh[];
 }
 
-export function createBuildings(ctx: Ctx, screen: Screen, boxGeo: THREE.BufferGeometry) {
+export function createBuildings(ctx: Ctx, boxGeo: THREE.BufferGeometry) {
   const { scene } = ctx;
   const m = new THREE.Matrix4();
   const wallGeo = new THREE.BoxGeometry(1, 1, 1);
   wallGeo.translate(0, 0.5, 0);
-  const windowGeo = wallGeo.clone(); // geometria própria: cada InstancedMesh tem o seu atributo de fade
   // Vidro: quase transparente (opacidade WINDOW_OPACITY); de noite brilha pela luz de dentro.
-  const windowMat = fadeInstancedMaterial({ color: WINDOW_COLOR, emissive: 0x000000, transparent: true, opacity: WINDOW_OPACITY, depthWrite: false });
-  const walls = new THREE.InstancedMesh(wallGeo, fadeInstancedMaterial({ color: WALL_COLOR }), WALL_CAP);
-  const windows = new THREE.InstancedMesh(windowGeo, windowMat, WINDOW_CAP);
-  const wallFade = addFadeAttribute(walls, WALL_CAP);
-  const windowFade = addFadeAttribute(windows, WINDOW_CAP);
+  const windowMat = new THREE.MeshLambertMaterial({ color: WINDOW_COLOR, emissive: 0x000000, transparent: true, opacity: WINDOW_OPACITY, depthWrite: false });
+  const walls = new THREE.InstancedMesh(wallGeo, new THREE.MeshLambertMaterial({ color: WALL_COLOR }), WALL_CAP);
+  const windows = new THREE.InstancedMesh(wallGeo, windowMat, WINDOW_CAP);
   walls.count = 0;
   windows.count = 0;
   for (const mesh of [walls, windows]) {
@@ -54,16 +50,6 @@ export function createBuildings(ctx: Ctx, screen: Screen, boxGeo: THREE.BufferGe
     scene.add(mesh);
   }
   windows.castShadow = false; // vidro não faz sombra
-  /** Caixa na tela de um telhado (base w×d em y, ponta em y + rh). */
-  const roofBox = (cx: number, cz: number, w: number, d: number, y: number, rh: number): ScreenBox => {
-    const xs: number[] = [];
-    const ys: number[] = [screen.sy(cx, y + rh, cz)];
-    for (const [ax, az] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]) {
-      xs.push(screen.sx(cx + ax, 0, cz + az));
-      ys.push(screen.sy(cx + ax, y, cz + az));
-    }
-    return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), d: screen.sd(cx, cz) };
-  };
   const wallOcc: WallOcc[] = [];
   /** Instâncias de parede/janela de cada célula (para abrir passagem na ampliação). */
   const wallsAt = new Map<number, { mesh: THREE.InstancedMesh; k: number }[]>();
@@ -78,6 +64,7 @@ export function createBuildings(ctx: Ctx, screen: Screen, boxGeo: THREE.BufferGe
   const doorGeo = new THREE.BoxGeometry(0.9, WALL_ROWS * 0.95, 0.1);
   doorGeo.translate(0.45, WALL_ROWS * 0.475, 0);
   const doorMat = new THREE.MeshLambertMaterial({ color: 0x6b4423 });
+  const roofMat = new THREE.MeshLambertMaterial({ color: ROOF_COLOR });
   const furnWood = new THREE.MeshLambertMaterial({ color: 0x8a5a33 });
   const blanketMat = new THREE.MeshLambertMaterial({ color: 0xb84a4a });
   const pillowMat = new THREE.MeshLambertMaterial({ color: 0xf2efe6 });
@@ -94,11 +81,18 @@ export function createBuildings(ctx: Ctx, screen: Screen, boxGeo: THREE.BufferGe
     wallOcc,
     houseVisuals,
     windowMat,
-    setWallFade(o: WallOcc, f: number) {
-      o.fade = f;
-      const attr = o.window ? windowFade : wallFade;
-      attr.setX(o.k, f);
-      attr.needsUpdate = true;
+    /** Esconde ou mostra um bloco de parede/janela (zera a matriz: some também da sombra). */
+    setWallHidden(o: WallOcc, hidden: boolean) {
+      if (o.gone || o.hidden === hidden) return;
+      o.hidden = hidden;
+      const mesh = o.window ? windows : walls;
+      if (hidden) m.copy(zero);
+      else {
+        m.makeScale(0.98, 1, 0.98);
+        m.setPosition(ctx.cellX(o.cell), o.house.base + o.row, ctx.cellZ(o.cell));
+      }
+      mesh.setMatrixAt(o.k, m);
+      mesh.instanceMatrix.needsUpdate = true;
     },
     /** `alongX` = a ponte atravessa no eixo x (tábuas no sentido z). */
     addBridge(cell: number, alongX: boolean) {
@@ -128,12 +122,12 @@ export function createBuildings(ctx: Ctx, screen: Screen, boxGeo: THREE.BufferGe
         w.mesh.setMatrixAt(w.k, zero);
         w.mesh.instanceMatrix.needsUpdate = true;
         const o = wallOcc.find((q) => q.k === w.k && q.window === (w.mesh === windows));
-        if (o) o.box = { x0: 0, x1: 0, y0: 0, y1: 0, d: -1e9 }; // não entra mais na transparência
+        if (o) o.gone = true; // a casa de boneca não mexe mais nela
       }
       wallsAt.delete(cell);
     },
     addHouse(H: House) {
-      houseVisuals.push({ house: H, doorPivot: null, doorOpen: 0, roofs: [], upper: [] });
+      houseVisuals.push({ house: H, doorPivot: null, doorOpen: 0, roofs: [] });
     },
     addWall(H: House, cell: number, row: number, isWindow: boolean) {
       const mesh = isWindow ? windows : walls;
@@ -147,7 +141,7 @@ export function createBuildings(ctx: Ctx, screen: Screen, boxGeo: THREE.BufferGe
       mesh.count = k + 1;
       wallsAt.set(cell, [...(wallsAt.get(cell) ?? []), { mesh, k }]);
       mesh.instanceMatrix.needsUpdate = true;
-      wallOcc.push({ window: isWindow, house: H, row, k, box: screen.boxOf(x, z, H.base + row, H.base + row + 1, 0.75), fade: 1 });
+      wallOcc.push({ window: isWindow, house: H, cell, row, k, hidden: false });
     },
     addDoor(H: House) {
       const p = H.plan;
@@ -174,22 +168,16 @@ export function createBuildings(ctx: Ctx, screen: Screen, boxGeo: THREE.BufferGe
       const d = r.h + 2.4;
       const rh = 1.1 + 0.15 * Math.min(r.w, r.h);
       const y = H.base + WALL_ROWS * (H.storeys?.levels ?? 1);
-      const mat = fadeMeshMaterial({ color: ROOF_COLOR });
-      const mesh = new THREE.Mesh(roofGeo, mat);
+      const mesh = new THREE.Mesh(roofGeo, roofMat);
       mesh.scale.set(w, rh, d);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       scene.add(mesh);
-      const roof = { mesh, fade: mat.userData.fade, box: roofBox(cx, cz, w, d, y, rh), y, rh, cx, cz, w, d };
       mesh.position.set(cx, y, cz);
-      visualOf(H).roofs.push(roof);
+      visualOf(H).roofs.push(mesh);
     },
     raiseRoofs(H: House, levels: number) {
-      for (const r of visualOf(H).roofs) {
-        r.y = H.base + WALL_ROWS * levels;
-        r.mesh.position.y = r.y;
-        r.box = roofBox(r.cx, r.cz, r.w, r.d, r.y, r.rh);
-      }
+      for (const r of visualOf(H).roofs) r.position.y = H.base + WALL_ROWS * levels;
     },
     addSlab(H: House, level: number, cells: number[]) {
       const mesh = new THREE.InstancedMesh(boxGeo, furnWood, cells.length);
@@ -202,7 +190,6 @@ export function createBuildings(ctx: Ctx, screen: Screen, boxGeo: THREE.BufferGe
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       scene.add(mesh);
-      visualOf(H).upper.push({ level, obj: mesh });
     },
     addStair(H: House, cell: number, from: number, level: number) {
       // Degraus do andar `level` até o de cima, subindo para longe do patamar.
@@ -222,7 +209,6 @@ export function createBuildings(ctx: Ctx, screen: Screen, boxGeo: THREE.BufferGe
         g.add(p);
       }
       scene.add(g);
-      visualOf(H).upper.push({ level, obj: g });
     },
     addFurniture(H: House, f: FurnitureSpot, cells: number[], level = 0) {
       const g = new THREE.Group();
@@ -231,7 +217,6 @@ export function createBuildings(ctx: Ctx, screen: Screen, boxGeo: THREE.BufferGe
         levelY(H.base, level),
         cells.reduce((s, c) => s + ctx.cellZ(c), 0) / cells.length,
       );
-      if (level > 0) visualOf(H).upper.push({ level, obj: g });
       g.rotation.y = f.yaw; // +z local aponta para longe da parede (pé da cama, frente do baú)
       const part = (mat: THREE.Material, w: number, h: number, d: number, px: number, top: number, pz: number) => {
         const p = new THREE.Mesh(boxGeo, mat);

@@ -17,7 +17,7 @@
 8. Árvores: só em grama com umidade > 0.52, 5,06% de chance (`TREE_CHANCE`, −50% do valor anterior de 10,1%, que já era −43,75% do antigo 18%), sem árvore vizinha. Altura total da árvore entre 3 e 4 vezes o humano (~5,5 a 7,1 blocos; escala 2,55 a 3,10 em `makeTree`). Cada árvore (`makeTree`) tem tronco (`TREE_TRUNK_H`), 3 a 5 galhos saindo do tronco, cada um com folhagem na ponta, e copa no topo. Sem pinheiros.
 
 ## Renderização (`render/`)
-- Câmera ortográfica com elevação atan(0.5) e azimute 45° (`render/camera.ts`). A câmera não gira, então "posição na tela" é um produto escalar (`Screen.sx/sy/sd`), usado na transparência.
+- Câmera ortográfica com elevação atan(0.5) e azimute 45° + k·90° (`render/camera.ts`): Q/E (ou botões) giram 90°, animado em `input.ts`; `Screen.aim` reposiciona a câmera e atualiza `groundUp/groundRight` e `facing` (lado da câmera, ±1 em x e z).
 - Resolução reduzida (`PIXEL_SCALE`) com `image-rendering: pixelated` (visual de pixel art).
 - Terreno: `InstancedMesh` de caixas, altura = `h`, cor por tipo (`COLORS` em `config.ts`, inclui `wood` e `path`). Célula de água fica sem caixa. `refresh(i)` depois de mudar `h`/`ground`.
 - Água: placa transparente 99,6×99,6×`WATER_H` + plano com reflexo (câmera espelho em y = 2·`WATER_H`, plano de corte, máscara das células de água). Reflexo renderizado a cada 2 quadros. Água e peixes na camada 1, fora do reflexo. `uLight` escurece a água à noite.
@@ -28,7 +28,7 @@
 - Sol/lua (`render/sky.ts`): dia de `DAY_LEN` = 600 s de simulação (10 min reais na velocidade 1; `SPEED_MULT` = 1, 5, 10, 20 nas velocidades 1 a 4); noite a partir de `NIGHT_START` (21h) até 6h. Sol do noroeste girando ±0,5 rad e subindo ao meio-dia; fim de tarde alaranjado; noite = lua azulada fraca. Janelas acendem à noite.
 - Fogo (`render/fires.ts`): fogueiras e tochas com chama que oscila e brilho aditivo. Pool fixo de 8 `PointLight` que vai para as fontes mais perto do centro da câmera (não mudar a quantidade em jogo: recompila shaders).
 - Sombras: shadow map 4096, `autoUpdate` desligado; atualiza a cada 2 quadros só no passe principal (o reflexo não refaz a sombra).
-- Transparência (`render/occlusion.ts` + `fade.ts`): árvores, paredes e telhados entre a câmera e um humano ficam pontilhados (dither Bayer 4×4 no shader, atributo `aFade` por instância ou uniform `uFade` por mesh). Humano dentro de casa: o telhado some. A sombra não muda.
+- Sem transparência por sobreposição. Modo da casa (`render/houseView.ts`, tecla V ou botões): completa, ou casa de boneca (telhados escondidos e paredes/janelas/porta da borda virada para a câmera somem: matriz da instância zerada, some também da sombra). Recalcula as paredes quando o modo, o ângulo ou as casas mudam.
 
 ## Simulação (`sim/`)
 - Humano: boneco de blocos (~1,8) que cai do alto até o topo da coluna. Necessidades: fome (cheia → vazia em 1,5 dia; vazia tira saúde, saúde 0 = morre), energia (cai acordado, volta dormindo, mais rápido na cama), saúde.

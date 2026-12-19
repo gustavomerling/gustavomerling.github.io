@@ -198,7 +198,13 @@ export interface Snapshot {
   lost: boolean;
   selected: number | null;
   following: boolean;
+  /** Casa completa ou casa de boneca (sem telhado e sem as paredes da frente). */
+  houseView: HouseViewMode;
+  /** Ângulo da câmera (0 a 3, de 90 em 90°). */
+  camAngle: number;
 }
+
+export type HouseViewMode = 'full' | 'doll';
 
 export interface WorldScene {
   setTool(tool: ToolKind): void;
@@ -208,6 +214,9 @@ export interface WorldScene {
   setMenu(on: boolean): void;
   select(id: number | null): void;
   setFollow(on: boolean): void;
+  /** Gira a câmera 90° (+1 = mundo no sentido horário). */
+  rotateCamera(dir: number): void;
+  setHouseView(mode: HouseViewMode): void;
   snapshot(): Snapshot;
   dispose(): void;
 }

@@ -1,24 +1,19 @@
 // Árvores procedurais: tronco e galhos são cilindros instanciados, folhagem são icosaedros instanciados.
-// Cada árvore guarda o intervalo das suas instâncias (para sumir ao ser cortada e voltar ao crescer)
-// e uma caixa na tela (para ficar transparente quando está na frente de um humano).
+// Cada árvore guarda o intervalo das suas instâncias (para sumir ao ser cortada e voltar ao crescer).
 import * as THREE from 'three';
 import { LEAVES, TRUNK } from '../config';
 import type { Ctx } from '../ctx';
-import { addFadeAttribute, fadeInstancedMaterial } from '../fade';
 import { TREE_TRUNK_H } from '../world';
-import type { Screen, ScreenBox } from './camera';
 
 export interface TreeOcc {
   cell: number;
-  box: ScreenBox;
-  fade: number;
   w0: number;
   w1: number;
   l0: number;
   l1: number;
 }
 
-export function createTrees(ctx: Ctx, screen: Screen) {
+export function createTrees(ctx: Ctx) {
   const { cols, N, scene } = ctx;
   const cells: number[] = [];
   for (let i = 0; i < N; i++) if (cols[i].deco === 'tree') cells.push(i);
@@ -26,10 +21,8 @@ export function createTrees(ctx: Ctx, screen: Screen) {
   const woodGeo = new THREE.CylinderGeometry(1, 1, 1, 6);
   woodGeo.translate(0, 0.5, 0);
   const leafGeo = new THREE.IcosahedronGeometry(1, 0);
-  const wood = new THREE.InstancedMesh(woodGeo, fadeInstancedMaterial({ color: TRUNK }), count);
-  const leaf = new THREE.InstancedMesh(leafGeo, fadeInstancedMaterial({}), count);
-  const woodFade = addFadeAttribute(wood, count);
-  const leafFade = addFadeAttribute(leaf, count);
+  const wood = new THREE.InstancedMesh(woodGeo, new THREE.MeshLambertMaterial({ color: TRUNK }), count);
+  const leaf = new THREE.InstancedMesh(leafGeo, new THREE.MeshLambertMaterial(), count);
   /** Instância → célula da árvore (para clicar numa copa). */
   const woodOwner: number[] = [];
   const leafOwner: number[] = [];
@@ -67,7 +60,6 @@ export function createTrees(ctx: Ctx, screen: Screen) {
     };
     stick(y, 0, 1, 0, TREE_TRUNK_H * s, 0.08 * s);
     blob(x, trunkTop + 0.45 * s, z, tree.crown * s);
-    let reach = tree.crown * s;
     for (const b of tree.branches) {
       const by = y + TREE_TRUNK_H * s * b.at;
       const dx = Math.sin(b.tilt) * Math.cos(b.yaw);
@@ -76,9 +68,8 @@ export function createTrees(ctx: Ctx, screen: Screen) {
       const len = b.len * s;
       stick(by, dx, dy, dz, len, 0.05 * s);
       blob(x + dx * len, by + dy * len, z + dz * len, b.leaf * s);
-      reach = Math.max(reach, Math.sin(b.tilt) * len + b.leaf * s);
     }
-    const o = { cell: i, box: screen.boxOf(x, z, y + 0.6, trunkTop + (0.45 + tree.crown) * s, reach * 0.9), fade: 1, w0, w1: w, l0, l1: l };
+    const o = { cell: i, w0, w1: w, l0, l1: l };
     occ.push(o);
     byCell.set(i, o);
   }
@@ -115,14 +106,6 @@ export function createTrees(ctx: Ctx, screen: Screen) {
       }
       wood.instanceMatrix.needsUpdate = true;
       leaf.instanceMatrix.needsUpdate = true;
-    },
-    /** Aplica o fade de uma árvore nas suas instâncias. */
-    setFade(o: TreeOcc, f: number) {
-      o.fade = f;
-      for (let q = o.w0; q < o.w1; q++) woodFade.setX(q, f);
-      for (let q = o.l0; q < o.l1; q++) leafFade.setX(q, f);
-      woodFade.needsUpdate = true;
-      leafFade.needsUpdate = true;
     },
   };
 }

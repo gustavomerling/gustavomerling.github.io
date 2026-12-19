@@ -1,10 +1,10 @@
-// Entrada do jogador: arrastar/zoom (OrbitControls sem rotação), ferramentas da barra, clique no humano,
-// teclado (WASD/setas), câmera que segue o humano e câmera passeando no menu.
+// Entrada do jogador: arrastar/zoom (OrbitControls sem rotação livre), ferramentas da barra, clique no humano,
+// teclado (WASD/setas, Q/E gira a câmera 90°, V troca o modo da casa), câmera que segue o humano e câmera passeando no menu.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { ToolKind, WorldOptions } from './config';
 import type { Ctx } from './ctx';
-import type { Screen } from './render/camera';
+import { azOf, type Screen } from './render/camera';
 import type { Simulation } from './sim/simulation';
 import { idx } from './world';
 import { tr } from '../i18n';
@@ -23,6 +23,8 @@ interface InputDeps {
   treeMeshes: THREE.Object3D[];
   treeOwner(mesh: THREE.Object3D, instance: number): number;
   setHover(c: number, valid: boolean, size?: number): void;
+  /** Tecla V: alterna casa completa / casa de boneca. */
+  toggleHouseView(): void;
 }
 
 export function createInput(d: InputDeps) {
@@ -35,7 +37,13 @@ export function createInput(d: InputDeps) {
   controls.zoomToCursor = true;
   controls.minZoom = 0.4;
   controls.maxZoom = 4;
-  const camOffset = camera.position.clone().sub(controls.target);
+  /** Ângulo da câmera (k·90°, k inteiro sem limite) e azimute atual (anima até o do ângulo). */
+  let angle = 0;
+  let az = azOf(0);
+  /** Gira o mundo 90° na tela (+1 = sentido horário): a câmera anda ao contrário em volta do alvo. */
+  const rotate = (dir: number) => {
+    angle -= dir;
+  };
 
   let tool: ToolKind = 'select';
   let menu = false;
@@ -222,7 +230,13 @@ export function createInput(d: InputDeps) {
   const keys = new Set<string>();
   const typing = () => document.activeElement instanceof HTMLInputElement;
   const onKeyDown = (e: KeyboardEvent) => {
-    if (!typing()) keys.add(e.key.toLowerCase());
+    if (typing()) return;
+    const key = e.key.toLowerCase();
+    keys.add(key);
+    if (menu || e.repeat) return;
+    if (key === 'q') rotate(-1);
+    else if (key === 'e') rotate(1);
+    else if (key === 'v') d.toggleHouseView();
   };
   const onKeyUp = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
   const onBlur = () => keys.clear();
@@ -270,12 +284,17 @@ export function createInput(d: InputDeps) {
     setFollow(on: boolean) {
       following = on && selected !== null;
     },
+    rotate,
+    /** Ângulo atual (0 a 3). */
+    get angle() {
+      return ((angle % 4) + 4) % 4;
+    },
     /** Move a câmera: menu (passeio), teclado ou seguindo o humano. Mantém dentro do mapa. */
     update(realDt: number) {
       if (menu) {
         const a = performance.now() / 20000;
         controls.target.set(Math.cos(a) * 14, 0, Math.sin(a) * 14);
-        camera.position.copy(controls.target).add(camOffset);
+        screen.aim(controls.target, az);
         return;
       }
       move.set(0, 0, 0);
@@ -298,6 +317,10 @@ export function createInput(d: InputDeps) {
       }
       const lim = half + 5;
       shift(THREE.MathUtils.clamp(controls.target.x, -lim, lim) - controls.target.x, THREE.MathUtils.clamp(controls.target.z, -lim, lim) - controls.target.z);
+      // Giro animado em volta do alvo (a posição sai sempre do alvo + ângulo).
+      const goal = azOf(angle);
+      az = Math.abs(goal - az) < 0.002 ? goal : az + (goal - az) * Math.min(1, realDt * 10);
+      screen.aim(controls.target, az);
     },
     dispose() {
       canvas.removeEventListener('pointerdown', onDown);

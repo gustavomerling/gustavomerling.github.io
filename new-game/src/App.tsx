@@ -152,7 +152,15 @@ export default function App() {
 
       {screen === 'game' && snap && (
         <>
-          <TopBar snap={snap} speed={speed} onSpeed={setSpeed} onMenu={() => setPaused(true)} onHelp={() => setHelp(true)} />
+          <TopBar
+            snap={snap}
+            speed={speed}
+            onSpeed={setSpeed}
+            onRotate={(dir) => scene?.rotateCamera(dir)}
+            onHouseView={(m) => scene?.setHouseView(m)}
+            onMenu={() => setPaused(true)}
+            onHelp={() => setHelp(true)}
+          />
           <Roster humans={snap.humans} selected={snap.selected} onSelect={(id) => scene?.select(id)} />
           <Objectives objectives={snap.objectives} />
           {selected && (

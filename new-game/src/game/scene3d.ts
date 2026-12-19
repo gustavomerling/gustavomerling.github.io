@@ -11,9 +11,9 @@ import { createCamera } from './render/camera';
 import { createFarmView } from './render/farm';
 import { createFences } from './render/fences';
 import { createFires } from './render/fires';
+import { createHouseView } from './render/houseView';
 import { createItems } from './render/items';
 import { createMarks } from './render/marks';
-import { createOcclusion } from './render/occlusion';
 import { createSky } from './render/sky';
 import { createTerrain } from './render/terrain';
 import { createTrees } from './render/trees';
@@ -47,8 +47,8 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
   const woodMat = new THREE.MeshLambertMaterial({ color: TRUNK });
   const stoneMat = new THREE.MeshLambertMaterial({ color: STONE });
   const items = createItems(ctx, woodMat, stoneMat);
-  const trees = createTrees(ctx, screen);
-  const buildings = createBuildings(ctx, screen, terrain.boxGeo);
+  const trees = createTrees(ctx);
+  const buildings = createBuildings(ctx, terrain.boxGeo);
   const fires = createFires(ctx, woodMat, stoneMat, items.branchGeo, items.stoneGeo);
   const humanAssets = createHumanAssets(woodMat, stoneMat);
   const fences = createFences(ctx, terrain.boxGeo);
@@ -82,12 +82,13 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
   const animals = createAnimalsView(ctx, sim.st);
   const water = createWater(ctx, sim.st.fishGone);
   const marks = createMarks(ctx, sim.st);
-  const occlusion = createOcclusion(ctx, screen, sim.st.humans, trees, buildings);
+  const houseView = createHouseView(ctx, screen, sim.st.humans, buildings);
   const input = createInput({
     ctx, camera, canvas: renderer.domElement, screen, sim, opts,
     terrain: terrain.mesh, floor: terrain.floor,
     treeMeshes: [trees.wood, trees.leaf], treeOwner: trees.ownerOf,
     setHover: marks.setHover,
+    toggleHouseView: () => houseView.setMode(houseView.mode === 'full' ? 'doll' : 'full'),
   });
 
   let speed = 1;
@@ -125,7 +126,7 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     marks.update(t);
     farm.update();
     animals.update(t);
-    occlusion(realDt, sim.st.choppedAt);
+    houseView.update(realDt);
     // Reflexo e sombra em quadros alternados.
     if (frame % 2 === 0) water.renderReflection(renderer, camera, input.controls.target);
     if (frame % 2 === 1 || frame < 3) renderer.shadowMap.needsUpdate = true;
@@ -158,6 +159,8 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
       lost: sim.lost(),
       selected: input.selected,
       following: input.following,
+      houseView: houseView.mode,
+      camAngle: input.angle,
     };
   }
 
@@ -194,6 +197,8 @@ export function mountWorld(container: HTMLElement, world: World, opts: WorldOpti
     },
     select: input.select,
     setFollow: input.setFollow,
+    rotateCamera: input.rotate,
+    setHouseView: houseView.setMode,
     snapshot,
     dispose,
   };

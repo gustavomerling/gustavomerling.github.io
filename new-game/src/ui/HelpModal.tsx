@@ -34,8 +34,8 @@ export function HelpModal({ onClose }: { onClose(): void }) {
         </p>
         <p className="muted">
           {tr(
-            'Velocidades: 1 = tempo real, 2 = 5×, 3 = 10×, 4 = 20×; espaço pausa, Esc abre o menu. Câmera: arraste, roda para zoom, WASD ou setas. Árvores, paredes e telhados ficam transparentes quando um humano está atrás ou dentro de casa.',
-            'Speeds: 1 = real time, 2 = 5×, 3 = 10×, 4 = 20×; space pauses, Esc opens the menu. Camera: drag, wheel to zoom, WASD or arrows. Trees, walls and roofs turn transparent when a human is behind them or inside a house.',
+            'Velocidades: 1 = tempo real, 2 = 5×, 3 = 10×, 4 = 20×; espaço pausa, Esc abre o menu. Câmera: arraste, roda para zoom, WASD ou setas; Q e E giram 90°. V alterna a casa completa e a casa de boneca (sem telhado e sem as paredes da frente, para ver dentro).',
+            'Speeds: 1 = real time, 2 = 5×, 3 = 10×, 4 = 20×; space pauses, Esc opens the menu. Camera: drag, wheel to zoom, WASD or arrows; Q and E rotate 90°. V switches between the full house and the dollhouse (no roof and no front walls, to see inside).',
           )}
         </p>
       </div>

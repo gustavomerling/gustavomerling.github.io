@@ -19,9 +19,9 @@ Objetivos na tela; todos feitos = vitória. React é só a interface (menus, pai
   - `village.ts` (caminho entre casas, ponte automática), `household.ts` (casa dividida + quarto novo), `storeys.ts` (prédio: andares com escada interna, até 4), `family.ts` (filhos), `visitors.ts`.
   - A simulação muda o visual só pela interface `View` (`sim/types.ts`).
 - `src/game/render/` — visual: `camera`, `terrain`, `water` (reflexo + peixes), `trees`, `items`, `buildings`
-  (paredes, janelas, porta, telhado, móveis, pontes), `fires` (fogueiras, tochas, luzes), `marks`, `sky` (dia/noite), `occlusion` (transparência),
+  (paredes, janelas, porta, telhado, móveis, pontes), `fires` (fogueiras, tochas, luzes), `marks`, `sky` (dia/noite), `houseView` (casa completa / casa de boneca, porta),
   `farm` (brotos, legumes, terra molhada), `fences` (cerca e porteira), `animals` (galinhas e ovos).
-- `src/game/humanModel.ts` — boneco, itens na mão e poses; `src/game/fade.ts` — material com transparência pontilhada.
+- `src/game/humanModel.ts` — boneco, itens na mão e poses.
 - `src/game/input.ts` — mouse, ferramentas, teclado, câmera.
 - `src/App.tsx` + `src/ui/` — telas e painéis (menu, pausa, barra superior, ferramentas, humano, objetivos, avisos, conquistas).
 - `src/i18n.ts` — idioma (PT/EN) e nome do jogo (`GAME_NAME`). Todo texto visível é `tr('português', 'English')` no lugar onde aparece.
