@@ -88,7 +88,9 @@
 .text-btn {
   margin-left: auto; border: 0; border-radius: 4px; background: #2f6fd0; color: #fff;
   font: 600 10px system-ui, sans-serif; padding: 3px 8px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px;
 }
+.text-btn:disabled { opacity: 0.45; cursor: default; }
 .app-empty { padding: 16px; font-size: 11px; color: #7a8796; text-align: center; }
 
 /* Arquivos */
@@ -153,6 +155,32 @@
 .profile-card small { font-size: 9.5px; color: #6b7b8f; }
 .settings-row { display: flex; align-items: center; gap: 6px; color: #4e6076; }
 .settings-note { color: #8593a4; font-size: 10px; }
+
+/* Planilha (minigame de trabalho) */
+.app-sheet { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; }
+.sheet-title { font-weight: 600; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sheet-hint { color: #6b7b8f; font-size: 10px; }
+.sheet-wrap { flex: 1; min-height: 0; overflow: auto; padding: 8px 10px; }
+.sheet-grid { width: 100%; border-collapse: collapse; font-size: 11px; color: #1d2733; font-variant-numeric: tabular-nums; }
+.sheet-grid th {
+  padding: 4px 6px; text-align: left; background: #eef3f9; color: #4e6076; font-weight: 600;
+  border: 1px solid #dce5ef;
+}
+.sheet-grid td { height: 26px; padding: 3px 6px; border: 1px solid #e1e8f0; }
+.sheet-grid .sheet-num { text-align: right; }
+.sheet-grid td.sheet-total { padding: 2px 4px; text-align: right; background: #fbfcfe; }
+.sheet-grid tfoot td { background: #f1f6fc; font-weight: 600; color: #2b3a4c; }
+.sheet-input {
+  width: 82px; height: 20px; box-sizing: border-box; padding: 0 5px; border: 1px solid #b9c8da;
+  border-radius: 3px; background: #fffdf5; color: #1d2733; text-align: right; outline: none;
+  font: 500 11px system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+.sheet-input:focus { border-color: #2f6fd0; box-shadow: 0 0 0 2px rgba(47, 111, 208, 0.2); }
+.sheet-input.ok { border-color: #2f9e62; background: #e9f8ef; color: #1c6b41; }
+.sheet-input.bad { border-color: #d9424f; background: #fdecee; color: #a32a36; }
+.sheet-input:disabled { opacity: 1; }
+.sheet-status-ok { color: #1c7a49; font-weight: 600; }
+.sheet-status-bad { color: #b3313e; font-weight: 600; }
 
 /* Barra de tarefas */
 .os-taskbar {

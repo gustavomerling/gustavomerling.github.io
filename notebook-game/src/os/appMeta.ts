@@ -1,6 +1,6 @@
-import { Files, Mail, Settings, SquareTerminal, StickyNote, type LucideIcon } from 'lucide-react';
+import { FileSpreadsheet, Files, Mail, Settings, SquareTerminal, StickyNote, type LucideIcon } from 'lucide-react';
 
-export type AppId = 'files' | 'notes' | 'terminal' | 'mail' | 'settings';
+export type AppId = 'files' | 'notes' | 'terminal' | 'mail' | 'settings' | 'sheet';
 
 export interface AppMeta {
   title: string;
@@ -16,7 +16,8 @@ export const APP_META: Record<AppId, AppMeta> = {
   terminal: { title: 'Terminal', icon: SquareTerminal, w: 360, h: 210 },
   mail: { title: 'E-mail', icon: Mail, w: 390, h: 236 },
   settings: { title: 'Ajustes', icon: Settings, w: 300, h: 200 },
+  sheet: { title: 'Planilha', icon: FileSpreadsheet, w: 420, h: 252 },
 };
 
 /** Ordem dos atalhos na área de trabalho e no menu Iniciar. */
-export const APP_ORDER: AppId[] = ['files', 'mail', 'notes', 'terminal', 'settings'];
+export const APP_ORDER: AppId[] = ['sheet', 'files', 'mail', 'notes', 'terminal', 'settings'];

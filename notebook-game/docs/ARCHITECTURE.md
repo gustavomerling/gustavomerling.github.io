@@ -40,8 +40,10 @@ src/
                              Console (console de comandos aberto com ')
   os/                        sistema operacional 640 × 360: OsPage (rota /os), OsScreen, DesktopIcons, Taskbar, StartMenu,
                              WindowFrame + WindowLayer, layout (OS), appMeta (catálogo de apps), useFitScale, route (isOsRoute),
-                             apps/ (FilesApp, NotesApp, TerminalApp, MailApp, SettingsApp, AppView),
-                             data/ (files: sistema de arquivos por perfil; mail: caixas de entrada), os.css
+                             apps/ (SheetApp + SheetCell: minigame da planilha; FilesApp, NotesApp, TerminalApp,
+                             MailApp, SettingsApp, AppView),
+                             data/ (files: sistema de arquivos por perfil; mail: caixas de entrada;
+                             sheet: itens, sorteio e regras da planilha), os.css
   styles/                    base.css, hud.css
 ```
 
@@ -51,6 +53,7 @@ src/
 - **Rotina:** fases `box → coffee → work → order → food → investigate → sleep`, depois o dia seguinte volta em `coffee`. As ações ficam na fatia `day`. O relógio (`ClockTicker` → `tick`) só anda sentado no notebook da fase: 8h→18h em 5 s (trabalho; ao fim levanta sozinho) e 18h→00h em 5 s (investigação). O bilhete abre quando a caixa é posta dentro do apartamento pela primeira vez.
 - **Notebooks:** sentado, o `Player` trava a câmera na frente da tela, na distância em que ela ocupa `SCREEN_FILL` (80%) da vista. A tela é HTML 16:9 (640 × 360) num `<Html transform>` da drei; o HUD tem `z-index: 10` para ficar por cima. O mouse move o `ScreenCursor` e o clique é traduzido por `clickAt` (`elementFromPoint` na ponta da seta), porque o mouse real está travado; o `ScreenCursor` também emite `pointerdown/move/up` sintéticos na ponta da seta, para focar e arrastar janelas. Sentar escolhe o perfil (`work` ou `case`) e abre o `OsScreen`: o de trabalho mostra o desktop limpo direto; o herdado fica na tela de senha até acertar a senha do bilhete (`unlockCase`).
 - **Sistema operacional (`/os`):** o `OsScreen` é desenhado em 640 × 360 fixos (`OS` em `os/layout.ts`, barra de tarefas de 30 px). Fora do jogo, a rota `/os` mostra o mesmo desktop escalado para caber na janela (`useFitScale`), com mouse normal; `?perfil=case` abre o perfil herdado. Os apps são registrados em `os/appMeta.ts` (`APP_META`, `APP_ORDER`) e montados em `os/apps/AppView.tsx`; os dados ficam em `os/data/`. `SettingsApp` alterna o perfil e fecha as janelas. Estado das janelas na fatia `os` do Zustand.
+- **Minigame da planilha (trabalho):** `SheetApp` (`AppId` `sheet`, atalho "Planilha") sorteia 4 linhas (Qtd. 2–6 × Valor unit. 3–9, reais inteiros) vindas em dois pares cuja soma é sempre múltiplo de 10 (ex.: 14+36, 20+40). O jogador preenche os 4 totais e o total geral; `parseTotal` aceita só dígitos, **Conferir**/Enter marca cada célula em verde ou vermelho (`SheetCell`) e **Nova planilha** sorteia outra. Estado local do app, sem fatia nova.
 - **Elevador:** `sendElevator(floor)` na fatia `elevator` fecha as portas, espera, e se o jogador estiver dentro da cabine pede `playerBridge.teleportBy(dy)`. A viagem é um corte: cabine e jogador mudam de andar juntos. `closeElevator()` fecha as portas sem viajar; `ElevatorAutoClose` fecha quando o jogador chega à segunda porta do corredor (`unit-2`, x ≤ 9). O deslize das portas dura `ELEVATOR_TIMING.slide`.
 - **Portas:** corpos cinemáticos girando na dobradiça; estado aberto/fechado em `openDoors`. `locked: true` mostra "Trancada.".
 - Para adicionar um móvel: componente em `world/furniture/`, entrada em `KINDS` (`Furniture.tsx`) e na planta.
