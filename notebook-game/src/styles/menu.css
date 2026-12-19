@@ -164,3 +164,130 @@
   display: flex; gap: 12px; align-items: center; justify-content: center;
   flex-wrap: wrap;
 }
+
+/* Cadeia de descobertas */
+
+.story-header {
+  margin-bottom: 24px;
+}
+
+.story-header h2 {
+  margin: 0 0 8px 0; font-size: 28px; font-weight: 700; letter-spacing: 0.05em;
+  color: #f2f2ee; text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
+}
+
+.story-subtitle {
+  margin: 0; font-size: 14px; color: #9fb3c2; letter-spacing: 0.03em;
+}
+
+.discovery-chain {
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.discovery-accordion {
+  background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: all 0.2s;
+}
+
+.discovery-accordion.first {
+  border-color: rgba(255, 217, 102, 0.4);
+}
+
+.discovery-accordion.last {
+  border-color: rgba(102, 178, 255, 0.4);
+}
+
+.discovery-accordion:hover {
+  background: rgba(0, 0, 0, 0.4);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.discovery-header {
+  width: 100%; padding: 14px 18px; display: flex; align-items: center; gap: 10px;
+  background: transparent; border: none; color: #e8eef2; cursor: pointer;
+  font-size: 15px; font-weight: 500; letter-spacing: 0.02em;
+  font-family: inherit; text-align: left;
+  transition: color 0.2s;
+}
+
+.discovery-header:hover {
+  color: #fff;
+}
+
+.discovery-icon {
+  display: flex; align-items: center; color: rgba(255, 255, 255, 0.5);
+}
+
+.discovery-source-icon {
+  font-size: 18px;
+}
+
+.discovery-title {
+  flex: 1;
+}
+
+.discovery-access {
+  font-size: 12px; padding: 3px 10px; border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1); color: #9fb3c2;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+
+.discovery-accordion.first .discovery-access {
+  background: rgba(255, 217, 102, 0.2); color: #ffd966;
+}
+
+.discovery-accordion.last .discovery-access {
+  background: rgba(102, 178, 255, 0.2); color: #66b2ff;
+}
+
+.discovery-body {
+  padding: 0 18px 18px 18px;
+  animation: discovery-expand 0.2s ease-out;
+}
+
+@keyframes discovery-expand {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.discovery-location {
+  margin-bottom: 14px; padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.05); border-left: 3px solid rgba(255, 255, 255, 0.3);
+  font-size: 13px; color: #c8d8e8;
+}
+
+.discovery-reveals {
+  margin-bottom: 14px;
+  font-size: 13px; color: #c8d8e8;
+}
+
+.discovery-reveals strong {
+  display: block; margin-bottom: 6px; color: #e8eef2;
+}
+
+.discovery-reveals ul {
+  margin: 0; padding-left: 20px;
+}
+
+.discovery-reveals li {
+  margin-bottom: 4px; color: #ffd966;
+}
+
+.discovery-content {
+  font-size: 13px; color: #c8d8e8;
+}
+
+.discovery-content strong {
+  display: block; margin-bottom: 8px; color: #e8eef2;
+}
+
+.discovery-content pre {
+  margin: 0; padding: 12px; font-family: 'Courier New', monospace;
+  background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #d8e8f8; white-space: pre-wrap; line-height: 1.5; font-size: 12px;
+}
+
+.discovery-content pre u {
+  color: #ffd966; text-decoration: underline; text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}

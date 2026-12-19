@@ -1,10 +1,13 @@
 // Geração procedural da história do jogo.
 
+import { generateDiscoveryChain } from './discovery';
+
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'master';
 
 export interface StoryData {
   difficulty: Difficulty;
   sender: string;
+  senderGender: 'male' | 'female';
   relationship: string;
   place: string;
   date: string;
@@ -16,6 +19,7 @@ export interface StoryData {
   
   // Vilão
   villain: string;
+  villainGender: 'male' | 'female';
   villainProfession: string;
   
   // Motivos (médio+)
@@ -24,8 +28,9 @@ export interface StoryData {
   // Contexto adicional (difícil+)
   when?: string;
   where?: string;
+  whereCoords?: { lat: number; lng: number }; // coordenadas para o Maps
   method?: string;
-  accomplice?: { name: string; profession: string };
+  accomplice?: { name: string; profession: string; gender: 'male' | 'female' };
   
   // Pista falsa (mestre+)
   falseClue?: { suspect: string; truth: string };
@@ -33,6 +38,9 @@ export interface StoryData {
   // Localização atual e prova (mestre+)
   currentLocation?: string;
   decisiveProof?: string;
+  
+  // Cadeia de descobertas (onde cada info é revelada)
+  discoveryChain?: import('./discovery').DiscoveryChain;
 }
 
 const NAMES = {
@@ -41,8 +49,17 @@ const NAMES = {
 };
 
 const RELATIONSHIPS = [
-  'irmão', 'irmã', 'primo', 'prima', 'melhor amigo', 'melhor amiga',
-  'ex-namorado', 'ex-namorada', 'colega de trabalho', 'vizinho', 'vizinha sem família',
+  { text: 'irmão', reveals: 'parentesco' },
+  { text: 'irmã', reveals: 'parentesco' },
+  { text: 'primo', reveals: 'parentesco' },
+  { text: 'prima', reveals: 'parentesco' },
+  { text: 'melhor amigo', reveals: 'amizade' },
+  { text: 'melhor amiga', reveals: 'amizade' },
+  { text: 'ex-namorado', reveals: 'relacionamento passado' },
+  { text: 'ex-namorada', reveals: 'relacionamento passado' },
+  { text: 'colega de trabalho', reveals: 'trabalho' },
+  { text: 'vizinho', reveals: 'vizinhança' },
+  { text: 'vizinha', reveals: 'vizinhança' },
 ];
 
 const PLACES = [
@@ -72,21 +89,28 @@ const VILLAINS = {
 };
 
 const PROFESSIONS = [
-  'contador', 'contadora', 'síndico do prédio', 'síndica do prédio',
-  'advogado', 'advogada', 'chefe', 'ex-sócio', 'ex-sócia',
-  'médico', 'médica', 'psicólogo', 'psicóloga',
-  'gerente de banco', 'enfermeiro', 'enfermeira',
+  { male: 'contador', female: 'contadora' },
+  { male: 'síndico do prédio', female: 'síndica do prédio' },
+  { male: 'advogado', female: 'advogada' },
+  { male: 'chefe', female: 'chefe' },
+  { male: 'ex-sócio', female: 'ex-sócia' },
+  { male: 'médico', female: 'médica' },
+  { male: 'psicólogo', female: 'psicóloga' },
+  { male: 'gerente de banco', female: 'gerente de banco' },
+  { male: 'enfermeiro', female: 'enfermeira' },
+  { male: 'professor', female: 'professora' },
+  { male: 'terapeuta', female: 'terapeuta' },
 ];
 
 const DATES = ['14 de março', '2 de agosto', '23 de outubro', '9 de janeiro', '30 de junho', '17 de dezembro'];
 
 const LOCATIONS = [
-  'no estacionamento do prédio',
-  'na rodoviária',
-  'no próprio apartamento',
-  'na saída do metrô',
-  'num café do centro',
-  'no escritório',
+  { text: 'no estacionamento do prédio', coords: { lat: -23.5505, lng: -46.6333 } },
+  { text: 'na rodoviária', coords: { lat: -23.5255, lng: -46.6392 } },
+  { text: 'no próprio apartamento', coords: { lat: -23.5629, lng: -46.6544 } },
+  { text: 'na saída do metrô', coords: { lat: -23.5475, lng: -46.6361 } },
+  { text: 'num café do centro', coords: { lat: -23.5505, lng: -46.6333 } },
+  { text: 'no escritório', coords: { lat: -23.5614, lng: -46.6558 } },
 ];
 
 const METHODS = [
@@ -157,28 +181,31 @@ function generatePassword(difficulty: Difficulty, place: string): { password: st
 }
 
 export function generateStory(difficulty: Difficulty): StoryData {
-  const isFemale = Math.random() < 0.5;
-  const sender = pick(isFemale ? NAMES.female : NAMES.male);
-  const relationship = pick(RELATIONSHIPS);
+  const senderGender = Math.random() < 0.5 ? 'female' : 'male';
+  const sender = pick(senderGender === 'female' ? NAMES.female : NAMES.male);
+  const relationshipData = pick(RELATIONSHIPS);
   const place = pick(PLACES);
   const date = `${Math.floor(Math.random() * 28) + 1}/${Math.floor(Math.random() * 12) + 1}/2024`;
   const { password, hint } = generatePassword(difficulty, place);
   
   const whatHappened = pick(WHAT_HAPPENED);
-  const villainGender = Math.random() < 0.5;
-  const villain = pick(villainGender ? VILLAINS.male : VILLAINS.female);
-  const villainProfession = pick(PROFESSIONS);
+  const villainGender = Math.random() < 0.5 ? 'female' : 'male';
+  const villain = pick(villainGender === 'female' ? VILLAINS.female : VILLAINS.male);
+  const professionData = pick(PROFESSIONS);
+  const villainProfession = villainGender === 'male' ? professionData.male : professionData.female;
   
   const base: StoryData = {
     difficulty,
     sender,
-    relationship,
+    senderGender,
+    relationship: relationshipData.text,
     place,
     date,
     password,
     passwordHint: hint,
     whatHappened,
     villain,
+    villainGender,
     villainProfession,
   };
   
@@ -191,13 +218,17 @@ export function generateStory(difficulty: Difficulty): StoryData {
   // Difícil: adiciona data, lugar, método e cúmplice (9 lacunas)
   if (difficulty === 'hard' || difficulty === 'master') {
     base.when = pick(DATES);
-    base.where = pick(LOCATIONS);
+    const locationData = pick(LOCATIONS);
+    base.where = locationData.text;
+    base.whereCoords = locationData.coords;
     base.method = pick(METHODS);
     
-    const accGender = Math.random() < 0.5;
+    const accGender = Math.random() < 0.5 ? 'female' : 'male';
+    const accProfData = pick(PROFESSIONS);
     base.accomplice = {
-      name: pick(accGender ? VILLAINS.male : VILLAINS.female),
-      profession: pick(PROFESSIONS),
+      name: pick(accGender === 'female' ? VILLAINS.female : VILLAINS.male),
+      profession: accGender === 'male' ? accProfData.male : accProfData.female,
+      gender: accGender,
     };
   }
   
@@ -207,6 +238,10 @@ export function generateStory(difficulty: Difficulty): StoryData {
     base.currentLocation = pick(CURRENT_LOCATIONS);
     base.decisiveProof = pick(DECISIVE_PROOFS);
   }
+  
+  // Gera a cadeia de descobertas
+  const discoveryChain = generateDiscoveryChain(base);
+  base.discoveryChain = discoveryChain;
   
   return base;
 }
