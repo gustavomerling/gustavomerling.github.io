@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Implementa uma nova funcionalidade no new-game (gerador de mundo isométrico). Use quando o usuário pedir uma feature nova ou uma mudança de comportamento/visual. Não faz commit; termina aguardando o teste do usuário.
+description: Implementa uma nova funcionalidade no hundred (gerador de mundo isométrico). Use quando o usuário pedir uma feature nova ou uma mudança de comportamento/visual. Não faz commit; termina aguardando o teste do usuário.
 ---
 
 # /feature — implementar uma funcionalidade
@@ -22,7 +22,7 @@ Pedido do usuário: $ARGUMENTS
 4. **Implementar** a menor mudança que atende o pedido. Não refatore o que não foi pedido.
 
 5. **Verificar:**
-   - `npm run build` (dentro de `new-game/`). Precisa passar.
+   - `npm run build` (dentro de `hundred/`). Precisa passar.
    - Se mexeu no mapa, rode o script de checagem do rio descrito em `docs/WORLD.md`.
    - Visual: confira com `npm run dev` se der, ou diga que não foi visto no navegador.
 

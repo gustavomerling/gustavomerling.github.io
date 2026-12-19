@@ -1,4 +1,4 @@
-# new-game — Clareira (vila isométrica em blocos)
+# hundred — Clareira (vila isométrica em blocos)
 
 Jogo em React + Vite + TypeScript + Three.js. O jogador solta humanos que vivem sozinhos (coletam, pescam, cozinham,
 fazem ferramentas, constroem e mobiliam a casa, dormem à noite) e dá ordens (cortar, minerar, caminho/ponte, tocha).
@@ -35,7 +35,7 @@ Objetivos na tela; todos feitos = vitória. React é só a interface (menus, pai
 - Luzes de fogo: pool fixo de `PointLight` (não mudar a quantidade em jogo: recompila shaders).
 
 ## Comandos
-- `npm run build` (tsc -b + vite build). Base `/new-game/dist/` no build (GitHub Pages); a `dist` vai no commit. Não precisa rodar sempre: o usuário testa no navegador e reporta erros.
+- `npm run build` (tsc -b + vite build). Base `/hundred/dist/` no build (GitHub Pages); a `dist` vai no commit. Não precisa rodar sempre: o usuário testa no navegador e reporta erros.
 - `npm run dev` para ver no navegador (http://localhost:5173/, com HMR).
 - Teste da simulação sem tela: bundlar com esbuild um script que chama `createSimulation` com um `View` vazio (ver `docs/WORLD.md`).
 

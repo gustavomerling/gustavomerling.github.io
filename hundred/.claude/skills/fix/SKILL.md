@@ -1,6 +1,6 @@
 ---
 name: fix
-description: Corrige um bug no new-game (gerador de mundo isométrico). Use quando o usuário relatar um erro, comportamento errado ou regressão. Reproduz antes, faz a menor correção, não commita; termina aguardando o teste do usuário.
+description: Corrige um bug no hundred (gerador de mundo isométrico). Use quando o usuário relatar um erro, comportamento errado ou regressão. Reproduz antes, faz a menor correção, não commita; termina aguardando o teste do usuário.
 ---
 
 # /fix — corrigir um bug
