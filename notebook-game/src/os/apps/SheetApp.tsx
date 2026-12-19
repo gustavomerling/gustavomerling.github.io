@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { FileSpreadsheet, RotateCcw } from 'lucide-react';
+import { Calculator, FileSpreadsheet, RotateCcw } from 'lucide-react';
+import { useGame } from '../../game/store';
 import { blankIds, expectedCells, makeSheet, parseTotal, type SheetPuzzle } from '../data/sheet';
 import { SheetCell, type SheetCellState } from './SheetCell';
 
@@ -9,6 +10,7 @@ export function SheetApp() {
   const [values, setValues] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState(false);
   const tableRef = useRef<HTMLTableElement>(null);
+  const openApp = useGame((s) => s.openApp);
 
   const expected = useMemo(() => expectedCells(puzzle), [puzzle]);
   const order = useMemo(() => blankIds(puzzle), [puzzle]);
@@ -59,6 +61,15 @@ export function SheetApp() {
         <FileSpreadsheet size={14} />
         <span className="sheet-title">{puzzle.title}</span>
         <span className="sheet-hint">Valores em R$</span>
+        <button
+          type="button"
+          className="icon-btn"
+          title="Abrir calculadora"
+          aria-label="Abrir calculadora"
+          onClick={() => openApp('calculator')}
+        >
+          <Calculator size={12} />
+        </button>
       </div>
       <div className="sheet-wrap">
         <table className="sheet-grid" ref={tableRef}>

@@ -1,6 +1,6 @@
-import { FileSpreadsheet, Files, Mail, Settings, SquareTerminal, StickyNote, type LucideIcon } from 'lucide-react';
+import { Calculator, FileSpreadsheet, Files, Mail, Settings, SquareTerminal, StickyNote, type LucideIcon } from 'lucide-react';
 
-export type AppId = 'files' | 'notes' | 'terminal' | 'mail' | 'settings' | 'sheet';
+export type AppId = 'calculator' | 'files' | 'notes' | 'terminal' | 'mail' | 'settings' | 'sheet';
 
 export interface AppMeta {
   title: string;
@@ -11,6 +11,7 @@ export interface AppMeta {
 }
 
 export const APP_META: Record<AppId, AppMeta> = {
+  calculator: { title: 'Calculadora', icon: Calculator, w: 220, h: 300 },
   files: { title: 'Arquivos', icon: Files, w: 360, h: 220 },
   notes: { title: 'Notas', icon: StickyNote, w: 320, h: 220 },
   terminal: { title: 'Terminal', icon: SquareTerminal, w: 360, h: 210 },
@@ -20,4 +21,4 @@ export const APP_META: Record<AppId, AppMeta> = {
 };
 
 /** Ordem dos atalhos na área de trabalho e no menu Iniciar. */
-export const APP_ORDER: AppId[] = ['sheet', 'files', 'mail', 'notes', 'terminal', 'settings'];
+export const APP_ORDER: AppId[] = ['calculator', 'sheet', 'files', 'mail', 'notes', 'terminal', 'settings'];
