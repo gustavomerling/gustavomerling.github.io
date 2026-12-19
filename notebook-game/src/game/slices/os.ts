@@ -1,0 +1,153 @@
+import type { Slice } from './types';
+import { APP_META, type AppId } from '../../os/appMeta';
+import { OS } from '../../os/layout';
+
+export type OsProfile = 'work' | 'case';
+
+export interface OsWindow {
+  id: number;
+  app: AppId;
+  title: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  minimized: boolean;
+  maximized: boolean;
+  z: number;
+  /** Arquivo aberto no editor de texto, quando veio dos Arquivos. */
+  fileId?: string;
+}
+
+export interface OsSlice {
+  /** 'work' = notebook de trabalho (limpo); 'case' = notebook herdado (bagunçado). */
+  osProfile: OsProfile;
+  /** O notebook herdado já aceitou a senha do bilhete. */
+  caseUnlocked: boolean;
+  unlockCase: () => void;
+  osWindows: OsWindow[];
+  osActive: number | null;
+  osStartOpen: boolean;
+  osSeq: number;
+  osZ: number;
+  openApp: (app: AppId, opts?: { fileId?: string }) => void;
+  closeWindow: (id: number) => void;
+  focusWindow: (id: number) => void;
+  minimizeWindow: (id: number) => void;
+  toggleMaximize: (id: number) => void;
+  moveWindow: (id: number, x: number, y: number) => void;
+  setOsProfile: (profile: OsProfile) => void;
+  toggleStart: (open?: boolean) => void;
+}
+
+function initialProfile(): OsProfile {
+  if (typeof window === 'undefined') return 'work';
+  return new URLSearchParams(window.location.search).get('perfil') === 'case' ? 'case' : 'work';
+}
+
+function topWindow(windows: OsWindow[]) {
+  const visible = windows.filter((w) => !w.minimized);
+  if (!visible.length) return null;
+  return visible.reduce((a, b) => (b.z > a.z ? b : a)).id;
+}
+
+export const createOsSlice: Slice<OsSlice> = (set, get) => ({
+  osProfile: initialProfile(),
+  caseUnlocked: false,
+  unlockCase: () => set({ caseUnlocked: true }),
+  osWindows: [],
+  osActive: null,
+  osStartOpen: false,
+  osSeq: 0,
+  osZ: 0,
+
+  openApp: (app, opts) => {
+    const s = get();
+    const z = s.osZ + 1;
+    const existing = s.osWindows.find((w) => w.app === app);
+    if (existing) {
+      set({
+        osWindows: s.osWindows.map((w) =>
+          w.id === existing.id
+            ? { ...w, minimized: false, z, ...(opts?.fileId ? { fileId: opts.fileId } : {}) }
+            : w,
+        ),
+        osActive: existing.id,
+        osStartOpen: false,
+        osZ: z,
+      });
+      return;
+    }
+    const meta = APP_META[app];
+    const cascade = s.osWindows.length;
+    const maxX = OS.w - meta.w;
+    const maxY = OS.h - OS.taskbar - meta.h;
+    const x = Math.max(0, Math.min(24 + cascade * 18, maxX));
+    const y = Math.max(0, Math.min(18 + cascade * 16, maxY));
+    const id = s.osSeq + 1;
+    const win: OsWindow = {
+      id,
+      app,
+      title: meta.title,
+      x,
+      y,
+      w: meta.w,
+      h: meta.h,
+      minimized: false,
+      maximized: false,
+      z,
+      fileId: opts?.fileId,
+    };
+    set({
+      osWindows: [...s.osWindows, win],
+      osActive: id,
+      osSeq: id,
+      osZ: z,
+      osStartOpen: false,
+    });
+  },
+
+  closeWindow: (id) =>
+    set((s) => {
+      const osWindows = s.osWindows.filter((w) => w.id !== id);
+      return { osWindows, osActive: s.osActive === id ? topWindow(osWindows) : s.osActive };
+    }),
+
+  focusWindow: (id) =>
+    set((s) => {
+      const z = s.osZ + 1;
+      return {
+        osWindows: s.osWindows.map((w) => (w.id === id ? { ...w, minimized: false, z } : w)),
+        osActive: id,
+        osZ: z,
+        osStartOpen: false,
+      };
+    }),
+
+  minimizeWindow: (id) =>
+    set((s) => {
+      const osWindows = s.osWindows.map((w) => (w.id === id ? { ...w, minimized: true } : w));
+      return { osWindows, osActive: s.osActive === id ? topWindow(osWindows) : s.osActive };
+    }),
+
+  toggleMaximize: (id) =>
+    set((s) => ({
+      osWindows: s.osWindows.map((w) => (w.id === id ? { ...w, maximized: !w.maximized } : w)),
+    })),
+
+  moveWindow: (id, x, y) =>
+    set((s) => ({
+      osWindows: s.osWindows.map((w) => {
+        if (w.id !== id || w.maximized) return w;
+        const nx = Math.max(-(w.w - 96), Math.min(x, OS.w - 96));
+        const ny = Math.max(0, Math.min(y, OS.h - OS.taskbar - 26));
+        return { ...w, x: nx, y: ny };
+      }),
+    })),
+
+  setOsProfile: (osProfile) =>
+    set({ osProfile, osWindows: [], osActive: null, osStartOpen: false }),
+
+  toggleStart: (open) =>
+    set((s) => ({ osStartOpen: open ?? !s.osStartOpen })),
+});

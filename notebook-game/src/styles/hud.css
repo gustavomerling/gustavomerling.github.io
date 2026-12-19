@@ -93,6 +93,8 @@
 
 .screen-cursor { position: absolute; left: 0; top: 0; pointer-events: none; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
 .laptop-screen { position: relative; }
+.laptop-os { position: relative; overflow: hidden; pointer-events: auto; }
+.laptop-os .os-screen { position: absolute; left: 0; top: 0; }
 
 .console {
   position: absolute; left: 24px; bottom: 24px; width: min(560px, calc(100vw - 48px)); z-index: 30;

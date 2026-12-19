@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { NOTE } from '../../game/routine';
+import { useGame } from '../../game/store';
 
-/** Campo de senha do notebook recebido. Enter confere. Por enquanto só responde certo/errado. */
+/** Campo de senha do notebook recebido. Enter confere e libera o sistema. */
 export function PasswordField() {
   const [value, setValue] = useState('');
   const [msg, setMsg] = useState('');
@@ -10,7 +11,12 @@ export function PasswordField() {
       className="password"
       onSubmit={(e) => {
         e.preventDefault();
-        setMsg(value.trim().toUpperCase() === NOTE.password ? 'Senha correta.' : 'Senha incorreta.');
+        if (value.trim().toUpperCase() === NOTE.password) {
+          setMsg('Senha correta.');
+          useGame.getState().unlockCase();
+        } else {
+          setMsg('Senha incorreta.');
+        }
       }}
     >
       <input

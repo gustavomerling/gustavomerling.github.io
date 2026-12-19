@@ -6,6 +6,7 @@ import { createItemsSlice } from './slices/items';
 import { createDaySlice } from './slices/day';
 import { createUiSlice } from './slices/ui';
 import { createConsoleSlice } from './slices/console';
+import { createOsSlice } from './slices/os';
 
 export const useGame = create<GameState>()((...a) => ({
   ...createDoorsSlice(...a),
@@ -14,4 +15,5 @@ export const useGame = create<GameState>()((...a) => ({
   ...createDaySlice(...a),
   ...createUiSlice(...a),
   ...createConsoleSlice(...a),
+  ...createOsSlice(...a),
 }));

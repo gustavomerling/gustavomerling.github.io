@@ -1,0 +1,22 @@
+import type { AppId } from '../appMeta';
+import { FilesApp } from './FilesApp';
+import { MailApp } from './MailApp';
+import { NotesApp } from './NotesApp';
+import { SettingsApp } from './SettingsApp';
+import { TerminalApp } from './TerminalApp';
+
+/** Monta o app certo dentro da janela. */
+export function AppView({ app, fileId }: { app: AppId; fileId?: string }) {
+  switch (app) {
+    case 'files':
+      return <FilesApp />;
+    case 'mail':
+      return <MailApp />;
+    case 'notes':
+      return <NotesApp fileId={fileId} />;
+    case 'terminal':
+      return <TerminalApp />;
+    case 'settings':
+      return <SettingsApp />;
+  }
+}

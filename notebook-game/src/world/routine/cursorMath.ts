@@ -14,7 +14,7 @@ export function clickAt(cursor: HTMLElement) {
   const x = r.left + r.width * 0.17; // ponta da seta do MousePointer2
   const y = r.top + r.height * 0.17;
   const el = document.elementFromPoint(x, y);
-  if (el instanceof HTMLInputElement) el.focus();
+  if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.focus();
   else if (el instanceof HTMLElement && el.closest('button')) el.closest('button')!.click();
   else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 }

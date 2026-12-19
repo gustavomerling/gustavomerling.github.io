@@ -1,0 +1,203 @@
+/* Sistema operacional dos notebooks (rota /os). Tudo pensado em 640 × 360. */
+
+.os-page {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: #05070a; overflow: hidden;
+}
+.os-shell { position: relative; overflow: hidden; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65); }
+.os-scale { width: 640px; height: 360px; transform-origin: 0 0; }
+
+.os-screen {
+  position: relative; width: 640px; height: 360px; overflow: hidden;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 11px; line-height: 1.3;
+  color: #1d2733; background: #cfe0ee; user-select: none; cursor: default;
+}
+.os-screen button { font-family: inherit; }
+.os-screen ::-webkit-scrollbar { width: 6px; height: 6px; }
+.os-screen ::-webkit-scrollbar-thumb { background: rgba(60, 85, 115, 0.3); border-radius: 3px; }
+
+.os-wallpaper { position: absolute; inset: 0; pointer-events: none; transition: background 0.25s; }
+.os-wallpaper::before, .os-wallpaper::after {
+  content: ''; position: absolute; border-radius: 50%; pointer-events: none;
+}
+.os-wallpaper::before { width: 320px; height: 320px; right: -70px; top: -120px; background: rgba(255, 255, 255, 0.16); }
+.os-wallpaper::after { width: 220px; height: 220px; left: 110px; bottom: -130px; background: rgba(255, 255, 255, 0.1); }
+.os-work .os-wallpaper {
+  background: radial-gradient(circle at 74% 18%, rgba(255, 255, 255, 0.5), transparent 46%),
+    linear-gradient(160deg, #a9cdf0 0%, #7fa8d8 45%, #4b6ea8 100%);
+}
+.os-case .os-wallpaper {
+  background: radial-gradient(circle at 22% 22%, rgba(255, 196, 130, 0.6), transparent 46%),
+    linear-gradient(155deg, #f2b48a 0%, #b56f8f 52%, #40345f 100%);
+}
+
+.os-desktop { position: absolute; inset: 0 0 30px 0; overflow: hidden; }
+
+/* Atalhos */
+.os-desktop-icons { position: absolute; left: 8px; top: 8px; display: flex; flex-direction: column; gap: 2px; }
+.os-desktop-icon {
+  width: 62px; padding: 4px 2px 3px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  border: 0; border-radius: 6px; background: transparent; color: #fff; cursor: pointer;
+  font: 500 10px/1.15 system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+.os-desktop-icon:hover { background: rgba(255, 255, 255, 0.18); }
+.os-icon-tile {
+  width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.88); color: #2f4d7a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.os-case .os-icon-tile { color: #7b3f63; }
+
+/* Janelas */
+.os-window {
+  position: absolute; display: flex; flex-direction: column; overflow: hidden;
+  background: #fbfcfe; border: 1px solid rgba(20, 35, 55, 0.25); border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(10, 20, 40, 0.3); color: #1d2733;
+}
+.os-window.active { border-color: rgba(30, 80, 150, 0.55); box-shadow: 0 14px 36px rgba(8, 16, 32, 0.42); }
+.os-titlebar {
+  height: 24px; flex: 0 0 24px; display: flex; align-items: center; gap: 6px; padding: 0 4px 0 9px;
+  background: #e9eef5; color: #3a4a5e; font-size: 11px; font-weight: 600; cursor: grab;
+}
+.os-window.active .os-titlebar { background: linear-gradient(#f7f9fc, #e3ebf5); color: #1d2a3a; }
+.os-titlebar:active { cursor: grabbing; }
+.os-title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.os-window-actions { display: flex; gap: 2px; }
+.os-window-actions button {
+  width: 22px; height: 18px; border: 0; border-radius: 4px; background: transparent;
+  display: grid; place-items: center; color: inherit; cursor: pointer;
+}
+.os-window-actions button:hover { background: rgba(20, 40, 70, 0.12); }
+.os-window-actions button.close:hover { background: #d9424f; color: #fff; }
+.os-window-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* Barras e botões compartilhados */
+.app-toolbar {
+  display: flex; align-items: center; gap: 6px; flex: 0 0 auto; min-height: 28px; padding: 5px 8px;
+  border-bottom: 1px solid #e3e9f0; background: #f5f8fb; color: #33455a; font-size: 11px;
+}
+.icon-btn {
+  width: 20px; height: 20px; display: grid; place-items: center; border: 0; border-radius: 4px;
+  background: transparent; color: inherit; cursor: pointer; flex: 0 0 auto;
+}
+.icon-btn:hover:not(:disabled) { background: rgba(30, 60, 100, 0.12); }
+.icon-btn:disabled { opacity: 0.3; cursor: default; }
+.app-statusbar {
+  display: flex; align-items: center; gap: 8px; flex: 0 0 auto; padding: 4px 8px;
+  border-top: 1px solid #e3e9f0; background: #f5f8fb; color: #6b7b8f; font-size: 10px;
+}
+.text-btn {
+  margin-left: auto; border: 0; border-radius: 4px; background: #2f6fd0; color: #fff;
+  font: 600 10px system-ui, sans-serif; padding: 3px 8px; cursor: pointer;
+}
+.app-empty { padding: 16px; font-size: 11px; color: #7a8796; text-align: center; }
+
+/* Arquivos */
+.app-files { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.app-crumbs { display: flex; align-items: center; gap: 2px; overflow: hidden; white-space: nowrap; }
+.crumb { border: 0; background: transparent; padding: 2px 4px; border-radius: 4px; color: #33455a; font: 500 11px system-ui, sans-serif; cursor: pointer; }
+.crumb:hover { background: rgba(30, 60, 100, 0.1); }
+.crumb-sep { color: #9aa8b8; margin: 0 1px; }
+.file-list { list-style: none; margin: 0; padding: 4px; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
+.file-row {
+  width: 100%; display: flex; align-items: center; gap: 7px; padding: 5px 7px; border: 0; border-radius: 5px;
+  background: transparent; color: #1d2733; font: 500 11px system-ui, sans-serif; cursor: pointer; text-align: left;
+}
+.file-row svg { color: #3d7bd9; flex: 0 0 auto; }
+.file-row small { margin-left: auto; font-size: 9px; color: #8b99a8; }
+.file-row:hover { background: #eef3fa; }
+.file-row.selected { background: #dbe9fb; outline: 1px solid rgba(61, 123, 217, 0.4); }
+
+/* Notas */
+.app-notes { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.notes-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notes-state { font-size: 10px; font-weight: 500; color: #7b8a9b; }
+.notes-area {
+  flex: 1; min-height: 0; resize: none; border: 0; outline: 0; padding: 10px 12px;
+  font: 12px/1.55 system-ui, sans-serif; color: #1d2733; background: #fff;
+}
+
+/* Terminal */
+.app-terminal { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #0d131b; color: #d5e2ee; font: 11px/1.4 ui-monospace, Consolas, 'Courier New', monospace; cursor: text; }
+.terminal-log { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px 4px; white-space: pre-wrap; word-break: break-word; user-select: text; }
+.terminal-log .dim { color: #7f93a6; }
+.terminal-form { display: flex; align-items: center; gap: 5px; padding: 4px 10px 8px; }
+.terminal-prompt { color: #7fd1a0; white-space: nowrap; }
+.terminal-form input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #eef4fa; font: inherit; caret-color: #eef4fa; }
+
+/* E-mail */
+.app-mail { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mail-list { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow-y: auto; }
+.mail-row {
+  width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; padding: 7px 10px;
+  border: 0; border-bottom: 1px solid #edf1f6; background: transparent; text-align: left;
+  color: #1d2733; font-family: system-ui, sans-serif; cursor: pointer;
+}
+.mail-row:hover { background: #f1f6fc; }
+.mail-from { font-size: 11px; font-weight: 600; }
+.mail-row:not(.unread) .mail-from { font-weight: 500; color: #5d6c7e; }
+.mail-row.unread .mail-from::before { content: ''; display: inline-block; width: 5px; height: 5px; margin-right: 5px; border-radius: 50%; background: #2f6fd0; vertical-align: middle; }
+.mail-time { font-size: 9px; color: #8695a6; align-self: center; }
+.mail-preview { grid-column: 1 / -1; font-size: 10px; color: #64748a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail-subject { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail-meta { display: flex; justify-content: space-between; padding: 6px 10px; font-size: 10px; color: #6b7b8f; background: #fbfcfe; border-bottom: 1px solid #edf1f6; }
+.mail-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px; font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; user-select: text; }
+
+/* Ajustes */
+.app-settings { flex: 1; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; overflow: auto; color: #2b3a4c; font-size: 11px; }
+.settings-title { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.settings-profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.profile-card { display: flex; flex-direction: column; gap: 2px; padding: 8px; border: 1px solid #d6e0ec; border-radius: 7px; background: #f7fafd; text-align: left; color: inherit; font-family: system-ui, sans-serif; cursor: pointer; }
+.profile-card:hover { border-color: #9bb8dd; }
+.profile-card.active { border-color: #2f6fd0; background: #e7f0fc; box-shadow: inset 0 0 0 1px #2f6fd0; }
+.profile-card strong { font-size: 11px; }
+.profile-card small { font-size: 9.5px; color: #6b7b8f; }
+.settings-row { display: flex; align-items: center; gap: 6px; color: #4e6076; }
+.settings-note { color: #8593a4; font-size: 10px; }
+
+/* Barra de tarefas */
+.os-taskbar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 30px; z-index: 1000;
+  display: flex; align-items: center; gap: 6px; padding: 0 8px 0 6px;
+  background: rgba(16, 24, 36, 0.74); backdrop-filter: blur(10px); color: #e8eef6; font-size: 11px;
+}
+.os-start-btn {
+  display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px 0 7px; border: 0; border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08); color: #fff; font: 600 11px system-ui, sans-serif; cursor: pointer;
+}
+.os-start-btn:hover, .os-start-btn.open { background: rgba(255, 255, 255, 0.2); }
+.os-tasks { flex: 1; display: flex; gap: 4px; overflow: hidden; }
+.os-task {
+  position: relative; width: 28px; height: 22px; border: 0; border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06); color: #dbe6f2; display: grid; place-items: center; cursor: pointer;
+}
+.os-task:hover { background: rgba(255, 255, 255, 0.16); }
+.os-task.active { background: rgba(255, 255, 255, 0.24); color: #fff; }
+.os-task.active::after {
+  content: ''; position: absolute; bottom: 1px; left: 50%; width: 10px; height: 2px; margin-left: -5px;
+  border-radius: 1px; background: #8fc0ff;
+}
+.os-task.minimized { opacity: 0.6; }
+.os-tray { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.os-day { display: flex; align-items: center; gap: 4px; opacity: 0.75; font-size: 10px; }
+.os-tray time { font-weight: 600; letter-spacing: 0.02em; }
+
+/* Menu Iniciar */
+.os-start-menu {
+  position: absolute; left: 6px; bottom: 4px; width: 224px; z-index: 999; overflow: hidden;
+  background: rgba(248, 251, 254, 0.97); border: 1px solid rgba(20, 40, 70, 0.2); border-radius: 9px;
+  box-shadow: 0 14px 34px rgba(4, 10, 22, 0.45); color: #1d2a3a;
+}
+.os-start-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 8px; }
+.os-start-app {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border: 0;
+  border-radius: 6px; background: transparent; color: #2b3a4c; font: 500 10px system-ui, sans-serif; cursor: pointer;
+}
+.os-start-app:hover { background: #e3eefb; }
+.os-start-app .os-icon-tile { width: 28px; height: 28px; border-radius: 7px; background: #e7eff9; color: #2f5f9e; box-shadow: none; }
+.os-start-foot { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-top: 1px solid #e1e9f2; background: #eef3f9; }
+.os-start-foot strong { display: block; font-size: 10.5px; }
+.os-start-foot small { display: block; font-size: 9px; color: #74859a; }
+.os-avatar {
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto;
+  background: linear-gradient(135deg, #3d7bd9, #6a5acd); color: #fff; font: 700 11px system-ui, sans-serif;
+}

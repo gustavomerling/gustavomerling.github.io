@@ -30,7 +30,11 @@ export const createDaySlice: Slice<DaySlice> = (set, get) => ({
   minutes: CLOCK.wake,
   seat: null,
 
-  sit: (seat) => set({ seat }),
+  sit: (seat) => {
+    const osProfile = seat === 'work' ? 'work' : 'case';
+    if (get().osProfile !== osProfile) get().setOsProfile(osProfile);
+    set({ seat });
+  },
   standUp: () => set({ seat: null }),
 
   tick: (dt) => {
