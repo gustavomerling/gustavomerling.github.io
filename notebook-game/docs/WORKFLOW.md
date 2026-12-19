@@ -5,6 +5,7 @@
 - Servidor do Claude para testes: `npx vite --port 5221 --strictPort --bypass-lock`. Antes de subir, ver se já está no ar (`netstat -ano | grep :5221`). Deixar rodando.
 - HMR: `.tsx` exporta só componentes; o resto em `.ts`. Mudar uma planta recarrega só o mundo.
 - Prévia do sistema operacional dos notebooks: http://localhost:5220/os (e `/os?perfil=case` para o herdado), sem carregar o 3D.
+- Visualizador de assets: http://localhost:5220/3d mostra um móvel ou item por vez, com órbita do mouse.
 
 ## Build
 - `npm run build` (tsc -b + vite build). Base `/notebook-game/dist/` no build (GitHub Pages); a `dist/` vai no commit.

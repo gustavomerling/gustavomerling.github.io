@@ -2,7 +2,7 @@
 
 ```
 src/
-  main.tsx, App.tsx          entrada: rota /os mostra OsPage; o resto é Canvas 3D + HUD
+  main.tsx, App.tsx          entrada: rota /os mostra OsPage, rota /3d mostra ThreeDPage; o resto é Canvas 3D + HUD
   game/
     GameCanvas.tsx           Canvas, Physics (Rapier), PointerLockControls (desabilitado quando menu está aberto), efeitos
     store.ts                 useGame (Zustand) juntando as fatias
@@ -19,6 +19,8 @@ src/
     debugParams.ts           parâmetros de URL (?spawn, ?pos, ?yaw, ?pitch, ?shot)
   world/
     World.tsx                junta céu, área externa, espaços, elevador e caixa
+    ThreeDPage.tsx           rota /3d: visualizador de assets (Canvas com luz, piso, grade e OrbitControls)
+    threeDCatalog.ts         catálogo do /3d: todos os móveis de KINDS + itens, com nome, medidas e distância da câmera
     SpaceView.tsx            desenha um espaço a partir de uma planta (PlanDef)
     plan/                    types, transform (planta → mundo, rotação 90°), buildWalls (paredes com vãos)
     plans/                   apartment, corridor, reception (dados puros)
@@ -65,7 +67,8 @@ src/
 - **Calculadora:** `CalculatorApp` (`AppId` `calculator`, atalho "Calculadora" e botão na barra da Planilha) faz as quatro operações, com `C`, `+/-`, `%` e vírgula/ponto. O mostrador guarda a expressão em cima (`calc-tape`) e o valor atual. Teclado físico: dígitos (fileira e numérico), `+ - * /`, `Enter`/`=`, `Esc`/`Backspace`/`C` limpa; `,` e `.` viram decimal. Estado local do app; arredonda em 10 casas e mostra "Erro" ao dividir por zero.
 - **Elevador:** `sendElevator(floor)` na fatia `elevator` fecha as portas, espera, e se o jogador estiver dentro da cabine pede `playerBridge.teleportBy(dy)`. A viagem é um corte: cabine e jogador mudam de andar juntos. `closeElevator()` fecha as portas sem viajar; `ElevatorAutoClose` fecha quando o jogador chega à segunda porta do corredor (`unit-2`, x ≤ 9). O deslize das portas dura `ELEVATOR_TIMING.slide`.
 - **Portas:** corpos cinemáticos girando na dobradiça; estado aberto/fechado em `openDoors`. `locked: true` mostra "Trancada.".
-- Para adicionar um móvel: componente em `world/furniture/`, entrada em `KINDS` (`Furniture.tsx`) e na planta.
+- Para adicionar um móvel: componente em `world/furniture/`, entrada em `KINDS` (`Furniture.tsx`), na planta e no catálogo `world/threeDCatalog.ts` (para ele aparecer na rota `/3d`).
+- **Visualizador `/3d`:** `ThreeDPage` desenha um asset por vez num `<Canvas>` próprio (luz, piso, grade e `OrbitControls`: arrastar gira, roda aproxima). A lista vem de `ASSETS` em `threeDCatalog.ts`, em dois grupos (móveis e itens). Cada asset é o mesmo componente do jogo, com as medidas da planta; cafeteira e notebook têm `offsetY` de −0,75 porque são feitos para ficar em cima da mesa (y = 0,75).
 
 ## Luz, sombra e espelhos
 - **Céu:** `skyAt(minutes)` dá a direção do sol (+x leste, −z norte; o sol passa pelo norte) e as cores. Como o relógio só anda no notebook, o dia passa durante o trabalho e a noite na investigação. `skyNow` é lido por postes, fachadas e lua.
