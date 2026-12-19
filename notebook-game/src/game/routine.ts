@@ -25,7 +25,7 @@ export function formatClock(minutes: number, seconds = false) {
   return seconds ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}`;
 }
 
-/** Texto do cartão, na voz de quem sumiu. Por enquanto fixo; depois vem da geração procedural. */
+/** Texto do cartão, na voz de quem sumiu. Atualizado pela história gerada. */
 export const NOTE = {
   lines: [
     'Se esta caixa chegou até você, é porque eu não pude voltar.',
@@ -36,3 +36,10 @@ export const NOTE = {
   /** Iniciais maiúsculas da frase. */
   password: 'LFFNSA',
 };
+
+/** Atualiza o bilhete com a história gerada. */
+export function updateNote(lines: string[], sign: string, password: string) {
+  NOTE.lines = lines;
+  NOTE.sign = sign;
+  NOTE.password = password;
+}

@@ -4,6 +4,7 @@ Jogo de investigação em primeira pessoa. React + Vite + TypeScript + React Thr
 Agora: apartamento, corredor e recepção em 3D (WASD + mouse + Shift, E para interagir, C celular) e o loop diário completo:
 caixa e bilhete (dia 1) → café → trabalho no notebook → iFood → investigação → dormir → próximo dia.
 Os notebooks rodam um sistema operacional em 640 × 360 (rota `/os` para prévia): Planilha (minigame de trabalho), Arquivos, Notas, Terminal, E-mail e Ajustes; perfil trabalho (limpo) e herdado (bagunçado, liberado pela senha do bilhete).
+Menu principal com seleção de dificuldade (Fácil, Normal, Difícil, Mestre) e geração procedural da história: vilão, profissão, motivos, método, cúmplice, pista falsa, localização e prova decisiva.
 
 ## Para onde ir (leia só o que a tarefa pedir)
 | Assunto | Documento |

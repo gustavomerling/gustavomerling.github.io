@@ -13,6 +13,8 @@ import { useGame } from './store';
 /** Cena 3D: física, mundo, jogador, interação e pós-processamento. */
 export function GameCanvas() {
   const setLocked = useGame((s) => s.setLocked);
+  const menuScreen = useGame((s) => s.menuScreen);
+  
   return (
     <Canvas
       camera={{ fov: 70, near: 0.05, far: 1000 }}
@@ -29,7 +31,9 @@ export function GameCanvas() {
         <VhsEffects />
         <ReadyFlag />
       </Suspense>
-      <PointerLockControls onLock={() => setLocked(true)} onUnlock={() => setLocked(false)} />
+      {!menuScreen && (
+        <PointerLockControls onLock={() => setLocked(true)} onUnlock={() => setLocked(false)} />
+      )}
     </Canvas>
   );
 }

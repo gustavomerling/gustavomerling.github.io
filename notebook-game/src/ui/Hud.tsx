@@ -9,6 +9,7 @@ import { NoteModal } from './NoteModal';
 import { Phone } from './Phone';
 import { Fade } from './Fade';
 import { Console } from './Console';
+import { Menu } from './menu/Menu';
 
 /** Tudo que é 2D por cima do 3D. Com ?shot=1 a tela de início some (prints). */
 export function Hud() {
@@ -22,6 +23,7 @@ export function Hud() {
       <NoteModal />
       <Phone />
       <Fade />
+      <Menu />
       {!debugParams.shot && <StartOverlay />}
       <Console />
     </div>

@@ -14,7 +14,10 @@ const CONTROLS: [string, string][] = [
 export function StartOverlay() {
   const locked = useGame((s) => s.locked);
   const consoleOpen = useGame((s) => s.consoleOpen);
-  if (locked || consoleOpen) return null;
+  const menuScreen = useGame((s) => s.menuScreen);
+  
+  if (locked || consoleOpen || menuScreen) return null;
+  
   return (
     <div className="overlay" id="start-overlay">
       <h1>Caixa sem remetente</h1>
