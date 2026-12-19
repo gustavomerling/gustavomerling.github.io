@@ -7,7 +7,7 @@ export function usePhoneKey() {
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'KeyC' || e.repeat) return;
       const s = useGame.getState();
-      if (!s.locked || s.seat || s.fade || s.modal === 'note') return;
+      if (!s.locked || s.seat || s.fade || s.modal === 'note' || s.consoleOpen) return;
       s.setModal(s.modal === 'phone' ? null : 'phone');
     };
     window.addEventListener('keydown', onKey);

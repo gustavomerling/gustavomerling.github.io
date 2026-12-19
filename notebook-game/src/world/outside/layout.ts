@@ -35,6 +35,10 @@ export const BUILDING_MASS: WorldBox[] = [
   box(7.5 + H, 14 + H, 8.8, 12.1, -5 - H, -H), // topo = teto do 3º (9 + 2,7 + 0,4),
 ];
 
+/** Telhado único sobre todo o topo do prédio (com beiral), cobrindo o vão do elevador e as emendas das lajes. */
+const ROOF_MARGIN = 0.6;
+export const ROOF: WorldBox = box(-H - ROOF_MARGIN, 14 + H + ROOF_MARGIN, 12.08, 12.5, -5 - H - ROOF_MARGIN, 2 + H + ROOF_MARGIN);
+
 /** Pilares sob o prédio. */
 export const COLUMNS: [number, number][] = [
   [0.25, -4.8], [0.25, -1.5], [0.25, 1.8], [3, -4.8], [3, -1.5], [3, 1.8], [5.75, -4.8], [5.75, -2.6], [9, -4.8], [13.8, -4.8],

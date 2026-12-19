@@ -8,6 +8,7 @@ import { Objective } from './Objective';
 import { NoteModal } from './NoteModal';
 import { Phone } from './Phone';
 import { Fade } from './Fade';
+import { Console } from './Console';
 
 /** Tudo que é 2D por cima do 3D. Com ?shot=1 a tela de início some (prints). */
 export function Hud() {
@@ -22,6 +23,7 @@ export function Hud() {
       <Phone />
       <Fade />
       {!debugParams.shot && <StartOverlay />}
+      <Console />
     </div>
   );
 }

@@ -93,3 +93,29 @@
 
 .screen-cursor { position: absolute; left: 0; top: 0; pointer-events: none; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
 .laptop-screen { position: relative; }
+
+.console {
+  position: absolute; left: 24px; bottom: 24px; width: min(560px, calc(100vw - 48px)); z-index: 30;
+  display: flex; flex-direction: column; pointer-events: auto; cursor: auto;
+  background: rgba(6, 9, 13, 0.92); border: 1px solid rgba(232, 238, 242, 0.35);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6); font-size: 14px;
+}
+.console-head {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 12px;
+  letter-spacing: 0.14em; text-transform: uppercase; color: #9fb3c2;
+  border-bottom: 1px solid rgba(232, 238, 242, 0.18);
+}
+.console-hint { margin-left: auto; letter-spacing: 0.04em; text-transform: none; opacity: 0.7; }
+.console-log {
+  max-height: 190px; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px;
+  white-space: pre-wrap; color: #cfdae0; user-select: text;
+}
+.console-form {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  border-top: 1px solid rgba(232, 238, 242, 0.18);
+}
+.console-prompt { color: #7fd1a0; }
+.console-form input {
+  flex: 1; min-width: 0; background: transparent; border: 0; outline: none;
+  color: #e8eef2; font: inherit; caret-color: #e8eef2;
+}

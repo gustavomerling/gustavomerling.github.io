@@ -14,7 +14,7 @@ Cada `PlanDef` (`src/world/plans/`) tem `place` (origem, rotação, altura do pi
 - Portas seguem o desenho: `hinge`, `closed`, `open`. O vão na parede é aberto sozinho quando a porta está sobre a parede (`buildWalls`). Portas duplas encostadas viram um vão só.
 - Janelas: `openings` com `bottom`, `top` e `glass: true`.
 - A parede de cima do corredor entre x 1,5 e 7,5 pertence ao apartamento. O corredor tem um vão ali de x 1,41 a 7,59 (inclui as quinas, meia espessura de cada lado) para as paredes não se sobreporem (z-fighting). Paredes compartilhadas: só um espaço a desenha.
-- Paredes têm 18 cm (`WALL_T`) e lajes de teto 40 cm (crescem para cima): grossas para a luz não atravessar. O `BUILDING_MASS` encosta na face de fora das paredes (± `WALL_T / 2`) e o topo das unidades vizinhas acompanha o teto do 3º (12,1).
+- Paredes têm 18 cm (`WALL_T`) e lajes de teto 40 cm (crescem para cima): grossas para a luz não atravessar. O `BUILDING_MASS` encosta na face de fora das paredes (± `WALL_T / 2`) e o topo das unidades vizinhas acompanha o teto do 3º (12,1). Por cima de tudo há o `ROOF` (x −0,69 a 14,78; z −5,78 a 2,78; y 12,08 a 12,5), uma laje só com beiral de 0,6 m que fecha o vão do elevador e as emendas das lajes.
 
 ## Mudanças em relação ao documento
 - Unidades 2 e 3 foram para x 8–9 e 10–11, porque o apartamento (6 m) ocupa x 1,5–7,5 do lado de cima do corredor.
@@ -34,7 +34,7 @@ Cada `PlanDef` (`src/world/plans/`) tem `place` (origem, rotação, altura do pi
 
 ## Lado de fora (`world/outside/layout.ts`)
 - A porta de vidro da recepção (x = 6) dá para oeste: calçada (x 2–6), faixa de grama (x −3–2), rua (x −11 a −3, 12 cm abaixo, com meio-fio) e calçada de lá.
-- Os andares 1 e 2 (y 2,8–8,8) e as unidades vizinhas do 3º são um volume só (`BUILDING_MASS`). Sob eles, de x 0 a 6, é pilotis com pilares.
+- Os andares 1 e 2 (y 2,8–8,8) e as unidades vizinhas do 3º são um volume só (`BUILDING_MASS`). Sob eles, de x 0 a 6, é pilotis com pilares. O `ROOF` cobre todo o topo (inclusive a caixa do elevador) e faz sombra sobre o prédio inteiro.
 - Árvores, postes (acendem ao escurecer) e prédios ao longe (`CITY`) são listas de dados.
 - Espelhos: fundo do elevador (parede leste) e sobre a pia do banheiro.
 - Pisos: madeira (apartamento), azulejo (banheiro, via `floorPatches`), cimento (corredor), porcelanato (recepção).

@@ -6,13 +6,15 @@ const CONTROLS: [string, string][] = [
   ['Mouse', 'olhar'],
   ['E', 'interagir'],
   ['C', 'celular'],
+  ["'", 'console'],
   ['Esc', 'pausar'],
 ];
 
 /** Tela de início/pausa: o clique trava o mouse (pointer lock) e começa. */
 export function StartOverlay() {
   const locked = useGame((s) => s.locked);
-  if (locked) return null;
+  const consoleOpen = useGame((s) => s.consoleOpen);
+  if (locked || consoleOpen) return null;
   return (
     <div className="overlay" id="start-overlay">
       <h1>Caixa sem remetente</h1>

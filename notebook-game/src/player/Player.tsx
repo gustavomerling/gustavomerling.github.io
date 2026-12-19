@@ -7,7 +7,7 @@ import { debugParams } from '../game/debugParams';
 import { useGame } from '../game/store';
 import { playerBridge } from './playerBridge';
 import { useKeyboard } from './useKeyboard';
-import { walkVelocity } from './movement';
+import { flyVelocity, walkVelocity } from './movement';
 import { HeldItem } from './HeldItem';
 import { PlayerBody } from './PlayerBody';
 import { seatPose } from '../game/places';
@@ -80,18 +80,27 @@ export function Player() {
       return;
     }
 
-    const active = (g.locked || debugParams.shot) && !g.modal;
+    const active = (g.locked || debugParams.shot) && !g.modal && !g.consoleOpen;
     camera.getWorldDirection(dir);
-    walkVelocity(active ? keys.current : NO_KEYS, dir, vel);
-    fallSpeed.current = Math.min(fallSpeed.current + GRAVITY * dt, 30);
-    controller.computeColliderMovement(col, { x: vel.x * dt, y: -fallSpeed.current * dt, z: vel.z * dt });
-    const m = controller.computedMovement();
-    if (controller.computedGrounded()) fallSpeed.current = 0;
-    const next = { x: pos.x + m.x, y: pos.y + m.y, z: pos.z + m.z };
+    const pressed = active ? keys.current : NO_KEYS;
+    let next: { x: number; y: number; z: number };
+    let speed = 0;
+    if (g.noclip) {
+      flyVelocity(pressed, dir, vel);
+      next = { x: pos.x + vel.x * dt, y: pos.y + vel.y * dt, z: pos.z + vel.z * dt };
+      fallSpeed.current = 0;
+    } else {
+      walkVelocity(pressed, dir, vel);
+      fallSpeed.current = Math.min(fallSpeed.current + GRAVITY * dt, 30);
+      controller.computeColliderMovement(col, { x: vel.x * dt, y: -fallSpeed.current * dt, z: vel.z * dt });
+      const m = controller.computedMovement();
+      if (controller.computedGrounded()) fallSpeed.current = 0;
+      next = { x: pos.x + m.x, y: pos.y + m.y, z: pos.z + m.z };
+      speed = Math.hypot(m.x, m.z) / dt;
+    }
     rb.setNextKinematicTranslation(next);
 
     // balanço leve da câmera ao andar
-    const speed = Math.hypot(m.x, m.z) / dt;
     bob.current += dt * speed * 2.4;
     const bobY = speed > 0.1 ? Math.sin(bob.current * 2) * 0.025 : 0;
     const feet = next.y - CENTER;

@@ -8,9 +8,11 @@
 | Mouse | olhar |
 | E | portas, elevador, pegar/colocar itens, grudar o bilhete, abrir a caixa, café, sentar no notebook / levantar, comer, dormir; com bilhete ou celular abertos: guardar / pedir |
 | C | abrir/fechar o celular (pedir iFood às 18h) |
+| ' | abrir o console de comandos (Esc fecha, Enter executa) |
 | Clique (sentado) | clicar com o cursor da tela do notebook (foca o campo de senha) |
 
 - Jogador: cápsula de 1,7 m (`PLAYER` em `game/constants.ts`), olhos a 1,6 m, `KinematicCharacterController` do Rapier com degrau automático e colagem no chão. Gravidade manual.
+- Console: `noclip` alterna o modo sem gravidade e sem colisão; no noclip, W/S voa na direção do olhar, A/D desloca para os lados, Space sobe, Ctrl desce e Shift acelera (`PLAYER.fly` / `PLAYER.flyRun`). Abrir o console libera o mouse; ao fechar, clique para travar e voltar ao jogo.
 - Balanço leve da câmera ao andar e tremor no elevador (`player/Player.tsx`).
 - Teclas lidas por `event.code`: funciona em qualquer layout de teclado.
 - Sentado no notebook: câmera travada, o mouse move o cursor da tela, mira e dica do E somem. Com o campo de senha focado, o E vira texto; clique fora para levantar com E.

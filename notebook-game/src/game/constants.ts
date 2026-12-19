@@ -16,6 +16,8 @@ export const PLAYER = {
   eye: 1.6, // olhos acima dos pés
   walk: 1.7,
   run: 3.4,
+  fly: 6,
+  flyRun: 12,
   reach: 2.4, // alcance do E
 } as const;
 

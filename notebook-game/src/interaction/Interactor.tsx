@@ -33,6 +33,7 @@ export function Interactor() {
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'KeyE' || e.repeat || isTyping()) return;
       const s = useGame.getState();
+      if (s.consoleOpen) return;
       if (s.modal === 'note') s.closeNote();
       else if (s.modal === 'phone') s.orderFood();
       else action.current?.run();

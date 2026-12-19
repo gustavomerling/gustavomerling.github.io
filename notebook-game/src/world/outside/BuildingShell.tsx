@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
-import { BUILDING_MASS, COLUMNS } from './layout';
+import { BUILDING_MASS, COLUMNS, ROOF } from './layout';
 import { facadeTexture } from '../materials/textures';
 import { NightWindows } from './NightWindows';
+import { Slab } from '../parts/Slab';
 
 const FACADE = '#cfc6b6';
 
@@ -18,6 +19,7 @@ export function BuildingShell() {
           <meshStandardMaterial color="#bdb5a6" roughness={0.9} />
         </mesh>
       ))}
+      <Slab box={ROOF} color="#6d6a65" roughness={0.95} collide={false} />
     </>
   );
 }

@@ -7,11 +7,12 @@ src/
     GameCanvas.tsx           Canvas, Physics (Rapier), PointerLockControls, efeitos
     store.ts                 useGame (Zustand) juntando as fatias
     slices/                  doors, elevator, items (item na mão, itens soltos, bilhete lido, notebook recebido),
-                             day (dia, fase, relógio, sentado; ações da rotina), ui (prompt, toast, mouse travado, modal, fade)
+                             day (dia, fase, relógio, sentado; ações da rotina), ui (prompt, toast, mouse travado, modal, fade),
+                             console (console aberto, noclip, histórico de comandos)
     places.ts                pontos da rotina no mundo (notebooks, cafeteira, cama, mesa do iFood, acordar), seatPose, SCREEN
     routine.ts               fases do dia, CLOCK (velocidades), formatClock, texto e senha do bilhete
     objective.ts             texto do objetivo a partir do estado
-    constants.ts             medidas (parede, porta), FLOOR_Y, CAR (cabine), PLAYER (velocidades, alcance)
+    constants.ts             medidas (parede, porta), FLOOR_Y, CAR (cabine), PLAYER (velocidades, voo do noclip, alcance)
     debugParams.ts           parâmetros de URL (?spawn, ?pos, ?yaw, ?pitch, ?shot)
   world/
     World.tsx                junta céu, área externa, espaços, elevador e caixa
@@ -23,23 +24,25 @@ src/
     plan/trim.ts             batentes (vãos de porta) e rodapés a partir das paredes
     materials/textures.ts    texturas desenhadas em canvas: pisos, chão de fora, fachadas (janelas acesas de noite)
     sky/                     DayNight (céu físico, sol com sombra, luz ambiente, estrelas), Moon, skyState (sol a partir do relógio; skyNow)
-    outside/                 layout (dados), Outside, BuildingShell (andares não visitados + pilotis), Trees, StreetLamps, City, NightWindows
+    outside/                 layout (dados), Outside, BuildingShell (andares não visitados + pilotis + telhado ROOF), Trees, StreetLamps, City, NightWindows
     furniture/               Part (bloco, quinas arredondadas com `radius`), Cyl, TableBase, Bed, Tables, Seats, Gadgets, Bathroom, Lobby, Furniture (despacho + colisão)
     elevator/                Elevator, ElevatorCar, LandingDoors, CallButton
     box/                     DeliveryBox (caixa solta: pegar/abrir), BoxModel, boxSize
     items/                   PlacedItems (caixa, bilhete, iFood soltos), ItemModel + modelos (bilhete, xícara, sacola), wallQuat
     routine/                 Routine: LaptopStation (LaptopModel + LaptopScreen em drei Html), ScreenCursor, PasswordField,
                              CoffeeStation, BedSpot, ClockTicker; labels.ts (o que o E mostra em cada ponto)
-  player/                    Player (controlador, modo sentado, teleporte ao acordar), PlayerBody + bodyLook (corpo), movement, useKeyboard,
+  player/                    Player (controlador, modo sentado, teleporte ao acordar, noclip), PlayerBody + bodyLook (corpo), movement, useKeyboard,
                              HeldItem + heldPose, playerBridge (posição, yaw, velocidade)
   interaction/               registry, useInteractable, Interactor (raio + tecla E), decide (o que o E faz), typing (campo focado)
   fx/                        VhsEffects (pós-processamento), ReadyFlag (window.__gameReady / __gameDebug / __gameLook)
-  ui/                        Hud, Crosshair, Prompt, Toast, VhsStamp (hora do jogo), Objective, NoteModal, Phone (+ usePhoneKey), Fade, StartOverlay
+  ui/                        Hud, Crosshair, Prompt, Toast, VhsStamp (hora do jogo), Objective, NoteModal, Phone (+ usePhoneKey), Fade, StartOverlay,
+                             Console (console de comandos aberto com ')
   styles/                    base.css, hud.css
 ```
 
 ## Como as peças conversam
-- **Interação:** qualquer objeto chama `useInteractable(ref, { label, use })` (label `null` = não responde agora). O `Interactor` lança um raio do centro da tela (alcance `PLAYER.reach`) e `decide` escolhe: café na mão → tomar; objeto interativo → usar; item na mão → colocar numa superfície horizontal (o bilhete também gruda em parede vertical). `userData.noRay` tira um objeto do raio; `Hotspot` é um alvo invisível (cama). Com modal aberto o E vai para ele (bilhete: guardar; celular: pedir); sentado, E levanta; com input focado o E é ignorado.
+- **Interação:** qualquer objeto chama `useInteractable(ref, { label, use })` (label `null` = não responde agora). O `Interactor` lança um raio do centro da tela (alcance `PLAYER.reach`) e `decide` escolhe: café na mão → tomar; objeto interativo → usar; item na mão → colocar numa superfície horizontal (o bilhete também gruda em parede vertical). `userData.noRay` tira um objeto do raio; `Hotspot` é um alvo invisível (cama). Com modal aberto o E vai para ele (bilhete: guardar; celular: pedir); sentado, E levanta; com input focado ou console aberto o E é ignorado.
+- **Console de comandos:** `'` abre o `Console` (libera o pointer lock e some com o `StartOverlay`); `Esc` fecha e `Enter` executa. `noclip` alterna a fatia `console`; no `Player` ele ignora gravidade e `computeColliderMovement` e voa com `flyVelocity`. Com o console aberto, andar, E e C ficam desligados.
 - **Rotina:** fases `box → coffee → work → order → food → investigate → sleep`, depois o dia seguinte volta em `coffee`. As ações ficam na fatia `day`. O relógio (`ClockTicker` → `tick`) só anda sentado no notebook da fase: 8h→18h em 5 s (trabalho; ao fim levanta sozinho) e 18h→00h em 5 s (investigação). O bilhete abre quando a caixa é posta dentro do apartamento pela primeira vez.
 - **Notebooks:** sentado, o `Player` trava a câmera na frente da tela, na distância em que ela ocupa `SCREEN_FILL` (80%) da vista. A tela é HTML 16:9 (640 × 360) num `<Html transform>` da drei; o HUD tem `z-index: 10` para ficar por cima. O mouse move o `ScreenCursor` e o clique é traduzido por `clickAt` (`elementFromPoint` na ponta da seta), porque o mouse real está travado.
 - **Elevador:** `sendElevator(floor)` na fatia `elevator` fecha as portas, espera, e se o jogador estiver dentro da cabine pede `playerBridge.teleportBy(dy)`. A viagem é um corte: cabine e jogador mudam de andar juntos.
@@ -49,6 +52,6 @@ src/
 ## Luz, sombra e espelhos
 - **Céu:** `skyAt(minutes)` dá a direção do sol (+x leste, −z norte; o sol passa pelo norte) e as cores. Como o relógio só anda no notebook, o dia passa durante o trabalho e a noite na investigação. `skyNow` é lido por postes, fachadas e lua.
 - **Sombras:** sol (mapa 2048 cobrindo o prédio) e cada luminária (spot 512). A sombra de uma luminária só é refeita com o jogador a menos de 8 m (`shadow.autoUpdate = false`). Vidros não fazem sombra (o sol entra). Peças novas: `castShadow`/`receiveShadow` (o `Part` já faz).
-- **Bias de sombra:** sol e luminárias usam `bias = 0` e `normalBias` pequeno (o mapa grava as faces de trás das caixas). Bias negativo ou `near` muito perto da lâmpada fazem a luz vazar nas quinas parede/teto/piso, inclusive do cômodo vizinho. Teto que deve barrar o sol precisa de `castShadow` (ex.: cabine do elevador).
+- **Bias de sombra:** sol e luminárias usam `bias = 0` e `normalBias` pequeno (o mapa grava as faces de trás das caixas). Bias negativo ou `near` muito perto da lâmpada fazem a luz vazar nas quinas parede/teto/piso, inclusive do cômodo vizinho. Teto que deve barrar o sol precisa de `castShadow` (ex.: cabine do elevador). O `ROOF` em `outside/layout.ts` é uma laje única sobre todo o topo do prédio, com beiral de 0,6 m, que fecha o vão do elevador e as emendas das lajes.
 - **Corpo do jogador:** fica na camada `PLAYER_LAYER` (1). A câmera não vê essa camada; a câmera dos espelhos e as câmeras de sombra a habilitam.
 - **Espelhos:** `Mirror` usa o `Reflector` do three e redesenha a cena; só reflete com a câmera dentro de `range`. Dois espelhos nunca devem estar ativos juntos (alcances que não se cruzam).
