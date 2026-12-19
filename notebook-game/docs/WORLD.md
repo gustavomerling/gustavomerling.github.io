@@ -10,7 +10,7 @@ Cada `PlanDef` (`src/world/plans/`) tem `place` (origem, rotação, altura do pi
 | Recepção | (12; −0,5) | 90 | 0 (térreo) | 6 × 6 |
 
 - `rot: 90`: o norte da planta (z negativo) aponta para o leste do mundo. Assim o elevador da recepção fica na mesma prumada do corredor.
-- Cabine do elevador: mundo x 12–14, z 0–2, porta na face oeste (z 0,3–1,7). `FLOOR_Y = { lobby: 0, apt: 9 }`.
+- Cabine do elevador: mundo x 12–14, z 0–2, porta na face oeste (z 0,3–1,7). `FLOOR_Y = { lobby: 0, apt: 9 }`. As portas fecham sozinhas quando o jogador chega à segunda porta do corredor (`unit-2`, x ≤ 9).
 - Portas seguem o desenho: `hinge`, `closed`, `open`. O vão na parede é aberto sozinho quando a porta está sobre a parede (`buildWalls`). Portas duplas encostadas viram um vão só.
 - Janelas: `openings` com `bottom`, `top` e `glass: true`.
 - A parede de cima do corredor entre x 1,5 e 7,5 pertence ao apartamento. O corredor tem um vão ali de x 1,41 a 7,59 (inclui as quinas, meia espessura de cada lado) para as paredes não se sobreporem (z-fighting). Paredes compartilhadas: só um espaço a desenha.
@@ -36,5 +36,5 @@ Cada `PlanDef` (`src/world/plans/`) tem `place` (origem, rotação, altura do pi
 - A porta de vidro da recepção (x = 6) dá para oeste: calçada (x 2–6), faixa de grama (x −3–2), rua (x −11 a −3, 12 cm abaixo, com meio-fio) e calçada de lá.
 - Os andares 1 e 2 (y 2,8–8,8) e as unidades vizinhas do 3º são um volume só (`BUILDING_MASS`). Sob eles, de x 0 a 6, é pilotis com pilares. O `ROOF` cobre todo o topo (inclusive a caixa do elevador) e faz sombra sobre o prédio inteiro.
 - Árvores, postes (acendem ao escurecer) e prédios ao longe (`CITY`) são listas de dados.
-- Espelhos: fundo do elevador (parede leste) e sobre a pia do banheiro.
+- Espelhos: fundo do elevador (parede leste) e sobre a pia do banheiro. Ambos só renderizam com o ambiente aberto: portas do elevador abertas ou porta do banheiro aberta.
 - Pisos: madeira (apartamento), azulejo (banheiro, via `floorPatches`), cimento (corredor), porcelanato (recepção).

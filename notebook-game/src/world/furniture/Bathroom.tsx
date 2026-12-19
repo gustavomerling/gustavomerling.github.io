@@ -1,3 +1,4 @@
+import { useGame } from '../../game/store';
 import { Part } from './Part';
 import { Cyl } from './Cyl';
 import { Mirror } from '../parts/Mirror';
@@ -10,6 +11,7 @@ const CHROME = '#d5d9dc';
 /** Gabinete com pia, torneira e o espelho na parede de trás (menor z). */
 export function Sink({ w, d }: FootProps) {
   const front = d / 2;
+  const bathroomOpen = useGame((s) => !!s.openDoors['apt-bathroom']);
   return (
     <>
       <Part at={[0, 0.06, 0.02]} size={[w - 0.04, 0.12, d - 0.06]} color="#3c3f41" />
@@ -22,10 +24,10 @@ export function Sink({ w, d }: FootProps) {
       ))}
       <Part at={[0, 0.83, 0]} size={[w + 0.02, 0.06, d + 0.02]} color={PORCELAIN} roughness={0.25} radius={0.02} />
       {/* bacia: um rebaixo escuro no tampo */}
-      <Part at={[0, 0.858, 0.04]} size={[w - 0.12, 0.004, d - 0.22]} color="#c9cfd0" roughness={0.15} radius={0.002} />
+      <Part at={[0, 0.862, 0.04]} size={[w - 0.12, 0.003, d - 0.22]} color="#c9cfd0" roughness={0.15} radius={0.002} />
       <Cyl at={[0, 0.9, -d / 2 + 0.07]} r={[0.012, 0.016, 0.09]} color={CHROME} metalness={0.9} roughness={0.15} />
       <Part at={[0, 0.94, -d / 2 + 0.11]} size={[0.022, 0.02, 0.1]} color={CHROME} metalness={0.9} roughness={0.15} radius={0.009} />
-      <Mirror size={[0.46, 0.62]} position={[0, 1.48, -d / 2 - 0.083]} range={4.5} />
+      <Mirror size={[0.46, 0.62]} position={[0, 1.48, -d / 2 + 0.001]} enabled={bathroomOpen} />
     </>
   );
 }

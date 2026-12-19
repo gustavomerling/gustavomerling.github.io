@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RigidBody, type RapierRigidBody } from '@react-three/rapier';
-import { CAR, DOOR_H, FLOOR_Y, type Floor } from '../../game/constants';
+import { CAR, DOOR_H, ELEVATOR_TIMING, FLOOR_Y, type Floor } from '../../game/constants';
 import { useGame } from '../../game/store';
 
 const PANEL_W = (CAR.doorZ1 - CAR.doorZ0) / 2;
@@ -20,7 +20,7 @@ export function LandingDoors({ floor }: { floor: Floor }) {
 
   useFrame((_, dt) => {
     const target = open ? 1 : 0;
-    const next = t.current + Math.sign(target - t.current) * Math.min(Math.abs(target - t.current), dt / 0.9);
+    const next = t.current + Math.sign(target - t.current) * Math.min(Math.abs(target - t.current), dt / ELEVATOR_TIMING.slide);
     if (next === t.current) return;
     t.current = next;
     const s = next * SLIDE;

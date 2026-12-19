@@ -32,7 +32,7 @@ export const apartment: PlanDef = {
     { kind: 'chair', rect: [2.7, 1.05, 0.4, 0.4] },
     { kind: 'desk', rect: [5.3, 2.5, 0.7, 1.8] },
     { kind: 'deskChair', rect: [4.7, 3.1, 0.45, 0.45] },
-    { kind: 'sink', rect: [4.15, 0.15, 0.4, 0.55] },
+    { kind: 'sink', rect: [4.15, H + 0.01, 0.4, 0.55] },
     { kind: 'toilet', rect: [4.65, 0.15, 0.5, 0.4] },
     { kind: 'shower', rect: [5.3, 0.1, 0.65, 0.9] },
   ],

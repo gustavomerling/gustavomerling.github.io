@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { PlaneGeometry, Vector3, type Camera } from 'three';
+import { PlaneGeometry, type Camera } from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { PLAYER_LAYER } from '../../game/constants';
 
@@ -10,15 +9,13 @@ interface Props {
   position: [number, number, number];
   /** O espelho olha para +z local; gire para virar. */
   rotationY?: number;
-  /** Só reflete com a câmera mais perto que isto (cada espelho redesenha a cena). */
-  range?: number;
+  /** Desligado, não redesenha a cena (ex.: porta fechada esconde o espelho). */
+  enabled?: boolean;
   frame?: string;
 }
 
-const pos = new Vector3();
-
 /** Espelho de verdade: reflete a cena, inclusive o corpo do jogador (camada PLAYER_LAYER). */
-export function Mirror({ size: [w, h], position, rotationY = 0, range = 6, frame = '#6b7073' }: Props) {
+export function Mirror({ size: [w, h], position, rotationY = 0, enabled = true, frame = '#6b7073' }: Props) {
   const mirror = useMemo(() => {
     const res = 768;
     const r = new Reflector(new PlaneGeometry(w, h), {
@@ -40,18 +37,13 @@ export function Mirror({ size: [w, h], position, rotationY = 0, range = 6, frame
 
   useEffect(() => () => mirror.dispose(), [mirror]);
 
-  useFrame(({ camera }) => {
-    mirror.getWorldPosition(pos);
-    mirror.visible = pos.distanceTo(camera.position) < range;
-  });
-
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <mesh position={[0, 0, -0.006]} castShadow receiveShadow>
         <boxGeometry args={[w + 0.04, h + 0.04, 0.01]} />
         <meshStandardMaterial color={frame} metalness={0.6} roughness={0.35} />
       </mesh>
-      <primitive object={mirror} position={[0, 0, 0.0005]} />
+      <primitive object={mirror} visible={enabled} position={[0, 0, 0.0005]} />
     </group>
   );
 }

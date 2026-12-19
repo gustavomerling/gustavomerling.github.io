@@ -1,6 +1,7 @@
-import { CAR, FLOOR_Y, type Floor } from '../../game/constants';
+import { CAR, FLOOR_Y, WALL_T, type Floor } from '../../game/constants';
 import { useGame } from '../../game/store';
 import { CallButton } from './CallButton';
+import { ElevatorAutoClose } from './ElevatorAutoClose';
 import { ElevatorCar } from './ElevatorCar';
 import { LandingDoors } from './LandingDoors';
 
@@ -12,12 +13,13 @@ export function Elevator() {
   const send = useGame((s) => s.sendElevator);
   return (
     <>
+      <ElevatorAutoClose />
       <ElevatorCar />
       {FLOORS.map((f) => (
         <group key={f}>
           <LandingDoors floor={f} />
           <CallButton
-            position={[CAR.x0 - 0.07, FLOOR_Y[f] + 1.2, CAR.doorZ1 + 0.2]}
+            position={[CAR.x0 - WALL_T / 2 - 0.01, FLOOR_Y[f] + 1.2, CAR.doorZ1 + 0.1]}
             rotationY={-Math.PI / 2}
             label="Chamar elevador"
             lit={target === f}
