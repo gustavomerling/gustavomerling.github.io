@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caixa sem remetente: documento de design</title>
+<meta name="claude:search" content="Documento de design de um jogo de investigação e suspense em que o jogador recebe um notebook de alguém desaparecido. Tem abas com história, loop de gameplay, gerador de mistério procedural e escopo do protótipo. Visual de fita VHS minimalista, parecido com Fears to Fathom.">
+<style>
+:root{--bg:#f1efe9;--panel:#e6e3da;--ink:#1d2127;--dim:#5c636e;--line:#c9c5b8;--acc:#0f7f86;--osd:#a8641a;--box-sizing:border-box;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1319;--panel:#171c24;--ink:#e6e8ea;--dim:#97a0ab;--line:#2a323d;--acc:#7fd4d0;--osd:#e0b45a}}
+:root[data-theme="dark"]{--bg:#0f1319;--panel:#171c24;--ink:#e6e8ea;--dim:#97a0ab;--line:#2a323d;--acc:#7fd4d0;--osd:#e0b45a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(127,127,127,.05) 2px 3px)}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 64px}
+.osd{font:15px ui-monospace,Menlo,Consolas,monospace;color:var(--osd);letter-spacing:.04em;display:flex;justify-content:space-between;gap:12px}
+h1{font:600 clamp(28px,6vw,40px)/1.15 ui-monospace,Menlo,Consolas,monospace;margin:14px 0 4px;text-shadow:2px 0 rgba(255,60,90,.35),-2px 0 rgba(60,200,255,.35)}
+.sub{color:var(--dim);margin:0 0 22px}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:26px}
+nav button{font:15px ui-monospace,Menlo,Consolas,monospace;background:none;color:var(--dim);border:0;border-bottom:2px solid transparent;padding:10px 12px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+nav button:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+section{display:none}section.on{display:block}
+h2{font:600 22px/1.3 ui-monospace,Menlo,Consolas,monospace;margin:34px 0 8px}
+h2:first-child{margin-top:0}
+h3{font:600 17px ui-monospace,Menlo,Consolas,monospace;margin:20px 0 4px}
+p{margin:0 0 14px}
+ul{padding-left:20px;margin:0 0 14px}li{margin-bottom:6px}
+.card{background:var(--panel);border-left:3px solid var(--acc);padding:14px 16px;margin:16px 0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.clock{display:flex;height:34px;margin:14px 0 6px;font:13px ui-monospace,Menlo,Consolas,monospace}
+.clock div{display:flex;align-items:center;padding:0 10px;color:var(--bg)}
+.work{flex:10;background:var(--acc)}.night{flex:6;background:var(--osd)}
+.scale{display:flex;justify-content:space-between;color:var(--dim);font:13px ui-monospace,Menlo,Consolas,monospace;margin-bottom:18px}
+ol.steps{list-style:none;padding:0;margin:0 0 14px;border-left:1px solid var(--line)}
+ol.steps li{padding:2px 0 12px 18px;position:relative;margin:0}
+ol.steps li:before{content:"";position:absolute;left:-5px;top:9px;width:9px;height:9px;background:var(--acc)}
+ol.steps b{font-family:ui-monospace,Menlo,Consolas,monospace}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0 18px}
+td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 14px ui-monospace,Menlo,Consolas,monospace;color:var(--dim)}
+.btn{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--acc);color:var(--bg);border:0;padding:10px 16px;cursor:pointer}
+#gen dl{margin:14px 0 0;display:grid;grid-template-columns:130px 1fr;gap:8px 12px}
+#gen dt{color:var(--dim);font:14px ui-monospace,Menlo,Consolas,monospace}#gen dd{margin:0}
+.final{font-size:19px}
+.scroll{overflow-x:auto}pre{background:var(--panel);border-left:3px solid var(--acc);padding:12px 14px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0 0 14px}.map{display:block;width:100%;height:auto;margin:8px 0}
+.fl{fill:var(--panel)}.gr{stroke:var(--line);stroke-width:.02}.wl{fill:none;stroke:var(--ink);stroke-width:.18}.wi{stroke:var(--ink);stroke-width:.1}.fu{fill:var(--bg);stroke:var(--dim);stroke-width:.04}.nb{fill:var(--acc)}.pk{fill:var(--osd)}.wn{stroke:var(--acc);stroke-width:.14}.dr{stroke:var(--ink);stroke-width:.06}.ar{fill:none;stroke:var(--dim);stroke-width:.03;stroke-dasharray:.1 .08}.tx{font:.26px ui-monospace,Menlo,Consolas,monospace;fill:var(--ink);text-anchor:middle}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="osd"><span>&#9654; PLAY</span><span id="osdtime">08:00</span></div>
+<h1>Caixa sem remetente</h1>
+<p class="sub">Documento de design. Título provisório.</p>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-t="hist">História</button>
+<button role="tab" aria-selected="false" data-t="loop">Loop de gameplay</button>
+<button role="tab" aria-selected="false" data-t="proc">Mistério procedural</button>
+<button role="tab" aria-selected="false" data-t="esc">Escopo e visual</button>
+<button role="tab" aria-selected="false" data-t="map">Mapas</button>
+<button role="tab" aria-selected="false" data-t="tec">Tecnologias</button>
+</nav>
+
+<section id="hist" class="on">
+<h2>Premissa</h2>
+<p>Você trabalha em casa, num apartamento-estúdio, e leva uma vida comum. Uma pessoa muito próxima de você sumiu. Numa manhã, chega uma caixa sem remetente: dentro há um notebook trancado e um cartão. O cartão diz de quem era a caixa e esconde a senha.</p>
+<p>Você é a pessoa mais próxima de quem desapareceu, e por isso é a única que consegue abrir esse notebook. A polícia não tem nada. Você tem uma senha escondida num bilhete e as noites livres.</p>
+<div class="card"><b>Ideia central.</b> O jogo é um caso de detetive montado em fragmentos de uma vida alheia: e-mails, fotos, buscas, conversas, arquivos. O incômodo vem do excesso de informação íntima e de pequenos sinais de que o notebook também é observado, e não de monstros.</div>
+
+<h2>O que o jogador precisa descobrir</h2>
+<p>O final é sempre uma frase com lacunas, preenchida por múltipla escolha com lista e autocomplete:</p>
+<p class="final mono">[NOME] sumiu porque [O QUE ACONTECEU], por [N MOTIVOS]. O culpado é [VILÃO], [PROFISSÃO] de [NOME].</p>
+<p>Os níveis de dificuldade adicionam lacunas à frase. Nos primeiros níveis basta achar o culpado. Nos últimos, é preciso também o que aconteceu, os motivos, a ligação do vilão com a vítima e onde a pessoa está hoje.</p>
+
+<h2>Quem era a pessoa</h2>
+<p>A cada partida o dono do notebook tem uma relação diferente com você: irmão ou irmã, melhor amigo, ex, primo, colega de trabalho, mentor, sócio, vizinho idoso sem família. A relação muda o tom das pistas. Um irmão deixa memórias de infância e segredos de família. Um vizinho sem família deixa poucos contatos e muita solidão, e você é o único que nota.</p>
+
+<h2>O culpado</h2>
+<p>É sempre uma pessoa real, que só é nomeada. Não aparece, não conversa e não ameaça. A ligação dele com a vítima vem da profissão: contador, síndico, advogado, chefe, ex-sócio, médico, psicólogo. Isso dá ao jogador uma pergunta concreta em cada caso: quem tinha acesso a quê?</p>
+
+<h2>Pistas falsas e finais curiosos</h2>
+<p>Nem todo sumiço é crime. O mistério pode ser leve ou até engraçado: a pessoa mudou de nome e foi morar em outro país, fingiu a própria morte e hoje atende por outro nome, fugiu de uma dívida. Cada partida tem pelo menos uma pista falsa, que parece culpar alguém e tem outra explicação.</p>
+
+<h2>A caixa e o cartão</h2>
+<p>O cartão é escrito pela pessoa desaparecida, na voz dela. A senha são as iniciais maiúsculas de algumas palavras da frase, e o jogador percebe isso lendo com atenção. Exemplo:</p>
+<div class="card mono">“Lembre que Fomos Felizes Naquele Sítio Antigo.”<br>Senha: LFFNSA + o ano em que a amizade começou.</div>
+<p>O texto do cartão e a senha são os primeiros itens gerados proceduralmente.</p>
+
+<h2>Camadas ao longo dos dias</h2>
+<ul>
+<li><b>Primeiros dias:</b> vida pública da pessoa. Redes, fotos, e-mails sociais.</li>
+<li><b>Meio:</b> contradições. Mensagens apagadas, uma conta que ninguém conhecia, buscas estranhas.</li>
+<li><b>Depois:</b> arquivos ocultos, financeiro, documentos. Aqui aparecem os hacks.</li>
+<li><b>Sempre:</b> pequenos sinais de que alguém também acompanha o que você faz na internet.</li>
+</ul>
+</section>
+
+<section id="loop">
+<h2>Um dia no jogo</h2>
+<p>O relógio do jogo anda em duas fases. Entre 8h e 18h você trabalha, e às 18h o tempo para. Ao pedir e comer o iFood ele volta a andar até 00h.</p>
+<div class="clock"><div class="work">trabalho</div><div class="night">noite</div></div>
+<div class="scale"><span>08h</span><span>18h</span><span>00h</span></div>
+<ol class="steps">
+<li><b>Acordar.</b> A cama, o apartamento, uma notificação. No primeiro dia, a caixa na porta.</li>
+<li><b>Café.</b> Na Dolce Gusto, na mesa do café. É o primeiro gesto do dia e marca o ritmo.</li>
+<li><b>Trabalhar.</b> Minigames no notebook de trabalho: preencher planilhas, assinar documentos digitais, responder e-mails, organizar arquivos em pastas. Quanto mais você trabalha, mais ganha. O relógio para às 18h.</li>
+<li><b>iFood.</b> O pedido é feito pelo celular. Às vezes o entregador deixa na porta, às vezes você desce o elevador até a recepção.</li>
+<li><b>Internet e mistério.</b> Das 18h às 00h você explora o notebook herdado: senhas, arquivos, buscas online, hacks. Você pode pesquisar na internet, e as ferramentas de busca custam dinheiro.</li>
+<li><b>Hora de dormir.</b> O relógio para em 00h, mas você pode ficar o quanto quiser num puzzle. Ao resolver X puzzles ou hacks, aparece “Hora de dormir” e o dia seguinte começa.</li>
+</ol>
+
+<h2>Dinheiro e estado</h2>
+<table>
+<tr><th>Elemento</th><th>Como funciona</th></tr>
+<tr><td>Dinheiro</td><td>Vem do trabalho. Serve para pedir iFood e pagar ferramentas de busca online.</td></tr>
+<tr><td>Rotina</td><td>É só cenário. Não há fome, cansaço nem punição por descuido.</td></tr>
+<tr><td>Dias</td><td>Infinitos, mas com contador visível. O contador é uma medida de progresso, não um prazo.</td></tr>
+<tr><td>Puzzles</td><td>Erros não têm consequência. O número de puzzles resolvidos libera o fim do dia.</td></tr>
+<tr><td>Vigilância</td><td>O jogo registra sua atividade na internet, e o mistério reage com mensagens e pequenos eventos.</td></tr>
+</table>
+<h2>Fim da partida</h2>
+<p>O jogador pode tentar fechar o caso quando quiser. Se a frase final estiver certa, o caso termina e um novo mistério começa. Se estiver errada, ele continua investigando, sem punição.</p>
+</section>
+
+<section id="proc">
+<h2>Gerador de mistério</h2>
+<p>Esta é uma amostra do que o jogo sorteia no começo de cada partida. Escolha o nível e gere uma combinação nova.</p>
+<table>
+<tr><th>Nível</th><th>Lacunas</th><th>O que o jogador reconstrói</th></tr>
+<tr><td>Fácil</td><td>2</td><td>Culpado e o que aconteceu.</td></tr>
+<tr><td>Médio</td><td>5</td><td>Motivos e a profissão do culpado ligada à vítima.</td></tr>
+<tr><td>Difícil</td><td>9</td><td>Data, lugar, método e cúmplice.</td></tr>
+<tr><td>Mestre</td><td>14</td><td>Desmontar a pista falsa, onde a pessoa está hoje e a prova decisiva.</td></tr>
+</table>
+<p><label for="lvl" class="mono">Nível </label><select id="lvl" style="font:15px ui-monospace,Menlo,Consolas,monospace;padding:9px;background:var(--panel);color:var(--ink);border:1px solid var(--line)"><option value="0">Fácil</option><option value="1" selected>Médio</option><option value="2">Difícil</option><option value="3">Mestre</option></select> <button class="btn" id="go">Gerar mistério</button></p>
+<div id="gen"></div>
+<h2>O que é sorteado</h2>
+<ul>
+<li>Quem sumiu, a relação com você e o texto do cartão.</li>
+<li>O que aconteceu, os motivos e o culpado com a profissão dele.</li>
+<li>A pista falsa e os arquivos, e-mails e buscas do notebook herdado, todos coerentes com essa história.</li>
+<li>Os eventos de vigilância do dia a dia.</li>
+</ul>
+<p>Comece gerando só os textos (cartão, e-mails, arquivos) e deixe os apps do sistema operacional fixos.</p>
+</section>
+
+<section id="esc">
+<h2>Protótipo mínimo</h2>
+<p class="mono">Acordar → pacote → café → trabalho → iFood → internet → repetir (sem pacote).</p>
+<p>Com isso o loop inteiro já pode ser jogado e testado. A caixa só chega no primeiro dia, e os dias seguintes repetem o ciclo com novos arquivos e novas pistas.</p>
+<h2>Espaços 3D</h2>
+<ul>
+<li><b>Apartamento estúdio</b>, sem cozinha: mesa do café, cama, escrivaninha e banheiro.</li>
+<li><b>Corredor</b> do prédio, com o elevador no fim.</li>
+<li><b>Recepção</b> curta e quadrada, onde o iFood às vezes espera.</li>
+</ul>
+<h2>Sistema operacional nos dois notebooks</h2>
+<p>Os dois têm sistema completo, bonito e funcional: e-mail, navegador, chat, galeria, arquivos, editor de texto, terminal, planilhas. O notebook de trabalho é limpo e organizado. O herdado reflete a vida do dono, com bagunça, atalhos e pastas próprias.</p>
+<h2>Visual</h2>
+<p>O mundo 3D tem acabamento de fita VHS minimalista, como em Fears to Fathom: imagem granulada, data e hora no canto, cores frias. Já os sites e o sistema operacional dentro dos notebooks são limpos e lindos, para contrastar com o mundo ao redor.</p>
+</section>
+<section id="map">
+<h2>Plantas baixas</h2>
+<p>Cada quadrado vale 1 m × 1 m. A linha tracejada em cada porta mostra o arco que ela faz ao abrir. As medidas são uma proposta e podem mudar. Janelas e notebooks aparecem em azul-esverdeado, e a caixa do primeiro dia em laranja.</p>
+<h3>Apartamento estúdio (6 × 5 m, 30 m²)</h3>
+<div class="scroll" id="m1"></div>
+<p>Você entra pela porta de baixo, à esquerda. A cama fica no canto oposto e o banheiro ocupa o canto de cima, à direita. A mesa do café e a escrivaninha ficam longe uma da outra, e a caminhada entre elas faz parte da rotina.</p>
+<h3>Corredor (12 × 2 m, mais o elevador)</h3>
+<div class="scroll" id="m2"></div>
+<p>No primeiro dia, a caixa espera no chão do corredor, em frente à sua porta. Do seu apartamento até o elevador são cerca de 10 m em linha reta. As outras portas são só cenário e podem ser usadas para sons e pequenos eventos.</p>
+<h3>Recepção (6 × 6 m, 36 m²)</h3>
+<div class="scroll" id="m3"></div>
+<p>O elevador abre direto na recepção. As encomendas ficam nos escaninhos da parede esquerda, e a mesa do iFood fica perto da portaria.</p>
+</section>
+<section id="tec">
+<h2>Base da stack</h2>
+<table>
+<tr><th>Tecnologia</th><th>Papel no jogo</th></tr>
+<tr><td>Vite</td><td>Servidor de desenvolvimento e build rápido. Use o template React com TypeScript.</td></tr>
+<tr><td>React</td><td>Interface dos dois sistemas operacionais, do celular (iFood) e do HUD.</td></tr>
+<tr><td>Three.js</td><td>Os três espaços 3D, usado por meio do React Three Fiber.</td></tr>
+<tr><td>Zustand</td><td>Estado global: hora do jogo, dinheiro, mistério sorteado, progresso. Divida em fatias.</td></tr>
+<tr><td>Rapier</td><td>Colisão e física: jogador contra paredes, portas e objetos.</td></tr>
+</table>
+
+<h2>O que mais vamos precisar</h2>
+<h3>Integração 3D</h3>
+<ul>
+<li><b>React Three Fiber</b>, <b>drei</b> e <b>@react-three/rapier</b>: ligam Three.js e Rapier ao React. O drei traz controles de câmera, carregamento de modelos e utilidades.</li>
+<li><b>Blender</b> e <b>glTF</b>: modelos low-poly exportados em .glb. O <b>gltfjsx</b> transforma o modelo em componente React, e a compressão meshopt ou Draco reduz o tamanho.</li>
+</ul>
+<h3>Visual VHS</h3>
+<ul>
+<li><b>@react-three/postprocessing</b>: ruído, aberração cromática, vinheta e scanlines.</li>
+<li>Um shader próprio para o tremor da fita e para a data e a hora no canto da tela.</li>
+</ul>
+<h3>Mistério procedural</h3>
+<ul>
+<li><b>Gerador com semente</b> (seedrandom ou um mulberry32 próprio): a mesma semente sempre gera o mesmo caso, o que ajuda a testar e a salvar.</li>
+<li><b>@faker-js/faker</b> com locale pt_BR: nomes, e-mails, empresas, endereços e históricos, tudo com a mesma semente.</li>
+<li><b>Tracery</b> ou um sistema de templates próprio: frases geradas por gramática, para e-mails, cartões e conversas. Cuide da concordância de gênero.</li>
+<li><b>Zod</b>: valida o “caso” gerado (culpado, motivos, pistas) antes de o jogo começar.</li>
+<li><b>Vitest</b>: testes que garantem que todo caso gerado tem solução e que as pistas falsas não contradizem a verdade.</li>
+</ul>
+<h3>Sistema operacional dentro do jogo</h3>
+<ul>
+<li><b>react-rnd</b> para janelas arrastáveis e redimensionáveis, <b>Framer Motion</b> para animações e <b>Radix UI</b> para menus, diálogos e abas acessíveis.</li>
+<li><b>CSS Modules</b> ou <b>Tailwind</b> para o visual limpo e bonito dos notebooks.</li>
+<li>Terminal próprio com comandos fictícios (mais controle e sem risco de comandos reais). O <b>xterm.js</b> só vale a pena se você quiser a aparência de um terminal real.</li>
+<li><b>TanStack Table</b> e <b>Virtual</b> para a planilha do trabalho. <b>CodeMirror</b> para o editor de texto e os logs.</li>
+<li>Navegador fictício com rotas em memória (<b>MemoryRouter</b> ou um roteador simples), para as páginas e ferramentas de busca do jogo.</li>
+</ul>
+<h3>Estado, tempo e saves</h3>
+<ul>
+<li><b>XState</b>: as fases do dia (acordar, café, trabalho, iFood, noite, dormir) como máquina de estados.</li>
+<li><b>zustand/middleware</b> (persist) e <b>idb-keyval</b> (IndexedDB): salvar o jogo e a semente do mistério.</li>
+<li><b>mitt</b>: um barramento de eventos simples (“puzzle resolvido”, “pedido chegou”).</li>
+</ul>
+<h3>Áudio</h3>
+<ul>
+<li><b>Howler.js</b> para sons ambiente, notificações, elevador e música. O som é metade do clima da fita VHS.</li>
+</ul>
+<h3>Ferramentas</h3>
+<ul>
+<li><b>TypeScript</b>, <b>ESLint</b> e <b>Prettier</b>.</li>
+<li><b>Leva</b>: painel de debug para pular horas, gerar um mistério novo e ver o estado.</li>
+<li><b>r3f-perf</b>: medidor de desempenho.</li>
+<li>Publicação como site estático (GitHub Pages ou itch.io). Configure o <b>base</b> do Vite se o jogo ficar numa subpasta.</li>
+</ul>
+
+<h2>Decisões em aberto</h2>
+<h3>Câmera: primeira pessoa (decidido)</h3>
+<p>Isso muda o que o protótipo precisa ter:</p>
+<ul>
+<li><b>Controle:</b> PointerLockControls do drei para o mouse e WASD para andar. Olhos a cerca de 1,6 m de altura e caminhada lenta, que combina com um jogo de investigação.</li>
+<li><b>Colisão:</b> o KinematicCharacterController do Rapier, com uma cápsula, para o jogador não atravessar paredes e deslizar nas quinas.</li>
+<li><b>Interação:</b> um raio saindo do centro da tela, com uma mira discreta e a tecla E para usar a cafeteira, a caixa, a porta, o celular e o notebook.</li>
+<li><b>Sentar no notebook:</b> ao interagir, a câmera se aproxima e a sobreposição 2D abre, com o cursor liberado. Esc volta ao quarto.</li>
+<li><b>Portas e elevador:</b> animados por estado (aberta ou fechada), sem física, para começar simples.</li>
+<li><b>Conforto:</b> primeira pessoa enjoa parte dos jogadores. Ofereça campo de visão ajustável, sensibilidade do mouse e a opção de desligar o balanço da câmera.</li>
+</ul>
+<h3>Tela do notebook: sobreposição 2D ou textura no 3D?</h3>
+<p>Uma sobreposição em tela cheia, ativada quando o jogador senta, mantém o texto nítido, acessível e fácil de construir. Projetar a interface na tela 3D fica bonito, mas desfoca o texto e custa mais. Recomendo a sobreposição, com uma transição de câmera até o notebook.</p>
+<h3>Rapier: desde o início</h3>
+<p>Com primeira pessoa, o controlador de personagem do Rapier já compensa no protótipo. Objetos que o jogador pega ou empurra e portas físicas podem ficar para depois.</p>
+
+<h2>Como começar</h2>
+<pre>npm create vite@latest caixa-sem-remetente -- --template react-ts
+cd caixa-sem-remetente
+npm i three @react-three/fiber @react-three/drei @react-three/rapier zustand
+npm i @react-three/postprocessing seedrandom @faker-js/faker zod howler leva
+npm i -D vitest</pre>
+<h2>Estrutura de pastas sugerida</h2>
+<pre>src/
+  game/      estado (Zustand), relógio, fases do dia (XState)
+  mystery/   gerador, listas, templates, validação
+  world/     cenas 3D: apartamento, corredor, recepção
+  os/        sistema operacional: apps, janelas, navegador
+  audio/     sons e música</pre>
+</section>
+</div>
+
+<script>
+(function(){
+var tabs=document.querySelectorAll('nav button'),secs=document.querySelectorAll('section');
+tabs.forEach(function(b){b.addEventListener('click',function(){
+tabs.forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
+secs.forEach(function(s){s.classList.toggle('on',s.id===b.dataset.t)});
+window.scrollTo(0,0);
+})});
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function sh(a,n){return a.slice().sort(function(){return Math.random()-.5}).slice(0,n)}
+var P={
+vit:[["Marina Alves","irmã"],["Caio Ribeiro","melhor amigo"],["Dona Odete","vizinha sem família"],["Helena Prado","ex-namorada"],["Rogério Dias","colega de trabalho"],["Lucas Teixeira","primo"]],
+cau:["mudou de nome e foi viver em Lisboa","fingiu a própria morte e vive sob outro nome","descobriu uma fraude e precisou desaparecer","fugiu de uma dívida com agiotas","deixou tudo para trás por vontade própria"],
+mot:["dinheiro","chantagem","ciúme","uma herança","medo de ser exposto(a)","vingança","proteger outra pessoa","dívida de jogo"],
+vil:["Henrique Salles","Vanda Moreira","Otávio Braga","Letícia Nunes","Murilo Campos"],
+pro:["contador","síndico do prédio","advogado","chefe","ex-sócio","médico","psicólogo"],
+fal:["um ex com histórico de ameaças, que na verdade não tem relação com o caso","um colega que mentiu sobre onde estava, mas por outro motivo","uma conta anônima que parece ameaçadora e era só um golpe","mensagens apagadas às 03:12 que escondem uma surpresa de aniversário"],
+fra:["Lembre que Fomos Felizes Naquele Sítio Antigo","Nunca Perca O Último Trem Para Casa","Guarde Bem Este Segredo Meu Amigo","Sempre Volte Onde Tudo Começou"]
+};
+function go(){
+var v=pick(P.vit),f=pick(P.fra),n=2+Math.floor(Math.random()*3),L=+document.getElementById('lvl').value;
+var pw=f.split(' ').filter(function(w){return w[0]!==w[0].toLowerCase()}).map(function(w){return w[0]}).join('')+(2005+Math.floor(Math.random()*15));
+var nm=v[0].split(' ')[0],cu=pick(P.vil),pr=pick(P.pro),ca=pick(P.cau),mo=sh(P.mot,n).join(', ');
+var dt=pick(['14 de março','2 de agosto','23 de outubro','9 de janeiro']),lg=pick(['no estacionamento do prédio da empresa','na rodoviária','no próprio apartamento','na saída do metrô']);
+var me=pick(['apagando registros bancários','forjando uma assinatura','usando uma conta falsa','alterando contratos']);
+var ci=pick([['Letícia Nunes','gerente de banco'],['Murilo Campos','advogado'],['Vanda Moreira','enfermeira']]);
+var su=pick([['um ex-parceiro','estava viajando, e a passagem está num e-mail antigo'],['um colega de trabalho','tem álibi nas câmeras da portaria'],['um vizinho','a conta suspeita era só um golpe que ele também sofreu']]);
+var at=pick(['Portugal','a Argentina','o interior de Minas','o Canadá']),ev=pick(['a planilha oculta “Backup_2019”','uma mensagem de voz de dois minutos','a pasta oculta “Fotos_antigas”','o histórico do navegador de 14 de março']);
+var s;
+if(L==0)s='O culpado é '+cu+'. '+v[0]+' sumiu porque '+ca+'.';
+else{s=v[0]+' sumiu'+(L>1?' em '+dt+', '+lg:'')+' porque '+ca+', por '+n+' motivos: '+mo+'. O culpado é '+cu+', '+pr+' de '+nm+(L>1?', que agiu '+me+', com ajuda de '+ci[0]+', '+ci[1]:'')+'.';
+if(L>2)s+=' Todos suspeitaram de '+su[0]+', mas ele é inocente porque '+su[1]+'. Hoje '+nm+' está em '+at+', e a prova decisiva está em '+ev+'.';}
+document.getElementById('gen').innerHTML='<div class="card final">'+s+'</div><dl>'+
+'<dt>Lacunas</dt><dd>'+[2,5,9,14][L]+'</dd>'+
+'<dt>Quem sumiu</dt><dd>'+v[0]+', '+v[1]+'</dd>'+
+'<dt>Cartão</dt><dd>“'+f+'.”</dd>'+
+'<dt>Senha</dt><dd class="mono">'+pw+'</dd>'+
+'<dt>Pista falsa</dt><dd>'+pick(P.fal)+'</dd></dl>';
+}
+document.getElementById('go').addEventListener('click',go);
+document.getElementById('lvl').addEventListener('change',go);go();
+function R(x,y,w,h,c){return '<rect class="'+c+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>'}
+function L(x1,y1,x2,y2,c){return '<line class="'+c+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>'}
+function T(x,y,s,r){return '<text class="tx" x="'+x+'" y="'+y+'"'+(r?' transform="rotate(-90 '+x+' '+y+')"':'')+'>'+s+'</text>'}
+function D(hx,hy,cx,cy,ox,oy,r,sw){return L(hx,hy,ox,oy,'dr')+'<path class="ar" d="M'+cx+' '+cy+'A'+r+' '+r+' 0 0 '+sw+' '+ox+' '+oy+'"/>'}
+function S(id,w,h,mt,mb,body,lab){var g=R(0,0,w,h,'fl'),i;for(i=0;i<=w;i++)g+=L(i,0,i,h,'gr');for(i=0;i<=h;i++)g+=L(0,i,w,i,'gr');document.getElementById(id).innerHTML='<svg class="map" role="img" aria-label="'+lab+'" style="min-width:'+Math.round((w+1.6)*34)+'px" viewBox="-0.8 '+(-mt)+' '+(w+1.6)+' '+(h+mt+mb)+'">'+g+R(0,0,w,h,'wl')+body+'</svg>'}
+S('m1',6,5,.6,.6,
+L(2,0,4,0,'wn')+L(0,2.4,0,4,'wn')+
+L(4,0,4,2,'wi')+L(4,2,6,2,'wi')+R(4.2,1.88,.9,.24,'fl')+D(4.2,2,5.1,2,4.2,1.1,.9,0)+
+R(4.15,.15,.4,.55,'fu')+R(4.65,.15,.5,.4,'fu')+R(5.3,.1,.65,.9,'fu')+T(5.1,1.55,'Banheiro')+
+R(.5,4.88,1,.24,'fl')+D(.5,5,1.5,5,.5,4,1,0)+T(1,4.6,'Entrada')+
+R(.2,.2,1.4,1.9,'fu')+T(.9,1.2,'Cama')+
+R(2.3,.25,1.2,.7,'fu')+R(2.4,.3,.3,.3,'nb')+R(2.5,1.05,.4,.4,'fu')+R(2.95,1.05,.4,.4,'fu')+T(2.9,1.8,'Mesa do café')+T(2.9,2.1,'com Dolce Gusto')+
+R(5.3,2.5,.7,1.8,'fu')+T(5.65,3.4,'Escrivaninha',1)+R(5.4,2.7,.4,.3,'nb')+R(5.4,3.6,.4,.3,'nb')+R(4.7,3.1,.45,.45,'fu'),
+'Planta do apartamento estúdio');
+S('m2',14,2,1.6,1.6,
+L(12,0,12,2,'wi')+R(11.88,.3,.24,1.4,'fl')+L(12,.3,12,.9,'dr')+L(12,1.1,12,1.7,'dr')+T(13,1.1,'Elevador')+L(2.5,1,11.8,1,'ar')+
+R(2,-.12,1,.24,'fl')+D(2,0,3,0,2,-1,1,0)+T(2.5,-1.15,'Seu apartamento')+R(2.25,.3,.5,.5,'pk')+T(2.5,1.6,'Caixa')+
+R(6,-.12,1,.24,'fl')+D(6,0,7,0,6,-1,1,0)+T(6.5,-1.15,'Unidade 2')+
+R(9,-.12,1,.24,'fl')+D(10,0,9,0,10,-1,1,1)+T(9.5,-1.15,'Unidade 3')+
+R(4,1.88,1,.24,'fl')+D(4,2,5,2,4,3,1,1)+T(4.5,3.25,'Unidade 4')+
+R(8,1.88,1,.24,'fl')+D(9,2,8,2,9,3,1,0)+T(8.5,3.25,'Unidade 5'),
+'Planta do corredor com o elevador no final');
+S('m3',6,6,1.9,1.4,
+R(.6,-1.6,1.8,1.6,'fu')+T(1.5,-.7,'Elevador')+R(.8,-.12,1.4,.24,'fl')+L(.8,0,1.5,0,'dr')+L(1.5,0,2.2,0,'dr')+
+R(2,5.88,2,.24,'fl')+D(2,6,3,6,2,7,1,1)+D(4,6,3,6,4,7,1,0)+T(3,7.3,'Entrada da rua')+
+R(3.7,.3,2,.8,'fu')+T(4.7,.8,'Portaria')+
+R(.15,2.4,.5,3,'fu')+T(.4,3.9,'Encomendas',1)+
+R(3.9,2.2,1.4,.6,'fu')+T(4.6,2.6,'Mesa iFood')+
+R(5.2,3.6,.6,1.8,'fu')+T(5.5,4.5,'Espera',1),
+'Planta da recepção do prédio');
+var h=8,t=document.getElementById('osdtime');
+setInterval(function(){h=h>=23?8:h+1;t.textContent=(h<10?'0':'')+h+':00'},4000);
+})();
+</script>
+</body>
+</html>

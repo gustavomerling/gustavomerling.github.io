@@ -1,0 +1,36 @@
+.hud { position: absolute; inset: 0; pointer-events: none; }
+
+.crosshair {
+  position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px;
+  border-radius: 50%; background: rgba(240, 244, 248, 0.7); transition: transform 0.12s;
+}
+.crosshair.active { transform: scale(2.2); background: #fff; }
+
+.prompt {
+  position: absolute; left: 50%; top: calc(50% + 28px); transform: translateX(-50%);
+  display: flex; gap: 10px; align-items: center; font-size: 15px; letter-spacing: 0.04em;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+}
+
+.toast {
+  position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%);
+  font-size: 16px; letter-spacing: 0.06em; text-shadow: 0 0 6px #000;
+}
+
+.vhs-stamp {
+  position: absolute; font-size: 26px; font-weight: 700; letter-spacing: 0.08em; color: #f2f2ee;
+  text-shadow: 2px 0 rgba(255, 40, 60, 0.55), -2px 0 rgba(40, 200, 255, 0.55), 0 0 8px rgba(0, 0, 0, 0.6);
+}
+.vhs-stamp.top-left { top: 28px; left: 36px; display: flex; gap: 10px; align-items: center; }
+.vhs-stamp.bottom-left { bottom: 28px; left: 36px; line-height: 1.2; }
+
+.overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(4, 6, 9, 0.72); pointer-events: auto; cursor: pointer;
+}
+.overlay h1 { margin: 0 0 8px; font-size: 44px; letter-spacing: 0.06em; font-weight: 700; }
+.overlay .hint { margin: 0 0 28px; opacity: 0.8; animation: blink 1.4s steps(2) infinite; }
+.controls { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: auto auto; gap: 10px 16px; }
+.controls li { display: contents; }
+.controls kbd { justify-self: end; }
+@keyframes blink { 50% { opacity: 0.25; } }

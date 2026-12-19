@@ -1,0 +1,9 @@
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; background: #05070a; overflow: hidden; }
+body { font-family: 'Courier New', ui-monospace, monospace; color: #e8eef2; }
+.app { position: fixed; inset: 0; }
+canvas { display: block; }
+kbd {
+  display: inline-block; min-width: 1.6em; padding: 0.1em 0.45em; border: 1px solid rgba(232, 238, 242, 0.6);
+  border-radius: 4px; font-family: inherit; font-weight: 700; text-align: center;
+}

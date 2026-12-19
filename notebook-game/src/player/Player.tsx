@@ -1,0 +1,93 @@
+import { useEffect, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { CapsuleCollider, RigidBody, useRapier, type RapierCollider, type RapierRigidBody } from '@react-three/rapier';
+import { Vector3 } from 'three';
+import { PLAYER } from '../game/constants';
+import { debugParams } from '../game/debugParams';
+import { useGame } from '../game/store';
+import { playerBridge } from './playerBridge';
+import { useKeyboard } from './useKeyboard';
+import { walkVelocity } from './movement';
+import { HeldBox } from './HeldBox';
+
+const CENTER = PLAYER.halfHeight + PLAYER.radius; // pés → centro da cápsula
+const GRAVITY = 20;
+const dir = new Vector3();
+const vel = new Vector3();
+const NO_KEYS = new Set<string>();
+
+/** Primeira pessoa: cápsula cinemática com o controlador de personagem do Rapier. */
+export function Player() {
+  const body = useRef<RapierRigidBody>(null);
+  const collider = useRef<RapierCollider>(null);
+  const { world } = useRapier();
+  const camera = useThree((s) => s.camera);
+  const keys = useKeyboard();
+  const fallSpeed = useRef(0);
+  const bob = useRef(0);
+
+  // Criado no efeito (e não em useMemo) para sobreviver ao duplo mount do StrictMode e ao HMR.
+  const controllerRef = useRef<ReturnType<typeof world.createCharacterController> | null>(null);
+  useEffect(() => {
+    const c = world.createCharacterController(0.02);
+    c.enableAutostep(0.25, 0.2, false);
+    c.enableSnapToGround(0.3);
+    c.setSlideEnabled(true);
+    controllerRef.current = c;
+    return () => {
+      controllerRef.current = null;
+      world.removeCharacterController(c);
+    };
+  }, [world]);
+
+  // Olhar inicial (pode vir da URL, para prints)
+  useEffect(() => {
+    camera.rotation.set((debugParams.pitchDeg * Math.PI) / 180, (debugParams.yawDeg * Math.PI) / 180, 0, 'YXZ');
+  }, [camera]);
+
+  useFrame((_, rawDt) => {
+    const rb = body.current;
+    const col = collider.current;
+    const controller = controllerRef.current;
+    if (!rb || !col || !controller) return;
+    const dt = Math.min(rawDt, 0.05);
+    const pos = rb.translation();
+
+    if (playerBridge.pendingDy !== 0) {
+      rb.setTranslation({ x: pos.x, y: pos.y + playerBridge.pendingDy, z: pos.z }, true);
+      playerBridge.pendingDy = 0;
+      fallSpeed.current = 0;
+      return;
+    }
+
+    const active = useGame.getState().locked || debugParams.shot;
+    camera.getWorldDirection(dir);
+    walkVelocity(active ? keys.current : NO_KEYS, dir, vel);
+    fallSpeed.current = Math.min(fallSpeed.current + GRAVITY * dt, 30);
+    controller.computeColliderMovement(col, { x: vel.x * dt, y: -fallSpeed.current * dt, z: vel.z * dt });
+    const m = controller.computedMovement();
+    if (controller.computedGrounded()) fallSpeed.current = 0;
+    const next = { x: pos.x + m.x, y: pos.y + m.y, z: pos.z + m.z };
+    rb.setNextKinematicTranslation(next);
+
+    // balanço leve da câmera ao andar
+    const speed = Math.hypot(m.x, m.z) / dt;
+    bob.current += dt * speed * 2.4;
+    const bobY = speed > 0.1 ? Math.sin(bob.current * 2) * 0.025 : 0;
+    const feet = next.y - CENTER;
+    // tremor leve enquanto o elevador viaja
+    const shake = useGame.getState().elevator.moving ? (Math.random() - 0.5) * 0.006 : 0;
+    camera.position.set(next.x + shake, feet + PLAYER.eye + bobY + shake, next.z);
+    playerBridge.pos.set(next.x, feet, next.z);
+  });
+
+  const [sx, sy, sz] = debugParams.spawn;
+  return (
+    <>
+      <RigidBody ref={body} type="kinematicPosition" colliders={false} position={[sx, sy + CENTER + 0.05, sz]} enabledRotations={[false, false, false]}>
+        <CapsuleCollider ref={collider} args={[PLAYER.halfHeight, PLAYER.radius]} />
+      </RigidBody>
+      <HeldBox />
+    </>
+  );
+}
