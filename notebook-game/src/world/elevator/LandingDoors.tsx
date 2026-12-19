@@ -29,7 +29,7 @@ export function LandingDoors({ floor }: { floor: Floor }) {
   });
 
   const panel = (
-    <mesh>
+    <mesh castShadow receiveShadow>
       <boxGeometry args={[0.04, DOOR_H, PANEL_W]} />
       <meshStandardMaterial color="#b4babd" metalness={0.85} roughness={0.28} />
     </mesh>

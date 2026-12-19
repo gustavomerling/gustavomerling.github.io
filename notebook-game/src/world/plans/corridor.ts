@@ -7,7 +7,8 @@ export const corridor: PlanDef = {
   id: 'corridor',
   place: { origin: [0, 0], rot: 0, y: FLOOR_Y.apt },
   size: [12, 2],
-  floorColor: '#6f726c',
+  floorColor: '#ffffff',
+  floorTexture: 'concrete',
   wallColor: '#a7aca2',
   walls: [
     { a: [0, 0], b: [12, 0], openings: [{ from: 1.5 - WALL_T / 2, to: 7.5 + WALL_T / 2, bottom: 0, top: WALL_H }] },

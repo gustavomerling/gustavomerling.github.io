@@ -6,7 +6,9 @@ export const apartment: PlanDef = {
   id: 'apartment',
   place: { origin: [1.5, -5], rot: 0, y: FLOOR_Y.apt },
   size: [6, 5],
-  floorColor: '#6e5b49',
+  floorColor: '#ffffff',
+  floorTexture: 'wood',
+  floorPatches: [{ rect: [4.06, 0.06, 1.88, 1.88], texture: 'smallTile' }],
   wallColor: '#c4c8c6',
   walls: [
     { a: [0, 0], b: [6, 0], openings: [{ from: 2, to: 4, bottom: 0.9, top: 2.1, glass: true }] },
@@ -25,8 +27,7 @@ export const apartment: PlanDef = {
   furniture: [
     { kind: 'bed', rect: [0.2, 0.2, 1.4, 1.9] },
     { kind: 'coffeeTable', rect: [2.3, 0.25, 1.2, 0.7] },
-    { kind: 'chair', rect: [2.5, 1.05, 0.4, 0.4] },
-    { kind: 'chair', rect: [2.95, 1.05, 0.4, 0.4] },
+    { kind: 'chair', rect: [2.7, 1.05, 0.4, 0.4] },
     { kind: 'desk', rect: [5.3, 2.5, 0.7, 1.8] },
     { kind: 'deskChair', rect: [4.7, 3.1, 0.45, 0.45] },
     { kind: 'sink', rect: [4.15, 0.15, 0.4, 0.55] },

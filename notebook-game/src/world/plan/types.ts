@@ -1,3 +1,5 @@
+import type { TextureKind } from '../materials/textures';
+
 // Plantas baixas no mesmo sistema do documento de design: x para a direita, z para baixo, 1 unidade = 1 m.
 export type Vec2 = [number, number];
 
@@ -29,6 +31,8 @@ export interface DoorDef {
   closed: Vec2;
   open: Vec2;
   locked?: boolean;
+  /** Porta de vidro (moldura de alumínio): dá para ver através. */
+  glass?: boolean;
 }
 
 export type FurnitureKind =
@@ -45,6 +49,10 @@ export interface PlanDef {
   place: Placement;
   size: Vec2;
   floorColor: string;
+  /** Textura do piso (a cor vira só um tom por cima). */
+  floorTexture?: TextureKind;
+  /** Remendos de piso por cima do principal (ex.: azulejo do banheiro). */
+  floorPatches?: { rect: [number, number, number, number]; texture: TextureKind }[];
   wallColor: string;
   walls: WallDef[];
   doors: DoorDef[];

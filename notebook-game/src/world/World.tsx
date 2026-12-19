@@ -5,15 +5,17 @@ import { SpaceView } from './SpaceView';
 import { Elevator } from './elevator/Elevator';
 import { PlacedItems } from './items/PlacedItems';
 import { Routine } from './routine/Routine';
+import { DayNight } from './sky/DayNight';
+import { Outside } from './outside/Outside';
 
 const PLANS = [apartment, corridor, reception];
 
-/** Os três espaços 3D, o elevador, os itens soltos e os pontos da rotina. */
+/** Céu, área externa, os três espaços 3D, o elevador, os itens soltos e os pontos da rotina. */
 export function World() {
   return (
     <>
-      <color attach="background" args={['#05070a']} />
-      <hemisphereLight args={['#b9c7da', '#2a2622', 0.55]} />
+      <DayNight />
+      <Outside />
       {PLANS.map((p) => (
         <SpaceView key={p.id} plan={p} />
       ))}

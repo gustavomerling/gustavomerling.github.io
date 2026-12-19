@@ -6,7 +6,8 @@ export const reception: PlanDef = {
   id: 'reception',
   place: { origin: [12, -0.5], rot: 90, y: FLOOR_Y.lobby },
   size: [6, 6],
-  floorColor: '#7d776c',
+  floorColor: '#ffffff',
+  floorTexture: 'tile',
   wallColor: '#cbc3b4',
   walls: [
     { a: [0, 0], b: [6, 0], openings: [{ from: 0.8, to: 2.2, bottom: 0, top: 2.1 }] },
@@ -15,11 +16,11 @@ export const reception: PlanDef = {
     { a: [6, 0], b: [6, 6] },
   ],
   doors: [
-    { id: 'street-l', hinge: [2, 6], closed: [3, 6], open: [2, 7], locked: true },
-    { id: 'street-r', hinge: [4, 6], closed: [3, 6], open: [4, 7], locked: true },
+    { id: 'street-l', hinge: [2, 6], closed: [3, 6], open: [2, 7], locked: true, glass: true },
+    { id: 'street-r', hinge: [4, 6], closed: [3, 6], open: [4, 7], locked: true, glass: true },
   ],
   furniture: [
-    { kind: 'counter', rect: [3.7, 0.3, 2, 0.8] },
+    { kind: 'counter', rect: [3.4, 0.75, 2, 0.8] },
     { kind: 'lockers', rect: [0.15, 2.4, 0.5, 3] },
     { kind: 'table', rect: [3.9, 2.2, 1.4, 0.6] },
     { kind: 'bench', rect: [5.2, 3.6, 0.6, 1.8] },

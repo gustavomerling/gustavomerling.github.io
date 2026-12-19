@@ -7,6 +7,7 @@ import { useGame } from '../../game/store';
 import { useInteractable } from '../../interaction/useInteractable';
 import { toWorld, yawOf } from '../plan/transform';
 import type { DoorDef, Placement } from '../plan/types';
+import { DoorLeaf } from './DoorLeaf';
 
 interface Props {
   def: DoorDef;
@@ -62,16 +63,7 @@ export function Door({ def, place, color = '#8a7a66' }: Props) {
       rotation={[0, closedYaw, 0]}
     >
       <group ref={leaf}>
-        <mesh position={[w / 2 + 0.01, (DOOR_H - 0.02) / 2, 0]}>
-          <boxGeometry args={[w, DOOR_H - 0.02, THICK]} />
-          <meshStandardMaterial color={color} roughness={0.7} />
-        </mesh>
-        {[1, -1].map((side) => (
-          <mesh key={side} position={[w - 0.08, 1.0, side * (THICK / 2 + 0.025)]}>
-            <boxGeometry args={[0.1, 0.03, 0.04]} />
-            <meshStandardMaterial color="#c9c9c4" metalness={0.8} roughness={0.3} />
-          </mesh>
-        ))}
+        <DoorLeaf width={w} height={DOOR_H - 0.02} thick={THICK} color={color} glass={def.glass} />
       </group>
     </RigidBody>
   );

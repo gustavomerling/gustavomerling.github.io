@@ -30,3 +30,10 @@ Cada `PlanDef` (`src/world/plans/`) tem `place` (origem, rotação, altura do pi
 | Mesa do iFood (recepção) | (9,5; 0,75; 4,1) |
 | Acordar | (3,7; 9; −2,4), olhando 30° |
 | Apartamento (`inApartment`) | x 1,5–7,5, z −5–0 |
+
+## Lado de fora (`world/outside/layout.ts`)
+- A porta de vidro da recepção (x = 6) dá para oeste: calçada (x 2–6), faixa de grama (x −3–2), rua (x −11 a −3, 12 cm abaixo, com meio-fio) e calçada de lá.
+- Os andares 1 e 2 (y 2,8–8,8) e as unidades vizinhas do 3º são um volume só (`BUILDING_MASS`). Sob eles, de x 0 a 6, é pilotis com pilares.
+- Árvores, postes (acendem ao escurecer) e prédios ao longe (`CITY`) são listas de dados.
+- Espelhos: fundo do elevador (parede leste) e sobre a pia do banheiro.
+- Pisos: madeira (apartamento), azulejo (banheiro, via `floorPatches`), cimento (corredor), porcelanato (recepção).

@@ -14,18 +14,24 @@ src/
     constants.ts             medidas (parede, porta), FLOOR_Y, CAR (cabine), PLAYER (velocidades, alcance)
     debugParams.ts           parâmetros de URL (?spawn, ?pos, ?yaw, ?pitch, ?shot)
   world/
-    World.tsx                junta os espaços, elevador e caixa
+    World.tsx                junta céu, área externa, espaços, elevador e caixa
     SpaceView.tsx            desenha um espaço a partir de uma planta (PlanDef)
     plan/                    types, transform (planta → mundo, rotação 90°), buildWalls (paredes com vãos)
     plans/                   apartment, corridor, reception (dados puros)
-    parts/                   Solid, Slab, Door, WindowGlass, CeilingLight
-    furniture/               Part (bloco), TableBase, Bed, Tables, Seats, Gadgets, Bathroom, Lobby, Furniture (despacho + colisão)
+    parts/                   Solid, Slab (textura opcional), Door + DoorLeaf (madeira ou vidro), DoorFrame, WindowGlass,
+                             GlassMaterial, CeilingLight (spot com sombra), Mirror (reflexo real), Hotspot
+    plan/trim.ts             batentes (vãos de porta) e rodapés a partir das paredes
+    materials/textures.ts    texturas desenhadas em canvas: pisos, chão de fora, fachadas (janelas acesas de noite)
+    sky/                     DayNight (céu físico, sol com sombra, luz ambiente, estrelas), Moon, skyState (sol a partir do relógio; skyNow)
+    outside/                 layout (dados), Outside, BuildingShell (andares não visitados + pilotis), Trees, StreetLamps, City, NightWindows
+    furniture/               Part (bloco, quinas arredondadas com `radius`), Cyl, TableBase, Bed, Tables, Seats, Gadgets, Bathroom, Lobby, Furniture (despacho + colisão)
     elevator/                Elevator, ElevatorCar, LandingDoors, CallButton
     box/                     DeliveryBox (caixa solta: pegar/abrir), BoxModel, boxSize
     items/                   PlacedItems (caixa, bilhete, iFood soltos), ItemModel + modelos (bilhete, xícara, sacola), wallQuat
     routine/                 Routine: LaptopStation (LaptopModel + LaptopScreen em drei Html), ScreenCursor, PasswordField,
                              CoffeeStation, BedSpot, ClockTicker; labels.ts (o que o E mostra em cada ponto)
-  player/                    Player (controlador, modo sentado, teleporte ao acordar), movement, useKeyboard, HeldItem + heldPose, playerBridge
+  player/                    Player (controlador, modo sentado, teleporte ao acordar), PlayerBody + bodyLook (corpo), movement, useKeyboard,
+                             HeldItem + heldPose, playerBridge (posição, yaw, velocidade)
   interaction/               registry, useInteractable, Interactor (raio + tecla E), decide (o que o E faz), typing (campo focado)
   fx/                        VhsEffects (pós-processamento), ReadyFlag (window.__gameReady / __gameDebug / __gameLook)
   ui/                        Hud, Crosshair, Prompt, Toast, VhsStamp (hora do jogo), Objective, NoteModal, Phone (+ usePhoneKey), Fade, StartOverlay
@@ -39,3 +45,9 @@ src/
 - **Elevador:** `sendElevator(floor)` na fatia `elevator` fecha as portas, espera, e se o jogador estiver dentro da cabine pede `playerBridge.teleportBy(dy)`. A viagem é um corte: cabine e jogador mudam de andar juntos.
 - **Portas:** corpos cinemáticos girando na dobradiça; estado aberto/fechado em `openDoors`. `locked: true` mostra "Trancada.".
 - Para adicionar um móvel: componente em `world/furniture/`, entrada em `KINDS` (`Furniture.tsx`) e na planta.
+
+## Luz, sombra e espelhos
+- **Céu:** `skyAt(minutes)` dá a direção do sol (+x leste, −z norte; o sol passa pelo norte) e as cores. Como o relógio só anda no notebook, o dia passa durante o trabalho e a noite na investigação. `skyNow` é lido por postes, fachadas e lua.
+- **Sombras:** sol (mapa 2048 cobrindo o prédio) e cada luminária (spot 512). A sombra de uma luminária só é refeita com o jogador a menos de 8 m (`shadow.autoUpdate = false`). Vidros não fazem sombra (o sol entra). Peças novas: `castShadow`/`receiveShadow` (o `Part` já faz).
+- **Corpo do jogador:** fica na camada `PLAYER_LAYER` (1). A câmera não vê essa camada; a câmera dos espelhos e as câmeras de sombra a habilitam.
+- **Espelhos:** `Mirror` usa o `Reflector` do three e redesenha a cena; só reflete com a câmera dentro de `range`. Dois espelhos nunca devem estar ativos juntos (alcances que não se cruzam).

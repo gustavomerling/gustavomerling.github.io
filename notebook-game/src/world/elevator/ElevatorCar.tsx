@@ -2,6 +2,9 @@ import { RigidBody } from '@react-three/rapier';
 import { CAR, FLOOR_Y, WALL_H, WALL_T } from '../../game/constants';
 import { useGame } from '../../game/store';
 import { CallButton } from './CallButton';
+import { Mirror } from '../parts/Mirror';
+import { CeilingLight } from '../parts/CeilingLight';
+import { Part } from '../furniture/Part';
 
 const W = CAR.x1 - CAR.x0;
 const D = CAR.z1 - CAR.z0;
@@ -20,29 +23,37 @@ export function ElevatorCar() {
     <>
       {/* key: recria os corpos fixos quando a cabine muda de andar */}
       <RigidBody key={floor} type="fixed" colliders="cuboid" position={[0, y, 0]}>
-          <mesh position={[CX, -0.1, CZ]}>
+          <mesh position={[CX, -0.1, CZ]} receiveShadow>
             <boxGeometry args={[W, 0.2, D]} />
             <meshStandardMaterial color="#3b3d3f" roughness={0.6} />
           </mesh>
-          <mesh position={[CX, WALL_H / 2, CAR.z0 - WALL_T / 2]}>
+          <mesh position={[CX, WALL_H / 2, CAR.z0 - WALL_T / 2]} castShadow receiveShadow>
             <boxGeometry args={[W, WALL_H, WALL_T]} />
             <meshStandardMaterial color={METAL} metalness={0.7} roughness={0.35} />
           </mesh>
-          <mesh position={[CX, WALL_H / 2, CAR.z1 + WALL_T / 2]}>
+          <mesh position={[CX, WALL_H / 2, CAR.z1 + WALL_T / 2]} castShadow receiveShadow>
             <boxGeometry args={[W, WALL_H, WALL_T]} />
             <meshStandardMaterial color={METAL} metalness={0.7} roughness={0.35} />
           </mesh>
-          <mesh position={[CAR.x1 + WALL_T / 2, WALL_H / 2, CZ]}>
+          <mesh position={[CAR.x1 + WALL_T / 2, WALL_H / 2, CZ]} castShadow receiveShadow>
             <boxGeometry args={[WALL_T, WALL_H, D + WALL_T * 2]} />
             <meshStandardMaterial color={METAL} metalness={0.7} roughness={0.35} />
           </mesh>
       </RigidBody>
       <group position={[0, y, 0]}>
-      <mesh position={[CX, WALL_H + 0.05, CZ]}>
+      <mesh position={[CX, WALL_H + 0.05, CZ]} receiveShadow>
         <boxGeometry args={[W, 0.1, D]} />
-        <meshStandardMaterial color="#d9dcdc" emissive="#f2f5ff" emissiveIntensity={0.6} />
+        <meshStandardMaterial color="#c9cccc" metalness={0.5} roughness={0.4} />
       </mesh>
-      <pointLight position={[CX, WALL_H - 0.3, CZ]} intensity={3} distance={4} decay={1.6} color="#eaf0ff" />
+      <CeilingLight position={[CX, WALL_H, CZ]} intensity={3} />
+      {/* piso de borracha e espelho na parede do fundo (leste), olhando para a porta */}
+      <Part at={[CX, 0.004, CZ]} size={[W - 0.02, 0.008, D - 0.02]} color="#202224" roughness={0.95} />
+      <Mirror size={[1.3, 1.35]} position={[CAR.x1 - 0.012, 1.6, CZ]} rotationY={-Math.PI / 2} range={5} />
+      {/* corrimãos */}
+      <Part at={[CAR.x1 - 0.06, 0.92, CZ]} size={[0.04, 0.04, D - 0.3]} color="#d7dadb" metalness={0.9} roughness={0.2} radius={0.018} />
+      {[CAR.z0 + 0.06, CAR.z1 - 0.06].map((z) => (
+        <Part key={z} at={[CX + 0.15, 0.92, z]} size={[W - 0.6, 0.04, 0.04]} color="#d7dadb" metalness={0.9} roughness={0.2} radius={0.018} />
+      ))}
       {/* painel na parede sul, perto da porta, virado para o norte */}
       <CallButton
         position={[CAR.x0 + 0.35, 1.3, CAR.z1 - 0.01]}

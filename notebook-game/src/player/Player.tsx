@@ -9,6 +9,7 @@ import { playerBridge } from './playerBridge';
 import { useKeyboard } from './useKeyboard';
 import { walkVelocity } from './movement';
 import { HeldItem } from './HeldItem';
+import { PlayerBody } from './PlayerBody';
 import { seatPose } from '../game/places';
 
 const CENTER = PLAYER.halfHeight + PLAYER.radius; // pés → centro da cápsula
@@ -98,6 +99,8 @@ export function Player() {
     const shake = g.elevator.moving ? (Math.random() - 0.5) * 0.006 : 0;
     camera.position.set(next.x + shake, feet + PLAYER.eye + bobY + shake, next.z);
     playerBridge.pos.set(next.x, feet, next.z);
+    playerBridge.yaw = Math.atan2(-dir.x, -dir.z);
+    playerBridge.speed = speed;
   });
 
   const [sx, sy, sz] = debugParams.spawn;
@@ -107,6 +110,7 @@ export function Player() {
         <CapsuleCollider ref={collider} args={[PLAYER.halfHeight, PLAYER.radius]} />
       </RigidBody>
       <HeldItem />
+      <PlayerBody />
     </>
   );
 }

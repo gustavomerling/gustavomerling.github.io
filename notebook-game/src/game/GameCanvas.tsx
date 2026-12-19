@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { PCFShadowMap } from 'three';
 import { PointerLockControls } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
 import { World } from '../world/World';
@@ -13,7 +14,12 @@ import { useGame } from './store';
 export function GameCanvas() {
   const setLocked = useGame((s) => s.setLocked);
   return (
-    <Canvas camera={{ fov: 70, near: 0.05, far: 60 }} dpr={[1, 1.5]} gl={{ antialias: false }}>
+    <Canvas
+      camera={{ fov: 70, near: 0.05, far: 1000 }}
+      dpr={[1, 1.5]}
+      gl={{ antialias: false }}
+      shadows={{ enabled: true, type: PCFShadowMap }}
+    >
       <Suspense fallback={null}>
         <Physics timeStep="vary" gravity={[0, -9.81, 0]}>
           <World />

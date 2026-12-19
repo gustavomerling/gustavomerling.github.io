@@ -20,3 +20,6 @@ export const PLAYER = {
 } as const;
 
 export const ELEVATOR_TIMING = { doors: 1.1, travel: 2.6 } as const;
+
+/** Camada do corpo do jogador: não aparece na câmera em primeira pessoa, só em espelhos e sombras. */
+export const PLAYER_LAYER = 1;
