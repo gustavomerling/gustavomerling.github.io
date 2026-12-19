@@ -8,6 +8,7 @@ import { WindowLayer } from './WindowLayer';
 export function OsScreen() {
   const profile = useGame((s) => s.osProfile);
   const toggleStart = useGame((s) => s.toggleStart);
+
   return (
     <div className={`os-screen os-${profile}`}>
       <div className="os-wallpaper" aria-hidden />
@@ -25,3 +26,4 @@ export function OsScreen() {
     </div>
   );
 }
+

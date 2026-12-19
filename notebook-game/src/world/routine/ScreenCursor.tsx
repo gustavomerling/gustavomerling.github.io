@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { MousePointer2 } from 'lucide-react';
 import { SCREEN } from '../../game/places';
-import { OS } from '../../os/layout';
-import { clamp, clickAt, cursorScale } from './cursorMath';
+import { clamp, clickAt, cursorScale, mirrorHoverRules, scrollAt, setVirtualHover } from './cursorMath';
 
 const H = (SCREEN.px * 9) / 16;
 
@@ -13,6 +12,10 @@ const H = (SCREEN.px * 9) / 16;
  */
 export function ScreenCursor() {
   const ref = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  
+  const TIP_RATIO = 3 / 24;
+
   useEffect(() => {
     const p = { x: SCREEN.px / 2, y: H / 2 };
     let dragging = false;
@@ -20,14 +23,16 @@ export function ScreenCursor() {
       if (ref.current) ref.current.style.transform = `translate(${p.x}px, ${p.y}px)`;
     };
     draw();
+    mirrorHoverRules();
 
-    /** Posição da ponta da seta em coordenadas de cliente (para os eventos sintéticos). */
+    /** Posição da ponta da seta em coordenadas de cliente (única fonte de verdade para clique). */
     const tip = () => {
-      const el = ref.current;
-      const box = (el?.closest('.os-screen, .laptop-screen') ?? el)?.getBoundingClientRect();
-      if (!box) return { x: 0, y: 0 };
-      return { x: box.left + (p.x / OS.w) * box.width, y: box.top + (p.y / H) * box.height };
+      const r = ref.current?.getBoundingClientRect();
+      if (!r) return { x: 0, y: 0 };
+      // Ponta da seta do MousePointer2: ponto (3,3) de 24 no viewBox. Usa o rect real (já com a perspectiva 3D).
+      return { x: r.left + r.width * TIP_RATIO, y: r.top + r.height * TIP_RATIO };
     };
+
     const fire = (target: EventTarget, type: string, buttons: number) => {
       const c = tip();
       target.dispatchEvent(
@@ -51,6 +56,8 @@ export function ScreenCursor() {
       p.x = clamp(p.x + e.movementX * k, 0, SCREEN.px - 2);
       p.y = clamp(p.y + e.movementY * k, 0, H - 2);
       draw();
+      const t = tip();
+      setVirtualHover(t.x, t.y);
       if (dragging) fire(window, 'pointermove', 1);
     };
     const onDown = (e: MouseEvent) => {
@@ -59,7 +66,11 @@ export function ScreenCursor() {
       const el = document.elementFromPoint(c.x, c.y);
       if (el) fire(el, 'pointerdown', 1);
       dragging = true;
-      clickAt(ref.current);
+      clickAt(ref.current, c.x, c.y);
+    };
+    const onWheel = (e: WheelEvent) => {
+      const t = tip();
+      scrollAt(t.x, t.y, e.deltaX, e.deltaY);
     };
     const onUp = (e: MouseEvent) => {
       if (e.button !== 0 || !dragging) return;
@@ -70,15 +81,20 @@ export function ScreenCursor() {
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mousedown', onDown);
     window.addEventListener('mouseup', onUp);
+    window.addEventListener('wheel', onWheel, { passive: true });
     return () => {
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mousedown', onDown);
       window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('wheel', onWheel);
     };
   }, []);
+  
   return (
-    <div ref={ref} className="screen-cursor">
-      <MousePointer2 size={20} fill="currentColor" stroke="#111" strokeWidth={1.5} />
+    <div ref={containerRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+      <div ref={ref} className="screen-cursor">
+        <MousePointer2 size={20} fill="currentColor" stroke="#111" strokeWidth={1.5} />
+      </div>
     </div>
   );
 }

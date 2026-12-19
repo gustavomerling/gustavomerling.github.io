@@ -47,6 +47,20 @@ export function Player() {
     camera.rotation.set((debugParams.pitchDeg * Math.PI) / 180, (debugParams.yawDeg * Math.PI) / 180, 0, 'YXZ');
   }, [camera]);
 
+  // Modo desenvolvedor: já ativa noroutine e senta no notebook de trabalho.
+  useEffect(() => {
+    if (!debugParams.devmode) return;
+    const unsub = useGame.subscribe((s) => {
+      if (s.menuScreen !== null) return; // ainda no menu
+      const g = useGame.getState();
+      if (g.noroutine && g.seat === 'work') return;
+      if (!g.noroutine) useGame.getState().runCommand('noroutine');
+      useGame.getState().sit('work');
+      unsub();
+    });
+    return unsub;
+  }, [debugParams.devmode]);
+
   useFrame((_, rawDt) => {
     const rb = body.current;
     const col = collider.current;

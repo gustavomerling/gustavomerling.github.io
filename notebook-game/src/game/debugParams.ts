@@ -1,4 +1,4 @@
-// Parâmetros de URL para prints e testes: ?spawn=room|corridor|lobby&pos=x,y,z&yaw=90&pitch=-10&shot=1
+// Parâmetros de URL para prints e testes: ?spawn=room|corridor|lobby&pos=x,y,z&yaw=90&pitch=-10&shot=1&devmode=1
 export type SpawnId = 'room' | 'corridor' | 'lobby';
 
 const params = new URLSearchParams(window.location.search);
@@ -19,4 +19,5 @@ export const debugParams = {
   yawDeg: params.has('yaw') ? Number(params.get('yaw')) : spawn.yaw,
   pitchDeg: Number(params.get('pitch') ?? 0),
   shot: params.has('shot'),
+  devmode: params.has('devmode'),
 };

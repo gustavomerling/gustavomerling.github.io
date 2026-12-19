@@ -12,6 +12,7 @@ const args = Object.fromEntries(
 const base = args.url ?? 'http://localhost:5220/';
 const spawns = args.spawn === 'all' ? ['room', 'corridor', 'lobby'] : [args.spawn ?? 'room'];
 const wait = Number(args.wait ?? 1500);
+const devmode = args.devmode ? '&devmode=1' : '';
 
 const browser = await chromium.launch({
   channel: 'msedge',
@@ -25,6 +26,7 @@ page.on('pageerror', (e) => errors.push(String(e)));
 try {
 for (const spawn of spawns) {
   const q = new URLSearchParams({ shot: '1', spawn });
+  if (args.devmode) q.set('devmode', '1');
   if (args.yaw) q.set('yaw', args.yaw);
   if (args.pitch) q.set('pitch', args.pitch);
   if (args.pos) q.set('pos', args.pos);
