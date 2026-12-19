@@ -2,6 +2,7 @@ import type { AppId } from '../appMeta';
 import { CalculatorApp } from './CalculatorApp';
 import { FilesApp } from './FilesApp';
 import { MailApp } from './MailApp';
+import { MailGameApp } from './MailGameApp';
 import { NotesApp } from './NotesApp';
 import { SettingsApp } from './SettingsApp';
 import { SheetApp } from './SheetApp';
@@ -16,6 +17,8 @@ export function AppView({ app, fileId }: { app: AppId; fileId?: string }) {
       return <FilesApp />;
     case 'mail':
       return <MailApp />;
+    case 'mailgame':
+      return <MailGameApp />;
     case 'notes':
       return <NotesApp fileId={fileId} />;
     case 'terminal':
