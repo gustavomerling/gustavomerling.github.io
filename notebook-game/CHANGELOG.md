@@ -1,5 +1,20 @@
 # Changelog — Discovery Chain
 
+## [12/20/2026] - Feature: Iron Vault and Daily Leak Web Apps
+
+### Implemented
+- **Iron Vault web apps** (`src/brands/sites/apps/banco/`, `swipex/`) behind one shared login (finance SSO session in `BrandSiteModal`; signing in to either opens both and the shared `MonopolyAppNav` drawer switches between them)
+  - **Banco** — checking and savings balances, savings deposit/withdraw form with live balance and statement entries, and a searchable statement that shows the author of every movement
+  - **Swipex** — credit card visual (holder from the signed-in account, ending 4821), current invoice with due date and limit bar, Pay invoice action, searchable purchases and previous invoices
+- **Daily Leak web apps** (`src/brands/sites/apps/beacon/`, `plaza/`, `reporta/`), public (no login gate)
+  - **Beacon** — news portal with today's edition (03/14), front page lead story, sections (City, Crime, Obituaries, Business), search and article reader with byline, drop cap and correction note
+  - **Plaza** — forum with category chips and search, topics and replies, reply composer as guest, and locked posts that open with the monthly press code (`0314`, printed in the pinned notice and tied to the 03/14 Beacon front page date)
+  - **Reporta** — public police occurrence records (searchable list, record detail with status, precinct, location and narrative) and a File a report form that assigns the next `BO-2026-NNNN` number
+- Registered in `webApps.ts` (`Open Banco`, `Open Swipex`, `Read Beacon`, `Open Plaza`, `Open Reporta`), `monopolyApps.ts` (`finance` and `media` entries — media: Beacon, Plaza, Reporta), `WebAppView.tsx` and `brandKind.ts` (Swipex now `Web app`); shared `accountDisplayName` helper in `apps/shared/account.ts`
+- Documented in `docs/ARCHITECTURE.md` (brand sites & web apps bullet); rebuilt `dist/`.
+
+---
+
 ## [12/20/2026] - Feature: Procedural Photos in Apps, Photos Grid, GitHub Pages Routes
 
 ### Implemented

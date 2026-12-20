@@ -9,9 +9,11 @@
  * history), calendar (Sched, built), cloud (Skybox, built), messaging (Chatto,
  * built), photo-social (Picta, built), general-social (GhostFace, built),
  * microblog (Chirp, built), professional (Worknet, built), dating (Matcha,
- * built), bank (Banco), forum (Plaza), police-report (Reporta).
+ * built).
  * Graveyard Shift's three (LastRide, FinalFare, DeadFood) are built too;
- * they open directly, without a login gate.
+ * they open directly, without a login gate. Iron Vault's Banco and Swipex
+ * share one login (finance session); Daily Leak's Beacon (news portal),
+ * Plaza (forum, with locked posts) and Reporta are public (no login).
  */
 
 export interface WebAppDef {
@@ -38,6 +40,11 @@ export const WEB_APPS: Record<string, WebAppDef> = {
   'ride-hailing': { id: 'lastride', brandId: 'ride-hailing', ctaLabel: 'Open LastRide' },
   'ride-hailing-alt': { id: 'finalfare', brandId: 'ride-hailing-alt', ctaLabel: 'Open FinalFare' },
   'food-delivery': { id: 'deadfood', brandId: 'food-delivery', ctaLabel: 'Open DeadFood' },
+  bank: { id: 'banco', brandId: 'bank', ctaLabel: 'Open Banco' },
+  'card-network': { id: 'swipex', brandId: 'card-network', ctaLabel: 'Open Swipex' },
+  'news-portal': { id: 'beacon', brandId: 'news-portal', ctaLabel: 'Read Beacon' },
+  forum: { id: 'plaza', brandId: 'forum', ctaLabel: 'Open Plaza' },
+  'police-report': { id: 'reporta', brandId: 'police-report', ctaLabel: 'Open Reporta' },
 };
 
 export function webAppForBrand(brandId: string): WebAppDef | undefined {

@@ -43,7 +43,7 @@ export const BRAND_KIND: Record<string, BrandKind> = {
   'food-delivery': 'Web app',
   // Iron Vault
   bank: 'Web app',
-  'card-network': 'Network',
+  'card-network': 'Web app',
   // Daily Leak
   'news-portal': 'News site',
   forum: 'Web app',

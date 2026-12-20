@@ -1,3 +1,5 @@
+import { BancoApp } from './banco/BancoApp';
+import { BeaconApp } from './beacon/BeaconApp';
 import { ChattoApp } from './chatto/ChattoApp';
 import { ChirpApp } from './chirp/ChirpApp';
 import { ConsoleApp } from './console/ConsoleApp';
@@ -13,10 +15,13 @@ import { MailoApp } from './mailo/MailoApp';
 import { MonopolyAppNav } from './MonopolyAppNav';
 import { NumApp } from './num/NumApp';
 import { PictaApp } from './picta/PictaApp';
+import { PlazaApp } from './plaza/PlazaApp';
+import { ReportaApp } from './reporta/ReportaApp';
 import { SchedApp } from './sched/SchedApp';
 import { ScribbleApp } from './scribble/ScribbleApp';
 import { SeekApp } from './seek/SeekApp';
 import { SkyboxApp } from './skybox/SkyboxApp';
+import { SwipexApp } from './swipex/SwipexApp';
 import { WayfinderApp } from './wayfinder/WayfinderApp';
 import { WorknetApp } from './worknet/WorknetApp';
 import type { MonopolyAppEntry } from './monopolyApps';
@@ -55,6 +60,11 @@ const WEB_APP_IDS = new Set([
   'lastride',
   'finalfare',
   'deadfood',
+  'banco',
+  'swipex',
+  'beacon',
+  'plaza',
+  'reporta',
 ]);
 
 /** Shell shown inside the modal once a site's hero button opens its web app. */
@@ -183,6 +193,30 @@ export function WebAppView({
         <FinalFareApp mobile={mobile} onOpenSite={onOpenSite} palette={subject.palette} />
       ) : appId === 'deadfood' ? (
         <DeadFoodApp mobile={mobile} onOpenSite={onOpenSite} palette={subject.palette} />
+      ) : appId === 'banco' ? (
+        <BancoApp
+          key={sessionKey}
+          mobile={mobile}
+          sessionAccount={sessionAccount}
+          onSignIn={onSignIn}
+          onOpenSite={onOpenSite}
+          palette={subject.palette}
+        />
+      ) : appId === 'swipex' ? (
+        <SwipexApp
+          key={sessionKey}
+          mobile={mobile}
+          sessionAccount={sessionAccount}
+          onSignIn={onSignIn}
+          onOpenSite={onOpenSite}
+          palette={subject.palette}
+        />
+      ) : appId === 'beacon' ? (
+        <BeaconApp mobile={mobile} onOpenSite={onOpenSite} palette={subject.palette} />
+      ) : appId === 'plaza' ? (
+        <PlazaApp mobile={mobile} onOpenSite={onOpenSite} palette={subject.palette} />
+      ) : appId === 'reporta' ? (
+        <ReportaApp mobile={mobile} onOpenSite={onOpenSite} palette={subject.palette} />
       ) : appId === 'grid' ? (
         <GridApp mobile={mobile} startInGame={startInGame} palette={subject.palette} />
       ) : appId === 'num' ? (
