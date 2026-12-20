@@ -32,6 +32,14 @@ export const MONOPOLY_APPS: Partial<Record<MonopolyId, MonopolyAppEntry[]>> = {
     { brandId: 'terminal', appId: 'console', label: 'Console', kind: 'native', ctaLabel: 'Open terminal' },
     { brandId: 'photos', appId: 'lastpic', label: 'LastPic', kind: 'native', ctaLabel: 'View photos' },
   ],
+  social: [
+    { brandId: 'messaging', appId: 'chatto', label: 'Chatto', kind: 'web' },
+    { brandId: 'photo-social', appId: 'picta', label: 'Picta', kind: 'web' },
+    { brandId: 'general-social', appId: 'ghostface', label: 'GhostFace', kind: 'web' },
+    { brandId: 'microblog', appId: 'chirp', label: 'Chirp', kind: 'web' },
+    { brandId: 'professional', appId: 'worknet', label: 'Worknet', kind: 'web' },
+    { brandId: 'dating', appId: 'matcha', label: 'Matcha', kind: 'web' },
+  ],
 };
 
 export function appsForMonopoly(monopolyId: MonopolyId): MonopolyAppEntry[] {

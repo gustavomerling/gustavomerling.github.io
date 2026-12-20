@@ -1,5 +1,17 @@
 # Changelog — Discovery Chain
 
+## [12/20/2026] - Feature: Glasshouse Web Apps
+
+### Implemented
+- **Six Glasshouse web apps** (`src/brands/sites/apps/chatto/`, `picta/`, `ghostface/`, `chirp/`, `worknet/`, `matcha/`), built like Oblivion's: institutional hero button and **Open App** card button open the app in the modal, behind the one-login-per-monopoly Glasshouse SSO (`social` session) with the shared `MonopolyAppNav` drawer transit
+  - **Chatto** — conversation list/search + chat pane with send; **Picta** — stories + photo feed with like/save; **GhostFace** — profile pages (own and friends'), post composer limited to one public post per day, which draws strange corridor comments when the disappeared poster resurfaces; **Chirp** — public timeline + 280-char composer; **Worknet** — profile, jobs (Apply) and people (Connect); **Matcha** — discover deck (like/pass, mutual likes become matches)
+  - Posting identity comes from the signed-in account (display name/handle), never a generic "You"
+- **Search headers standardized**: in every app with search on the logo line (Oblivion and Glasshouse), the logo box takes the search field's height with the wordmark set at a common size and natural width; the search field flexes into the remaining space
+- **Documentation**
+  - Built list, SSO coverage and the header standard registered in `docs/ARCHITECTURE.md` (brand sites & web apps bullet)
+
+---
+
 ## [12/20/2026] - Feature: One Login Per Monopoly (SSO) + Skybox Web App
 
 ### Implemented

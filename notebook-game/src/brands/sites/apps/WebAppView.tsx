@@ -1,15 +1,21 @@
+import { ChattoApp } from './chatto/ChattoApp';
+import { ChirpApp } from './chirp/ChirpApp';
 import { ConsoleApp } from './console/ConsoleApp';
 import { FilerApp } from './filer/FilerApp';
+import { GhostFaceApp } from './ghostface/GhostFaceApp';
 import { GridApp } from './grid/GridApp';
 import { LastPicApp } from './lastpic/LastPicApp';
+import { MatchaApp } from './matcha/MatchaApp';
 import { MailoApp } from './mailo/MailoApp';
 import { MonopolyAppNav } from './MonopolyAppNav';
 import { NumApp } from './num/NumApp';
+import { PictaApp } from './picta/PictaApp';
 import { SchedApp } from './sched/SchedApp';
 import { ScribbleApp } from './scribble/ScribbleApp';
 import { SeekApp } from './seek/SeekApp';
 import { SkyboxApp } from './skybox/SkyboxApp';
 import { WayfinderApp } from './wayfinder/WayfinderApp';
+import { WorknetApp } from './worknet/WorknetApp';
 import type { MonopolyAppEntry } from './monopolyApps';
 import { siteStyleVars } from '../siteVars';
 import type { SiteSubject } from '../siteTypes';
@@ -31,7 +37,19 @@ interface WebAppViewProps {
   onOpenAppEntry: (entry: MonopolyAppEntry) => void;
 }
 
-const WEB_APP_IDS = new Set(['seek', 'mailo', 'wayfinder', 'sched', 'skybox']);
+const WEB_APP_IDS = new Set([
+  'seek',
+  'mailo',
+  'wayfinder',
+  'sched',
+  'skybox',
+  'chatto',
+  'picta',
+  'ghostface',
+  'chirp',
+  'worknet',
+  'matcha',
+]);
 
 /** Shell shown inside the modal once a site's hero button opens its web app. */
 export function WebAppView({
@@ -92,6 +110,60 @@ export function WebAppView({
         />
       ) : appId === 'skybox' ? (
         <SkyboxApp
+          key={sessionKey}
+          mobile={mobile}
+          sessionAccount={sessionAccount}
+          onSignIn={onSignIn}
+          onOpenSite={onOpenSite}
+          palette={subject.palette}
+        />
+      ) : appId === 'chatto' ? (
+        <ChattoApp
+          key={sessionKey}
+          mobile={mobile}
+          sessionAccount={sessionAccount}
+          onSignIn={onSignIn}
+          onOpenSite={onOpenSite}
+          palette={subject.palette}
+        />
+      ) : appId === 'picta' ? (
+        <PictaApp
+          key={sessionKey}
+          mobile={mobile}
+          sessionAccount={sessionAccount}
+          onSignIn={onSignIn}
+          onOpenSite={onOpenSite}
+          palette={subject.palette}
+        />
+      ) : appId === 'ghostface' ? (
+        <GhostFaceApp
+          key={sessionKey}
+          mobile={mobile}
+          sessionAccount={sessionAccount}
+          onSignIn={onSignIn}
+          onOpenSite={onOpenSite}
+          palette={subject.palette}
+        />
+      ) : appId === 'chirp' ? (
+        <ChirpApp
+          key={sessionKey}
+          mobile={mobile}
+          sessionAccount={sessionAccount}
+          onSignIn={onSignIn}
+          onOpenSite={onOpenSite}
+          palette={subject.palette}
+        />
+      ) : appId === 'worknet' ? (
+        <WorknetApp
+          key={sessionKey}
+          mobile={mobile}
+          sessionAccount={sessionAccount}
+          onSignIn={onSignIn}
+          onOpenSite={onOpenSite}
+          palette={subject.palette}
+        />
+      ) : appId === 'matcha' ? (
+        <MatchaApp
           key={sessionKey}
           mobile={mobile}
           sessionAccount={sessionAccount}

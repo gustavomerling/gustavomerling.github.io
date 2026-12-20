@@ -6,10 +6,10 @@
  *
  * Planned order (the 14 web apps): search (Seek, built), email (Mailo,
  * built, behind a login page), maps (Wayfinder, built, with a login-gated
- * history), calendar (Sched, built), cloud (Skybox, built), messaging (Chatto),
- * photo-social (Picta), general-social (GhostFace), microblog (Chirp),
- * professional (Worknet), dating (Matcha), bank (Banco), forum (Plaza),
- * police-report (Reporta).
+ * history), calendar (Sched, built), cloud (Skybox, built), messaging (Chatto,
+ * built), photo-social (Picta, built), general-social (GhostFace, built),
+ * microblog (Chirp, built), professional (Worknet, built), dating (Matcha,
+ * built), bank (Banco), forum (Plaza), police-report (Reporta).
  */
 
 export interface WebAppDef {
@@ -27,6 +27,12 @@ export const WEB_APPS: Record<string, WebAppDef> = {
   maps: { id: 'wayfinder', brandId: 'maps', ctaLabel: 'Open maps' },
   calendar: { id: 'sched', brandId: 'calendar', ctaLabel: 'Open calendar' },
   cloud: { id: 'skybox', brandId: 'cloud', ctaLabel: 'Open Skybox' },
+  messaging: { id: 'chatto', brandId: 'messaging', ctaLabel: 'Start chatting' },
+  'photo-social': { id: 'picta', brandId: 'photo-social', ctaLabel: 'Open Picta' },
+  'general-social': { id: 'ghostface', brandId: 'general-social', ctaLabel: 'Open GhostFace' },
+  microblog: { id: 'chirp', brandId: 'microblog', ctaLabel: 'Start chirping' },
+  professional: { id: 'worknet', brandId: 'professional', ctaLabel: 'Open Worknet' },
+  dating: { id: 'matcha', brandId: 'dating', ctaLabel: 'Find a match' },
 };
 
 export function webAppForBrand(brandId: string): WebAppDef | undefined {

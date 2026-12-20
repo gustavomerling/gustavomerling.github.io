@@ -8,6 +8,8 @@ interface MonopolyLoginProps {
   title: string;
   subtitle: string;
   learnMoreText: string;
+  /** Email field placeholder; defaults to the Oblivion account domain. */
+  emailPlaceholder?: string;
   palette: string[];
   onSignIn: (email: string) => void;
   /** The "Learn more" text links back to the institutional site. */
@@ -25,6 +27,7 @@ export function MonopolyLogin({
   title,
   subtitle,
   learnMoreText,
+  emailPlaceholder = 'you@oblivion.mail',
   palette,
   onSignIn,
   onOpenSite,
@@ -61,7 +64,7 @@ export function MonopolyLogin({
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@oblivion.mail"
+              placeholder={emailPlaceholder}
               autoComplete="username"
               autoFocus
             />
