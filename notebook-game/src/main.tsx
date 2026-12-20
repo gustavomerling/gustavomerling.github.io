@@ -4,6 +4,7 @@ import { App } from './App';
 import './styles/base.css';
 import './styles/hud.css';
 import './os/os.css';
+import './mobile/mobile.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -290,3 +290,82 @@
   width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto;
   background: linear-gradient(135deg, #3d7bd9, #6a5acd); color: #fff; font: 700 11px system-ui, sans-serif;
 }
+
+/* Navegador */
+.app-browser { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; }
+.app-browser-toolbar {
+  display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-bottom: 1px solid #e3e9f0; background: #f5f8fb;
+}
+.app-browser-address { flex: 1; min-width: 0; display: flex; }
+.app-browser-address input {
+  width: 100%; height: 20px; border: 1px solid #b9c8da; border-radius: 4px; padding: 0 6px;
+  font: 500 11px system-ui, sans-serif; outline: none; background: #fff;
+}
+.app-browser-address input:focus { border-color: #2f6fd0; box-shadow: 0 0 0 2px rgba(47, 111, 208, 0.2); }
+.app-browser-bookmarks {
+  display: flex; flex-wrap: wrap; gap: 2px 4px; padding: 4px 6px; border-bottom: 1px solid #e3e9f0; background: #fbfcfe;
+}
+.app-browser-bookmarks button {
+  border: 0; background: transparent; cursor: pointer; font: 500 10px system-ui, sans-serif;
+  color: #33455a; padding: 2px 4px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;
+}
+.app-browser-bookmarks button:hover { background: #eef3fa; }
+.app-browser-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px; }
+.browser-home h3 { margin: 0 0 2px; font-size: 13px; color: #2b3a4c; }
+.browser-sub { margin: 0 0 8px; font-size: 10px; color: #6b7b8f; }
+.browser-search-form { display: flex; gap: 4px; margin-bottom: 8px; }
+.browser-search-form input {
+  flex: 1; height: 22px; border: 1px solid #b9c8da; border-radius: 4px; padding: 0 6px;
+  font: 500 11px system-ui, sans-serif; outline: none;
+}
+.browser-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.browser-tiles button {
+  border: 1px solid #dce5ef; border-radius: 6px; background: #f7fafd; padding: 6px 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; color: #1d2733;
+  font: 500 10px system-ui, sans-serif;
+}
+.browser-tiles button:hover { border-color: #9bb8dd; background: #eef4fb; }
+.tile-letter { font-size: 14px; font-weight: 700; }
+.tile-name { font-size: 9px; color: #5d6c7e; }
+.browser-result {
+  display: flex; align-items: flex-start; gap: 8px; padding: 6px 4px; border-bottom: 1px solid #edf1f6;
+  cursor: pointer;
+}
+.browser-result:hover { background: #f1f6fc; }
+.result-letter { flex: 0 0 auto; width: 20px; text-align: center; font-size: 12px; font-weight: 700; }
+.browser-result strong { font-size: 11px; }
+.browser-result small { font-size: 9px; color: #8b99a8; display: block; }
+.browser-result p { margin: 2px 0 0; font-size: 10px; color: #64748a; }
+.browser-site { display: flex; flex-direction: column; gap: 8px; }
+.browser-site-head { display: flex; align-items: center; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #e3e9f0; }
+.site-letter { font-size: 18px; font-weight: 700; }
+.browser-site-head small { font-size: 9px; color: #8b99a8; display: block; }
+.browser-site-section { padding: 6px 0; border-bottom: 1px solid #f0f3f8; }
+.browser-site-section h4 { margin: 0 0 4px; font-size: 11px; color: #33455a; }
+.browser-site-section p { margin: 2px 0; font-size: 11px; color: #1d2733; line-height: 1.4; }
+.browser-site-links { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.browser-site-links button {
+  border: 0; background: #e3eefb; color: #2f5f9e; border-radius: 4px; padding: 3px 8px;
+  font: 500 10px system-ui, sans-serif; cursor: pointer;
+}
+.browser-site-links button:hover { background: #d4e4f7; }
+.browser-history .history-row {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 8px; padding: 4px 0; border-bottom: 1px solid #edf1f6;
+  font-size: 11px; cursor: pointer;
+}
+.browser-history .history-row:hover { background: #f1f6fc; }
+.history-time { font-size: 9px; color: #8b99a8; }
+.browser-favorites { display: flex; flex-direction: column; gap: 2px; }
+.browser-favorites .browser-result { border-bottom: 1px solid #edf1f6; }
+
+/* Apps de fonte */
+.app-source { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; }
+.app-source-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px; }
+.app-source-intro { margin: 0 0 8px; font-size: 10px; color: #6b7b8f; }
+.app-source-section { padding: 6px 0; border-bottom: 1px solid #f0f3f8; }
+.app-source-section h4 { margin: 0 0 4px; font-size: 11px; color: #33455a; }
+.app-source-item { padding: 4px 0; }
+.app-source-item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.app-source-item-head strong { font-size: 11px; }
+.app-source-item-head small { font-size: 9px; color: #8b99a8; }
+.app-source-item p { margin: 2px 0 0; font-size: 10px; color: #64748a; }

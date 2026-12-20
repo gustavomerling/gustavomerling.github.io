@@ -7,6 +7,8 @@ import { NotesApp } from './NotesApp';
 import { SettingsApp } from './SettingsApp';
 import { SheetApp } from './SheetApp';
 import { TerminalApp } from './TerminalApp';
+import { BrowserApp } from './BrowserApp';
+import { MapsApp, PhotosApp, BankApp, RidesApp } from './SourceApp';
 
 /** Monta o app certo dentro da janela. */
 export function AppView({ app, fileId }: { app: AppId; fileId?: string }) {
@@ -27,5 +29,15 @@ export function AppView({ app, fileId }: { app: AppId; fileId?: string }) {
       return <SettingsApp />;
     case 'sheet':
       return <SheetApp />;
+    case 'browser':
+      return <BrowserApp />;
+    case 'maps':
+      return <MapsApp />;
+    case 'photos':
+      return <PhotosApp />;
+    case 'bank':
+      return <BankApp />;
+    case 'rides':
+      return <RidesApp />;
   }
 }
