@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Globe, MapPin, MessageCircle, Search, ThumbsUp } from 'lucide-react';
+import { ProcImage } from '../../../../photos/ProcImage';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { MonopolyLogin } from '../MonopolyLogin';
 import {
@@ -26,15 +27,6 @@ interface ProfileInfo {
   friends: string;
   gradient: [string, string];
   mine: boolean;
-}
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
 }
 
 /** "gustavo.merling@…" → "Gustavo Merling" — the account's public name. */
@@ -183,9 +175,7 @@ export function GhostFaceApp({ mobile, sessionAccount, onSignIn, onOpenSite, pal
             onClick={() => openProfile(post.author)}
             aria-label={`View ${post.author} profile`}
           >
-            <span className="bs-gh-avatar" aria-hidden>
-              {initials(post.author)}
-            </span>
+            <ProcImage kind="avatar" seed={post.author} alt="" className="bs-gh-avatar bs-gh-avatar--img" />
             <span className="bs-gh-persontext">
               <strong>{post.author}</strong>
               <span className="bs-gh-muted">
@@ -238,9 +228,7 @@ export function GhostFaceApp({ mobile, sessionAccount, onSignIn, onOpenSite, pal
       <div className="bs-gh-body-grid">
         <aside className="bs-gh-side">
           <section className="bs-gh-card bs-gf-profile" aria-label="Your profile">
-            <span className="bs-gh-avatar bs-gh-avatar--lg" aria-hidden>
-              {initials(ownName)}
-            </span>
+            <ProcImage kind="avatar" seed={ownName} alt="" className="bs-gh-avatar bs-gh-avatar--img bs-gh-avatar--lg" />
             <strong>{ownName}</strong>
             <span className="bs-gh-muted">{handleFor(account)}</span>
             <span className="bs-gh-muted">
@@ -266,9 +254,7 @@ export function GhostFaceApp({ mobile, sessionAccount, onSignIn, onOpenSite, pal
                 onClick={() => openProfile(friend.name)}
                 aria-label={`View ${friend.name} profile`}
               >
-                <span className="bs-gh-avatar" aria-hidden>
-                  {initials(friend.name)}
-                </span>
+                <ProcImage kind="avatar" seed={friend.name} alt="" className="bs-gh-avatar bs-gh-avatar--img" />
                 <span className="bs-gh-persontext">
                   <strong>{friend.name}</strong>
                   <span className="bs-gh-muted">{friend.note}</span>
@@ -285,17 +271,11 @@ export function GhostFaceApp({ mobile, sessionAccount, onSignIn, onOpenSite, pal
             </button>
 
             <article className="bs-gh-card bs-gf-profileview" aria-label={`${selectedProfile.name} profile`}>
-              <div
-                className="bs-gf-cover"
-                style={{
-                  background: `linear-gradient(120deg, ${selectedProfile.gradient[0]}, ${selectedProfile.gradient[1]})`,
-                }}
-                aria-hidden
-              />
+              <div className="bs-gf-cover" aria-hidden>
+                <ProcImage kind="place" seed={`cover:${selectedProfile.name}`} alt="" />
+              </div>
               <div className="bs-gf-profilehead">
-                <span className="bs-gh-avatar bs-gh-avatar--lg" aria-hidden>
-                  {initials(selectedProfile.name)}
-                </span>
+                <ProcImage kind="avatar" seed={selectedProfile.name} alt="" className="bs-gh-avatar bs-gh-avatar--img bs-gh-avatar--lg" />
                 <span className="bs-gf-profilename">
                   <strong>{selectedProfile.name}</strong>
                   <span className="bs-gh-muted">

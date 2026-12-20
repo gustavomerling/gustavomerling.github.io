@@ -13,14 +13,16 @@ import { BrandsPage } from './brands/BrandsPage';
 import { ThreeDPage } from './world/ThreeDPage';
 import { isPhotosRoute } from './photos/route';
 import { PhotosPage } from './photos/PhotosPage';
+import { routePath } from './routePath';
 
 export function App() {
-  if (isOsRoute(window.location.pathname)) return <OsPage />;
-  if (isMobileRoute(window.location.pathname)) return <MobilePage />;
-  if (isNotesRoute(window.location.pathname)) return <NotesPage />;
-  if (isBrandsRoute(window.location.pathname)) return <BrandsPage />;
-  if (is3dRoute(window.location.pathname)) return <ThreeDPage />;
-  if (isPhotosRoute(window.location.pathname)) return <PhotosPage />;
+  const path = routePath();
+  if (isOsRoute(path)) return <OsPage />;
+  if (isMobileRoute(path)) return <MobilePage />;
+  if (isNotesRoute(path)) return <NotesPage />;
+  if (isBrandsRoute(path)) return <BrandsPage />;
+  if (is3dRoute(path)) return <ThreeDPage />;
+  if (isPhotosRoute(path)) return <PhotosPage />;
   return (
     <div className="app">
       <GameCanvas />

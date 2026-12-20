@@ -84,7 +84,10 @@ export function PhotosPage() {
 
       {seeds.map((section) => (
         <section key={section.kind} className="photos-section">
-          <h2>{section.title}</h2>
+          <h2>
+            {section.title}
+            <span>{section.count} results</span>
+          </h2>
           <div className={`photos-grid photos-grid-${section.kind}`}>
             {section.seeds.map((s, i) => (
               <PhotoCard

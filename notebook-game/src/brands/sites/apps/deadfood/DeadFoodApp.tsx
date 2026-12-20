@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Bike, Clock, MapPin, Minus, Plus, Search, ShoppingBag, Star } from 'lucide-react';
+import { ProcImage } from '../../../../photos/ProcImage';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { DEAD_FOOD_ORDERS, DEAD_FOOD_RESTAURANTS, formatPrice, type DeadFoodOrder, type DeadFoodRestaurant } from './deadfoodData';
 
@@ -45,6 +46,15 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
     setActiveId(null);
   };
 
+  const nextStatus = (id: string) => {
+    const NEXT: Record<DeadFoodOrder['status'], DeadFoodOrder['status']> = {
+      Preparing: 'On the way',
+      'On the way': 'Delivered',
+      Delivered: 'Delivered',
+    };
+    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status: NEXT[o.status] } : o)));
+  };
+
   return (
     <div className={`bs-gh${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head">
@@ -63,7 +73,8 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
           <div className="bs-df-restaurants">
             {restaurants.length === 0 ? <p className="bs-gh-empty bs-gh-card">No restaurants match “{query}”.</p> : restaurants.map((r) => (
               <button key={r.id} type="button" className="bs-df-restaurant bs-gh-card" onClick={() => { setActiveId(r.id); setCart({}); }}>
-                <div className="bs-df-cover" style={{ background: `linear-gradient(140deg, ${r.gradient[0]}, ${r.gradient[1]})` }} aria-hidden="true">
+                <div className="bs-df-cover" aria-hidden="true">
+                  <ProcImage kind="place" seed={`restaurant:${r.id}`} alt="" />
                   <span className="bs-df-cover-tag">{r.tag}</span>
                   <span className="bs-df-cover-name">{r.name}</span>
                 </div>
@@ -87,7 +98,8 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
           <button type="button" className="bs-mail-backlink" onClick={() => { setActiveId(null); setCart({}); }}>
             <ArrowLeft size={14} aria-hidden /> Restaurants
           </button>
-          <div className="bs-df-menu-hero" style={{ background: `linear-gradient(140deg, ${active.gradient[0]}, ${active.gradient[1]})` }}>
+          <div className="bs-df-menu-hero">
+            <ProcImage kind="place" seed={`restaurant:${active.id}`} alt="" />
             <div className="bs-df-menu-hero-inner">
               <p className="bs-df-menu-kicker">{active.cuisine}</p>
               <h2>{active.name}</h2>
@@ -104,7 +116,8 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
               const qty = cart[d.id] ?? 0;
               return (
                 <article key={d.id} className="bs-gh-card bs-df-dish">
-                  <div className="bs-df-dish-photo" style={{ background: `linear-gradient(140deg, ${d.gradient[0]}, ${d.gradient[1]})` }} aria-hidden="true">
+                  <div className="bs-df-dish-photo" aria-hidden="true">
+                    <ProcImage kind="food" seed={d.id} alt="" />
                     <span className="bs-df-cover-tag">{d.tag}</span>
                   </div>
                   <div className="bs-df-dish-body">
@@ -157,7 +170,14 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
                 </div>
                 <div className="bs-ride-trip-meta">
                   <span className="bs-gh-muted">{o.placed}</span>
-                  <span className={`bs-ff-status is-${o.status.toLowerCase().replace(/\s+/g, '-')}`}>{o.status}</span>
+                  <span className="bs-df-order-status">
+                    <span className={`bs-ff-status is-${o.status.toLowerCase().replace(/\s+/g, '-')}`}>{o.status}</span>
+                    {o.status !== 'Delivered' && (
+                      <button type="button" className="bs-gh-action is-outline bs-df-next" onClick={() => nextStatus(o.id)}>
+                        {o.status === 'Preparing' ? 'Send out' : 'Mark delivered'}
+                      </button>
+                    )}
+                  </span>
                 </div>
               </article>
             ))}

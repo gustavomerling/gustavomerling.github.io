@@ -15,10 +15,13 @@
       };
       var l = window.location;
       // Jogo: rotas internas (ex.: /novo-jogo/dist/weapon) viram hash no index do build.
-      var game = '/novo-jogo/dist/';
-      if (l.pathname.indexOf(game) === 0) {
-        var rest = l.pathname.slice(game.length).replace(/\/+$/, '');
-        if (rest) l.replace(game + '#' + rest + l.search);
+      var games = ['/novo-jogo/dist/', '/notebook-game/dist/'];
+      for (var g = 0; g < games.length; g++) {
+        var game = games[g];
+        if (l.pathname.indexOf(game) === 0) {
+          var rest = l.pathname.slice(game.length).replace(/\/+$/, '');
+          if (rest) l.replace(game + '#' + rest + l.search);
+        }
       }
       var first = l.pathname.split('/')[1];
       if (moved.hasOwnProperty(first)) {

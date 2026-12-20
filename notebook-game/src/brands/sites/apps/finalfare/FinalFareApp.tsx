@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { BadgeDollarSign, Clock, MapPin, Navigation, Search, ShieldCheck, Star, User } from 'lucide-react';
+import { BadgeDollarSign, Clock, MapPin, Navigation, Search, ShieldCheck, Star } from 'lucide-react';
+import { ProcImage } from '../../../../photos/ProcImage';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { RouteMap } from '../shared/RouteMap';
 import { FARE_PICKUP, FINAL_FARE_DRIVERS, FINAL_FARE_HISTORY, FINAL_FARE_ROUTES, formatFare } from './finalfareData';
@@ -61,12 +62,17 @@ export function FinalFareApp({ mobile, onOpenSite, palette }: FinalFareAppProps)
 
           <div className="bs-gh-card bs-ride-driver">
             <div className="bs-ride-driver-top">
-              <span className="bs-ride-driver-avatar" aria-hidden><User size={22} /></span>
+              <span className="bs-ride-driver-avatar" aria-hidden>
+                <ProcImage kind="avatar" seed={driver.name} alt="" />
+              </span>
               <div className="bs-ride-driver-id">
                 <strong>{confirmed ? `${driver.name} is on the way` : 'Driver matched after confirm'}</strong>
                 <span className="bs-gh-muted"><Star size={12} aria-hidden /> {driver.rating.toFixed(1)} · {driver.car} · {driver.plate}</span>
               </div>
               <span className={`bs-ride-status ${confirmed ? 'is-assigned' : ''}`}>{confirmed ? `${driver.etaMin} min away` : 'Upfront fare'}</span>
+            </div>
+            <div className="bs-ride-carphoto">
+              <ProcImage kind="car" seed={`${driver.name}:${driver.car}:${route.id}`} alt={`${driver.car}, ${driver.plate}`} />
             </div>
             <div className="bs-ff-promise">
               <ShieldCheck size={14} aria-hidden />
@@ -85,7 +91,9 @@ export function FinalFareApp({ mobile, onOpenSite, palette }: FinalFareAppProps)
             <div className="bs-ride-dests">
               {routes.map((r) => (
                 <button key={r.id} type="button" className={`bs-ride-dest${r.id === routeId ? ' is-active' : ''}`} aria-pressed={r.id === routeId} onClick={() => { setRouteId(r.id); setConfirmed(false); }}>
-                  <MapPin size={14} aria-hidden />
+                  <span className="bs-ride-dest-thumb" aria-hidden>
+                    <ProcImage kind="place" seed={r.id} alt="" />
+                  </span>
                   <span className="bs-ride-dest-text">
                     <strong>{r.to}</strong>
                     <span>{r.note} · {r.distance}</span>
@@ -117,15 +125,20 @@ export function FinalFareApp({ mobile, onOpenSite, palette }: FinalFareAppProps)
           <div className="bs-ride-trips">
             {history.map((h) => (
               <article key={h.id} className="bs-gh-card bs-ride-trip">
-                <div className="bs-ride-trip-top">
-                  <span className="bs-ride-trip-route"><strong>{h.route}</strong><span>{h.date}, {h.time}</span></span>
-                  <strong className="bs-ride-trip-fare">{h.fare}</strong>
-                </div>
-                <div className="bs-ride-trip-meta">
-                  <span className={`bs-ff-status is-${h.status.toLowerCase()}`}>{h.status}</span>
-                  <span className="bs-ride-trip-stars" aria-label={h.rating ? `Rated ${h.rating} out of 5` : 'No rating'}>
-                    {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={12} aria-hidden className={n <= h.rating ? 'is-on' : ''} />)}
-                  </span>
+                <span className="bs-ride-trip-thumb" aria-hidden>
+                  <ProcImage kind="place" seed={h.id} alt="" />
+                </span>
+                <div className="bs-ride-trip-main">
+                  <div className="bs-ride-trip-top">
+                    <span className="bs-ride-trip-route"><strong>{h.route}</strong><span>{h.date}, {h.time}</span></span>
+                    <strong className="bs-ride-trip-fare">{h.fare}</strong>
+                  </div>
+                  <div className="bs-ride-trip-meta">
+                    <span className={`bs-ff-status is-${h.status.toLowerCase()}`}>{h.status}</span>
+                    <span className="bs-ride-trip-stars" aria-label={h.rating ? `Rated ${h.rating} out of 5` : 'No rating'}>
+                      {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={12} aria-hidden className={n <= h.rating ? 'is-on' : ''} />)}
+                    </span>
+                  </div>
                 </div>
               </article>
             ))}

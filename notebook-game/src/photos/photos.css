@@ -13,7 +13,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 16px 24px;
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 
 .photos-head h1 {
@@ -63,10 +63,13 @@
 }
 
 .photos-section {
-  margin-bottom: 32px;
+  margin-bottom: 36px;
 }
 
 .photos-section h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -75,17 +78,21 @@
   margin: 0 0 12px;
 }
 
+.photos-section h2 span {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: #6b717a;
+}
+
+/* All landscape kinds share one responsive 16:9 grid. */
 .photos-grid {
   display: grid;
   gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 }
 
 .photos-grid-avatar {
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-}
-
-.photos-grid-photo {
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
 }
 
 .photo-card {
@@ -93,27 +100,34 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding: 8px;
+  background: #1a1d22;
+  border: 1px solid #282c34;
+  border-radius: 8px;
+  min-width: 0;
+  transition: border-color 0.12s ease, transform 0.12s ease;
+}
+
+.photo-card:hover {
+  border-color: #3d434e;
+  transform: translateY(-1px);
 }
 
 .photo-card img {
   display: block;
+  width: 100%;
+  height: auto;
   image-rendering: pixelated;
   background: #0e1013;
-}
-
-.photo-card-avatar img {
-  width: 100%;
-  max-width: 128px;
-  height: auto;
-  aspect-ratio: 1;
   border-radius: 4px;
 }
 
+.photo-card-avatar img {
+  aspect-ratio: 1;
+}
+
 .photo-card:not(.photo-card-avatar) img {
-  width: 100%;
-  height: auto;
   aspect-ratio: 16 / 9;
-  border-radius: 2px;
 }
 
 .photo-card figcaption {
@@ -123,4 +137,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  padding: 0 2px 2px;
+}
+
+/* Avatars stay compact so the square tiles do not blow up on wide screens. */
+.photos-grid-avatar .photo-card {
+  max-width: 128px;
 }

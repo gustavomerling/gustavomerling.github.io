@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Bookmark, Camera, Heart, MapPin, Search } from 'lucide-react';
+import { Bookmark, Heart, MapPin, Search } from 'lucide-react';
+import { ProcImage } from '../../../../photos/ProcImage';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { MonopolyLogin } from '../MonopolyLogin';
 import { PICTA_POSTS, PICTA_STORIES } from './pictaData';
@@ -11,15 +12,6 @@ interface PictaAppProps {
   onSignIn: (email: string) => void;
   onOpenSite: () => void;
   palette: string[];
-}
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
 }
 
 /** Picta web app: stories row + photo feed with like/save behind the Glasshouse SSO. */
@@ -83,7 +75,7 @@ export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
         {PICTA_STORIES.map((story) => (
           <span key={story.user} className="bs-picta-story">
             <span className="bs-picta-storyring" style={{ background: story.gradient }} aria-hidden>
-              <span className="bs-gh-avatar bs-picta-storyavatar">{initials(story.user)}</span>
+              <ProcImage kind="avatar" seed={story.user} alt="" className="bs-gh-avatar bs-gh-avatar--img bs-picta-storyavatar" />
             </span>
             <span className="bs-picta-storyname">{story.user.split(' ')[0]}</span>
           </span>
@@ -100,9 +92,7 @@ export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
             return (
               <article key={post.id} className="bs-picta-post bs-gh-card">
                 <header className="bs-picta-posthead">
-                  <span className="bs-gh-avatar" aria-hidden>
-                    {initials(post.user)}
-                  </span>
+                  <ProcImage kind="avatar" seed={post.user} alt="" className="bs-gh-avatar bs-gh-avatar--img" />
                   <span className="bs-picta-who">
                     <strong>{post.handle}</strong>
                     <span className="bs-gh-muted">
@@ -111,13 +101,8 @@ export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
                   </span>
                 </header>
 
-                <div
-                  className="bs-picta-photo"
-                  style={{ background: `linear-gradient(140deg, ${post.gradient[0]}, ${post.gradient[1]})` }}
-                  role="img"
-                  aria-label={`Photo by ${post.user}: ${post.tag}`}
-                >
-                  <Camera size={34} aria-hidden />
+                <div className="bs-picta-photo">
+                  <ProcImage kind="photo" seed={post.id} alt={`Photo by ${post.user}: ${post.tag}`} />
                   <span className="bs-picta-tag">{post.tag}</span>
                 </div>
 

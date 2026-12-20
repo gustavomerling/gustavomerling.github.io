@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Image as ImageIcon, X } from 'lucide-react';
+import { ProcImage } from '../../../../photos/ProcImage';
 import { AppBrandRow } from '../AppBrandRow';
 
 interface LastPicAppProps {
@@ -11,6 +12,8 @@ interface Photo {
   id: string;
   name: string;
   folder: string;
+  /** Procedural photo kind; null keeps the gradient screenshot tile. */
+  kind: 'photo' | 'place' | null;
   hue: number;
   taken: string;
   location: string;
@@ -22,12 +25,12 @@ interface Photo {
 const FOLDERS = ['All', 'Recent', 'Screenshots'] as const;
 
 const PHOTOS: Photo[] = [
-  { id: 'p1', name: 'IMG_4821.jpg', folder: 'Recent', hue: 320, taken: '03/14 — 23:14', location: 'GPS 40.7128, -74.0060', device: 'Pockit camera', size: '4.8 MB', detail: 'Last photo taken on this device.' },
-  { id: 'p2', name: 'IMG_4820.jpg', folder: 'Recent', hue: 210, taken: '03/14 — 21:00', location: 'No GPS', device: 'Pockit camera', size: '4.1 MB', detail: 'Metadata: 21:00 · no GPS.' },
-  { id: 'p3', name: 'IMG_4819.jpg', folder: 'Recent', hue: 150, taken: '03/12 — 18:30', location: 'GPS 38.7223, -9.1393', device: 'Pockit camera', size: '5.2 MB', detail: 'Metadata: 18:30 · GPS 38.7223, -9.1393.' },
-  { id: 'p4', name: 'IMG_4817.jpg', folder: 'Recent', hue: 190, taken: '03/10 — 08:02', location: 'No GPS', device: 'Pockit camera', size: '3.9 MB', detail: 'Metadata: 08:02 · no GPS.' },
-  { id: 's1', name: 'Screenshot_0314.png', folder: 'Screenshots', hue: 270, taken: '03/14 — 23:14', location: '—', device: 'Lumos screen', size: '1.9 MB', detail: 'Chatto conversation open.' },
-  { id: 's2', name: 'Screenshot_0313.png', folder: 'Screenshots', hue: 30, taken: '03/13 — 18:07', location: '—', device: 'Lumos screen', size: '1.6 MB', detail: 'Banco email open.' },
+  { id: 'p1', name: 'IMG_4821.jpg', folder: 'Recent', kind: 'photo', hue: 320, taken: '03/14 — 23:14', location: 'GPS 40.7128, -74.0060', device: 'Pockit camera', size: '4.8 MB', detail: 'Last photo taken on this device.' },
+  { id: 'p2', name: 'IMG_4820.jpg', folder: 'Recent', kind: 'photo', hue: 210, taken: '03/14 — 21:00', location: 'No GPS', device: 'Pockit camera', size: '4.1 MB', detail: 'Metadata: 21:00 · no GPS.' },
+  { id: 'p3', name: 'IMG_4819.jpg', folder: 'Recent', kind: 'place', hue: 150, taken: '03/12 — 18:30', location: 'GPS 38.7223, -9.1393', device: 'Pockit camera', size: '5.2 MB', detail: 'Metadata: 18:30 · GPS 38.7223, -9.1393.' },
+  { id: 'p4', name: 'IMG_4817.jpg', folder: 'Recent', kind: 'photo', hue: 190, taken: '03/10 — 08:02', location: 'No GPS', device: 'Pockit camera', size: '3.9 MB', detail: 'Metadata: 08:02 · no GPS.' },
+  { id: 's1', name: 'Screenshot_0314.png', folder: 'Screenshots', kind: null, hue: 270, taken: '03/14 — 23:14', location: '—', device: 'Lumos screen', size: '1.9 MB', detail: 'Chatto conversation open.' },
+  { id: 's2', name: 'Screenshot_0313.png', folder: 'Screenshots', kind: null, hue: 30, taken: '03/13 — 18:07', location: '—', device: 'Lumos screen', size: '1.6 MB', detail: 'Banco email open.' },
 ];
 
 /** LastPic gallery: folders, clean grid, photo modal with metadata. */
@@ -84,10 +87,14 @@ export function LastPicApp({ mobile, palette }: LastPicAppProps) {
               aria-label={`Open ${photo.name}`}
             >
               <span
-                className="bs-lastpic-swatch"
-                style={{ background: `linear-gradient(140deg, hsl(${photo.hue} 55% 72%), hsl(${(photo.hue + 40) % 360} 60% 45%))` }}
+                className={`bs-lastpic-swatch${photo.kind ? ' bs-lastpic-swatch--photo' : ''}`}
+                style={photo.kind ? undefined : { background: `linear-gradient(140deg, hsl(${photo.hue} 55% 72%), hsl(${(photo.hue + 40) % 360} 60% 45%))` }}
               >
-                <ImageIcon size={20} aria-hidden />
+                {photo.kind ? (
+                  <ProcImage kind={photo.kind} seed={photo.id} alt={`${photo.name}: ${photo.detail}`} />
+                ) : (
+                  <ImageIcon size={20} aria-hidden />
+                )}
               </span>
               <span className="bs-lastpic-name">{photo.name}</span>
               <span className="bs-lastpic-meta">{photo.taken}</span>
@@ -108,12 +115,18 @@ export function LastPicApp({ mobile, palette }: LastPicAppProps) {
               <X size={16} aria-hidden />
             </button>
             <div className="bs-lastpic-imgwrap">
-              <div
-                className="bs-lastpic-big"
-                style={{ background: `linear-gradient(140deg, hsl(${modalPhoto.hue} 55% 72%), hsl(${(modalPhoto.hue + 40) % 360} 60% 45%))` }}
-              >
-                <ImageIcon size={44} aria-hidden />
-              </div>
+              {modalPhoto.kind ? (
+                <div className="bs-lastpic-big bs-lastpic-big--photo">
+                  <ProcImage kind={modalPhoto.kind} seed={modalPhoto.id} alt={`${modalPhoto.name}: ${modalPhoto.detail}`} />
+                </div>
+              ) : (
+                <div
+                  className="bs-lastpic-big"
+                  style={{ background: `linear-gradient(140deg, hsl(${modalPhoto.hue} 55% 72%), hsl(${(modalPhoto.hue + 40) % 360} 60% 45%))` }}
+                >
+                  <ImageIcon size={44} aria-hidden />
+                </div>
+              )}
               <button
                 type="button"
                 className="bs-lastpic-nav bs-lastpic-prev"

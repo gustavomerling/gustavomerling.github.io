@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Car, Clock, MapPin, Navigation, Search, Star, User } from 'lucide-react';
+import { ProcImage } from '../../../../photos/ProcImage';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { RouteMap } from '../shared/RouteMap';
 import {
@@ -9,6 +10,7 @@ import {
   LAST_RIDE_STOPS,
   LAST_RIDE_TRIPS,
   RIDE_OPTIONS,
+  type LastRideTrip,
 } from './lastrideData';
 
 interface LastRideAppProps {
@@ -26,6 +28,8 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
   const [optionId, setOptionId] = useState(RIDE_OPTIONS[0].id);
   const [stage, setStage] = useState<Stage>('pick');
   const [tripRating, setTripRating] = useState(0);
+  const [trips, setTrips] = useState<LastRideTrip[]>(LAST_RIDE_TRIPS);
+  const [lastTripId, setLastTripId] = useState<string | null>(null);
 
   const stop = LAST_RIDE_STOPS.find((s) => s.id === stopId) ?? LAST_RIDE_STOPS[0];
   const option = RIDE_OPTIONS.find((o) => o.id === optionId) ?? RIDE_OPTIONS[0];
@@ -38,14 +42,40 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
     () => LAST_RIDE_STOPS.filter((s) => !term || `${s.label} ${s.note}`.toLowerCase().includes(term)),
     [term],
   );
-  const trips = useMemo(
-    () => LAST_RIDE_TRIPS.filter((t) => !term || `${t.from} ${t.to} ${t.driver} ${t.date}`.toLowerCase().includes(term)),
-    [term],
+  const filteredTrips = useMemo(
+    () => trips.filter((t) => !term || `${t.from} ${t.to} ${t.driver} ${t.date}`.toLowerCase().includes(term)),
+    [trips, term],
   );
 
   const requestRide = () => {
     setStage('assigned');
     setTripRating(0);
+    setLastTripId(null);
+  };
+
+  const endTrip = () => {
+    const id = `t${Date.now()}`;
+    setTrips((prev) => [
+      {
+        id,
+        from: LAST_RIDE_PICKUP.label,
+        to: stop.label,
+        date: 'Today',
+        time: 'now',
+        fare: fareFor(stop, option),
+        rating: 0,
+        driver: driver.name,
+      },
+      ...prev,
+    ]);
+    setLastTripId(id);
+    setStage('done');
+  };
+
+  const rateTrip = (stars: number) => {
+    setTripRating(stars);
+    if (!lastTripId) return;
+    setTrips((prev) => prev.map((t) => (t.id === lastTripId ? { ...t, rating: stars } : t)));
   };
 
   return (
@@ -67,7 +97,7 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
               from={LAST_RIDE_PICKUP}
               to={stop.point}
               route={stop.route}
-              progress={stage === 'assigned' ? 0.35 : 0.72}
+              progress={stage === 'assigned' ? 0.35 : stage === 'done' ? 1 : 0.72}
               accent={core}
               ink={ink}
               label={`Route to ${stop.label}`}
@@ -82,30 +112,38 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
           {stage !== 'pick' && (
             <div className="bs-gh-card bs-ride-driver">
               <div className="bs-ride-driver-top">
-                <span className="bs-ride-driver-avatar" aria-hidden><User size={22} /></span>
+                <span className="bs-ride-driver-avatar" aria-hidden>
+                  <ProcImage kind="avatar" seed={driver.name} alt="" />
+                </span>
                 <div className="bs-ride-driver-id">
                   <strong>{driver.name}</strong>
                   <span className="bs-gh-muted"><Star size={12} aria-hidden /> {driver.rating.toFixed(1)} · {driver.trips.toLocaleString()} trips</span>
                 </div>
                 <span className={`bs-ride-status is-${stage}`}>{stage === 'assigned' ? 'Arriving in 4 min' : 'Trip finished'}</span>
               </div>
+              <div className="bs-ride-carphoto">
+                <ProcImage kind="car" seed={`${driver.name}:${driver.car}`} alt={`${driver.car}, ${driver.color}`} />
+              </div>
               <div className="bs-ride-driver-car">
                 <span><Car size={14} aria-hidden /> {driver.car} · {driver.color}</span>
                 <strong className="bs-ride-plate">{driver.plate}</strong>
               </div>
               {stage === 'assigned' ? (
-                <button type="button" className="bs-gh-action is-outline" onClick={() => setStage('done')}>End trip (demo)</button>
+                <button type="button" className="bs-gh-action is-outline" onClick={endTrip}>End trip · {fareFor(stop, option)}</button>
               ) : (
-                <div className="bs-ride-rate">
-                  <span>Rate your trip</span>
-                  <div className="bs-ride-stars" aria-label="Rate your trip">
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <button key={n} type="button" className={`bs-ride-star${tripRating >= n ? ' is-on' : ''}`} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => setTripRating(n)}>
-                        <Star size={16} aria-hidden />
-                      </button>
-                    ))}
+                <>
+                  <div className="bs-ride-rate">
+                    <span>Rate your trip</span>
+                    <div className="bs-ride-stars" aria-label="Rate your trip">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <button key={n} type="button" className={`bs-ride-star${tripRating >= n ? ' is-on' : ''}`} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => rateTrip(n)}>
+                          <Star size={16} aria-hidden />
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                  <button type="button" className="bs-gh-action bs-ride-cta" onClick={() => setStage('pick')}>Book another ride</button>
+                </>
               )}
             </div>
           )}
@@ -121,7 +159,9 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
             <div className="bs-ride-dests">
               {filteredStops.map((s) => (
                 <button key={s.id} type="button" className={`bs-ride-dest${s.id === stopId ? ' is-active' : ''}`} aria-pressed={s.id === stopId} onClick={() => { setStopId(s.id); if (stage === 'done') setStage('pick'); }}>
-                  <MapPin size={14} aria-hidden />
+                  <span className="bs-ride-dest-thumb" aria-hidden>
+                    <ProcImage kind="place" seed={s.id} alt="" />
+                  </span>
                   <span className="bs-ride-dest-text">
                     <strong>{s.label}</strong>
                     <span>{s.note}</span>
@@ -155,20 +195,25 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
       </div>
 
       <section className="bs-ride-history" aria-label="Past trips">
-        <h3 className="bs-gh-h">Past trips</h3>
-        {trips.length === 0 ? <p className="bs-gh-empty bs-gh-card">No trips match “{query}”.</p> : (
+        <h3 className="bs-gh-h">Past trips <span className="bs-gh-muted">({trips.length})</span></h3>
+        {filteredTrips.length === 0 ? <p className="bs-gh-empty bs-gh-card">No trips match “{query}”.</p> : (
           <div className="bs-ride-trips">
-            {trips.map((t) => (
-              <article key={t.id} className="bs-gh-card bs-ride-trip">
-                <div className="bs-ride-trip-top">
-                  <span className="bs-ride-trip-route"><strong>{t.to}</strong><span>{t.date}, {t.time} · {t.driver}</span></span>
-                  <strong className="bs-ride-trip-fare">{t.fare}</strong>
-                </div>
-                <div className="bs-ride-trip-meta">
-                  <span className="bs-gh-muted">From {t.from}</span>
-                  <span className="bs-ride-trip-stars" aria-label={`Rated ${t.rating} out of 5`}>
-                    {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={12} aria-hidden className={n <= t.rating ? 'is-on' : ''} />)}
-                  </span>
+            {filteredTrips.map((t) => (
+              <article key={t.id} className={`bs-gh-card bs-ride-trip${t.id === lastTripId ? ' is-latest' : ''}`}>
+                <span className="bs-ride-trip-thumb" aria-hidden>
+                  <ProcImage kind="car" seed={`${t.driver}:${t.id}`} alt="" />
+                </span>
+                <div className="bs-ride-trip-main">
+                  <div className="bs-ride-trip-top">
+                    <span className="bs-ride-trip-route"><strong>{t.to}</strong><span>{t.date}, {t.time} · {t.driver}</span></span>
+                    <strong className="bs-ride-trip-fare">{t.fare}</strong>
+                  </div>
+                  <div className="bs-ride-trip-meta">
+                    <span className="bs-gh-muted">From {t.from}</span>
+                    <span className="bs-ride-trip-stars" aria-label={t.rating ? `Rated ${t.rating} out of 5` : 'Not rated yet'}>
+                      {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={12} aria-hidden className={n <= t.rating ? 'is-on' : ''} />)}
+                    </span>
+                  </div>
                 </div>
               </article>
             ))}

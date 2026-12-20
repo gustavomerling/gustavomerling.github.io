@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Heart, MapPin, RotateCcw, Sparkles, X } from 'lucide-react';
+import { ProcImage } from '../../../../photos/ProcImage';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { MonopolyLogin } from '../MonopolyLogin';
 import { MATCHA_CANDIDATES, type MatchaCandidate } from './matchaData';
@@ -11,15 +12,6 @@ interface MatchaAppProps {
   onSignIn: (email: string) => void;
   onOpenSite: () => void;
   palette: string[];
-}
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
 }
 
 /** Matcha web app: discover deck + matches behind the Glasshouse SSO. */
@@ -86,13 +78,8 @@ export function MatchaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
           {candidate ? (
             <>
               <article className="bs-gh-card bs-matcha-card">
-                <div
-                  className="bs-matcha-photo"
-                  style={{ background: `linear-gradient(150deg, ${candidate.gradient[0]}, ${candidate.gradient[1]})` }}
-                  role="img"
-                  aria-label={`Profile photo placeholder for ${candidate.name}`}
-                >
-                  <Heart size={36} aria-hidden />
+                <div className="bs-matcha-photo">
+                  <ProcImage kind="photo" seed={candidate.id} alt={`Profile photo for ${candidate.name}`} />
                   <span className="bs-matcha-phototext">
                     <strong>
                       {candidate.name}, {candidate.age}
@@ -153,9 +140,7 @@ export function MatchaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
           ) : (
             matches.map((match) => (
               <span key={match.id} className="bs-gh-personrow">
-                <span className="bs-gh-avatar" aria-hidden>
-                  {initials(match.name)}
-                </span>
+                <ProcImage kind="avatar" seed={match.name} alt="" className="bs-gh-avatar bs-gh-avatar--img" />
                 <span className="bs-gh-persontext">
                   <strong>{match.name}</strong>
                   <span className="bs-gh-muted">{match.distance}</span>

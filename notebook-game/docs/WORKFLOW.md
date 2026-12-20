@@ -9,6 +9,7 @@
 
 ## Build
 - `npm run build` (tsc -b + vite build). Base `/notebook-game/dist/` on build (GitHub Pages); `dist/` goes in the commit.
+- GitHub Pages: https://gustavomerling.github.io/notebook-game/dist/ (root `index.html` of the app). Previews open at `#/os`, `#/brands`, `#/photos`, `#/mobile`, `#/3d`, `#/notes`; the same paths without the hash (`/notebook-game/dist/photos`) are redirected to the hash form by the repo-root `404.html`, and `routePath()` in `src/routePath.ts` reads both.
 
 ## Prints (`/print`)
 `npm run shot -- [options]` opens Edge headless (Playwright) on localhost and saves to `.shots/` (outside git).

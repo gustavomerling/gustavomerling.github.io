@@ -1,5 +1,15 @@
 # Changelog — Discovery Chain
 
+## [12/20/2026] - Feature: Procedural Photos in Apps, Photos Grid, GitHub Pages Routes
+
+### Implemented
+- **Photos grid (`/photos`)**: one responsive 16:9 grid for every landscape kind (`minmax(200px, 1fr)`), avatars in their own `minmax(92px, 1fr)` grid capped at 128 px, framed cards with hover, and section count in the heading
+- **Procedural images in `/brands` apps**: `src/photos/ProcImage.tsx` renders `kind` + `seed` with the cached generator; LastPic uses photos and places (thumb + viewer), Picta uses photos and avatars, GhostFace uses a place cover and avatars, Matcha uses a profile photo and avatars, the mobile LastPic uses photos
+- **Graveyard Shift apps**: LastRide gets driver avatar and car photo, place thumbs per destination, car thumbs in history, trip saved to history with rating on end plus "Book another ride"; FinalFare gets driver avatar, car photo and place thumbs; DeadFood gets place covers/menu hero, food photos per dish and order status buttons (Preparing → On the way → Delivered)
+- **GitHub Pages deep links**: root `404.html` redirects `/notebook-game/dist/<route>` to `/notebook-game/dist/#<route>` and `src/routePath.ts` lets every route matcher read the hash route, so `/photos`, `/brands`, `/os`, `/mobile`, `/3d`, `/notes` open directly from the Pages build
+
+---
+
 ## [12/20/2026] - Feature: Graveyard Shift Web Apps
 
 ### Implemented
