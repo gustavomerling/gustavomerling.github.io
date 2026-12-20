@@ -1,0 +1,37 @@
+import { type MobileAppId } from './data/apps';
+import { PhoneApp } from './apps/PhoneApp';
+import { MessagesApp } from './apps/MessagesApp';
+import { CameraApp } from './apps/CameraApp';
+import { PhotosApp } from './apps/PhotosApp';
+import { MapsApp } from './apps/MapsApp';
+import { RidesApp } from './apps/RidesApp';
+import { BankApp } from './apps/BankApp';
+import { SettingsApp } from './apps/SettingsApp';
+
+interface AppViewProps {
+  app: MobileAppId;
+  settings: { wifi: boolean; bluetooth: boolean; dark: boolean; brightness: number; volume: number };
+  onSettingsChange: (next: any) => void;
+}
+
+/** Monta o app certo dentro do frame mobile. */
+export function AppView({ app, settings, onSettingsChange }: AppViewProps) {
+  switch (app) {
+    case 'phone':
+      return <PhoneApp />;
+    case 'messages':
+      return <MessagesApp />;
+    case 'camera':
+      return <CameraApp />;
+    case 'photos':
+      return <PhotosApp />;
+    case 'maps':
+      return <MapsApp />;
+    case 'rides':
+      return <RidesApp />;
+    case 'bank':
+      return <BankApp />;
+    case 'settings':
+      return <SettingsApp settings={settings} onChange={onSettingsChange} />;
+  }
+}

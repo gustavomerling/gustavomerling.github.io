@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { MobileScreen } from './MobileScreen';
+import { MobileOs } from './MobileOs';
 
-/** Rota /mobile: visualizador de apps do celular (mock). */
+/** Rota /mobile: sistema operacional mobile. */
 export function MobilePage() {
   const [scale, setScale] = useState(() => Math.min(window.innerWidth / 360, window.innerHeight / 640));
   useEffect(() => {
@@ -16,7 +16,7 @@ export function MobilePage() {
   return (
     <div className="mobile-page">
       <div className="mobile-shell" style={{ transform: `scale(${scale})` }}>
-        <MobileScreen mobileView={true} />
+        <MobileOs />
       </div>
     </div>
   );

@@ -55,6 +55,9 @@ src/
                              FilesApp, NotesApp, TerminalApp, MailApp, SettingsApp, AppView),
                              data/ (files: sistema de arquivos por perfil; mail: caixas de entrada;
                              sheet: itens, sorteio e regras da planilha; mailGame: modelos de e-mail e respostas sorteados), os.css
+  mobile/                    sistema operacional mobile 360 × 640 (rota /mobile): MobilePage (escala), MobileOs (lock/home/switcher/notificações/controle),
+                             components/ (StatusBar, LockScreen, HomeScreen, AppFrame, AppSwitcher, NotificationCenter, ControlCenter, HomeIndicator),
+                             apps/ (Phone, Messages, Camera, Photos, Maps, Rides, Bank, Settings), data/ (apps, screens), mobile.css
   styles/                    base.css, hud.css, menu.css
 ```
 
@@ -71,6 +74,7 @@ src/
 - **Minigame do e-mail (trabalho):** `MailGameApp` (`AppId` `mailgame`, atalho "E-mail game") sorteia 3 e-mails de 8 modelos (reunião adiada, anexo, pedido de compras, pagamento e nota, contato/ramal, reembolso, retirada, prazo de entrega), com nomes, datas, valores e quantidades sorteados. Cada e-mail tem 2 respostas (A e B) em ordem aleatória: uma certa e uma errada (o modelo troca um dado do e-mail). Escolher marca a certa em verde e a errada escolhida em vermelho; **Próximo e-mail** avança e, no fim, **Ver resultado** mostra "X de 3 respostas certas" e **Novos e-mails** sorteia outra rodada. Estado local do app, sem fatia nova.
 - **Atalhos do desktop:** `.os-desktop-icons` usa `flex-flow: column wrap` dentro da altura do desktop, então a coluna quebra em uma segunda coluna quando os apps não cabem.
 - **Calculadora:** `CalculatorApp` (`AppId` `calculator`, atalho "Calculadora" e botão na barra da Planilha) faz as quatro operações, com `C`, `+/-`, `%` e vírgula/ponto. O mostrador guarda a expressão em cima (`calc-tape`) e o valor atual. Teclado físico: dígitos (fileira e numérico), `+ - * /`, `Enter`/`=`, `Esc`/`Backspace`/`C` limpa; `,` e `.` viram decimal. Estado local do app; arredonda em 10 casas e mostra "Erro" ao dividir por zero.
+- **Sistema operacional mobile (`/mobile`):** `MobilePage` escala um shell 360 × 640 e monta o `MobileOs` (lock screen, home screen com grade e dock, alternador de apps, centro de notificações, centro de controle, indicador inferior). Os 8 apps ficam em `mobile/apps/` e são despachados por `AppView`. Estado local, sem fatia no Zustand. Gesto de deslizar desbloqueia e abre os painéis.
 - **Elevador:** `sendElevator(floor)` na fatia `elevator` fecha as portas, espera, e se o jogador estiver dentro da cabine pede `playerBridge.teleportBy(dy)`. A viagem é um corte: cabine e jogador mudam de andar juntos. `closeElevator()` fecha as portas sem viajar; `ElevatorAutoClose` fecha quando o jogador chega à segunda porta do corredor (`unit-2`, x ≤ 9). O deslize das portas dura `ELEVATOR_TIMING.slide`.
 - **Portas:** corpos cinemáticos girando na dobradiça; estado aberto/fechado em `openDoors`. `locked: true` mostra "Trancada.".
 - Para adicionar um móvel: componente em `world/furniture/`, entrada em `KINDS` (`Furniture.tsx`), na planta e no catálogo `world/threeDCatalog.ts` (para ele aparecer na rota `/3d`).
