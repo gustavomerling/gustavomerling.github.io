@@ -1,0 +1,60 @@
+.brands-page {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #1f2937;
+  background: #f8fafc;
+  min-height: 100vh;
+}
+.brands-header { margin-bottom: 20px; }
+.brands-header-row {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+.brands-header h1 { margin: 0 0 4px; font-size: 24px; }
+.brands-header p { color: #64748b; margin: 0; font-size: 13px; }
+.brands-header-actions { display: flex; gap: 8px; }
+.brands-header-actions button {
+  padding: 8px 14px; border: 1px solid #2563eb; background: #2563eb; color: #fff;
+  border-radius: 6px; cursor: pointer; font-size: 14px;
+}
+.brands-secondary { background: #fff !important; color: #2563eb !important; }
+.brands-columns {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.brands-column {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px;
+}
+.brands-column-title { margin: 0 0 2px; font-size: 16px; text-transform: capitalize; }
+.brands-column-rationale { font-size: 11px; color: #64748b; font-style: italic; margin: 0 0 2px; }
+.brands-column-id { font-size: 10px; color: #94a3b8; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+.brands-brand-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.brands-brand-item {
+  border-top: 1px solid #f1f5f9;
+  padding-top: 8px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.brands-brand-item:first-child { border-top: none; padding-top: 0; }
+.brands-brand-head { display: flex; align-items: center; gap: 6px; }
+.brands-swatch { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; border: 1px solid #0002; }
+.brands-brand-name { font-size: 13px; }
+.brands-brand-real { font-size: 11px; color: #94a3b8; }
+.brands-brand-line { font-size: 10px; color: #64748b; }
+.brands-brand-rationale { font-size: 10px; color: #64748b; font-style: italic; margin-top: 2px; }
+.brands-json {
+  background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px;
+  font-size: 12px; overflow: auto; max-height: 400px; margin: 20px 0 0;
+}
+@media (max-width: 1100px) {
+  .brands-columns { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 720px) {
+  .brands-columns { grid-template-columns: 1fr; }
+}

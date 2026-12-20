@@ -7,12 +7,15 @@ import { is3dRoute } from './os/route';
 import { isMobileRoute } from './mobile/route';
 import { isNotesRoute } from './notes/route';
 import { NotesPage } from './notes/NotesPage';
+import { isBrandsRoute } from './brands/route';
+import { BrandsPage } from './brands/BrandsPage';
 import { ThreeDPage } from './world/ThreeDPage';
 
 export function App() {
   if (isOsRoute(window.location.pathname)) return <OsPage />;
   if (isMobileRoute(window.location.pathname)) return <MobilePage />;
   if (isNotesRoute(window.location.pathname)) return <NotesPage />;
+  if (isBrandsRoute(window.location.pathname)) return <BrandsPage />;
   if (is3dRoute(window.location.pathname)) return <ThreeDPage />;
   return (
     <div className="app">
