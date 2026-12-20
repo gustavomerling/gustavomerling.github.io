@@ -1,5 +1,14 @@
 # Changelog — Discovery Chain
 
+## [12/20/2026] - Fix: LastPic Photo Overlay Stays Inside the Modal
+
+### Fixed
+- **LastPic photo modal backdrop** (`generic-site.css`, `apps/lastpic/LastPicApp.tsx`)
+  - Was `position: fixed`, covering the whole viewport and escaping the `/brands` modal
+  - Now absolute inside `.bs-app` (`position: relative`, `min-height: 100%` fills the modal body), so the backdrop covers the modal edge to edge even when the app content is shorter than the viewport; the panel scrolls into the center when a photo opens
+
+---
+
 ## [12/20/2026] - Feature: Glasshouse Web Apps
 
 ### Implemented

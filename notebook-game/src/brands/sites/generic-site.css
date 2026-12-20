@@ -365,7 +365,10 @@
 }
 .bs-frame-toggle:hover { background: #e2e8f0; color: #1e293b; }
 
-.bs-app { min-height: 100%; background: linear-gradient(180deg, var(--bs-tint), #fff 40%); font-family: var(--bs-font-body, system-ui, sans-serif); color: var(--bs-ink); }
+/* position: relative makes this the anchor for in-app absolute overlays
+   (LastPic photo modal): min-height fills the modal body even when the
+   app content is shorter than the viewport. */
+.bs-app { position: relative; min-height: 100%; background: linear-gradient(180deg, var(--bs-tint), #fff 40%); font-family: var(--bs-font-body, system-ui, sans-serif); color: var(--bs-ink); }
 .bs-app-missing { padding: 48px 20px; text-align: center; color: var(--bs-muted); }
 
 
@@ -1022,12 +1025,14 @@
 .bs-lastpic-folders { flex-direction: row; flex-wrap: wrap; margin-bottom: 14px; }
 .bs-lastpic-meta { display: block; color: var(--bs-muted); font-size: 11px; margin-top: 2px; }
 .bs-lastpic-modal {
-  position: fixed; inset: 0; z-index: 60;
+  /* Absolute inside .bs-app (position: relative; min-height fills the modal
+     body): the backdrop stays within the /brands modal — never escaping to
+     the viewport like fixed did, and never stopping at the content's end. */
+  position: absolute; inset: 0; z-index: 60;
   background: color-mix(in srgb, var(--bs-deep) 72%, transparent);
   display: flex; align-items: center; justify-content: center; padding: 18px;
   animation: bs-fade 0.18s ease-out;
 }
-.bs-native { position: relative; }
 .bs-lastpic-panel {
   position: relative; width: 100%; max-width: 520px; max-height: calc(100vh - 36px); overflow-y: auto;
   background: #fff; border-radius: var(--bs-r-card); padding: 18px;

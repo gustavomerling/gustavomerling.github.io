@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Image as ImageIcon, X } from 'lucide-react';
 import { AppBrandRow } from '../AppBrandRow';
 
@@ -34,6 +34,14 @@ const PHOTOS: Photo[] = [
 export function LastPicApp({ mobile, palette }: LastPicAppProps) {
   const [folder, setFolder] = useState<(typeof FOLDERS)[number]>('All');
   const [modalId, setModalId] = useState<string | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // The backdrop is absolute within the app column (which can be taller
+  // than the modal viewport): bring the panel to the center of the modal
+  // body whenever a photo opens, so it never lands off-screen.
+  useEffect(() => {
+    if (modalId) panelRef.current?.scrollIntoView({ block: 'center' });
+  }, [modalId]);
 
   const visible = useMemo(
     () => PHOTOS.filter((p) => folder === 'All' || p.folder === folder),
@@ -90,7 +98,7 @@ export function LastPicApp({ mobile, palette }: LastPicAppProps) {
 
       {modalPhoto && (
         <div className="bs-lastpic-modal" role="dialog" aria-modal="true" aria-label={modalPhoto.name}>
-          <div className="bs-lastpic-panel">
+          <div className="bs-lastpic-panel" ref={panelRef}>
             <button
               type="button"
               className="bs-lastpic-close"
