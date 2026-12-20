@@ -26,6 +26,9 @@ export type AccessLevel =
   | 'hidden'      // Precisa descobrir senha / encontrar arquivo oculto
   | 'final';      // Resolução final (B.O. App)
 
+/** Tipo de chave que libera uma descoberta */
+export type LockKind = 'password' | 'date' | 'coords' | 'clue';
+
 export interface DiscoveryNode {
   /** Identificador único desta descoberta */
   id: string;
@@ -45,8 +48,20 @@ export interface DiscoveryNode {
   /** Informações reveladas neste ponto */
   reveals: string[];
   
+  /** ID da descoberta que entrega a chave para liberar esta */
+  lockedBy?: string;
+  
+  /** Tipo da chave (senha, data, coordenada, pista) */
+  lockKind?: LockKind;
+  
+  /** Rótulo da chave na conexão (ex: "Senha do arquivo: 4821", "Data da foto: 14 de março") */
+  lockLabel?: string;
+  
   /** IDs das descobertas que dependem desta (opcional) */
   unlocks?: string[];
+  
+  /** IDs das descobertas necessárias para preencher esta (usado no B.O.) */
+  dependsOn?: string[];
   
   /** Texto completo / conteúdo da descoberta */
   content: string;
@@ -107,6 +122,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
   ];
   
   const letterLines = pick(letterVariations);
+  const lockedApp = difficulty !== 'easy' ? pick(LOCKED_APPS) : null;
   
   // 1. CARTA DA CAIXA (sempre presente, pública)
   nodes.push({
@@ -634,8 +650,30 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           `Hora: 23:14`,
           `Coordenadas GPS: ${underline(`${story.whereCoords!.lat}, ${story.whereCoords!.lng}`)}`,
           '',
-          `[Use o Maps para ver o local exato]`,
+          `[Use o Maps com a data da foto para ver o local exato]`,
           `[Última foto tirada com este dispositivo]`,
+        ].join('\n'),
+      });
+      
+      // Maps trancado pela data da foto
+      nodes.push({
+        id: 'maps-location',
+        title: 'Busca no Maps',
+        source: 'maps',
+        access: 'hidden',
+        location: 'Google Maps (busca por data)',
+        reveals: [
+          `Local: ${story.where}`,
+        ],
+        content: [
+          `Google Maps — Busca`,
+          '',
+          `Você pesquisou: ${underline(story.when!)}`,
+          '',
+          `Resultado: ${underline(story.where!)}`,
+          `Registro de localização encontrado nesta data.`,
+          '',
+          `[Local confirmado pela data da foto]`,
         ].join('\n'),
       });
       
@@ -927,6 +965,32 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
     }
   }
   
+  // ===== APP TRANCADO POR SENHA (normal+) =====
+  // A senha fica escondida em uma nota/arquivo (ver linkNodes).
+  if (lockedApp) {
+    nodes.push({
+      id: 'locked-app',
+      title: lockedApp.title,
+      source: lockedApp.source,
+      access: 'hidden',
+      location: lockedApp.location,
+      reveals: [
+        `Ameaça de ${story.villain}`,
+      ],
+      content: [
+        `${lockedApp.name} — conversa privada`,
+        '',
+        `De: ${story.villain}`,
+        `Para: ${firstName}`,
+        '',
+        `"Já avisei. Se você abrir a boca, vai se arrepender.`,
+        `Você não tem ideia de quem está lidando."`,
+        '',
+        `[Mensagem enviada ${story.when ?? 'há 2 dias'}]`,
+      ].join('\n'),
+    });
+  }
+  
   // FINAL: B.O. App (resolução)
   const finalNode: DiscoveryNode = {
     id: 'bo-app',
@@ -940,10 +1004,130 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
   
   nodes.push(finalNode);
   
+  linkNodes(nodes, story);
+  
   return {
     nodes,
     finalNodeId: 'bo-app',
   };
+}
+
+const LOCKED_APPS: { title: string; source: SourceType; location: string; name: string }[] = [
+  { title: 'Mensagens privadas', source: 'social', location: 'Instagram — mensagens', name: 'Instagram' },
+  { title: 'Perfil privado', source: 'social', location: 'Facebook — perfil privado', name: 'Facebook' },
+  { title: 'Área restrita', source: 'site', location: 'Site de encontros — área restrita', name: 'site de encontros' },
+];
+
+function appendContent(node: DiscoveryNode, extra: string): void {
+  node.content = `${node.content}${extra}`;
+}
+
+function connect(nodes: DiscoveryNode[], fromId: string, toId: string, kind: LockKind, lockLabel: string): void {
+  const from = nodes.find((n) => n.id === fromId);
+  const to = nodes.find((n) => n.id === toId);
+  if (!from || !to) return;
+  to.lockedBy = fromId;
+  to.lockKind = kind;
+  to.lockLabel = lockLabel;
+  from.unlocks = [...(from.unlocks ?? []), toId];
+}
+
+function makeCode(): string {
+  return String(Math.floor(1000 + Math.random() * 9000));
+}
+
+/** Esconde uma senha no conteúdo do nó de origem e tranca o nó de destino com ela. */
+function hidePassword(
+  nodes: DiscoveryNode[],
+  source: DiscoveryNode | undefined,
+  target: DiscoveryNode | undefined,
+  labelPrefix: string,
+  note: string,
+): void {
+  if (!source || !target || target.lockedBy || source.id === target.id) return;
+  const code = makeCode();
+  appendContent(source, `\n\n${note}: ${underline(code)}`);
+  connect(nodes, source.id, target.id, 'password', `${labelPrefix}: ${code}`);
+}
+
+/**
+ * Liga as descobertas: uma entrega a chave que libera a outra.
+ * Carta → senha do notebook; e-mail → senha do arquivo;
+ * nota → senha do app trancado; foto → data para o Maps;
+ * no Mestre, cada pista esconde mais senhas e datas;
+ * todas → B.O.
+ */
+function linkNodes(nodes: DiscoveryNode[], story: import('./story').StoryData): void {
+  // 1. Senha do notebook: a carta libera tudo que está "unlocked"
+  for (const node of nodes) {
+    if (node.access === 'unlocked' && node.id !== 'letter') {
+      connect(nodes, 'letter', node.id, 'password', 'Senha do notebook');
+    }
+  }
+  
+  // 2. Senha escondida no e-mail/mensagem libera o arquivo escondido
+  const suspectNode = nodes.find((n) => n.id === 'email-initial' || n.id === 'message-suspect');
+  const methodNode = nodes.find((n) => n.id === 'sheet-method' || n.id === 'file-method' || n.id === 'terminal-method');
+  hidePassword(nodes, suspectNode, methodNode, 'Senha do arquivo', 'P.S.: senha do arquivo escondido');
+  
+  // 3. Senha escondida na nota/arquivo libera o app trancado
+  const lockedAppNode = nodes.find((n) => n.id === 'locked-app');
+  const noteNode = nodes.find((n) => n.id === 'notes-reasons' || n.id === 'file-reasons' || n.id === 'message-proof');
+  hidePassword(nodes, noteNode, lockedAppNode, 'Senha do app', 'Anotação: senha do app trancado');
+  
+  // 4. Data da foto libera a busca no Maps
+  const photo = nodes.find((n) => n.id === 'photo-when-where');
+  const maps = nodes.find((n) => n.id === 'maps-location');
+  if (photo && maps && !maps.lockedBy) {
+    const dataReveal = photo.reveals.find((r) => r.startsWith('Data: ')) ?? '';
+    connect(nodes, photo.id, maps.id, 'date', `Data da foto: ${dataReveal.replace('Data: ', '')}`);
+  }
+  
+  // 5. Mestre: mais senhas e datas escondidas entre as pistas
+  if (story.difficulty === 'master') {
+    linkMasterLocks(nodes, story);
+  }
+  
+  // 6. O B.O. depende de todas as descobertas anteriores
+  const finalNode = nodes.find((n) => n.id === 'bo-app');
+  if (finalNode) {
+    finalNode.dependsOn = nodes.filter((n) => n.id !== finalNode.id).map((n) => n.id);
+  }
+}
+
+/** No Mestre, mais apps e arquivos ficam trancados por senhas e datas espalhadas nas pistas. */
+function linkMasterLocks(nodes: DiscoveryNode[], story: import('./story').StoryData): void {
+  const suspect = nodes.find((n) => n.id === 'email-initial' || n.id === 'message-suspect');
+  const clue = nodes.find((n) => n.id === 'social-false-clue' || n.id === 'forum-false-clue');
+  const calendar = nodes.find((n) => n.id === 'calendar-meeting' || n.id === 'calendar-when-where');
+  const uber = nodes.find((n) => n.id === 'uber-location');
+  const bank = nodes.find((n) => n.id === 'bank-transfers');
+  const terminalProof = nodes.find((n) => n.id === 'terminal-proof');
+  const messageProof = nodes.find((n) => n.id === 'message-proof');
+  const backup = nodes.find((n) => n.id === 'file-backup');
+  const site = nodes.find((n) => n.id === 'site-context');
+  const cloud = nodes.find((n) => n.id === 'cloud-location');
+  
+  // Pista falsa → senha do terminal e senha das mensagens arquivadas
+  hidePassword(nodes, clue, terminalProof, 'Senha do terminal', 'Anotação: senha do terminal');
+  hidePassword(nodes, clue, messageProof, 'Senha das mensagens', 'Anotação: senha das mensagens');
+  
+  // E-mail/mensagem → senha da agenda
+  hidePassword(nodes, suspect, calendar, 'Senha da agenda', 'P.S.: senha da agenda');
+  
+  // Agenda (data do evento) → histórico de viagens
+  if (calendar && uber && !uber.lockedBy) {
+    connect(nodes, calendar.id, uber.id, 'date', `Data do evento: ${story.when ?? ''}`);
+  }
+  
+  // Recibo do Uber → senha do banco
+  hidePassword(nodes, uber, bank, 'Senha do banco', 'Recibo: senha do banco');
+  
+  // Mensagens arquivadas → senha do backup final
+  hidePassword(nodes, messageProof, backup, 'Senha do backup', 'P.S.: senha do backup');
+  
+  // Notícia → senha do Drive
+  hidePassword(nodes, site, cloud, 'Senha do Drive', 'Nota do editor: senha do Drive');
 }
 
 function generateBOContent(story: import('./story').StoryData): string {

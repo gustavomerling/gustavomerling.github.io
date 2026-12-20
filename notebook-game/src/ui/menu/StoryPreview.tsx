@@ -1,88 +1,23 @@
 import { useState } from 'react';
+import { Network, List } from 'lucide-react';
 import { useGame } from '../../game/store';
 import { generateStory } from '../../game/story';
-import type { DiscoveryNode } from '../../game/discovery';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { DiscoveryDetails } from './DiscoveryDetails';
+import { DiscoveryGraph } from './DiscoveryGraph';
 
-const SOURCE_ICONS: Record<string, string> = {
-  letter: '✉',
-  email: '📧',
-  message: '💬',
-  forum: '🌐',
-  site: '🔗',
-  file: '📄',
-  note: '📝',
-  terminal: '⌨',
-  photo: '📷',
-  maps: '🗺',
-  calendar: '📅',
-  browser: '🔍',
-  cloud: '☁',
-  social: '📱',
-  bank: '💳',
-  uber: '🚗',
-  boApp: '🚔',
-};
-
-const ACCESS_LABELS: Record<string, string> = {
-  public: 'Público',
-  unlocked: 'Desbloqueado',
-  search: 'Investigar',
-  hidden: 'Oculto',
-  final: 'Resolução',
-};
-
-function DiscoveryAccordion({ node, isFirst, isLast }: { node: DiscoveryNode; isFirst: boolean; isLast: boolean }) {
-  const [isOpen, setIsOpen] = useState(isFirst || isLast);
-  
-  return (
-    <div className={`discovery-accordion ${isOpen ? 'open' : ''} ${isFirst ? 'first' : ''} ${isLast ? 'last' : ''}`}>
-      <button className="discovery-header" onClick={() => setIsOpen(!isOpen)}>
-        <span className="discovery-icon">{isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</span>
-        <span className="discovery-source-icon">{SOURCE_ICONS[node.source]}</span>
-        <span className="discovery-title">{node.title}</span>
-        <span className="discovery-access">{ACCESS_LABELS[node.access]}</span>
-      </button>
-      
-      {isOpen && (
-        <div className="discovery-body">
-          <div className="discovery-location">
-            <strong>Localização:</strong> {node.location}
-          </div>
-          
-          <div className="discovery-reveals">
-            <strong>Informações reveladas:</strong>
-            <ul>
-              {node.reveals.map((reveal, i) => (
-                <li key={i}>{reveal}</li>
-              ))}
-            </ul>
-          </div>
-          
-          <div className="discovery-content">
-            <strong>Conteúdo:</strong>
-            <pre dangerouslySetInnerHTML={{ 
-              __html: node.content
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/__(.+?)__/g, '<u>$1</u>') 
-            }} />
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
+type StoryTab = 'connections' | 'details';
 
 export function StoryPreview() {
   const story = useGame((s) => s.currentStory);
   const showStory = useGame((s) => s.showStory);
   const startGame = useGame((s) => s.startGame);
   const showDifficulty = useGame((s) => s.showDifficulty);
+  const [tab, setTab] = useState<StoryTab>('connections');
 
   if (!story || !story.discoveryChain) return null;
 
-  const { nodes } = story.discoveryChain;
+  const chain = story.discoveryChain;
+  const { nodes } = chain;
 
   const handleRegenerate = () => {
     const newStory = generateStory(story.difficulty);
@@ -100,19 +35,35 @@ export function StoryPreview() {
             {nodes.length} descoberta{nodes.length > 1 ? 's' : ''}
           </p>
         </div>
-        
-        <div className="discovery-chain">
-          {nodes.map((node, i) => (
-            <DiscoveryAccordion
-              key={node.id}
-              node={node}
-              isFirst={i === 0}
-              isLast={i === nodes.length - 1}
-            />
-          ))}
+
+        <div className="story-tabs" role="tablist">
+          <button
+            role="tab"
+            aria-selected={tab === 'connections'}
+            className={`story-tab ${tab === 'connections' ? 'active' : ''}`}
+            onClick={() => setTab('connections')}
+          >
+            <Network size={16} />
+            Conexões
+          </button>
+          <button
+            role="tab"
+            aria-selected={tab === 'details'}
+            className={`story-tab ${tab === 'details' ? 'active' : ''}`}
+            onClick={() => setTab('details')}
+          >
+            <List size={16} />
+            Detalhes
+          </button>
+        </div>
+
+        <div className="story-tab-body">
+          {tab === 'connections'
+            ? <DiscoveryGraph chain={chain} />
+            : <DiscoveryDetails nodes={nodes} />}
         </div>
       </div>
-      
+
       <div className="story-actions">
         <button className="menu-btn" onClick={startGame}>
           Começar

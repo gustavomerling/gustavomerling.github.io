@@ -1,5 +1,35 @@
 # Changelog — Cadeia de Descobertas
 
+## [19/12/2026] - Feature: Conexões entre Descobertas e Mapa em Abas
+
+### Implementado
+- **Chaves ligando uma descoberta à outra** (`linkNodes` e `linkMasterLocks` em `src/game/discovery.ts`)
+  - Carta → senha do notebook libera os nós "Desbloqueado"
+  - E-mail/mensagem → senha escondida libera o arquivo escondido
+  - Nota/arquivo → senha escondida libera um app trancado (Instagram, Facebook ou site de encontros)
+  - Foto → data da foto libera a busca no Maps, que revela o local
+  - Mestre → mais senhas (agenda, terminal, banco, mensagens arquivadas, backup, Drive) e a data do evento libera o histórico de viagens
+  - B.O. depende de todas as descobertas
+- **Mapa de conexões** (`src/game/connections.ts` + `src/ui/menu/DiscoveryGraph.tsx`)
+  - Layout em colunas, setas coloridas por tipo de chave (senha, data, B.O.)
+  - Clicar num nó mostra o que o libera, o que ele libera e as informações reveladas
+- **Abas na Cadeia de Descobertas:** Conexões (mapa) e Detalhes (acordeões)
+- **Ícones das fontes** trocados de emoji para `lucide-react` (`discoveryIcons.ts`)
+
+### Arquivos Criados
+- `src/game/connections.ts`
+- `src/ui/menu/DiscoveryGraph.tsx`
+- `src/ui/menu/DiscoveryDetails.tsx`
+- `src/ui/menu/discoveryIcons.ts`
+
+### Arquivos Modificados
+- `src/game/discovery.ts` — campos de conexão e ligação das chaves
+- `src/ui/menu/StoryPreview.tsx` — abas Conexões e Detalhes
+- `src/styles/menu.css` — estilos das abas, do grafo e do painel de detalhe
+- `docs/ARCHITECTURE.md` — cadeia de descobertas e mapa de conexões
+
+---
+
 ## [19/12/2024] - Feature: Personalização com Nome do Jogador + Comando `noroutine`
 
 ### Implementado
