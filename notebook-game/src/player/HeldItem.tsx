@@ -8,7 +8,7 @@ import { HELD_OFFSET } from './heldPose';
 const v = new Vector3();
 const dir = new Vector3();
 
-/** O item na mão: segue a câmera e não colide. `userData.noRay` o tira do raio do E. */
+// The item in hand: follows the camera and does not collide. `userData.noRay` removes it from the E ray.
 export function HeldItem() {
   const held = useGame((s) => s.held);
   const ref = useRef<Group>(null);

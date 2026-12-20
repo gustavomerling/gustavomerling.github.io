@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-/** Teclas pressionadas por `event.code` (KeyW, ShiftLeft...), independente do layout do teclado. */
+/** Keys pressed by `event.code` (KeyW, ShiftLeft...), independent of the keyboard layout. */
 export function useKeyboard() {
   const keys = useRef(new Set<string>());
   useEffect(() => {

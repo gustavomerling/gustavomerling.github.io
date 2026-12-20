@@ -1,20 +1,20 @@
-// Sites fictícios usados pelo navegador do notebook e do celular.
-// Tudo é conteúdo de exemplo (texto puro) só para testar layout e quantidade.
+// Fictional sites used by the notebook and phone browser.
+// All sample content (plain text) just to test layout and quantity.
 
 export type SiteCategory =
-  | 'busca'
+  | 'search'
   | 'email'
-  | 'mensagem'
+  | 'message'
   | 'social'
-  | 'mapas'
-  | 'agenda'
-  | 'nuvem'
+  | 'maps'
+  | 'calendar'
+  | 'cloud'
   | 'forum'
-  | 'noticia'
-  | 'transporte'
-  | 'banco'
-  | 'governo'
-  | 'utilidade';
+  | 'news'
+  | 'transport'
+  | 'bank'
+  | 'government'
+  | 'utility';
 
 export interface SiteLink {
   label: string;
@@ -32,32 +32,32 @@ export interface Site {
   name: string;
   domain: string;
   category: SiteCategory;
-  /** Cor do ícone/letra do site. */
+  // Color of the site icon/letter.
   accent: string;
   letter: string;
   summary: string;
   sections: SiteSection[];
-  /** Palavras extras para a busca. */
+  /** Extra words for the search. */
   keywords?: string[];
 }
 
 export const SITES: Site[] = [
   {
     id: 'search',
-    name: 'Caixa Busca',
-    domain: 'busca.caixa',
-    category: 'busca',
+    name: 'Box Search',
+    domain: 'search.box',
+    category: 'search',
     accent: '#2f6fd0',
     letter: 'Q',
-    summary: 'Buscador da web fictícia.',
+    summary: 'Search engine for the fictional web.',
     sections: [
       {
-        title: 'Mais buscados',
+        title: 'Most searched',
         lines: [
-          'notícias de hoje',
-          'endereço Rua das Palmeiras',
-          'consulta de PIX',
-          'contratos de consultoria',
+          'today\'s news',
+          'address Palm Street',
+          'Instant query',
+          'consulting contracts',
         ],
       },
     ],
@@ -69,21 +69,21 @@ export const SITES: Site[] = [
     category: 'email',
     accent: '#d93025',
     letter: 'G',
-    summary: 'E-mail do perfil herdado.',
-    keywords: ['email', 'correio', 'caixa de entrada'],
+    summary: 'Email of the inherited profile.',
+    keywords: ['email', 'mail', 'inbox'],
     sections: [
       {
-        title: 'Caixa de entrada (3 não lidos)',
+        title: 'Inbox (3 unread)',
         lines: [
-          'Marina — Se algo acontecer comigo — 23:41 — "Se você está lendo isso, não confie em ninguém."',
-          'Henrique Salles — Assunto pendente — 18:07 — "Precisamos conversar sobre o que ficou combinado."',
-          'Banco — Alerta de movimentação — ontem — "PIX de R$ 15.400,00 realizado."',
-          'Odete — Chave na gaveta — 12/03 — "Passa aqui quando puder."',
+          'Marina — If something happens to me — 23:41 — "If you are reading this, do not trust anyone."',
+          'Henrique Salles — Pending matter — 18:07 — "We need to talk about what was agreed."',
+          'Bank — Movement alert — yesterday — "Instant of R$ 15,400.00 completed."',
+          'Odete — Key in the drawer — 03/12 — "Drop by when you can."',
         ],
       },
       {
-        title: 'Pastas',
-        lines: ['Recebidos (128)', 'Enviados (46)', 'Rascunhos (2)', 'Spam (1)'],
+        title: 'Folders',
+        lines: ['Inbox (128)', 'Sent (46)', 'Drafts (2)', 'Spam (1)'],
       },
     ],
   },
@@ -91,24 +91,24 @@ export const SITES: Site[] = [
     id: 'whatsapp',
     name: 'WhatsApp Web',
     domain: 'web.whatsapp.com',
-    category: 'mensagem',
+    category: 'message',
     accent: '#1faa59',
     letter: 'W',
-    summary: 'Conversas e contatos do celular.',
-    keywords: ['mensagem', 'mensagens', 'chat', 'conversa', 'zap'],
+    summary: 'Conversations and phone contacts.',
+    keywords: ['message', 'messages', 'chat', 'conversation', 'whatsapp'],
     sections: [
       {
-        title: 'Conversas recentes',
+        title: 'Recent conversations',
         lines: [
-          'Marina — "Não aguento mais. Descobri quem é." — 23:14',
-          'Henrique Salles — "Me responde hoje, por favor." — 18:07',
-          'Odete — "A chave está na gaveta." — 12/03',
-          'Grupo Família — "Alguém sabe da Marina?" — 2 dias',
+          'Marina — "I cannot take it anymore. I found out who it is." — 23:14',
+          'Henrique Salles — "Please reply today." — 18:07',
+          'Odete — "The key is in the drawer." — 03/12',
+          'Family group — "Does anyone know where Marina is?" — 2 days',
         ],
       },
       {
-        title: 'Contatos',
-        lines: ['Marina (irmã)', 'Odete (vizinha)', 'Henrique Salles (trabalho)', '+55 11 9••••-4471 (sem nome)'],
+        title: 'Contacts',
+        lines: ['Marina (sister)', 'Odete (neighbor)', 'Henrique Salles (work)', '+55 11 9••••-4471 (no name)'],
       },
     ],
   },
@@ -119,27 +119,27 @@ export const SITES: Site[] = [
     category: 'social',
     accent: '#d6249f',
     letter: 'I',
-    summary: 'Perfis e mensagens privadas.',
-    keywords: ['rede social', 'foto', 'stories', 'dm'],
+    summary: 'Profiles and private messages.',
+    keywords: ['social network', 'photo', 'stories', 'dm'],
     sections: [
       {
-        title: 'Perfis',
+        title: 'Profiles',
         lines: [
-          '@marina.s — perfil privado — 312 publicações — 208 seguidores',
-          '@h.salles — perfil público — 1.204 seguidores',
-          '@odete.casa — perfil público — 96 publicações',
+          '@marina.s — private profile — 312 posts — 208 followers',
+          '@h.salles — public profile — 1,204 followers',
+          '@odete.casa — public profile — 96 posts',
         ],
       },
       {
-        title: 'Publicações recentes',
+        title: 'Recent posts',
         lines: [
-          '@h.salles — "Reunião produtiva hoje. Grandes mudanças vindo por aí." — 23 curtidas',
-          '@odete.casa — "Bolo de cenoura de domingo." — 41 curtidas',
+          '@h.salles — "Productive meeting today. Big changes coming soon." — 23 likes',
+          '@odete.casa — "Sunday carrot cake." — 41 likes',
         ],
       },
       {
-        title: 'Mensagens privadas',
-        lines: ['3 conversas — área restrita, pede código de acesso'],
+        title: 'Private messages',
+        lines: ['3 conversations — restricted area, requires access code'],
       },
     ],
   },
@@ -150,15 +150,15 @@ export const SITES: Site[] = [
     category: 'social',
     accent: '#1877f2',
     letter: 'F',
-    summary: 'Perfis públicos e privados.',
-    keywords: ['rede social', 'perfil'],
+    summary: 'Public and private profiles.',
+    keywords: ['social network', 'profile'],
     sections: [
       {
-        title: 'Perfis',
+        title: 'Profiles',
         lines: [
-          'Marina Alves — 148 amigos — última atividade há 3 semanas',
-          'Perfil privado trancado: 2 publicações visíveis só para amigos',
-          'Henrique Salles — público — "Novos projetos em breve."',
+          'Marina Alves — 148 friends — last active 3 weeks ago',
+          'Locked private profile: 2 posts visible only to friends',
+          'Henrique Salles — public — "New projects soon."',
         ],
       },
     ],
@@ -170,15 +170,15 @@ export const SITES: Site[] = [
     category: 'social',
     accent: '#0f1419',
     letter: 'X',
-    summary: 'Posts públicos e anônimos.',
-    keywords: ['twitter', 'post', 'rede social'],
+    summary: 'Public and anonymous posts.',
+    keywords: ['twitter', 'post', 'social network'],
     sections: [
       {
-        title: 'Posts recentes',
+        title: 'Recent posts',
         lines: [
-          '@investigador_777 — "Caso sem solução? Alguém tem informações?" — 4 dias',
-          '@usuario_anonimo — "Todo mundo suspeitava do sócio, mas a verdade está nos bastidores." — 3 dias',
-          '@h_salles — "Reunião produtiva hoje com a diretoria." — 2 dias',
+          '@investigador_777 — "Unsolved case? Anyone has information?" — 4 days',
+          '@anonymous_user — "Everyone suspected the partner, but the truth is behind the scenes." — 3 days',
+          '@h_salles — "Productive meeting today with the board." — 2 days',
         ],
       },
     ],
@@ -190,19 +190,19 @@ export const SITES: Site[] = [
     category: 'social',
     accent: '#0a66c2',
     letter: 'in',
-    summary: 'Perfis profissionais e contatos.',
-    keywords: ['profissional', 'emprego', 'contato'],
+    summary: 'Professional profiles and contacts.',
+    keywords: ['professional', 'job', 'contact'],
     sections: [
       {
-        title: 'Perfis',
+        title: 'Profiles',
         lines: [
-          'Henrique Salles — Diretor de Operações — 2 conexões em comum',
-          'Marina Alves — Analista — "Em busca de novas oportunidades."',
+          'Henrique Salles — Operations Director — 2 mutual connections',
+          'Marina Alves — Analyst — "Looking for new opportunities."',
         ],
       },
       {
-        title: 'Pesquisas recentes',
-        lines: ['"consultor confiável"', '"empresa de auditoria"'],
+        title: 'Recent searches',
+        lines: ['"reliable consultant"', '"audit firm"'],
       },
     ],
   },
@@ -210,27 +210,27 @@ export const SITES: Site[] = [
     id: 'maps',
     name: 'Google Maps',
     domain: 'maps.google.com',
-    category: 'mapas',
+    category: 'maps',
     accent: '#34a853',
     letter: 'M',
-    summary: 'Linha do tempo e locais salvos.',
-    keywords: ['mapa', 'localização', 'local', 'timeline', 'endereço'],
+    summary: 'Timeline and saved places.',
+    keywords: ['map', 'location', 'place', 'timeline', 'address'],
     sections: [
       {
-        title: 'Sua linha do tempo',
+        title: 'Your timeline',
         lines: [
-          '14/03 — 23:14 às 23:47 — Rua das Palmeiras, 120 — permaneceu 33 minutos',
-          '13/03 — 21:00 — Escritório Central — permaneceu 1h',
-          '12/03 — 22:10 — Rua das Palmeiras, 120 — permaneceu 20 minutos',
+          '03/14 — 23:14 to 23:47 — Palm Street, 120 — stayed 33 minutes',
+          '03/13 — 21:00 — Central Office — stayed 1h',
+          '03/12 — 22:10 — Palm Street, 120 — stayed 20 minutes',
         ],
       },
       {
-        title: 'Locais salvos',
-        lines: ['Sítio do Vale', 'Aeroporto Internacional', 'Hotel Baixa', 'Escritório Central'],
+        title: 'Saved places',
+        lines: ['Vale Farm', 'International Airport', 'Baixa Hotel', 'Central Office'],
       },
       {
-        title: 'Buscas recentes',
-        lines: ['"estacionamento perto do centro"', '"como chegar ao aeroporto"', '"Rua das Palmeiras"'],
+        title: 'Recent searches',
+        lines: ['"parking near downtown"', '"how to get to the airport"', '"Palm Street"'],
       },
     ],
   },
@@ -238,23 +238,23 @@ export const SITES: Site[] = [
     id: 'calendar',
     name: 'Google Calendar',
     domain: 'calendar.google.com',
-    category: 'agenda',
+    category: 'calendar',
     accent: '#4285f4',
     letter: 'C',
-    summary: 'Compromissos e eventos.',
-    keywords: ['calendário', 'agenda', 'evento', 'compromisso'],
+    summary: 'Appointments and events.',
+    keywords: ['calendar', 'agenda', 'event', 'appointment'],
     sections: [
       {
-        title: 'Próximos eventos',
+        title: 'Upcoming events',
         lines: [
-          '14/03, 21:00–22:00 — Encontro importante — "Assunto confidencial. Não comentar."',
-          '15/03, 06:40 — Voo para Lisboa — passagem confirmada',
-          '12/03, 09:00 — Reunião com Henrique Salles',
+          '03/14, 21:00–22:00 — Important meeting — "Confidential matter. Do not comment."',
+          '03/15, 06:40 — Flight to Lisbon — ticket confirmed',
+          '03/12, 09:00 — Meeting with Henrique Salles',
         ],
       },
       {
-        title: 'Hoje',
-        lines: ['Nenhum evento.'],
+        title: 'Today',
+        lines: ['No events.'],
       },
     ],
   },
@@ -262,71 +262,71 @@ export const SITES: Site[] = [
     id: 'drive',
     name: 'Google Drive',
     domain: 'drive.google.com',
-    category: 'nuvem',
+    category: 'cloud',
     accent: '#e0a800',
     letter: 'D',
-    summary: 'Arquivos na nuvem.',
-    keywords: ['nuvem', 'arquivo', 'arquivos', 'backup', 'cloud'],
+    summary: 'Files in the cloud.',
+    keywords: ['cloud', 'file', 'files', 'backup', 'drive'],
     sections: [
       {
-        title: 'Meu Drive',
+        title: 'My Drive',
         lines: [
-          'Particular/.backup/novo_endereco.txt — modificado 14/03',
-          'Particular/contratos/contrato_assinado.pdf — 12/03',
-          'backup_completo.zip — compartilhado por Marina — somente leitura',
+          'Private/.backup/new_address.txt — modified 03/14',
+          'Private/contracts/signed_contract.pdf — 03/12',
+          'full_backup.zip — shared by Marina — read only',
         ],
       },
       {
-        title: 'Acesso restrito',
-        lines: ['4 arquivos pedem senha para abrir.'],
+        title: 'Restricted access',
+        lines: ['4 files require a password to open.'],
       },
     ],
   },
   {
     id: 'forumbr',
-    name: 'Fórum BR',
+    name: 'Forum BR',
     domain: 'forumbr.net',
     category: 'forum',
     accent: '#7c3aed',
     letter: 'F',
-    summary: 'Fórum com tópicos e discussões.',
-    keywords: ['fórum', 'tópico', 'discussão'],
+    summary: 'Forum with topics and discussions.',
+    keywords: ['forum', 'topic', 'discussion'],
     sections: [
       {
-        title: 'Tópicos',
+        title: 'Topics',
         lines: [
-          'Caso sem solução — por investigador_777 — 23 respostas — 1,2 mil visualizações',
-          'Alguém conhece a Rua das Palmeiras? — 8 respostas',
-          'Dúvida sobre contratos de consultoria — 4 respostas',
+          'Unsolved case — by investigator_777 — 23 replies — 1.2k views',
+          'Does anyone know Palm Street? — 8 replies',
+          'Question about consulting contracts — 4 replies',
         ],
       },
       {
-        title: 'Último post',
-        lines: ['"Inicialmente todos achavam que era o sócio. Mas os documentos dizem outra coisa."'],
+        title: 'Last post',
+        lines: ['"Initially everyone thought it was the partner. But the documents say otherwise."'],
       },
     ],
   },
   {
     id: 'g1',
-    name: 'Portal G1',
+    name: 'G1 Portal',
     domain: 'g1.globo.com',
-    category: 'noticia',
+    category: 'news',
     accent: '#c4170c',
     letter: 'G1',
-    summary: 'Notícias e manchetes.',
-    keywords: ['notícia', 'noticias', 'jornal', 'portal'],
+    summary: 'News and headlines.',
+    keywords: ['news', 'newspaper', 'portal'],
     sections: [
       {
-        title: 'Manchetes',
+        title: 'Headlines',
         lines: [
-          'Investigação apura fraude em contratos de consultoria — 14/03',
-          'Diretor de operações é afastado após denúncia anônima — 13/03',
-          'Aeroporto registra movimento acima do normal no fim de semana — 15/03',
+          'Investigation probes fraud in consulting contracts — 03/14',
+          'Operations director suspended after anonymous tip — 03/13',
+          'Airport records above-normal movement over the weekend — 03/15',
         ],
       },
       {
-        title: 'Economia',
-        lines: ['Dólar sobe 0,4% na semana.'],
+        title: 'Economy',
+        lines: ['Dollar rises 0.4% this week.'],
       },
     ],
   },
@@ -334,47 +334,47 @@ export const SITES: Site[] = [
     id: 'uber',
     name: 'Uber',
     domain: 'uber.com',
-    category: 'transporte',
+    category: 'transport',
     accent: '#111111',
     letter: 'U',
-    summary: 'Histórico de viagens.',
-    keywords: ['corrida', 'viagem', 'transporte', 'táxi'],
+    summary: 'Trip history.',
+    keywords: ['ride', 'trip', 'transport', 'taxi'],
     sections: [
       {
-        title: 'Suas viagens',
+        title: 'Your trips',
         lines: [
-          '14/03, 23:52 — Aeroporto Internacional → Terminal de Embarque — R$ 47,20 — 22 min',
-          '12/03, 22:10 — Escritório Central → Rua das Palmeiras, 120 — R$ 18,90',
-          'Destino final registrado: Terminal de Embarque',
+          '03/14, 23:52 — International Airport → Departure Terminal — R$ 47.20 — 22 min',
+          '03/12, 22:10 — Central Office → Palm Street, 120 — R$ 18.90',
+          'Final destination recorded: Departure Terminal',
         ],
       },
       {
-        title: 'Pagamento',
-        lines: ['Cartão final 4821'],
+        title: 'Payment',
+        lines: ['Card ending 4821'],
       },
     ],
   },
   {
     id: 'bank',
-    name: 'Banco do Brasil',
+    name: 'Bank of Brazil',
     domain: 'bb.com.br',
-    category: 'banco',
+    category: 'bank',
     accent: '#003399',
     letter: 'B',
-    summary: 'Extrato e transferências.',
-    keywords: ['banco', 'extrato', 'pix', 'transferência', 'dinheiro'],
+    summary: 'Statement and transfers.',
+    keywords: ['bank', 'statement', 'pix', 'transfer', 'money'],
     sections: [
       {
-        title: 'Conta corrente',
-        lines: ['Saldo: R$ 3.214,80'],
+        title: 'Checking account',
+        lines: ['Balance: R$ 3,214.80'],
       },
       {
-        title: 'Extrato (últimos 30 dias)',
+        title: 'Statement (last 30 days)',
         lines: [
-          '14/03 — PIX enviado — R$ 15.400,00 — Henrique Salles',
-          '12/03 — Compra no débito — Hotel Baixa — R$ 420,00',
-          '10/03 — TED enviada — R$ 8.750,00 — Henrique Salles',
-          '09/03 — Salário — R$ 4.100,00',
+          '03/14 — Instant sent — R$ 15,400.00 — Henrique Salles',
+          '03/12 — Debit purchase — Baixa Hotel — R$ 420.00',
+          '03/10 — Wire sent — R$ 8,750.00 — Henrique Salles',
+          '03/09 — Salary — R$ 4,100.00',
         ],
       },
     ],
@@ -383,47 +383,47 @@ export const SITES: Site[] = [
     id: 'bo',
     name: 'B.O. App',
     domain: 'servicos.gov.br/bo',
-    category: 'governo',
+    category: 'government',
     accent: '#1f6feb',
     letter: 'BO',
-    summary: 'Boletim de ocorrência.',
-    keywords: ['boletim', 'ocorrência', 'polícia', 'registro'],
+    summary: 'Police report.',
+    keywords: ['report', 'occurrence', 'police', 'registry'],
     sections: [
       {
-        title: 'Boletim de Ocorrência — rascunho',
-        lines: ['Registro provisório'],
+        title: 'Police report — draft',
+        lines: ['Provisional record'],
       },
       {
-        title: 'Campos',
-        lines: ['Envolvidos', 'Local', 'Data', 'Motivo', 'Provas', 'Descrição'],
+        title: 'Fields',
+        lines: ['Involved', 'Place', 'Date', 'Reason', 'Proofs', 'Description'],
       },
       {
         title: 'Status',
-        lines: ['A resolução fecha o caso quando o relato bate com as provas.'],
+        lines: ['The resolution closes the case when the report matches the proofs.'],
       },
     ],
   },
   {
     id: 'dating',
-    name: 'Encontros',
+    name: 'Dates',
     domain: 'encontros.social',
-    category: 'utilidade',
+    category: 'utility',
     accent: '#e11d74',
     letter: 'E',
-    summary: 'Site de encontros com área restrita.',
-    keywords: ['relacionamento', 'perfil', 'encontro'],
+    summary: 'Dating site with restricted area.',
+    keywords: ['relationship', 'profile', 'date'],
     sections: [
       {
-        title: 'Área restrita',
-        lines: ['Entre com o código de acesso.'],
+        title: 'Restricted area',
+        lines: ['Enter the access code.'],
       },
       {
-        title: 'Perfis',
-        lines: ["Marina, 34 — 'Gosto de viagens e café.'", "Henrique, 41 — 'Diretor, viajo muito.'"],
+        title: 'Profiles',
+        lines: ["Marina, 34 — 'I like travel and coffee.'", "Henrique, 41 — 'Director, I travel a lot.'"],
       },
       {
-        title: 'Mensagens privadas',
-        lines: ['3 mensagens não lidas — trancadas.'],
+        title: 'Private messages',
+        lines: ['3 unread messages — locked.'],
       },
     ],
   },
@@ -431,7 +431,7 @@ export const SITES: Site[] = [
 
 export const SITE_BY_ID: Record<string, Site> = Object.fromEntries(SITES.map((s) => [s.id, s]));
 
-/** Sites que aparecem na barra de favoritos do navegador. */
+/** Sites that appear in the browser's favorites bar. */
 export const BROWSER_FAVORITES = [
   'gmail',
   'whatsapp',
@@ -447,13 +447,13 @@ export const BROWSER_FAVORITES = [
   'bo',
 ];
 
-/** Histórico de navegação de exemplo (além do que o jogador visitar). */
+// Sample browsing history (besides what the player visits).
 export const BROWSER_HISTORY_SEED: { time: string; title: string; siteId: string }[] = [
   { time: '22:45', title: 'LinkedIn — Henrique Salles', siteId: 'linkedin' },
-  { time: '22:47', title: 'Caixa Busca — "consultor confiável"', siteId: 'search' },
-  { time: '22:51', title: 'Fórum BR — Caso sem solução', siteId: 'forumbr' },
-  { time: '23:02', title: 'Google Maps — Rua das Palmeiras, 120', siteId: 'maps' },
-  { time: '23:10', title: 'Gmail — Se algo acontecer comigo', siteId: 'gmail' },
+  { time: '22:47', title: 'Box Search — "reliable consultant"', siteId: 'search' },
+  { time: '22:51', title: 'Forum BR — Unsolved case', siteId: 'forumbr' },
+  { time: '23:02', title: 'Google Maps — Palm Street, 120', siteId: 'maps' },
+  { time: '23:10', title: 'Gmail — If something happens to me', siteId: 'gmail' },
 ];
 
 function norm(text: string) {
@@ -465,7 +465,7 @@ function norm(text: string) {
     .trim();
 }
 
-/** Acha o site digitado na barra de endereço (nome, id ou domínio). */
+// Finds the site typed in the address bar (name, id or domain).
 export function siteByAddress(input: string): Site | null {
   const q = norm(input);
   if (!q) return null;
@@ -477,7 +477,7 @@ export function siteByAddress(input: string): Site | null {
   );
 }
 
-/** Busca simples por nome, resumo, palavras-chave e conteúdo. */
+// Simple search by name, summary, keywords and content.
 export function searchSites(query: string): Site[] {
   const terms = norm(query).split(/\s+/).filter(Boolean);
   if (!terms.length) return [];

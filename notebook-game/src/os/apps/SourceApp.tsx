@@ -5,19 +5,19 @@ interface SourceAppProps {
   kind: string;
 }
 
-/** Visualizador simples para apps de fonte (Mapas, Fotos, Banco, Corridas). */
+// Simple viewer for source apps (Maps, Photos, Bank, Rides).
 export function SourceApp({ kind }: SourceAppProps) {
   const profile = useGame((s) => s.osProfile);
   const data = SOURCE_APPS[kind];
   if (!data) {
-    return <div className="app-empty">App não encontrado.</div>;
+    return <div className="app-empty">App not found.</div>;
   }
   return (
     <div className="app-source">
       <div className="app-toolbar">
         <span style={{ color: data.accent, fontWeight: 700 }}>{data.title.charAt(0)}</span>
         <strong>{data.title}</strong>
-        <span className="notes-state">{profile === 'work' ? 'Trabalho' : 'Marina'}</span>
+        <span className="notes-state">{profile === 'work' ? 'Work' : 'Marina'}</span>
       </div>
       <div className="app-source-body">
         <p className="app-source-intro">{data.intro}</p>

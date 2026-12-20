@@ -1,77 +1,77 @@
-// Cadeia de descobertas: onde cada informação é revelada.
+// Discovery chain: where each piece of information is revealed.
 
 export type SourceType =
-  | 'letter'      // Carta da caixa (física)
-  | 'email'       // E-mail no notebook
-  | 'message'     // Mensagem de texto / WhatsApp
-  | 'forum'       // Post em fórum online
-  | 'site'        // Site / notícia
-  | 'file'        // Arquivo no notebook (txt, pdf, planilha)
-  | 'note'        // Nota salva (bloco de notas)
-  | 'terminal'    // Log / histórico do terminal
-  | 'photo'       // Foto (galeria / arquivo)
-  | 'maps'        // Google Maps (histórico de localização)
-  | 'calendar'    // Google Calendar (eventos/reuniões)
-  | 'browser'     // Histórico do navegador
-  | 'cloud'       // Drive / Dropbox (arquivo na nuvem)
-  | 'social'      // Rede social (post, comentário)
-  | 'bank'        // Extrato bancário / app do banco
-  | 'uber'        // Histórico de corridas (Uber/99)
-  | 'boApp';      // App de Boletim de Ocorrência (resolução)
+  | 'letter'      // Letter from the box (physical)
+  | 'email'       // Email on the notebook
+  | 'message'     // Text message / WhatsApp
+  | 'forum'       // Online forum post
+  | 'site'        // Website / news
+  | 'file'        // File on the notebook (txt, pdf, spreadsheet)
+  | 'note'        // Saved note (notepad)
+  | 'terminal'    // Terminal log / history
+  | 'photo'       // Photo (gallery / file)
+  | 'maps'        // Google Maps (location history)
+  | 'calendar'    // Google Calendar (events/meetings)
+  | 'browser'     // Browser history
+  | 'cloud'       // Drive / Dropbox (file in the cloud)
+  | 'social'      // Social network (post, comment)
+  | 'bank'        // Bank statement / banking app
+  | 'uber'        // Ride history (Uber/99)
+  | 'boApp';      // Police report app (resolution)
 
 export type AccessLevel =
-  | 'public'      // Visível imediatamente (carta)
-  | 'unlocked'    // Precisa desbloquear o notebook (senha)
-  | 'search'      // Precisa procurar / investigar
-  | 'hidden'      // Precisa descobrir senha / encontrar arquivo oculto
-  | 'final';      // Resolução final (B.O. App)
+  | 'public'      // Visible immediately (letter)
+  | 'unlocked'    // Need to unlock the notebook (password)
+  | 'search'      // Need to search / investigate
+  | 'hidden'      // Need to find password / hidden file
+  | 'final';      // Final resolution (police report app)
 
-/** Tipo de chave que libera uma descoberta */
+// Kind of key that unlocks a discovery
 export type LockKind = 'password' | 'date' | 'coords' | 'clue';
 
 export interface DiscoveryNode {
-  /** Identificador único desta descoberta */
+  // Unique id of this discovery
   id: string;
   
-  /** Título curto (ex: "Carta da caixa", "E-mail de Rafael") */
+  // Short title (e.g. "Letter from the box", "Email from Rafael")
   title: string;
   
-  /** Tipo de fonte (e-mail, mensagem, arquivo, etc) */
+  // Source type (email, message, file, etc.)
   source: SourceType;
   
-  /** Nível de acesso necessário */
+  // Required access level
   access: AccessLevel;
   
-  /** Nome do app/site/local onde é encontrado (ex: "Gmail", "WhatsApp", "Arquivos", "ForumBR") */
+  // Name of the app/site/place where it is found (e.g. "Gmail", "WhatsApp", "Files", "ForumBR")
   location: string;
   
-  /** Informações reveladas neste ponto */
+  // Information revealed at this point
   reveals: string[];
   
-  /** ID da descoberta que entrega a chave para liberar esta */
+  // Id of the discovery that delivers the key to unlock this one
   lockedBy?: string;
   
-  /** Tipo da chave (senha, data, coordenada, pista) */
+  // Key type (password, date, coordinate, clue)
   lockKind?: LockKind;
   
-  /** Rótulo da chave na conexão (ex: "Senha do arquivo: 4821", "Data da foto: 14 de março") */
+  // Key label on the connection (e.g. "File password: 4821", "Photo date: March 14")
   lockLabel?: string;
   
-  /** IDs das descobertas que dependem desta (opcional) */
+  // Ids of discoveries that depend on this one (optional)
   unlocks?: string[];
   
-  /** IDs das descobertas necessárias para preencher esta (usado no B.O.) */
+  // Ids of discoveries needed to fill this one (used in the police report)
   dependsOn?: string[];
   
-  /** Texto completo / conteúdo da descoberta */
+  // Full text / content of the discovery
   content: string;
 }
 
 export interface DiscoveryChain {
-  /** Todas as descobertas, em ordem aproximada */
+  // All discoveries, in approximate order
   nodes: DiscoveryNode[];
   
-  /** ID do nó final (B.O. App com a resolução) */
+  // Id of the final node (police report app with the resolution)
   finalNodeId: string;
 }
 
@@ -84,39 +84,39 @@ function underline(text: string): string {
 }
 
 function possessive(gender: 'male' | 'female'): string {
-  return gender === 'male' ? 'meu' : 'minha';
+  return gender === 'male' ? 'my' : 'my';
 }
 
-/** 
- * Gera a cadeia de descobertas a partir da história gerada.
- * Cada história tem diferentes apps, sites e mensagens dependendo do contexto.
+/**
+ * Generates the discovery chain from the generated story.
+ * Each story has different apps, sites and messages depending on context.
  */
 export function generateDiscoveryChain(story: import('./story').StoryData): DiscoveryChain {
   const nodes: DiscoveryNode[] = [];
-  const { sender, relationship, place, passwordHint, password, difficulty, villainGender } = story;
+  const { sender, relationship, place, passwordHint, password, difficulty, villainGender, whatHappenedFirst } = story;
   const firstName = sender.split(' ')[0];
   const poss = possessive(villainGender);
   
-  // Variações de texto da carta
+  // Letter text variations
   const letterVariations = [
     [
-      'Se esta caixa chegou até você, é porque eu não pude voltar.',
-      'Só você consegue abrir o que está aqui dentro. Não conte para ninguém.',
+      'If this box reached you, it is because I could not come back.',
+      'Only you can open what is inside. Do not tell anyone.',
       passwordHint,
     ],
     [
-      'Se você está lendo isso, algo deu errado.',
-      'O notebook tem tudo. Só você consegue acessar.',
+      'If you are reading this, something went wrong.',
+      'The notebook has everything. Only you can access it.',
       passwordHint,
     ],
     [
-      'Preciso que você guarde isso. Se eu desaparecer, procure as respostas aqui.',
-      'Não deixe ninguém saber que você tem este notebook.',
+      'I need you to keep this. If I disappear, look for the answers here.',
+      'Do not let anyone know you have this notebook.',
       passwordHint,
     ],
     [
-      'Se esta caixa chegou, é porque não consegui voltar a tempo.',
-      'Dentro está tudo que você precisa saber. A senha é nossa.',
+      'If this box arrived, it is because I could not come back in time.',
+      'Inside is everything you need to know. The password is ours.',
       passwordHint,
     ],
   ];
@@ -124,17 +124,17 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
   const letterLines = pick(letterVariations);
   const lockedApp = difficulty !== 'easy' ? pick(LOCKED_APPS) : null;
   
-  // 1. CARTA DA CAIXA (sempre presente, pública)
+  // 1. LETTER FROM THE BOX (always present, public)
   nodes.push({
     id: 'letter',
-    title: 'Carta da caixa',
+    title: 'Letter from the box',
     source: 'letter',
     access: 'public',
-    location: 'Caixa de papelão (física)',
+    location: 'Cardboard box (physical)',
     reveals: [
-      `Remetente: ${sender}`,
-      `Senha do notebook: ${password}`,
-      `Local da memória: ${place}`,
+      `Sender: ${sender}`,
+      `Notebook password: ${password}`,
+      `Memory place: ${place}`,
     ],
     content: [
       ...letterLines.map(line => line.replace(passwordHint, underline(passwordHint))),
@@ -143,45 +143,45 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
     ].join('\n'),
   });
   
-  // 2. FOTO ANTIGA (revela o parentesco/relação) — sempre presente
+  // 2. OLD PHOTO (reveals the relationship) — always present
   const relationshipSource = pick(['photo', 'note', 'file']);
   
   if (relationshipSource === 'photo') {
     nodes.push({
       id: 'relationship',
-      title: 'Foto antiga',
+      title: 'Old photo',
       source: 'photo',
       access: 'public',
-      location: 'Dentro da caixa (foto impressa)',
+      location: 'Inside the box (printed photo)',
       reveals: [
-        `Relação: ${relationship}`,
+        `Relationship: ${relationship}`,
       ],
       content: [
-        `Foto impressa encontrada junto com a carta`,
+        `Printed photo found with the letter`,
         '',
         `${place}, ${story.date}`,
         '',
-        `No verso, escrito à mão:`,
-        `"${underline(firstName)}, ${underline(relationship)}, sempre presente."`,
+        `On the back, handwritten:`,
+        `"${underline(firstName)}, ${underline(relationship)}, always present."`,
         '',
-        `[Última memória em comum]`,
+        `[Last shared memory]`,
       ].join('\n'),
     });
   } else if (relationshipSource === 'note') {
     nodes.push({
       id: 'relationship',
-      title: 'Bilhete adicional',
+      title: 'Additional note',
       source: 'note',
       access: 'public',
-      location: 'Dentro da caixa (junto com a carta)',
+      location: 'Inside the box (with the letter)',
       reveals: [
-        `Relação: ${relationship}`,
+        `Relationship: ${relationship}`,
       ],
       content: [
-        `Bilhete manuscrito (encontrado junto com a carta):`,
+        `Handwritten note (found with the letter):`,
         '',
-        `"Lembra de ${place}? Você era ${underline(`meu/minha ${relationship}`)}.`,
-        `Sempre pude contar com você."`,
+        `"Remember ${place}? You were ${underline(`my ${relationship}`)}.`,
+        `I could always count on you."`,
         '',
         `— ${firstName}`,
       ].join('\n'),
@@ -189,55 +189,55 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
   } else {
     nodes.push({
       id: 'relationship',
-      title: 'Contato do celular',
+      title: 'Phone contact',
       source: 'message',
       access: 'unlocked',
-      location: 'WhatsApp (lista de contatos)',
+      location: 'WhatsApp (contact list)',
       reveals: [
-        `Relação: ${relationship}`,
+        `Relationship: ${relationship}`,
       ],
       content: [
-        `Contato salvo no WhatsApp:`,
+        `Contact saved on WhatsApp:`,
         '',
         `${underline(firstName)} (${underline(relationship)})`,
-        `Última mensagem: há 3 semanas`,
+        `Last message: 3 weeks ago`,
         '',
-        `"Te procuro se precisar."`,
+        `"I'll reach out if needed."`,
       ].join('\n'),
     });
   }
   
-  // ===== MODO FÁCIL: 2 descobertas com variação =====
+  // ===== EASY MODE: 2 discoveries with variation =====
   if (difficulty === 'easy') {
     const easyVariant = Math.random() < 0.5 ? 'email' : 'note';
     
     if (easyVariant === 'email') {
       const emailVariations = [
         {
-          subject: 'Se algo acontecer comigo',
+          subject: 'If something happens to me',
           body: [
-            'Guardei tudo aqui. Se você está lendo, é porque não voltei.',
-            `${underline(story.villain)} está por trás disso. Eu ${story.whatHappened}.`,
+            'I kept everything here. If you are reading this, it is because I did not come back.',
+            `${underline(story.villain)} is behind this. I ${whatHappenedFirst}.`,
             '',
-            'Não confie em ninguém.',
+            'Do not trust anyone.',
           ],
         },
         {
-          subject: 'Leia isso se eu sumir',
+          subject: 'Read this if I disappear',
           body: [
-            'Se você recebeu a caixa, já sabe que algo aconteceu.',
-            `Foi ${underline(story.villain)}. Por causa disso, eu ${story.whatHappened}.`,
+            'If you received the box, you already know something happened.',
+            `It was ${underline(story.villain)}. Because of that, I ${whatHappenedFirst}.`,
             '',
-            'Não deixe isso passar.',
+            'Do not let this go.',
           ],
         },
         {
-          subject: 'A verdade',
+          subject: 'The truth',
           body: [
-            'Não sei quanto tempo tenho. Preciso que você saiba:',
-            `${underline(story.villain)} é o responsável. Eu ${story.whatHappened} por causa disso.`,
+            'I do not know how much time I have. I need you to know:',
+            `${underline(story.villain)} is responsible. I ${whatHappenedFirst} because of that.`,
             '',
-            'Você é a única pessoa em quem confio.',
+            'You are the only person I trust.',
           ],
         },
       ];
@@ -246,48 +246,48 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
       
       nodes.push({
         id: 'email-initial',
-        title: `E-mail de ${firstName}`,
+        title: `Email from ${firstName}`,
         source: 'email',
         access: 'unlocked',
-        location: 'Gmail (perfil herdado)',
+        location: 'Gmail (inherited profile)',
         reveals: [
           `${firstName} ${story.whatHappened}`,
-          `Culpado: ${story.villain}`,
+          `Culprit: ${story.villain}`,
         ],
         content: [
           `De: ${sender}`,
-          `Para: Você`,
+          `To: You`,
           `Assunto: ${emailContent.subject}`,
           '',
           ...emailContent.body,
         ].join('\n'),
       });
     } else {
-      // Variação: Nota no Bloco de Notas
+      // Variation: Note in Notepad
       const noteVariations = [
         [
           `${place}, ${story.date}`,
           '',
-          `Não sei se vou conseguir sair disso.`,
-          `${underline(story.villain)} descobriu. Agora eu ${story.whatHappened}.`,
+          `I do not know if I will get out of this.`,
+          `${underline(story.villain)} found out. Now I ${whatHappenedFirst}.`,
           '',
-          `Se alguém encontrar isso, saiba: foi ele.`,
+          `If someone finds this, know: it was ${story.villainGender === 'male' ? 'him' : 'her'}.`,
         ],
         [
-          'URGENTE',
+          'URGENT',
           '',
-          `${underline(story.villain)} está me ameaçando. Não tenho escolha.`,
-          `Vou ter que fazer algo drástico.`,
+          `${underline(story.villain)} is threatening me. I have no choice.`,
+          `I will have to do something drastic.`,
           '',
-          `Deixei tudo registrado aqui.`,
+          `I left everything recorded here.`,
         ],
         [
-          `Anotação — ${place}`,
+          `Note — ${place}`,
           '',
-          `Decisão tomada. Vou fazer o que for preciso.`,
-          `Tudo por culpa de ${underline(story.villain)}.`,
+          `Decision made. I will do whatever it takes.`,
+          `All because of ${underline(story.villain)}.`,
           '',
-          `Que alguém encontre isso algum dia.`,
+          `May someone find this someday.`,
         ],
       ];
       
@@ -295,24 +295,24 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
       
       nodes.push({
         id: 'note-initial',
-        title: 'Nota pessoal',
+        title: 'Personal note',
         source: 'note',
         access: 'unlocked',
-        location: 'Bloco de Notas',
+        location: 'Notepad',
         reveals: [
           `${firstName} ${story.whatHappened}`,
-          `Culpado: ${story.villain}`,
+          `Culprit: ${story.villain}`,
         ],
         content: noteContent.join('\n'),
       });
     }
   }
   
-  // ===== MODO NORMAL: adiciona motivos e profissão com variação =====
+  // ===== NORMAL MODE: adds reasons and profession with variation =====
   if (difficulty === 'normal' || difficulty === 'hard' || difficulty === 'master') {
     const normalVariant = Math.random() < 0.5 ? 'email+note' : 'message+file';
     
-    // Texto orgânico dos motivos
+    // Organic text for the reasons
     const reasonsText = story.reasons!.length === 2
       ? `${story.reasons![0]} e ${story.reasons![1]}`
       : story.reasons!.length === 3
@@ -323,33 +323,33 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
       // E-mail inicial
       const emailVariations = [
         {
-          subject: 'Se algo acontecer comigo',
+          subject: 'If something happens to me',
           body: [
-            'Guardei tudo aqui. Se você está lendo, é porque não voltei.',
-            `${underline(story.villain)}, ${poss} ${underline(story.villainProfession)}, está envolvido nisso.`,
-            `Precisei tomar uma decisão drástica.`,
+            'I kept everything here. If you are reading this, it is because I did not come back.',
+            `${underline(story.villain)}, ${poss} ${underline(story.villainProfession)}, is involved in this.`,
+            `I had to make a drastic decision.`,
             '',
-            'Procure nas notas antigas.',
+            'Look in the old notes.',
           ],
         },
         {
-          subject: 'Preciso contar a verdade',
+          subject: 'I need to tell the truth',
           body: [
-            'Se esta mensagem chegou até você, já sabe que não deu certo.',
-            `${underline(story.villain)} (${poss} ${underline(story.villainProfession)}) planejou tudo.`,
-            `Precisei fazer algo que nunca imaginei.`,
+            'If this message reached you, you already know it did not work out.',
+            `${underline(story.villain)} (${poss} ${underline(story.villainProfession)}) planned everything.`,
+            `I had to do something I never imagined.`,
             '',
-            'As notas explicam melhor.',
+            'The notes explain better.',
           ],
         },
         {
-          subject: 'A pessoa por trás disso',
+          subject: 'The person behind this',
           body: [
-            'Você precisa saber quem fez isso.',
-            `Foi ${underline(story.villain)}, que era ${poss} ${underline(story.villainProfession)}.`,
-            `Acabei tendo que tomar uma decisão difícil.`,
+            'You need to know who did this.',
+            `It was ${underline(story.villain)}, who was ${poss} ${underline(story.villainProfession)}.`,
+            `I ended up having to make a hard decision.`,
             '',
-            'Os detalhes estão nas minhas anotações.',
+            'The details are in my notes.',
           ],
         },
       ];
@@ -358,48 +358,48 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
       
       nodes.push({
         id: 'email-initial',
-        title: `E-mail de ${firstName}`,
+        title: `Email from ${firstName}`,
         source: 'email',
         access: 'unlocked',
-        location: 'Gmail (perfil herdado)',
+        location: 'Gmail (inherited profile)',
         reveals: [
           `${firstName} ${story.whatHappened}`,
-          `Suspeito: ${story.villain} (${story.villainProfession})`,
+          `Suspect: ${story.villain} (${story.villainProfession})`,
         ],
         content: [
           `De: ${sender}`,
-          `Para: Você`,
+          `To: You`,
           `Assunto: ${emailContent.subject}`,
           '',
           ...emailContent.body,
         ].join('\n'),
       });
       
-      // Notas revelando os motivos
+      // Notes revealing the motives
       const noteVariations = [
-        [
-          `Notas — ${place}`,
+                  [
+          `Notes — ${place}`,
           '',
-          `Por que isso aconteceu:`,
-          `Tudo girava em torno de ${underline(reasonsText)}.`,
+          `Why this happened:`,
+          `Everything revolved around ${underline(reasonsText)}.`,
           '',
-          'Não posso contar para ninguém.',
+          'I cannot tell anyone.',
         ],
-        [
-          `${place} — Lembranças`,
+                  [
+          `${place} — Memories`,
           '',
-          `Nunca pensei que chegaria a este ponto.`,
-          `Foi por causa de ${underline(reasonsText)}.`,
+          `I never thought it would come to this.`,
+          `It was because of ${underline(reasonsText)}.`,
           '',
-          'Espero que alguém entenda algum dia.',
+          'I hope someone understands someday.',
         ],
-        [
-          `Anotações pessoais`,
+                  [
+          `Personal notes`,
           '',
-          `Motivos pelos quais tudo desmoronou:`,
+          `Reasons why everything fell apart:`,
           `${underline(reasonsText.charAt(0).toUpperCase() + reasonsText.slice(1))}.`,
           '',
-          'Está tudo aqui, mas não posso falar.',
+          'It is all here, but I cannot talk.',
         ],
       ];
       
@@ -407,35 +407,35 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
       
       nodes.push({
         id: 'notes-reasons',
-        title: 'Notas pessoais',
+        title: 'Personal notes',
         source: 'note',
         access: 'search',
-        location: 'Bloco de Notas',
-        reveals: story.reasons!.map(r => `Motivo: ${r}`),
+        location: 'Notepad',
+        reveals: story.reasons!.map(r => `Reason: ${r}`),
         content: noteContent.join('\n'),
       });
     } else {
-      // Variação: Mensagem + Arquivo
+      // Variation: Message + File
       
       // Mensagem revelando suspeito
       const messageVariations = [
-        [
+                  [
           `${firstName}`,
-          `${story.when || pick(['2 dias atrás', '5 dias atrás', 'semana passada'])}, 23:14`,
+          `${story.when || pick(['2 days ago', '5 days ago', 'last week'])}, 23:14`,
           '',
-          `Não aguento mais. ${underline(story.villain)} (${poss} ${underline(story.villainProfession)}) está por trás disso.`,
-          `Vou ter que fazer algo drástico.`,
+          `I cannot take it anymore. ${underline(story.villain)} (${poss} ${underline(story.villainProfession)}) is behind this.`,
+          `I will have to do something drastic.`,
           '',
-          'Veja o arquivo que deixei.',
+          'See the file I left.',
         ],
-        [
+                  [
           `${firstName}`,
-          `${story.when || pick(['2 dias atrás', '5 dias atrás', 'semana passada'])}, 22:47`,
+          `${story.when || pick(['2 days ago', '5 days ago', 'last week'])}, 22:47`,
           '',
-          `Descobri quem é: ${underline(story.villain)}.`,
-          `Era ${poss} ${underline(story.villainProfession)}. Tomei uma decisão difícil.`,
+          `I found out who it is: ${underline(story.villain)}.`,
+          `It was ${poss} ${underline(story.villainProfession)}. I made a hard decision.`,
           '',
-          'Tem um documento com tudo.',
+          'There is a document with everything.',
         ],
       ];
       
@@ -443,36 +443,36 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
       
       nodes.push({
         id: 'message-suspect',
-        title: `Mensagem de ${firstName}`,
+        title: `Message from ${firstName}`,
         source: 'message',
         access: 'unlocked',
         location: 'WhatsApp',
         reveals: [
           `${firstName} ${story.whatHappened}`,
-          `Suspeito: ${story.villain} (${story.villainProfession})`,
+          `Suspect: ${story.villain} (${story.villainProfession})`,
         ],
         content: messageContent.join('\n'),
       });
       
-      // Arquivo revelando motivos
+      // File revealing motives
       const fileVariations = [
-        [
-          `Documento: razoes.txt`,
+                  [
+          `Document: reasons.txt`,
           '',
-          `Por que cheguei até aqui:`,
+          `Why I got here:`,
           '',
-          `Tudo começou com ${underline(reasonsText)}. Não havia outro caminho.`,
+          `It all started with ${underline(reasonsText)}. There was no other way.`,
           '',
-          `${place} era o único lugar seguro. Mas já não é mais.`,
+          `${place} was the only safe place. But not anymore.`,
         ],
-        [
-          `Arquivo: verdade.txt`,
+                  [
+          `File: truth.txt`,
           '',
-          `A verdade que ninguém pode saber:`,
+          `The truth no one can know:`,
           '',
-          `Foram ${underline(reasonsText)}. Essas foram as razões.`,
+          `It was ${underline(reasonsText)}. Those were the reasons.`,
           '',
-          'Espero que alguém encontre isso.',
+          'I hope someone finds this.',
         ],
       ];
       
@@ -480,26 +480,26 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
       
       nodes.push({
         id: 'file-reasons',
-        title: 'Arquivo de texto',
+        title: 'Text file',
         source: 'file',
         access: 'search',
-        location: 'Arquivos / Documentos',
-        reveals: story.reasons!.map(r => `Motivo: ${r}`),
+        location: 'Files / Documents',
+        reveals: story.reasons!.map(r => `Reason: ${r}`),
         content: fileContent.join('\n'),
       });
     }
   }
   
-  // ===== MODO DIFÍCIL: data, lugar, método e cúmplice com variação =====
+  // ===== HARD MODE: date, place, method and accomplice with variation =====
   if (difficulty === 'hard' || difficulty === 'master') {
-    const hardVariant = Math.floor(Math.random() * 3); // 3 variações
+    const hardVariant = Math.floor(Math.random() * 3); // 3 variations
     
-    // Variação 1: Maps + Planilha + Navegador
+    // Variation 1: Maps + Spreadsheet + Browser
     if (hardVariant === 0) {
       // Google Maps Timeline
       nodes.push({
         id: 'maps-when-where',
-        title: 'Histórico de localização',
+        title: 'Location history',
         source: 'maps',
         access: 'search',
         location: 'Google Maps (Timeline)',
@@ -508,66 +508,66 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           `Local: ${story.where}`,
         ],
         content: [
-          `Google Maps — Sua Linha do Tempo`,
+          `Google Maps — Your Timeline`,
           '',
           `${underline(story.when!)}`,
           `23:14 — 23:47`,
           '',
           `${underline(story.where!)}`,
-          `Permaneceu 33 minutos`,
+          `Stayed 33 minutes`,
           '',
-          `[Última localização registrada neste dispositivo]`,
+          `[Last location recorded on this device]`,
         ].join('\n'),
       });
       
-      // Planilha oculta
+      // Hidden spreadsheet
       nodes.push({
         id: 'sheet-method',
-        title: 'Planilha oculta',
+        title: 'Hidden spreadsheet',
         source: 'file',
         access: 'hidden',
-        location: 'Arquivos / Documentos / .backup',
+        location: 'Files / Documents / .backup',
         reveals: [
-          `Método: ${story.method}`,
+          `Method: ${story.method}`,
         ],
         content: [
-          `Planilha: Backup_2019.xlsx`,
+          `Spreadsheet: Backup_2019.xlsx`,
           '',
-          `TRANSFERÊNCIAS SUSPEITAS`,
+          `SUSPICIOUS TRANSFERS`,
           '',
-          `${story.villain} conseguiu acesso ${underline(story.method!)}.`,
+          `${story.villain} gained access ${underline(story.method!)}.`,
           '',
-          `As datas batem com os registros bancários.`,
+          `The dates match the bank records.`,
         ].join('\n'),
       });
       
-      // Histórico do navegador
+      // Browser history
       nodes.push({
         id: 'browser-accomplice',
-        title: 'Histórico do navegador',
+        title: 'Browser history',
         source: 'browser',
         access: 'search',
-        location: 'Chrome (histórico)',
+        location: 'Chrome (history)',
         reveals: [
-          `Cúmplice: ${story.accomplice!.name} (${story.accomplice!.profession})`,
+          `Accomplice: ${story.accomplice!.name} (${story.accomplice!.profession})`,
         ],
         content: [
-          `Histórico de Navegação — ${story.when}`,
+          `Browsing history — ${story.when}`,
           '',
           `22:45  ${underline(`linkedin.com/in/${story.accomplice!.name.toLowerCase().replace(' ', '-')}`)}`,
-          `22:47  google.com/search?q=${story.accomplice!.profession.replace(' ', '+')}+confiavel`,
-          `22:51  ${underline(story.accomplice!.name)} — contato profissional`,
+          `22:47  google.com/search?q=${story.accomplice!.profession.replace(' ', '+')}+reliable`,
+          `22:51  ${underline(story.accomplice!.name)} — professional contact`,
           '',
-          `[14 páginas visitadas]`,
+          `[14 pages visited]`,
         ].join('\n'),
       });
     }
-    // Variação 2: Calendário + Arquivo + Mensagem
+    // Variation 2: Calendar + File + Message
     else if (hardVariant === 1) {
       // Google Calendar
       nodes.push({
         id: 'calendar-when-where',
-        title: 'Evento no calendário',
+        title: 'Calendar event',
         source: 'calendar',
         access: 'search',
         location: 'Google Calendar',
@@ -581,63 +581,63 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           `${underline(story.when!)}`,
           `21:00 — 22:00`,
           '',
-          `Encontro importante`,
+          `Important meeting`,
           `${underline(story.where!)}`,
           '',
-          `Descrição: "Assunto confidencial. Não comentar."`,
+          `Description: "Confidential matter. Do not comment."`,
         ].join('\n'),
       });
       
-      // Arquivo com método
+      // File with method
       nodes.push({
         id: 'file-method',
-        title: 'Documento escondido',
+        title: 'Hidden document',
         source: 'file',
         access: 'hidden',
-        location: 'Arquivos / Desktop / .config',
+        location: 'Files / Desktop / .config',
         reveals: [
-          `Método: ${story.method}`,
+          `Method: ${story.method}`,
         ],
         content: [
-          `Arquivo: metodo.txt`,
+          `File: method.txt`,
           '',
-          `Como ${story.villain} conseguiu:`,
+          `How ${story.villain} managed it:`,
           `${underline(story.method!.charAt(0).toUpperCase() + story.method!.slice(1))}.`,
           '',
-          `Descobri tarde demais.`,
+          `Found out too late.`,
         ].join('\n'),
       });
       
-      // Mensagem revelando cúmplice
+      // Message revealing accomplice
       nodes.push({
         id: 'message-accomplice',
-        title: `Mensagem de ${firstName}`,
+        title: `Message from ${firstName}`,
         source: 'message',
         access: 'search',
         location: 'WhatsApp',
         reveals: [
-          `Cúmplice: ${story.accomplice!.name} (${story.accomplice!.profession})`,
+          `Accomplice: ${story.accomplice!.name} (${story.accomplice!.profession})`,
         ],
         content: [
           `${firstName}`,
           `${story.when}, 23:52`,
           '',
-          `Descobri quem ajudou: ${underline(story.accomplice!.name)}.`,
-          `${underline(story.accomplice!.profession)} de confiança do ${story.villain}.`,
+          `Found out who helped: ${underline(story.accomplice!.name)}.`,
+          `${underline(story.accomplice!.profession)} trusted by ${story.villain}.`,
           '',
-          'Não posso mais ficar aqui.',
+          'I cannot stay here anymore.',
         ].join('\n'),
       });
     }
-    // Variação 3: Foto + Terminal + Rede Social
+    // Variation 3: Photo + Terminal + Social Network
     else {
-      // Foto com metadados (coordenadas ao invés de local legível)
+      // Photo with metadata (coordinates instead of readable place)
       nodes.push({
         id: 'photo-when-where',
-        title: 'Foto com metadados',
+        title: 'Photo with metadata',
         source: 'photo',
         access: 'search',
-        location: 'Galeria de Fotos',
+        location: 'Photo gallery',
         reveals: [
           `Data: ${story.when}`,
           `Coordenadas: ${story.whereCoords?.lat}, ${story.whereCoords?.lng}`,
@@ -645,74 +645,74 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         content: [
           `IMG_${Math.floor(Math.random() * 9000) + 1000}.jpg`,
           '',
-          `Metadados:`,
-          `Data: ${underline(story.when!)}`,
-          `Hora: 23:14`,
-          `Coordenadas GPS: ${underline(`${story.whereCoords!.lat}, ${story.whereCoords!.lng}`)}`,
+          `Metadata:`,
+          `Date: ${underline(story.when!)}`,
+          `Time: 23:14`,
+          `GPS coordinates: ${underline(`${story.whereCoords!.lat}, ${story.whereCoords!.lng}`)}`,
           '',
-          `[Use o Maps com a data da foto para ver o local exato]`,
-          `[Última foto tirada com este dispositivo]`,
+          `[Use Maps with the photo date to see the exact place]`,
+          `[Last photo taken with this device]`,
         ].join('\n'),
       });
       
       // Maps trancado pela data da foto
       nodes.push({
         id: 'maps-location',
-        title: 'Busca no Maps',
+        title: 'Maps search',
         source: 'maps',
         access: 'hidden',
-        location: 'Google Maps (busca por data)',
+        location: 'Google Maps (search by date)',
         reveals: [
           `Local: ${story.where}`,
         ],
         content: [
-          `Google Maps — Busca`,
+          `Google Maps — Search`,
           '',
-          `Você pesquisou: ${underline(story.when!)}`,
+          `You searched: ${underline(story.when!)}`,
           '',
-          `Resultado: ${underline(story.where!)}`,
-          `Registro de localização encontrado nesta data.`,
+          `Result: ${underline(story.where!)}`,
+          `Location record found on this date.`,
           '',
-          `[Local confirmado pela data da foto]`,
+          `[Place confirmed by the photo date]`,
         ].join('\n'),
       });
       
-      // Terminal com método
+      // Terminal with method
       nodes.push({
         id: 'terminal-method',
-        title: 'Log do terminal',
+        title: 'Terminal log',
         source: 'terminal',
         access: 'hidden',
-        location: 'Terminal (histórico)',
+        location: 'Terminal (history)',
         reveals: [
-          `Método: ${story.method}`,
+          `Method: ${story.method}`,
         ],
         content: [
-          `$ cat registros.log`,
+          `$ cat records.log`,
           '',
-          `[2024-03-${Math.floor(Math.random() * 28) + 1}] ALERTA`,
+          `[2024-03-${Math.floor(Math.random() * 28) + 1}] ALERT`,
           `${underline(story.method!.charAt(0).toUpperCase() + story.method!.slice(1))}.`,
-          `Detectado acesso por: ${story.villain}`,
+          `Access detected by: ${story.villain}`,
           '',
-          `[Logs subsequentes foram deletados]`,
+          `[Subsequent logs were deleted]`,
         ].join('\n'),
       });
       
-      // Post revelando cúmplice
+      // Post revealing accomplice
       nodes.push({
         id: 'social-accomplice',
-        title: 'Post público',
+        title: 'Public post',
         source: 'social',
         access: 'search',
         location: 'Twitter / X',
         reveals: [
-          `Cúmplice: ${story.accomplice!.name} (${story.accomplice!.profession})`,
+          `Accomplice: ${story.accomplice!.name} (${story.accomplice!.profession})`,
         ],
         content: [
           `@${story.accomplice!.name.toLowerCase().replace(' ', '_')} • ${story.when}`,
           '',
-          `Reunião produtiva hoje com ${story.villain}.`,
-          `Grandes mudanças vindo por aí! 💼`,
+          `Productive meeting today with ${story.villain}.`,
+          `Big changes coming soon! 💼`,
           '',
           `Bio: ${underline(story.accomplice!.profession)}`,
           '',
@@ -722,17 +722,17 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
     }
   }
   
-  // ===== MODO MESTRE: pista falsa, localização atual e prova decisiva com variação =====
+  // ===== MASTER MODE: false clue, current location and decisive proof with variation =====
   if (difficulty === 'master') {
-    const masterVariant = Math.floor(Math.random() * 2); // 2 variações
+    const masterVariant = Math.floor(Math.random() * 2); // 2 variations
     
     if (masterVariant === 0) {
-      // Variação 1: Social + Uber + Calendar + Bank + Terminal
+      // Variation 1: Social + Uber + Calendar + Bank + Terminal
       
-      // Rede social com pista falsa
+      // Social network with false clue
       nodes.push({
         id: 'social-false-clue',
-        title: 'Post suspeito',
+        title: 'Suspicious post',
         source: 'social',
         access: 'search',
         location: 'Twitter / X',
@@ -741,45 +741,45 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           `Verdade: ${story.falseClue!.truth}`,
         ],
         content: [
-          `@usuario_anonimo • 3 dias atrás`,
+          `@anonymous_user • 3 days ago`,
           '',
-          `Todo mundo suspeitava de ${underline(story.falseClue!.suspect)}.`,
+          `Everyone suspected ${underline(story.falseClue!.suspect)}.`,
           ``,
-          `Mas acabei de descobrir que ${underline(story.falseClue!.truth)}.`,
+          `But I just found out that ${underline(story.falseClue!.truth)}.`,
           '',
-          `Será que alguém mais sabe disso?`,
+          `Does anyone else know this?`,
           '',
           `💬 47  🔁 12  ❤️ 89`,
         ].join('\n'),
       });
       
-      // Uber revelando localização atual
+      // Uber revealing current location
       nodes.push({
         id: 'uber-location',
-        title: 'Histórico de viagens',
+        title: 'Trip history',
         source: 'uber',
         access: 'search',
         location: 'Uber',
         reveals: [
-          `Localização atual: ${story.currentLocation}`,
+          `Current location: ${story.currentLocation}`,
         ],
         content: [
-          `Suas viagens`,
+          `Your trips`,
           '',
           `${story.when} • 23:52`,
           '',
-          `Aeroporto Internacional → Terminal de Embarque`,
-          `R$ 47,20 • 22 min`,
+          `International Airport → Departure Terminal`,
+          `R$ 47.20 • 22 min`,
           '',
-          `Destino final: ${underline(story.currentLocation!)}`,
-          `[Passagem aérea confirmada]`,
+          `Final destination: ${underline(story.currentLocation!)}`,
+          `[Flight ticket confirmed]`,
         ].join('\n'),
       });
       
-      // Calendário (extra, confirma encontro)
+      // Calendar (extra, confirms meeting)
       nodes.push({
         id: 'calendar-meeting',
-        title: 'Evento no calendário',
+        title: 'Calendar event',
         source: 'calendar',
         access: 'search',
         location: 'Google Calendar',
@@ -792,47 +792,47 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           `${story.when}`,
           `21:00 — 22:00`,
           '',
-          `Reunião: ${underline(story.accomplice!.name)}`,
+          `Meeting: ${underline(story.accomplice!.name)}`,
           `${story.where}`,
           '',
-          `Descrição: "Assunto confidencial. Não comentar."`,
+          `Description: "Confidential matter. Do not comment."`,
         ].join('\n'),
       });
       
-      // Extrato bancário
+      // Bank statement
       nodes.push({
         id: 'bank-transfers',
-        title: 'Extrato bancário',
+        title: 'Bank statement',
         source: 'bank',
         access: 'hidden',
-        location: 'Banco do Brasil (app)',
+        location: 'Bank of Brazil (app)',
         reveals: [
-          `Transferências para ${story.villain}`,
+          `Transfers to ${story.villain}`,
         ],
         content: [
-          `Extrato - Últimos 30 dias`,
+          `Statement - Last 30 days`,
           '',
           `${story.when}`,
-          `PIX enviado: ${underline(story.villain)}`,
-          `${underline('R$ 15.400,00')}`,
+          `Instant sent: ${underline(story.villain)}`,
+          `${underline('R$ 15,400.00')}`,
           '',
-          `${Math.floor(Math.random() * 28) + 1}/03/2024`,
-          `TED enviada: ${underline(story.villain)}`,
-          `${underline('R$ 8.750,00')}`,
+          `03/${Math.floor(Math.random() * 28) + 1}/2024`,
+          `Wire sent: ${underline(story.villain)}`,
+          `${underline('R$ 8,750.00')}`,
           '',
-          `[Movimentações suspeitas identificadas]`,
+          `[Suspicious movements identified]`,
         ].join('\n'),
       });
       
-      // Terminal com prova decisiva
+      // Terminal with decisive proof
       nodes.push({
         id: 'terminal-proof',
-        title: 'Prova decisiva',
+        title: 'Decisive proof',
         source: 'terminal',
         access: 'hidden',
-        location: 'Terminal (histórico)',
+        location: 'Terminal (history)',
         reveals: [
-          `Prova: ${story.decisiveProof}`,
+          `Proof: ${story.decisiveProof}`,
         ],
         content: [
           `$ history | tail -20`,
@@ -844,16 +844,16 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           `145  cp backup.zip ~/Desktop/.hidden/`,
           `146  rm -rf .cache`,
           '',
-          `[Essa é a prova que faltava]`,
+          `[This is the missing proof]`,
         ].join('\n'),
       });
     } else {
-      // Variação 2: Fórum + Cloud + Site + Mensagem + Arquivo
+      // Variation 2: Forum + Cloud + Site + Message + File
       
-      // Fórum com pista falsa
+      // Forum with false clue
       nodes.push({
         id: 'forum-false-clue',
-        title: 'Discussão no fórum',
+        title: 'Forum discussion',
         source: 'forum',
         access: 'search',
         location: 'ForumBR',
@@ -862,111 +862,111 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           `Verdade: ${story.falseClue!.truth}`,
         ],
         content: [
-          `Tópico: Caso sem solução`,
-          `Por: investigador_777`,
-          `Postado há 4 dias`,
+          `Topic: Unsolved case`,
+          `By: investigator_777`,
+          `Posted 4 days ago`,
           '',
-          `Inicialmente, todos achavam que era ${underline(story.falseClue!.suspect)}.`,
+          `Initially, everyone thought it was ${underline(story.falseClue!.suspect)}.`,
           '',
-          `Porém, ${underline(story.falseClue!.truth)}.`,
+          `However, ${underline(story.falseClue!.truth)}.`,
           '',
-          `Respostas: 23 • Visualizações: 1.2k`,
+          `Replies: 23 • Views: 1.2k`,
         ].join('\n'),
       });
       
-      // Drive/Cloud com localização
+      // Drive/Cloud with location
       nodes.push({
         id: 'cloud-location',
-        title: 'Arquivo na nuvem',
+        title: 'File in the cloud',
         source: 'cloud',
         access: 'hidden',
         location: 'Google Drive',
         reveals: [
-          `Localização atual: ${story.currentLocation}`,
+          `Current location: ${story.currentLocation}`,
         ],
         content: [
-          `Google Drive / Particular / .backup`,
+          `Google Drive / Private / .backup`,
           '',
-          `novo_endereco.txt`,
-          `Modificado: ${story.when}`,
+          `new_address.txt`,
+          `Modified: ${story.when}`,
           '',
-          `Conteúdo:`,
-          `Se precisar me encontrar, estarei em ${underline(story.currentLocation!)}.`,
-          `Não compartilhe com ninguém.`,
+          `Content:`,
+          `If you need to find me, I will be in ${underline(story.currentLocation!)}.`,
+          `Do not share with anyone.`,
         ].join('\n'),
       });
       
-      // Site/notícia com contexto
+      // Site/news with context
       nodes.push({
         id: 'site-context',
-        title: 'Notícia relacionada',
+        title: 'Related news',
         source: 'site',
         access: 'search',
-        location: 'Portal de Notícias',
+        location: 'News portal',
         reveals: [
-          `Contexto: ${story.accomplice!.profession} sob investigação`,
+          `Context: ${story.accomplice!.profession} under investigation`,
         ],
         content: [
-          `Portal G1 — Economia`,
-          `Publicado: ${story.when}`,
+          `G1 Portal — Economy`,
+          `Published: ${story.when}`,
           '',
-          `${underline(story.accomplice!.profession)} ${story.accomplice!.name} investigado`,
+          `${underline(story.accomplice!.profession)} ${story.accomplice!.name} under investigation`,
           '',
-          `Autoridades apuram suposto envolvimento em fraude.`,
-          `Conexão com ${story.villain} ainda não confirmada.`,
+          `Authorities probe alleged involvement in fraud.`,
+          `Connection with ${story.villain} not yet confirmed.`,
           '',
-          `Leia mais →`,
+          `Read more →`,
         ].join('\n'),
       });
       
-      // Mensagem com prova
+      // Message with proof
       nodes.push({
         id: 'message-proof',
-        title: `Mensagem de ${firstName}`,
+        title: `Message from ${firstName}`,
         source: 'message',
         access: 'hidden',
-        location: 'WhatsApp (arquivadas)',
+        location: 'WhatsApp (archived)',
         reveals: [
-          `Prova: ${story.decisiveProof}`,
+          `Proof: ${story.decisiveProof}`,
         ],
         content: [
           `${firstName}`,
           `${story.when}, 23:14`,
           '',
-          `Encontrei. Está em ${underline(story.decisiveProof!)}.`,
-          'Essa é a prova que faltava.',
+          `Found it. It is in ${underline(story.decisiveProof!)}.`,
+          'This is the missing proof.',
           '',
-          'Não posso mais ficar aqui.',
+          'I cannot stay here anymore.',
         ].join('\n'),
       });
       
-      // Arquivo final de backup
+      // Final backup file
       nodes.push({
         id: 'file-backup',
-        title: 'Backup completo',
+        title: 'Full backup',
         source: 'file',
         access: 'hidden',
-        location: 'Arquivos / .backup_final',
+        location: 'Files / .backup_final',
         reveals: [
           `Resumo completo do caso`,
         ],
         content: [
-          `backup_completo.txt`,
+          `full_backup.txt`,
           '',
-          `RESUMO:`,
-          `Responsável: ${underline(story.villain)}`,
-          `Cúmplice: ${underline(story.accomplice!.name)}`,
-          `Localização: ${underline(story.currentLocation!)}`,
-          `Prova: ${underline(story.decisiveProof!)}`,
+          `SUMMARY:`,
+          `Responsible: ${underline(story.villain)}`,
+          `Accomplice: ${underline(story.accomplice!.name)}`,
+          `Location: ${underline(story.currentLocation!)}`,
+          `Proof: ${underline(story.decisiveProof!)}`,
           '',
-          `[Arquivo criptografado - acesso restrito]`,
+          `[Encrypted file - restricted access]`,
         ].join('\n'),
       });
     }
   }
   
-  // ===== APP TRANCADO POR SENHA (normal+) =====
-  // A senha fica escondida em uma nota/arquivo (ver linkNodes).
+  // ===== PASSWORD-LOCKED APP (normal+) =====
+  // The password is hidden in a note/file (see linkNodes).
   if (lockedApp) {
     nodes.push({
       id: 'locked-app',
@@ -975,30 +975,30 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
       access: 'hidden',
       location: lockedApp.location,
       reveals: [
-        `Ameaça de ${story.villain}`,
+        `Threat from ${story.villain}`,
       ],
       content: [
-        `${lockedApp.name} — conversa privada`,
+        `${lockedApp.name} — private conversation`,
         '',
-        `De: ${story.villain}`,
-        `Para: ${firstName}`,
+        `From: ${story.villain}`,
+        `To: ${firstName}`,
         '',
-        `"Já avisei. Se você abrir a boca, vai se arrepender.`,
-        `Você não tem ideia de quem está lidando."`,
+        `"I already warned you. If you open your mouth, you will regret it.`,
+        `You have no idea who you are dealing with."`,
         '',
-        `[Mensagem enviada ${story.when ?? 'há 2 dias'}]`,
+        `[Message sent ${story.when ?? '2 days ago'}]`,
       ].join('\n'),
     });
   }
   
-  // FINAL: B.O. App (resolução)
+  // FINAL: police report app (resolution)
   const finalNode: DiscoveryNode = {
     id: 'bo-app',
-    title: 'Boletim de Ocorrência',
+    title: 'Police report',
     source: 'boApp',
     access: 'final',
-    location: 'B.O. App',
-    reveals: ['Resolução completa do caso'],
+    location: 'Police report app',
+    reveals: ['Full case resolution'],
     content: generateBOContent(story),
   };
   
@@ -1013,9 +1013,9 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
 }
 
 const LOCKED_APPS: { title: string; source: SourceType; location: string; name: string }[] = [
-  { title: 'Mensagens privadas', source: 'social', location: 'Instagram — mensagens', name: 'Instagram' },
-  { title: 'Perfil privado', source: 'social', location: 'Facebook — perfil privado', name: 'Facebook' },
-  { title: 'Área restrita', source: 'site', location: 'Site de encontros — área restrita', name: 'site de encontros' },
+  { title: 'Private messages', source: 'social', location: 'Instagram — messages', name: 'Instagram' },
+  { title: 'Private profile', source: 'social', location: 'Facebook — private profile', name: 'Facebook' },
+  { title: 'Restricted area', source: 'site', location: 'Dating site — restricted area', name: 'dating site' },
 ];
 
 function appendContent(node: DiscoveryNode, extra: string): void {
@@ -1036,7 +1036,7 @@ function makeCode(): string {
   return String(Math.floor(1000 + Math.random() * 9000));
 }
 
-/** Esconde uma senha no conteúdo do nó de origem e tranca o nó de destino com ela. */
+  // Hides a password in the source node's content and locks the target node with it.
 function hidePassword(
   nodes: DiscoveryNode[],
   source: DiscoveryNode | undefined,
@@ -1050,52 +1050,52 @@ function hidePassword(
   connect(nodes, source.id, target.id, 'password', `${labelPrefix}: ${code}`);
 }
 
-/**
- * Liga as descobertas: uma entrega a chave que libera a outra.
- * Carta → senha do notebook; e-mail → senha do arquivo;
- * nota → senha do app trancado; foto → data para o Maps;
- * no Mestre, cada pista esconde mais senhas e datas;
- * todas → B.O.
+  /**
+ * Links discoveries: one delivers the key that unlocks the other.
+ * Letter → notebook password; email → file password;
+ * note → locked app password; photo → date for Maps;
+ * in Master, each clue hides more passwords and dates;
+ * all → police report.
  */
 function linkNodes(nodes: DiscoveryNode[], story: import('./story').StoryData): void {
-  // 1. Senha do notebook: a carta libera tudo que está "unlocked"
+  // 1. Notebook password: the letter unlocks everything "unlocked"
   for (const node of nodes) {
     if (node.access === 'unlocked' && node.id !== 'letter') {
-      connect(nodes, 'letter', node.id, 'password', 'Senha do notebook');
+      connect(nodes, 'letter', node.id, 'password', 'Notebook password');
     }
   }
   
-  // 2. Senha escondida no e-mail/mensagem libera o arquivo escondido
+  // 2. Password hidden in the email/message unlocks the hidden file
   const suspectNode = nodes.find((n) => n.id === 'email-initial' || n.id === 'message-suspect');
   const methodNode = nodes.find((n) => n.id === 'sheet-method' || n.id === 'file-method' || n.id === 'terminal-method');
-  hidePassword(nodes, suspectNode, methodNode, 'Senha do arquivo', 'P.S.: senha do arquivo escondido');
+  hidePassword(nodes, suspectNode, methodNode, 'File password', 'P.S.: hidden file password');
   
-  // 3. Senha escondida na nota/arquivo libera o app trancado
+  // 3. Password hidden in the note/file unlocks the locked app
   const lockedAppNode = nodes.find((n) => n.id === 'locked-app');
   const noteNode = nodes.find((n) => n.id === 'notes-reasons' || n.id === 'file-reasons' || n.id === 'message-proof');
-  hidePassword(nodes, noteNode, lockedAppNode, 'Senha do app', 'Anotação: senha do app trancado');
+  hidePassword(nodes, noteNode, lockedAppNode, 'App password', 'Note: locked app password');
   
-  // 4. Data da foto libera a busca no Maps
+  // 4. Photo date unlocks the Maps search
   const photo = nodes.find((n) => n.id === 'photo-when-where');
   const maps = nodes.find((n) => n.id === 'maps-location');
   if (photo && maps && !maps.lockedBy) {
     const dataReveal = photo.reveals.find((r) => r.startsWith('Data: ')) ?? '';
-    connect(nodes, photo.id, maps.id, 'date', `Data da foto: ${dataReveal.replace('Data: ', '')}`);
+    connect(nodes, photo.id, maps.id, 'date', `Photo date: ${dataReveal.replace('Date: ', '')}`);
   }
   
-  // 5. Mestre: mais senhas e datas escondidas entre as pistas
+  // 5. Master: more passwords and dates hidden among clues
   if (story.difficulty === 'master') {
     linkMasterLocks(nodes, story);
   }
   
-  // 6. O B.O. depende de todas as descobertas anteriores
+  // 6. The police report depends on all previous discoveries
   const finalNode = nodes.find((n) => n.id === 'bo-app');
   if (finalNode) {
     finalNode.dependsOn = nodes.filter((n) => n.id !== finalNode.id).map((n) => n.id);
   }
 }
 
-/** No Mestre, mais apps e arquivos ficam trancados por senhas e datas espalhadas nas pistas. */
+  // In Master, more apps and files are locked by passwords and dates scattered among clues.
 function linkMasterLocks(nodes: DiscoveryNode[], story: import('./story').StoryData): void {
   const suspect = nodes.find((n) => n.id === 'email-initial' || n.id === 'message-suspect');
   const clue = nodes.find((n) => n.id === 'social-false-clue' || n.id === 'forum-false-clue');
@@ -1108,26 +1108,26 @@ function linkMasterLocks(nodes: DiscoveryNode[], story: import('./story').StoryD
   const site = nodes.find((n) => n.id === 'site-context');
   const cloud = nodes.find((n) => n.id === 'cloud-location');
   
-  // Pista falsa → senha do terminal e senha das mensagens arquivadas
-  hidePassword(nodes, clue, terminalProof, 'Senha do terminal', 'Anotação: senha do terminal');
-  hidePassword(nodes, clue, messageProof, 'Senha das mensagens', 'Anotação: senha das mensagens');
+  // False clue → terminal password and archived messages password
+  hidePassword(nodes, clue, terminalProof, 'Terminal password', 'Note: terminal password');
+  hidePassword(nodes, clue, messageProof, 'Messages password', 'Note: messages password');
   
-  // E-mail/mensagem → senha da agenda
-  hidePassword(nodes, suspect, calendar, 'Senha da agenda', 'P.S.: senha da agenda');
+  // Email/message → calendar password
+  hidePassword(nodes, suspect, calendar, 'Calendar password', 'P.S.: calendar password');
   
-  // Agenda (data do evento) → histórico de viagens
+  // Calendar (event date) → trip history
   if (calendar && uber && !uber.lockedBy) {
-    connect(nodes, calendar.id, uber.id, 'date', `Data do evento: ${story.when ?? ''}`);
+    connect(nodes, calendar.id, uber.id, 'date', `Event date: ${story.when ?? ''}`);
   }
   
-  // Recibo do Uber → senha do banco
-  hidePassword(nodes, uber, bank, 'Senha do banco', 'Recibo: senha do banco');
+  // Uber receipt → bank password
+  hidePassword(nodes, uber, bank, 'Bank password', 'Receipt: bank password');
   
-  // Mensagens arquivadas → senha do backup final
-  hidePassword(nodes, messageProof, backup, 'Senha do backup', 'P.S.: senha do backup');
+  // Archived messages → final backup password
+  hidePassword(nodes, messageProof, backup, 'Backup password', 'P.S.: backup password');
   
-  // Notícia → senha do Drive
-  hidePassword(nodes, site, cloud, 'Senha do Drive', 'Nota do editor: senha do Drive');
+  // News → Drive password
+  hidePassword(nodes, site, cloud, 'Drive password', 'Editor note: Drive password');
 }
 
 function generateBOContent(story: import('./story').StoryData): string {
@@ -1137,12 +1137,12 @@ function generateBOContent(story: import('./story').StoryData): string {
   const u = underline;
   
   const lines = [
-    `BOLETIM DE OCORRÊNCIA ELETRÔNICO`,
+    `ELECTRONIC POLICE REPORT`,
     ``,
-    `Declarante: ${u('Você')}`,
-    `Assunto: Desaparecimento de ${u(sender)} (${u(relationship)})`,
+    `Reporter: ${u('You')}`,
+    `Subject: Disappearance of ${u(sender)} (${u(relationship)})`,
     ``,
-    `RESUMO DO CASO:`,
+    `CASE SUMMARY:`,
     ``,
   ];
   
@@ -1150,7 +1150,7 @@ function generateBOContent(story: import('./story').StoryData): string {
     lines.push(
       `${u(firstName)} ${u(whatHappened)}.`,
       ``,
-      `Responsável: ${u(villain)}.`,
+      `Responsible: ${u(villain)}.`,
     );
   } else if (difficulty === 'normal') {
     const reasonsText = story.reasons!.length === 2
@@ -1162,9 +1162,9 @@ function generateBOContent(story: import('./story').StoryData): string {
     lines.push(
       `${u(firstName)} ${u(whatHappened)}.`,
       ``,
-      `Motivos: ${u(reasonsText)}.`,
+      `Reasons: ${u(reasonsText)}.`,
       ``,
-      `Responsável: ${u(villain)} (${u(villainProfession)} de ${firstName}).`,
+      `Responsible: ${u(villain)} (${u(villainProfession)} of ${firstName}).`,
     );
   } else if (difficulty === 'hard') {
     const reasonsText = story.reasons!.length === 2
@@ -1174,16 +1174,16 @@ function generateBOContent(story: import('./story').StoryData): string {
       : story.reasons!.map((r, i) => i === 0 ? r : i === story.reasons!.length - 1 ? `e ${r}` : r).join(', ');
     
     lines.push(
-      `Data: ${u(story.when!)}`,
-      `Local: ${u(story.where!)}`,
+      `Date: ${u(story.when!)}`,
+      `Place: ${u(story.where!)}`,
       ``,
       `${u(firstName)} ${u(whatHappened)}.`,
       ``,
-      `Motivos: ${u(reasonsText)}.`,
+      `Reasons: ${u(reasonsText)}.`,
       ``,
-      `Responsável: ${u(villain)} (${u(villainProfession)} de ${firstName}).`,
-      `Método: ${u(story.method!)}.`,
-      `Cúmplice: ${u(story.accomplice!.name)} (${u(story.accomplice!.profession)}).`,
+      `Responsible: ${u(villain)} (${u(villainProfession)} of ${firstName}).`,
+      `Method: ${u(story.method!)}.`,
+      `Accomplice: ${u(story.accomplice!.name)} (${u(story.accomplice!.profession)}).`,
     );
   } else {
     const reasonsText = story.reasons!.length === 2
@@ -1193,25 +1193,25 @@ function generateBOContent(story: import('./story').StoryData): string {
       : story.reasons!.map((r, i) => i === 0 ? r : i === story.reasons!.length - 1 ? `e ${r}` : r).join(', ');
     
     lines.push(
-      `Data: ${u(story.when!)}`,
-      `Local: ${u(story.where!)}`,
+      `Date: ${u(story.when!)}`,
+      `Place: ${u(story.where!)}`,
       ``,
       `${u(firstName)} ${u(whatHappened)}.`,
       ``,
-      `Motivos: ${u(reasonsText)}.`,
+      `Reasons: ${u(reasonsText)}.`,
       ``,
-      `Responsável: ${u(villain)} (${u(villainProfession)} de ${firstName}).`,
-      `Método: ${u(story.method!)}.`,
-      `Cúmplice: ${u(story.accomplice!.name)} (${u(story.accomplice!.profession)}).`,
+      `Responsible: ${u(villain)} (${u(villainProfession)} of ${firstName}).`,
+      `Method: ${u(story.method!)}.`,
+      `Accomplice: ${u(story.accomplice!.name)} (${u(story.accomplice!.profession)}).`,
       ``,
-      `Pista falsa: ${u(story.falseClue!.suspect)} (${u(story.falseClue!.truth)}).`,
+      `False clue: ${u(story.falseClue!.suspect)} (${u(story.falseClue!.truth)}).`,
       ``,
-      `Localização atual: ${u(story.currentLocation!)}.`,
-      `Prova decisiva: ${u(story.decisiveProof!)}.`,
+      `Current location: ${u(story.currentLocation!)}.`,
+      `Decisive proof: ${u(story.decisiveProof!)}.`,
     );
   }
   
-  lines.push('', `${u('B.O. registrado com sucesso.')}`);
+  lines.push('', `${u('Police report registered successfully.')}`);
   
   return lines.join('\n');
 }

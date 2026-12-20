@@ -1,16 +1,16 @@
 import { useGame } from '../game/store';
 
 const CONTROLS: [string, string][] = [
-  ['W A S D', 'andar'],
-  ['Shift', 'correr'],
-  ['Mouse', 'olhar'],
-  ['E', 'interagir'],
-  ['C', 'celular'],
+  ['W A S D', 'walk'],
+  ['Shift', 'run'],
+  ['Mouse', 'look'],
+  ['E', 'interact'],
+  ['C', 'phone'],
   ["'", 'console'],
-  ['Esc', 'pausar'],
+  ['Esc', 'pause'],
 ];
 
-/** Tela de início/pausa: o clique trava o mouse (pointer lock) e começa. */
+// Start/pause screen: clicking locks the mouse (pointer lock) and starts.
 export function StartOverlay() {
   const locked = useGame((s) => s.locked);
   const consoleOpen = useGame((s) => s.consoleOpen);
@@ -20,8 +20,8 @@ export function StartOverlay() {
   
   return (
     <div className="overlay" id="start-overlay">
-      <h1>Caixa sem remetente</h1>
-      <p className="hint">Clique para jogar</p>
+      <h1>Box with no sender</h1>
+      <p className="hint">Click to play</p>
       <ul className="controls">
         {CONTROLS.map(([k, v]) => (
           <li key={k}>

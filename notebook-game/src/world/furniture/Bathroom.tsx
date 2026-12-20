@@ -8,7 +8,7 @@ import type { FootProps } from './types';
 const PORCELAIN = '#eef0ee';
 const CHROME = '#d5d9dc';
 
-/** Gabinete com pia, torneira e o espelho na parede de trás (menor z). */
+// Cabinet with sink, faucet and the mirror on the back wall (smaller z).
 export function Sink({ w, d }: FootProps) {
   const front = d / 2;
   const bathroomOpen = useGame((s) => !!s.openDoors['apt-bathroom']);
@@ -32,7 +32,7 @@ export function Sink({ w, d }: FootProps) {
   );
 }
 
-/** Vaso sanitário: caixa acoplada contra a parede (menor z), bacia e tampa. */
+// Toilet: tank against the wall (smaller z), bowl and lid.
 export function Toilet({ w, d }: FootProps) {
   return (
     <>
@@ -51,7 +51,7 @@ export function Toilet({ w, d }: FootProps) {
   );
 }
 
-/** Box do chuveiro: piso, vidro do lado aberto (menor x), cano e chuveiro na parede de trás. */
+// Shower stall: floor, glass on the open side (smaller x), pipe and shower on the back wall.
 export function Shower({ w, d }: FootProps) {
   return (
     <>

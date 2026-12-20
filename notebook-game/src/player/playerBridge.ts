@@ -1,13 +1,13 @@
 import { Vector3 } from 'three';
 
-// Ponte mutável entre o Player (Rapier) e a lógica do jogo, sem re-render.
+// Mutable bridge between the Player (Rapier) and the game logic, without re-render.
 export const playerBridge = {
   pos: new Vector3(),
-  /** Para onde o corpo olha (rotação Y) e a velocidade no chão, para o modelo do jogador. */
+  // Where the body looks (Y rotation) and the ground speed, for the player model.
   yaw: 0,
   speed: 0,
   pendingDy: 0,
-  /** Teleporte absoluto (pés) com o olhar para `yawDeg`, aplicado no próximo quadro. */
+  // Absolute teleport (feet) looking at `yawDeg`, applied on the next frame.
   pendingTo: null as { pos: [number, number, number]; yawDeg: number } | null,
   teleportBy(dy: number) {
     this.pendingDy += dy;

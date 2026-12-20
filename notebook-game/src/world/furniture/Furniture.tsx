@@ -10,7 +10,7 @@ import { CoffeeMachine, Laptop } from './Gadgets';
 import { Shower, Sink, Toilet } from './Bathroom';
 import { Counter, Lockers } from './Lobby';
 
-// Peça visual + altura da colisão (0 = sem colisão, ex.: objetos em cima da mesa).
+// Visual piece + collision height (0 = no collision, e.g.: objects on top of the table).
 const KINDS: Record<FurnitureKind, { view: ComponentType<FootProps>; collide: number }> = {
   bed: { view: Bed, collide: 0.55 },
   coffeeTable: { view: CoffeeTable, collide: 0.75 },

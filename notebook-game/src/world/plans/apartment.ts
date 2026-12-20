@@ -3,7 +3,7 @@ import { FLOOR_Y, WALL_T } from '../../game/constants';
 const H = WALL_T / 2;
 import type { PlanDef } from '../plan/types';
 
-// Apartamento estúdio 6 × 5 m. A entrada (embaixo, à esquerda) dá para o corredor.
+// Studio apartment 6 x 5 m. The entrance (bottom, left) opens to the corridor.
 export const apartment: PlanDef = {
   id: 'apartment',
   place: { origin: [1.5, -5], rot: 0, y: FLOOR_Y.apt },
@@ -25,7 +25,7 @@ export const apartment: PlanDef = {
     { id: 'apt-entrance', hinge: [0.5, 5], closed: [1.5, 5], open: [0.5, 4] },
     { id: 'apt-bathroom', hinge: [4.2, 2], closed: [5.1, 2], open: [4.2, 1.1] },
   ],
-  // Cafeteira e notebooks são interativos: ficam em world/routine (posições em game/places.ts).
+  // Coffee machine and notebooks are interactive: they live in world/routine (positions in game/places.ts).
   furniture: [
     { kind: 'bed', rect: [0.2, 0.2, 1.4, 1.9] },
     { kind: 'coffeeTable', rect: [2.3, 0.25, 1.2, 0.7] },

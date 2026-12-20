@@ -10,7 +10,7 @@ interface MailGameReplyProps {
   onPick: () => void;
 }
 
-/** Botão de resposta do E-mail game, com marcação de certa/errada depois de escolher. */
+// Reply button of the Email game, marked correct/wrong after choosing.
 export function MailGameReply({ index, text, state, disabled, onPick }: MailGameReplyProps) {
   return (
     <button type="button" className={`mailgame-reply ${state}`} disabled={disabled} onClick={onPick}>

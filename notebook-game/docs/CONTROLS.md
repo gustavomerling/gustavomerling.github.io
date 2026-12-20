@@ -1,19 +1,19 @@
-# Controles e jogador
+# Controls and player
 
-| Tecla | Ação |
+| Key | Action |
 |---|---|
-| Clique | trava o mouse e começa (Esc pausa) |
-| W A S D / setas | andar (1,7 m/s) |
-| Shift | correr (3,4 m/s) |
-| Mouse | olhar |
-| E | portas, elevador, pegar/colocar itens, grudar o bilhete, abrir a caixa, café, sentar no notebook / levantar, comer, dormir; com bilhete ou celular abertos: guardar / pedir |
-| C | abrir/fechar o celular (pedir iFood às 18h) |
-| ' | abrir o console de comandos (Esc fecha, Enter executa) |
-| Clique (sentado) | clicar com o cursor da tela do notebook: atalhos, botões, janelas (arrastar pela barra de título), campos de texto; hover e roda do mouse (rolagem) funcionam sob o cursor |
+| Click | locks the mouse and starts (Esc pauses) |
+| W A S D / arrows | walk (1.7 m/s) |
+| Shift | run (3.4 m/s) |
+| Mouse | look |
+| E | doors, elevator, pick up/place items, stick the note, open the box, coffee, sit at the notebook / stand up, eat, sleep; with note or phone open: store / order |
+| C | open/close the phone (order iFood at 18:00) |
+| ' | open the command console (Esc closes, Enter runs) |
+| Click (seated) | click with the notebook screen cursor: shortcuts, buttons, windows (drag by the title bar), text fields; hover and mouse wheel (scroll) work under the cursor |
 
-- Jogador: cápsula de 1,7 m (`PLAYER` em `game/constants.ts`), olhos a 1,6 m, `KinematicCharacterController` do Rapier com degrau automático e colagem no chão. Gravidade manual.
-- Console: `noclip` alterna o modo sem gravidade e sem colisão; `noroutine` libera os notebooks fora da rotina (use a qualquer momento). No noclip, W/S voa na direção do olhar, A/D desloca para os lados, Space sobe, Ctrl desce e Shift acelera (`PLAYER.fly` / `PLAYER.flyRun`). Abrir o console libera o mouse; ao fechar, clique para travar e voltar ao jogo.
-- Balanço leve da câmera ao andar e tremor no elevador (`player/Player.tsx`).
-- Teclas lidas por `event.code`: funciona em qualquer layout de teclado.
-- Sentado no notebook: câmera travada, o mouse move o cursor da tela (sistema operacional em 640 × 360), mira e dica do E somem. Com um campo de texto focado (senha, Terminal, Notas), as teclas vão para ele e o E vira texto; clique fora para levantar com E.
-- Bilhete ou celular abertos travam o andar.
+- Player: 1.7 m capsule (`PLAYER` in `game/constants.ts`), eyes at 1.6 m, Rapier's `KinematicCharacterController` with auto step and ground snap. Manual gravity.
+- Console: `noclip` toggles the no-gravity, no-collision mode; `noroutine` unlocks the notebooks outside the routine (use at any time). In noclip, W/S flies in the look direction, A/D strafes, Space goes up, Ctrl goes down and Shift speeds up (`PLAYER.fly` / `PLAYER.flyRun`). Opening the console frees the mouse; on close, click to lock and return to the game.
+- Light camera bob while walking and tremor in the elevator (`player/Player.tsx`).
+- Keys read by `event.code`: works on any keyboard layout.
+- Seated at the notebook: camera locked, mouse moves the screen cursor (operating system at 640 × 360), aim and E hint disappear. With a text field focused (password, Terminal, Notes), keys go to it and E becomes text; click outside to stand up with E.
+- Open note or phone locks walking.

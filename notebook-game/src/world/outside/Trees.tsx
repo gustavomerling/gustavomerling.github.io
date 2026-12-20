@@ -1,6 +1,6 @@
 import { TREES } from './layout';
 
-/** Árvores simples: tronco e copa em três esferas achatadas. */
+// Simple trees: trunk and canopy in three flattened spheres.
 export function Trees() {
   return (
     <>

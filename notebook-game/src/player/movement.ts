@@ -5,7 +5,7 @@ const forward = new Vector3();
 const right = new Vector3();
 const UP = new Vector3(0, 1, 0);
 
-/** Vetor de caminhada no plano (m/s) a partir das teclas e da direção da câmera. */
+// Walk vector on the plane (m/s) from the keys and the camera direction.
 export function walkVelocity(keys: Set<string>, cameraDir: Vector3, out: Vector3): Vector3 {
   const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
   const r = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
@@ -17,7 +17,7 @@ export function walkVelocity(keys: Set<string>, cameraDir: Vector3, out: Vector3
   return out.multiplyScalar(run ? PLAYER.run : PLAYER.walk);
 }
 
-/** Noclip: voa na direção do olhar (W/S), A/D para os lados e Space/Control para subir/descer. */
+// Noclip: flies in the look direction (W/S), A/D for sides and Space/Control to up/down.
 export function flyVelocity(keys: Set<string>, cameraDir: Vector3, out: Vector3): Vector3 {
   const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
   const r = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);

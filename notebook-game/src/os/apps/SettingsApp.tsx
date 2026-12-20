@@ -4,11 +4,11 @@ import type { OsProfile } from '../../game/slices/os';
 import { OS } from '../layout';
 
 const PROFILES: { id: OsProfile; name: string; hint: string }[] = [
-  { id: 'work', name: 'Trabalho', hint: 'Limpo e organizado' },
-  { id: 'case', name: 'Herdado', hint: 'Bagunçado, com pastas soltas' },
+  { id: 'work', name: 'Work', hint: 'Clean and organized' },
+  { id: 'case', name: 'Inherited', hint: 'Messy, with loose folders' },
 ];
 
-/** Ajustes do sistema: alterna entre os dois notebooks e mostra a resolução base. */
+// System settings: switches between the two notebooks and shows the base resolution.
 export function SettingsApp() {
   const profile = useGame((s) => s.osProfile);
   const setOsProfile = useGame((s) => s.setOsProfile);
@@ -34,10 +34,10 @@ export function SettingsApp() {
       <div className="settings-row">
         <Monitor size={14} />
         <span>
-          Tela base: {OS.w} × {OS.h}
+          Base screen: {OS.w} x {OS.h}
         </span>
       </div>
-      <small className="settings-note">Trocar de perfil fecha as janelas abertas.</small>
+      <small className="settings-note">Switching profile closes open windows.</small>
     </div>
   );
 }

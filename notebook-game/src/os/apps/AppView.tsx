@@ -10,7 +10,7 @@ import { TerminalApp } from './TerminalApp';
 import { BrowserApp } from './BrowserApp';
 import { MapsApp, PhotosApp, BankApp, RidesApp } from './SourceApp';
 
-/** Monta o app certo dentro da janela. */
+// Mounts the right app inside the window.
 export function AppView({ app, fileId }: { app: AppId; fileId?: string }) {
   switch (app) {
     case 'calculator':

@@ -4,7 +4,7 @@ export function toWorld(p: Placement, [lx, lz]: Vec2): Vec2 {
   return p.rot === 0 ? [p.origin[0] + lx, p.origin[1] + lz] : [p.origin[0] - lz, p.origin[1] + lx];
 }
 
-/** Retângulo da planta → caixa no mundo, de `y0` a `y1` acima do piso do andar. */
+// Plan rectangle -> box in the world, from `y0` to `y1` above the floor of the level.
 export function rectToBox(p: Placement, x: number, z: number, w: number, d: number, y0: number, y1: number): WorldBox {
   const [ax, az] = toWorld(p, [x, z]);
   const [bx, bz] = toWorld(p, [x + w, z + d]);
@@ -14,7 +14,7 @@ export function rectToBox(p: Placement, x: number, z: number, w: number, d: numb
   };
 }
 
-/** Ângulo (rotação Y do three) que leva o eixo +x local até a direção `d`. */
+// Angle (three Y rotation) that takes the local +x axis to direction `d`.
 export function yawOf(d: Vec2): number {
   return Math.atan2(-d[1], d[0]);
 }

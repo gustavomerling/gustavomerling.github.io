@@ -3,7 +3,7 @@ import { useGame } from '../game/store';
 import { formatClock } from '../game/routine';
 import { APP_META } from './appMeta';
 
-/** Barra inferior: Iniciar, janelas abertas e relógio do jogo. */
+// Bottom bar: Start, open windows and game clock.
 export function Taskbar() {
   const windows = useGame((s) => s.osWindows);
   const active = useGame((s) => s.osActive);
@@ -20,10 +20,10 @@ export function Taskbar() {
         type="button"
         className={`os-start-btn ${startOpen ? 'open' : ''}`}
         onClick={() => toggleStart()}
-        title="Iniciar"
+        title="Start"
       >
         <LayoutGrid size={14} />
-        <span>Iniciar</span>
+        <span>Start</span>
       </button>
       <div className="os-tasks">
         {windows.map((w) => {
@@ -44,7 +44,7 @@ export function Taskbar() {
       </div>
       <div className="os-tray">
         <span className="os-day">
-          <CalendarDays size={12} /> Dia {day}
+          <CalendarDays size={12} /> Day {day}
         </span>
         <time>{formatClock(minutes)}</time>
       </div>

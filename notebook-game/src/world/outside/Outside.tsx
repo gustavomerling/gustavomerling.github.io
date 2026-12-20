@@ -6,7 +6,7 @@ import { Trees } from './Trees';
 import { StreetLamps } from './StreetLamps';
 import { City } from './City';
 
-/** Tudo do lado de fora: chão (grama, calçadas, rua), o resto do prédio, árvores, postes e a cidade ao longe. */
+// Everything outside: ground (grass, sidewalks, street), the rest of the building, trees, lamps and the distant city.
 export function Outside() {
   return (
     <group name="outside">

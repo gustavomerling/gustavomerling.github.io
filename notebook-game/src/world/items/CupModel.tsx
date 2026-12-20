@@ -1,6 +1,6 @@
 const CERAMIC = '#f1f1ee';
 
-/** Xícara de café com a alça em pé do lado +x (à direita na mão). Origem no fundo. */
+// Coffee cup with the handle standing on the +x side (to the right in hand). Origin at the bottom.
 export function CupModel() {
   return (
     <>
@@ -12,12 +12,12 @@ export function CupModel() {
         <cylinderGeometry args={[0.033, 0.03, 0.006, 24]} />
         <meshStandardMaterial color={CERAMIC} roughness={0.35} />
       </mesh>
-      {/* café */}
+      {/* coffee */}
       <mesh position={[0, 0.078, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.039, 24]} />
         <meshStandardMaterial color="#3b2416" roughness={0.2} />
       </mesh>
-      {/* alça: meio anel vertical, aberto para dentro da xícara */}
+      {/* handle: half vertical ring, open into the cup */}
       <mesh position={[0.039, 0.05, 0]} rotation={[0, 0, -Math.PI / 2]} castShadow>
         <torusGeometry args={[0.022, 0.006, 8, 16, Math.PI]} />
         <meshStandardMaterial color={CERAMIC} roughness={0.35} />

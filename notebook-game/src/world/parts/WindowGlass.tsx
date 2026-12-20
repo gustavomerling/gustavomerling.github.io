@@ -4,7 +4,7 @@ import { GlassMaterial } from './GlassMaterial';
 const FRAME = '#3b3f42';
 const BAR = 0.045;
 
-/** Janela: vidro transparente (não faz sombra: o sol entra) com caixilho de alumínio e um montante no meio. */
+// Window: transparent glass (casts no shadow: the sun enters) with aluminum frame and a mullion in the middle.
 export function WindowGlass({ boxes }: { boxes: WorldBox[] }) {
   return (
     <>

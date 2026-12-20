@@ -11,7 +11,7 @@ interface Props {
   texture?: TextureKind;
 }
 
-/** Piso ou teto: uma laje. Com `texture`, o topo recebe a textura na escala real. */
+/** Floor or ceiling: a slab. With `texture`, the top receives the texture at real scale. */
 export function Slab({ box, color, collide = true, roughness = 0.85, texture }: Props) {
   const map = useMemo(() => (texture ? surfaceTexture(texture, box.size[0], box.size[2]) : null), [texture, box]);
   const mesh = (

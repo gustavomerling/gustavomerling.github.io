@@ -3,10 +3,10 @@ import { FLOOR_Y } from '../../game/constants';
 import { useGame } from '../../game/store';
 import { playerBridge } from '../../player/playerBridge';
 
-/** Segunda porta do corredor saindo do elevador: unit-2, entre x 8 e 9 (a primeira é a unit-3, entre 10 e 11). */
+// Second corridor door out of the elevator: unit-2, between x 8 and 9 (the first is unit-3, between 10 and 11).
 const SECOND_DOOR_X = 9;
 
-/** Fecha as portas do elevador quando o jogador chega à segunda porta do corredor (no 3º andar). */
+// Closes the elevator doors when the player reaches the second corridor door (on the 3rd floor).
 export function ElevatorAutoClose() {
   useFrame(() => {
     const { elevator, closeElevator } = useGame.getState();

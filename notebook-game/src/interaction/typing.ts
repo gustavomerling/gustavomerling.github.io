@@ -1,4 +1,4 @@
-/** Um campo de texto está focado (ex.: a senha no notebook): as teclas do jogo ficam para ele. */
+// A text field is focused (e.g.: the password on the notebook): game keys go to it.
 export function isTyping() {
   const el = document.activeElement;
   return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;

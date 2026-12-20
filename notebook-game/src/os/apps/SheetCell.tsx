@@ -10,7 +10,7 @@ interface SheetCellProps {
   onEnter: () => void;
 }
 
-/** Célula de total editável da planilha (número inteiro), com marcação de acerto/erro depois de Conferir. */
+// Editable total cell of the spreadsheet (whole number), marked right/wrong after Check.
 export function SheetCell({ cellId, label, value, state, disabled, onChange, onEnter }: SheetCellProps) {
   return (
     <td className="sheet-total">

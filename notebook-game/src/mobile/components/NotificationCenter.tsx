@@ -12,19 +12,19 @@ interface NotificationCenterProps {
   onClose: () => void;
 }
 
-/** Centro de notificações com lista e botão limpar. */
+// Notification center with list and clear button.
 export function NotificationCenter({ list, onClear, onClose }: NotificationCenterProps) {
   return (
     <div className="m-overlay m-notif" onClick={onClose}>
       <div className="m-overlay-panel" onClick={(e) => e.stopPropagation()}>
         <div className="m-overlay-head">
-          <strong>Notificações</strong>
+          <strong>Notifications</strong>
           <button type="button" onClick={onClear}>
-            Limpar
+            Clear
           </button>
         </div>
         <div className="m-notif-list">
-          {list.length === 0 && <div className="m-empty">Sem notificações</div>}
+          {list.length === 0 && <div className="m-empty">No notifications</div>}
           {list.map((n) => (
             <div key={n.id} className="m-notif-item">
               <div className="m-notif-app">{n.app}</div>

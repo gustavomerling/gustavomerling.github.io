@@ -1,8 +1,8 @@
 import { CAR, FLOOR_Y, WALL_H, WALL_T } from '../../game/constants';
 import type { PlanDef } from '../plan/types';
 
-// Corredor 12 × 2 m. A parede de cima entre x 1,5 e 7,5 é do apartamento (com as quinas, ± meia espessura);
-// o vão aqui cobre exatamente isso, para as duas paredes não se sobreporem. O elevador fica no fim (x = 12).
+// Corridor 12 x 2 m. The top wall between x 1.5 and 7.5 belongs to the apartment (with the corners, +/- half thickness);
+// the opening here covers exactly that, so the two walls do not overlap. The elevator sits at the end (x = 12).
 export const corridor: PlanDef = {
   id: 'corridor',
   place: { origin: [0, 0], rot: 0, y: FLOOR_Y.apt },

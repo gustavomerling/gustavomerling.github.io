@@ -3,7 +3,7 @@ import { DeliveryBox } from '../box/DeliveryBox';
 import { PlacedNote } from './PlacedNote';
 import { PlacedFood } from './PlacedFood';
 
-/** Itens soltos no mundo: caixa, bilhete e iFood. */
+// Loose items in the world: box, note and iFood.
 export function PlacedItems() {
   const note = useGame((s) => s.placed.note);
   const food = useGame((s) => s.placed.food);

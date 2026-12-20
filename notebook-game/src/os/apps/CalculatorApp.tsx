@@ -10,7 +10,7 @@ const OP_LABEL: Record<Exclude<CalcOp, null>, string> = {
   divide: '÷',
 };
 
-/** Calculadora simples de quatro operações, usada dentro do CaixaOS. */
+// Simple four-operation calculator, used inside BoxOS.
 export function CalculatorApp() {
   const [display, setDisplay] = useState('0');
   const [expression, setExpression] = useState('');
@@ -21,7 +21,7 @@ export function CalculatorApp() {
   const clean = (n: number) => Math.round(n * 1e10) / 1e10;
 
   const format = (n: number) => {
-    if (!Number.isFinite(n)) return 'Erro';
+    if (!Number.isFinite(n)) return 'Error';
     return clean(n).toString();
   };
 
@@ -137,12 +137,12 @@ export function CalculatorApp() {
   const isOp = (l: string) => ['/', '*', '-', '+'].includes(l);
   const isEquals = (l: string) => l === '=';
 
-  /** Atalhos do teclado físico: números, operações e Enter. */
+  // Physical keyboard shortcuts: numbers, operations and Enter.
   const keyboard = useCallback(
     (e: KeyboardEvent) => {
       const { key } = e;
 
-      // Números (linha superior e teclado numérico)
+      // Numbers (top row and numeric keypad)
       if (key >= '0' && key <= '9') {
         e.preventDefault();
         digit(key);
@@ -154,14 +154,14 @@ export function CalculatorApp() {
         return;
       }
 
-      // Vírgula / ponto
+      // Comma / dot
       if (key === '.' || key === ',' || key === 'Decimal') {
         e.preventDefault();
         decimal();
         return;
       }
 
-      // Operações
+      // Operations
       if (key === '+') {
         e.preventDefault();
         pressOp('add');
@@ -190,7 +190,7 @@ export function CalculatorApp() {
         return;
       }
 
-      // Limpar
+      // Clear
       if (key === 'Escape' || key === 'Backspace' || key.toLowerCase() === 'c') {
         e.preventDefault();
         clear();
@@ -221,7 +221,7 @@ export function CalculatorApp() {
     <div className="app-calculator">
       <div className="app-toolbar">
         <CalculatorIcon size={13} />
-        <span className="sheet-title">Calculadora</span>
+        <span className="sheet-title">Calculator</span>
       </div>
       <div className="calc-tape">{expression}</div>
       <div className="calc-display" aria-live="polite">
@@ -247,7 +247,7 @@ export function CalculatorApp() {
         )}
       </div>
       <div className="app-statusbar">
-        <span>CaixaOS · Calculadora</span>
+        <span>BoxOS · Calculator</span>
       </div>
     </div>
   );

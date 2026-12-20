@@ -1,16 +1,16 @@
-// Fases do dia e o relógio do jogo (minutos desde 00h).
+// Day phases and the game clock (minutes since 00:00).
 export type Phase = 'box' | 'coffee' | 'work' | 'order' | 'food' | 'investigate' | 'sleep';
 
 export const CLOCK = {
   wake: 8 * 60,
   workEnd: 18 * 60,
   midnight: 24 * 60,
-  /** 8h → 18h em 5 s e 18h → 00h em 5 s. */
+  /** 8am → 6pm in 5s and 6pm → midnight in 5s. */
   workRate: (10 * 60) / 5,
   nightRate: (6 * 60) / 5,
 } as const;
 
-/** Segundos até o entregador deixar o pedido na recepção. */
+// Seconds until the courier leaves the order in the lobby.
 export const FOOD_DELAY = 4;
 
 function pad(n: number) {
@@ -25,19 +25,19 @@ export function formatClock(minutes: number, seconds = false) {
   return seconds ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}`;
 }
 
-/** Texto do cartão, na voz de quem sumiu. Atualizado pela história gerada. */
+// Card text, in the voice of the missing person. Updated by the generated story.
 export const NOTE = {
   lines: [
-    'Se esta caixa chegou até você, é porque eu não pude voltar.',
-    'Só você consegue abrir o que está aqui dentro. Não conte para ninguém.',
-    'Lembre que Fomos Felizes Naquele Sítio Antigo.',
+    'If this box reached you, it is because I could not come back.',
+    'Only you can open what is inside. Do not tell anyone.',
+    'Remember that We Were Happy At That Old Site.',
   ],
   sign: 'Marina',
-  /** Iniciais maiúsculas da frase. */
+  // Uppercase initials of the phrase.
   password: 'LFFNSA',
 };
 
-/** Atualiza o bilhete com a história gerada. */
+// Updates the note with the generated story.
 export function updateNote(lines: string[], sign: string, password: string) {
   NOTE.lines = lines;
   NOTE.sign = sign;

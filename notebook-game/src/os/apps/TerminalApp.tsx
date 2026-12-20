@@ -6,28 +6,28 @@ import { FILE_SYSTEMS, childByName, findNode, folderPath, type FsFolder } from '
 type Line = { text: string; dim?: boolean };
 
 const HELP: Line[] = [
-  { text: 'Comandos disponíveis:' },
-  { text: '  help            esta lista' },
-  { text: '  ls [pasta]      lista arquivos' },
-  { text: '  cd <pasta|..>   entra numa pasta' },
-  { text: '  cat <arquivo>   mostra o conteúdo' },
-  { text: '  pwd             pasta atual' },
-  { text: '  whoami          usuário atual' },
-  { text: '  date            data e hora do jogo' },
-  { text: '  perfil          notebook atual' },
-  { text: '  echo <texto>    repete o texto' },
-  { text: '  neofetch        resumo do sistema' },
-  { text: '  clear           limpa a tela' },
+  { text: 'Available commands:' },
+  { text: '  help            this list' },
+  { text: '  ls [folder]     lists files' },
+  { text: '  cd <folder|..>  enters a folder' },
+  { text: '  cat <file>      shows the content' },
+  { text: '  pwd             current folder' },
+  { text: '  whoami          current user' },
+  { text: '  date            game date and time' },
+  { text: '  profile         current notebook' },
+  { text: '  echo <text>     repeats the text' },
+  { text: '  neofetch        system summary' },
+  { text: '  clear           clears the screen' },
 ];
 
-/** Terminal fictício: só lê o sistema de arquivos do jogo, sem tocar no computador de verdade. */
+// Fictional terminal: only reads the game file system, does not touch the real computer.
 export function TerminalApp() {
   const profile = useGame((s) => s.osProfile);
   const day = useGame((s) => s.day);
   const minutes = useGame((s) => s.minutes);
   const root = FILE_SYSTEMS[profile];
   const [cwdId, setCwdId] = useState(root.id);
-  const [lines, setLines] = useState<Line[]>([{ text: 'Terminal do Caixa sem remetente. Digite "help".', dim: true }]);
+  const [lines, setLines] = useState<Line[]>([{ text: 'Terminal of Box with no sender. Type "help".', dim: true }]);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState(-1);
@@ -36,7 +36,7 @@ export function TerminalApp() {
 
   useEffect(() => {
     setCwdId(root.id);
-    setLines([{ text: 'Terminal do Caixa sem remetente. Digite "help".', dim: true }]);
+    setLines([{ text: 'Terminal of Box with no sender. Type "help".', dim: true }]);
     setHistory([]);
   }, [root]);
 
@@ -46,7 +46,7 @@ export function TerminalApp() {
 
   const trail = folderPath(root, cwdId) ?? [root];
   const cwd = (findNode(root, cwdId)?.kind === 'folder' ? findNode(root, cwdId) : root) as FsFolder;
-  const prompt = `${profile === 'work' ? 'trabalho' : 'marina'}:${trail.map((f) => f.name).join('/')}$`;
+  const prompt = `${profile === 'work' ? 'work' : 'marina'}:${trail.map((f) => f.name).join('/')}$`;
 
   const run = (raw: string) => {
     const trimmed = raw.trim();
@@ -68,9 +68,9 @@ export function TerminalApp() {
         break;
       case 'ls': {
         const target = arg ? childByName(cwd, arg) : cwd;
-        if (!target) push({ text: `ls: "${arg}" não encontrado` });
+        if (!target) push({ text: `ls: "${arg}" not found` });
         else if (target.kind === 'file') push({ text: target.name });
-        else if (!target.children.length) push({ text: '(vazio)' });
+        else if (!target.children.length) push({ text: '(empty)' });
         else
           push(
             ...target.children.map((c) => ({
@@ -94,46 +94,46 @@ export function TerminalApp() {
             setCwdId(target.id);
             push({ text: '' });
           } else {
-            push({ text: `cd: "${arg}" não é uma pasta` });
+            push({ text: `cd: "${arg}" is not a folder` });
           }
         }
         break;
       }
       case 'cat': {
         if (!arg) {
-          push({ text: 'uso: cat <arquivo>' });
+          push({ text: 'usage: cat <file>' });
           break;
         }
         const target = childByName(cwd, arg);
         if (target?.kind === 'file') push(...target.content.split('\n').map((text) => ({ text })));
-        else push({ text: `cat: "${arg}" não encontrado` });
+        else push({ text: `cat: "${arg}" not found` });
         break;
       }
       case 'pwd':
         push({ text: `/${trail.map((f) => f.name).join('/')}` });
         break;
       case 'whoami':
-        push({ text: profile === 'work' ? 'voce' : 'marina' });
+        push({ text: profile === 'work' ? 'you' : 'marina' });
         break;
       case 'date':
-        push({ text: `Dia ${day} — ${formatClock(minutes)}` });
+        push({ text: `Day ${day} — ${formatClock(minutes)}` });
         break;
-      case 'perfil':
-        push({ text: profile === 'work' ? 'notebook de trabalho (limpo)' : 'notebook herdado (bagunçado)' });
+      case 'profile':
+        push({ text: profile === 'work' ? 'work notebook (clean)' : 'inherited notebook (messy)' });
         break;
       case 'echo':
         push({ text: arg });
         break;
       case 'neofetch':
         push(
-          { text: '  CaixaOS 0.1' },
-          { text: `  perfil: ${profile === 'work' ? 'Trabalho' : 'Herdado'}` },
+          { text: '  BoxOS 0.1' },
+          { text: `  profile: ${profile === 'work' ? 'Work' : 'Inherited'}` },
           { text: '  tela:   640 × 360' },
-          { text: `  janelas abertas: ${useGame.getState().osWindows.length}` },
+          { text: `  open windows: ${useGame.getState().osWindows.length}` },
         );
         break;
       default:
-        push({ text: `${cmd}: comando não encontrado. Digite "help".` });
+        push({ text: `${cmd}: command not found. Type "help".` });
     }
   };
 
@@ -183,7 +183,7 @@ export function TerminalApp() {
           }}
           autoComplete="off"
           spellCheck={false}
-          aria-label="Comando"
+          aria-label="Command"
         />
       </form>
     </div>

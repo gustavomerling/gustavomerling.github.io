@@ -6,12 +6,12 @@ import { inApartment, type Placed } from '../../game/places';
 import { useInteractable } from '../../interaction/useInteractable';
 import { BoxModel } from './BoxModel';
 
-/** Depois do bilhete, dentro do apartamento, a caixa se abre; antes disso ela é carregada. */
+// After the note, inside the apartment, the box opens; before that it is carried.
 function boxLabel(at: Placed) {
   const s = useGame.getState();
   if (s.held) return null;
-  if (s.noteRead && s.placed.note && inApartment(at.pos)) return 'Abrir a caixa';
-  return 'Pegar a caixa';
+  if (s.noteRead && s.placed.note && inApartment(at.pos)) return 'Open the box';
+  return 'Pick up the box';
 }
 
 function PlacedBox({ at }: { at: Placed }) {
@@ -20,7 +20,7 @@ function PlacedBox({ at }: { at: Placed }) {
     label: () => boxLabel(at),
     use: () => {
       const s = useGame.getState();
-      if (boxLabel(at) === 'Abrir a caixa') s.openBox();
+      if (boxLabel(at) === 'Open the box') s.openBox();
       else s.pick('box');
     },
   });
@@ -33,7 +33,7 @@ function PlacedBox({ at }: { at: Placed }) {
   );
 }
 
-/** A caixa sem remetente quando está no chão (ou em cima de um móvel). Na mão ela é desenhada pelo Player. */
+// The box with no sender when on the floor (or on top of furniture). In hand it is drawn by the Player.
 export function DeliveryBox() {
   const at = useGame((s) => s.placed.box);
   if (!at) return null;

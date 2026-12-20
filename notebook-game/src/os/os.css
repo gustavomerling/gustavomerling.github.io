@@ -1,4 +1,4 @@
-/* Sistema operacional dos notebooks (rota /os). Tudo pensado em 640 × 360. */
+/* Notebooks' operating system (route /os). Everything designed for 640 × 360. */
 
 .os-page {
   position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -49,7 +49,7 @@
 }
 .os-case .os-icon-tile { color: #7b3f63; }
 
-/* Janelas */
+/* Windows */
 .os-window {
   position: absolute; display: flex; flex-direction: column; overflow: hidden;
   background: #fbfcfe; border: 1px solid rgba(20, 35, 55, 0.25); border-radius: 8px;
@@ -72,7 +72,7 @@
 .os-window-actions button.close:hover { background: #d9424f; color: #fff; }
 .os-window-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
-/* Barras e botões compartilhados */
+/* Shared bars and buttons */
 .app-toolbar {
   display: flex; align-items: center; gap: 6px; flex: 0 0 auto; min-height: 28px; padding: 5px 8px;
   border-bottom: 1px solid #e3e9f0; background: #f5f8fb; color: #33455a; font-size: 11px;
@@ -95,7 +95,7 @@
 .text-btn:disabled { opacity: 0.45; cursor: default; }
 .app-empty { padding: 16px; font-size: 11px; color: #7a8796; text-align: center; }
 
-/* Arquivos */
+/* Files */
 .app-files { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .app-crumbs { display: flex; align-items: center; gap: 2px; overflow: hidden; white-space: nowrap; }
 .crumb { border: 0; background: transparent; padding: 2px 4px; border-radius: 4px; color: #33455a; font: 500 11px system-ui, sans-serif; cursor: pointer; }
@@ -111,7 +111,7 @@
 .file-row:hover { background: #eef3fa; }
 .file-row.selected { background: #dbe9fb; outline: 1px solid rgba(61, 123, 217, 0.4); }
 
-/* Notas */
+/* Notes */
 .app-notes { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .notes-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .notes-state { font-size: 10px; font-weight: 500; color: #7b8a9b; }
@@ -179,7 +179,7 @@
 .mailgame-result strong { font-size: 14px; }
 .mailgame-result p { margin: 0; font-size: 11px; color: #5d6c7e; }
 
-/* Ajustes */
+/* Settings */
 .app-settings { flex: 1; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; overflow: auto; color: #2b3a4c; font-size: 11px; }
 .settings-title { display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .settings-profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -191,7 +191,7 @@
 .settings-row { display: flex; align-items: center; gap: 6px; color: #4e6076; }
 .settings-note { color: #8593a4; font-size: 10px; }
 
-/* Planilha (minigame de trabalho) */
+/* Spreadsheet (work minigame) */
 .app-sheet { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; }
 .sheet-title { font-weight: 600; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sheet-hint { color: #6b7b8f; font-size: 10px; }

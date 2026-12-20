@@ -1,8 +1,8 @@
 import { Color, MathUtils, Vector3 } from 'three';
 
-// Sol e céu a partir do relógio do jogo. Mundo: +x = leste, −z = norte (hemisfério sul: o sol passa pelo norte).
+// Sun and sky from the game clock. World: +x = east, -z = north (southern hemisphere: the sun passes through the north).
 
-/** Centro do prédio: o sol mira aqui e a sombra cobre tudo em volta. */
+// Center of the building: the sun aims here and the shadow covers everything around.
 export const SUN_TARGET = new Vector3(6, 5, 0);
 export const SUN_DISTANCE = 45;
 
@@ -10,9 +10,9 @@ const DAWN = 6;
 const DUSK = 18;
 
 export interface SkyState {
-  /** Direção do sol (para onde a luz vem), normalizada. */
+  // Direction of the sun (where the light comes from), normalized.
   sun: Vector3;
-  /** 0 = noite, 1 = dia pleno. */
+  /** 0 = night, 1 = full day. */
   day: number;
   sunColor: Color;
   sunIntensity: number;
@@ -29,7 +29,7 @@ const NIGHT_SKY = new Color('#1c2740');
 const DAY_GROUND = new Color('#5a5346');
 const NIGHT_GROUND = new Color('#0d0f14');
 
-/** Calcula em `out` o estado do céu para `minutes` desde 00h. */
+// Computes in `out` the sky state for `minutes` since 00:00.
 export function skyAt(minutes: number, out: SkyState) {
   const h = (minutes / 60) % 24;
   const t = ((h - DAWN) / (DUSK - DAWN)) * Math.PI; // 0 nascente, π poente
@@ -58,5 +58,5 @@ export function newSkyState(): SkyState {
   };
 }
 
-/** Estado atual, atualizado uma vez por quadro pelo DayNight (lido por postes e prédios ao longe). */
+// Current state, updated once per frame by DayNight (read by lamps and distant buildings).
 export const skyNow = newSkyState();

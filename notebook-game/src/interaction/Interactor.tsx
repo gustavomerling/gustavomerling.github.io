@@ -8,7 +8,7 @@ import { isTyping } from './typing';
 
 const CENTER = new Vector2(0, 0);
 
-/** Raio do centro da tela: mostra o que o E faz e executa ao apertar E. Bilhete/celular abertos recebem o E. */
+// Center-of-screen ray: shows what E does and runs it on E press. Open note/phone receive E.
 export function Interactor() {
   const { camera, scene } = useThree();
   const ray = useMemo(() => {
@@ -21,7 +21,7 @@ export function Interactor() {
   useFrame(() => {
     const s = useGame.getState();
     if (s.modal || s.fade) action.current = null;
-    else if (s.seat) action.current = { label: 'Levantar', run: s.standUp };
+    else if (s.seat) action.current = { label: 'Stand up', run: s.standUp };
     else {
       ray.setFromCamera(CENTER, camera);
       action.current = decide(firstHit(ray.intersectObjects(scene.children, true)), camera);

@@ -6,13 +6,13 @@ import type { Slice } from './types';
 export interface DaySlice {
   day: number;
   phase: Phase;
-  /** Relógio do jogo, em minutos desde 00h. */
+  // Game clock, in minutes since 00:00.
   minutes: number;
-  /** Sentado na frente de um notebook. */
+  // Seated in front of a notebook.
   seat: SeatId | null;
   sit: (id: SeatId) => void;
   standUp: () => void;
-  /** Chamado a cada quadro: o tempo só anda sentado no notebook certo. */
+  // Called every frame: time only advances when seated at the right notebook.
   tick: (dt: number) => void;
   openBox: () => void;
   takeCoffee: () => void;
@@ -43,12 +43,12 @@ export const createDaySlice: Slice<DaySlice> = (set, get) => ({
       const m = Math.min(minutes + dt * CLOCK.workRate, CLOCK.workEnd);
       if (m < CLOCK.workEnd) return set({ minutes: m });
       set({ minutes: m, phase: 'order', seat: null });
-      showToast('Fim do expediente. Hora de pedir um iFood.');
+      showToast('End of shift. Time to order iFood.');
     } else if (phase === 'investigate' && seat === 'case') {
       const m = Math.min(minutes + dt * CLOCK.nightRate, CLOCK.midnight);
       if (m < CLOCK.midnight) return set({ minutes: m });
       set({ minutes: m, phase: 'sleep' });
-      showToast('Meia-noite. Hora de dormir.');
+      showToast('Midnight. Time to sleep.');
     }
   },
 
@@ -58,13 +58,13 @@ export const createDaySlice: Slice<DaySlice> = (set, get) => ({
       delete placed.box;
       return { placed, caseLaptop: true, phase: 'coffee' };
     });
-    get().showToast('Um notebook trancado. Foi para a escrivaninha.');
+    get().showToast('A locked notebook. It went to the desk.');
   },
 
   takeCoffee: () => set({ held: 'coffee' }),
   drinkCoffee: () => {
     set({ held: null, phase: 'work' });
-    get().showToast('Agora, trabalhar.');
+    get().showToast('Now, work.');
   },
 
   orderFood: () => {
@@ -74,7 +74,7 @@ export const createDaySlice: Slice<DaySlice> = (set, get) => ({
     later(FOOD_DELAY, () => {
       if (get().day !== day || get().phase !== 'food') return;
       set((s) => ({ placed: { ...s.placed, food: FOOD_SPOT } }));
-      get().showToast('O iFood chegou na recepção.');
+      get().showToast('The iFood arrived at the reception.');
     });
   },
 
@@ -84,12 +84,12 @@ export const createDaySlice: Slice<DaySlice> = (set, get) => ({
       delete placed.food;
       return { placed, phase: 'investigate' };
     });
-    get().showToast('Hora de investigar.');
+    get().showToast('Time to investigate.');
   },
 
   sleep: () => {
     const next = get().day + 1;
-    set({ fade: `Dia ${next}`, seat: null });
+    set({ fade: `Day ${next}`, seat: null });
     later(1.4, () => {
       set((s) => {
         const placed = { ...s.placed };

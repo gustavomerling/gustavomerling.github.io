@@ -40,9 +40,9 @@ export const SOURCE_ICONS: Record<SourceType, LucideIcon> = {
 };
 
 export const ACCESS_LABELS: Record<AccessLevel, string> = {
-  public: 'Público',
-  unlocked: 'Desbloqueado',
-  search: 'Investigar',
-  hidden: 'Oculto',
-  final: 'Resolução',
+  public: 'Public',
+  unlocked: 'Unlocked',
+  search: 'Investigate',
+  hidden: 'Hidden',
+  final: 'Resolution',
 };

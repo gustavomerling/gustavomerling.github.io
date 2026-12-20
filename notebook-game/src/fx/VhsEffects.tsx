@@ -4,7 +4,7 @@ import { Vector2 } from 'three';
 
 const CA_OFFSET = new Vector2(0.0014, 0.0006);
 
-/** Acabamento de fita VHS: grão, scanlines, aberração cromática, vinheta e cores frias. */
+// VHS tape finishing: grain, scanlines, chromatic aberration, vignette and cold colors.
 export function VhsEffects() {
   return (
     <EffectComposer multisampling={0}>

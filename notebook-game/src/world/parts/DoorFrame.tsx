@@ -3,11 +3,11 @@ import { toWorld, yawOf } from '../plan/transform';
 import type { Placement, Vec2 } from '../plan/types';
 
 const T = 0.05;
-/** Folga entre o vão e o montante: a folha aberta gira sem atravessar o batente. */
+// Clearance between the opening and the jamb: the open leaf swings without crossing the frame.
 const GAP = 0.025;
 const DEPTH = WALL_T + 0.03;
 
-/** Batente (guarnição) em volta de um vão de porta: dois montantes e a travessa, saltando um pouco da parede. */
+// Frame (trim) around a door opening: two jambs and the header, stepping a bit off the wall.
 export function DoorFrame({ a, b, place, color = '#e9e6df' }: { a: Vec2; b: Vec2; place: Placement; color?: string }) {
   const wa = toWorld(place, a);
   const wb = toWorld(place, b);

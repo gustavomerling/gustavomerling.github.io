@@ -7,7 +7,7 @@ import { SCREEN_DISTANCE_FACTOR } from './labels';
 import { ScreenCursor } from './ScreenCursor';
 import { PasswordField } from './PasswordField';
 
-/** Tela do notebook em HTML 16:9 (640 × 360): trava no herdado até a senha, depois mostra o sistema operacional. */
+// Notebook screen in HTML 16:9 (640 x 360): locks on inherited until password, then shows the OS.
 export function LaptopScreen({ id }: { id: SeatId }) {
   const unlocked = useGame((s) => s.caseUnlocked);
   const locked = id === 'case' && !unlocked;
@@ -18,7 +18,7 @@ export function LaptopScreen({ id }: { id: SeatId }) {
         <div className="laptop-screen case" style={{ width: SCREEN.px, height }}>
           <header>
             <Lock size={16} />
-            <span>Notebook de Marina</span>
+            <span>Marina's notebook</span>
           </header>
           <div className="lock">
             <Lock size={40} />

@@ -8,21 +8,21 @@ interface AppFrameProps {
   onSwitcher: () => void;
 }
 
-/** Moldura de app em tela cheia com barra de título e botão de fechar. */
+// Full-screen app frame with title bar and close button.
 export function AppFrame({ app, children, onClose, onSwitcher }: AppFrameProps) {
   const meta = MOBILE_APPS[app];
   const Icon = meta.icon;
   return (
     <div className="m-app-frame">
       <div className="m-app-bar">
-        <button type="button" className="m-app-back" onClick={onClose} aria-label="Voltar">
+        <button type="button" className="m-app-back" onClick={onClose} aria-label="Back">
           <X size={16} />
         </button>
         <span className="m-app-bar-title">
           <Icon size={14} />
           {meta.title}
         </span>
-        <button type="button" className="m-app-switch" onClick={onSwitcher} aria-label="Alternar apps">
+        <button type="button" className="m-app-switch" onClick={onSwitcher} aria-label="Switch apps">
           <Layers size={16} />
         </button>
       </div>

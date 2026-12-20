@@ -12,10 +12,10 @@ import { DoorFrame } from './parts/DoorFrame';
 import { CeilingLight } from './parts/CeilingLight';
 import { Furniture } from './furniture/Furniture';
 
-/** Laje do teto: grossa para o sol não atravessar. */
+// Ceiling slab: thick so the sun does not pass through.
 const CEILING_T = 0.4;
 
-/** Desenha um espaço a partir da planta: piso, teto, paredes, rodapés, portas, móveis e luzes. */
+// Draws a space from the plan: floor, ceiling, walls, baseboards, doors, furniture and lights.
 export function SpaceView({ plan }: { plan: PlanDef }) {
   const { place, size } = plan;
   const walls = useMemo(() => buildWalls(plan), [plan]);

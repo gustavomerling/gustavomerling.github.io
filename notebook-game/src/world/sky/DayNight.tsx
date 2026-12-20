@@ -10,10 +10,10 @@ import { Moon } from './Moon';
 
 const SKY_SCALE = 900;
 const SHADOW_HALF = 17;
-// Sombra ortográfica com profundidade de ~90 m: bias negativo vira centímetros de luz vazando nas quinas
-// (parede/teto, parede/piso). O mapa já grava as faces de trás das caixas, então não precisa de bias.
+// Orthographic shadow with ~90 m depth: negative bias becomes centimeters of light leaking on the corners
+// (wall/ceiling, wall/floor). The map already records the back faces of the boxes, so no bias is needed.
 
-/** Céu que acompanha o relógio do jogo: céu físico, sol com sombra, luz ambiente, estrelas e lua de noite. */
+// Sky that follows the game clock: physical sky, sun with shadow, ambient light, stars and moon at night.
 export function DayNight() {
   const sun = useRef<DirectionalLight>(null);
   const hemi = useRef<HemisphereLight>(null);

@@ -31,17 +31,17 @@ function DiscoveryAccordion({ node, isFirst, isLast }: DiscoveryAccordionProps) 
       {isOpen && (
         <div className="discovery-body">
           <div className="discovery-location">
-            <strong>Localização:</strong> {node.location}
+            <strong>Location:</strong> {node.location}
           </div>
 
           {node.lockLabel && (
             <div className="discovery-location">
-              <strong>Como liberar:</strong> {node.lockLabel}
+              <strong>How to unlock:</strong> {node.lockLabel}
             </div>
           )}
 
           <div className="discovery-reveals">
-            <strong>Informações reveladas:</strong>
+            <strong>Information revealed:</strong>
             <ul>
               {node.reveals.map((reveal, i) => (
                 <li key={i}>{reveal}</li>
@@ -50,7 +50,7 @@ function DiscoveryAccordion({ node, isFirst, isLast }: DiscoveryAccordionProps) 
           </div>
 
           <div className="discovery-content">
-            <strong>Conteúdo:</strong>
+            <strong>Content:</strong>
             <pre dangerouslySetInnerHTML={{
               __html: node.content
                 .replace(/</g, '&lt;')

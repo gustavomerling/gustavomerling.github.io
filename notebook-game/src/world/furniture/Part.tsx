@@ -1,19 +1,19 @@
 import { RoundedBox } from '@react-three/drei';
 
 interface Props {
-  at: [number, number, number]; // centro, relativo ao pé do móvel
+  at: [number, number, number]; // center, relative to the furniture foot
   size: [number, number, number];
   color: string;
   roughness?: number;
   metalness?: number;
   emissive?: string;
   emissiveIntensity?: number;
-  /** Raio das quinas arredondadas (0 = bloco reto). */
+  /** Radius of the rounded corners (0 = straight block). */
   radius?: number;
   rot?: [number, number, number];
 }
 
-/** Bloco básico de qualquer móvel, com sombra. Com `radius`, as quinas ficam arredondadas. */
+// Basic block of any furniture, with shadow. With `radius`, corners get rounded.
 export function Part({ at, size, color, roughness = 0.8, metalness = 0, emissive, emissiveIntensity = 0.6, radius = 0, rot }: Props) {
   const mat = (
     <meshStandardMaterial

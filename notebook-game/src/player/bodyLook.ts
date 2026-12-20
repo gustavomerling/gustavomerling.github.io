@@ -1,4 +1,4 @@
-/** Cores do corpo do jogador. */
+/** Player body colors. */
 export const BODY = {
   skin: '#c89a78',
   hoodie: '#3d4b3f',

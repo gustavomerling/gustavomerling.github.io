@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import type { Mesh, MeshBasicMaterial } from 'three';
 import { skyNow } from './skyState';
 
-/** Lua: um disco claro no céu do leste-norte, que aparece quando escurece. */
+// Moon: a bright disc in the northeast sky, that appears when it gets dark.
 export function Moon() {
   const ref = useRef<Mesh>(null);
   useFrame(() => {

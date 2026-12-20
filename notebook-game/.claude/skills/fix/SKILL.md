@@ -1,14 +1,14 @@
 ---
 name: fix
-description: Ajusta ou corrige algo no notebook-game. Use quando o usuário digitar /fix ou relatar um problema/ajuste. Menor mudança possível; não commita.
+description: Adjusts or fixes something in notebook-game. Use when the user types /fix or reports a problem/adjustment. Smallest possible change; does not commit.
 ---
 
-# /fix — ajuste
+# /fix — adjustment
 
-Ajuste pedido: $ARGUMENTS
+Requested adjustment: $ARGUMENTS
 
-1. **Entender o sintoma**: o que acontece, o que deveria acontecer, onde (quarto, corredor, recepção, elevador).
-2. **Achar a causa**, não só o sintoma, lendo só o doc da área (`CLAUDE.md` roteia). Para reproduzir, `npm run shot -- --steps "...,state"` mostra posição, dica do E, elevador e portas (ver `docs/WORKFLOW.md`).
-3. **Corrigir com o mínimo**, mantendo os componentes pequenos. Não aproveite para refatorar; cite outras coisas no fim.
-4. **Verificar:** `npx tsc -p tsconfig.json`. Nunca derrube o `npm run dev` do usuário.
-5. **Parar.** Sem commit. Termine com a causa em uma frase, o que mudou (links), como confirmar e "Quando aprovar, rode /fechar."
+1. **Understand the symptom**: what happens, what should happen, where (room, corridor, reception, elevator).
+2. **Find the cause**, not just the symptom, reading only the doc for the area (`CLAUDE.md` routes). To reproduce, `npm run shot -- --steps "...,state"` shows position, E hint, elevator and doors (see `docs/WORKFLOW.md`).
+3. **Fix with the minimum**, keeping components small. Do not take the chance to refactor; mention other things at the end.
+4. **Verify:** `npx tsc -p tsconfig.json`. Never take down the user's dev server.
+5. **Stop.** No commit. End with the cause in one sentence, what changed (links), how to confirm and "When you approve, run /fechar."

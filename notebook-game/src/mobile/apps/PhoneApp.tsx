@@ -3,7 +3,7 @@ import { Phone, Delete } from 'lucide-react';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
 
-/** App Telefone: discador e chamadas recentes. */
+/** Phone app: dialer and recent calls. */
 export function PhoneApp() {
   const [number, setNumber] = useState('');
   const [calling, setCalling] = useState(false);

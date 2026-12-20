@@ -1,6 +1,6 @@
 import { useGame } from '../game/store';
 
-/** Tela preta da troca de dia, com "Dia N". */
+/** Black screen for the day change, with "Day N". */
 export function Fade() {
   const fade = useGame((s) => s.fade);
   return (

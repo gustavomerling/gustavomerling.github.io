@@ -5,7 +5,7 @@ function fit() {
   return Math.min(window.innerWidth / OS.w, window.innerHeight / OS.h);
 }
 
-/** Escala a tela de 640 × 360 para caber na janela do navegador sem distorcer. */
+// Scales the 640 x 360 screen to fit the browser window without distortion.
 export function useFitScale() {
   const [scale, setScale] = useState(fit);
   useEffect(() => {

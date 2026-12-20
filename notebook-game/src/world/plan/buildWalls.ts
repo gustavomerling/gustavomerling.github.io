@@ -4,7 +4,7 @@ import type { DoorDef, Opening, PlanDef, Vec2, WallDef, WorldBox } from './types
 
 const EPS = 1e-3;
 
-/** Aberturas das portas que estão sobre esta parede, em distância desde `a`. */
+// Openings of the doors that sit on this wall, in distance from `a`.
 function doorOpenings(w: WallDef, doors: DoorDef[]): Opening[] {
   const horiz = Math.abs(w.a[1] - w.b[1]) < EPS;
   const axis = horiz ? 0 : 1;
@@ -22,7 +22,7 @@ function doorOpenings(w: WallDef, doors: DoorDef[]): Opening[] {
   return out;
 }
 
-/** Junta aberturas iguais encostadas (porta dupla vira um vão só). */
+// Joins touching identical openings (double door becomes a single opening).
 function merge(list: Opening[]): Opening[] {
   const sorted = [...list].sort((p, q) => p.from - q.from);
   const out: Opening[] = [];
@@ -40,7 +40,7 @@ export interface WallPieces {
   glass: WorldBox[];
 }
 
-/** Converte as paredes da planta em caixas sólidas (com vãos de porta e janela) e vidros. */
+// Converts the plan walls into solid boxes (with door and window openings) and glass.
 export function buildWalls(plan: PlanDef): WallPieces {
   const solid: WorldBox[] = [];
   const glass: WorldBox[] = [];
@@ -51,7 +51,7 @@ export function buildWalls(plan: PlanDef): WallPieces {
     const start = Math.min(w.a[axis], w.b[axis]);
     const len = Math.abs(w.b[axis] - w.a[axis]);
     const line = horiz ? w.a[1] : w.a[0];
-    // aberturas explícitas são medidas a partir de `a`; normaliza para o lado menor
+    // explicit openings are measured from `a`; normalize to the smaller side
     const explicit = (w.openings ?? []).map((o) => (flip ? { ...o, from: len - o.to, to: len - o.from } : o));
     const openings = merge([...explicit, ...doorOpenings(w, plan.doors)]);
 

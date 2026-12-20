@@ -20,11 +20,11 @@ const EDGE_COLORS: Record<EdgeKind, string> = {
 };
 
 const EDGE_LABELS: Record<EdgeKind, string> = {
-  password: 'Senha',
-  date: 'Data',
-  coords: 'Coordenada',
-  clue: 'Pista',
-  final: 'B.O.',
+  password: 'Password',
+  date: 'Date',
+  coords: 'Coordinate',
+  clue: 'Clue',
+  final: 'Report',
 };
 
 interface DiscoveryGraphProps {
@@ -119,17 +119,17 @@ export function DiscoveryGraph({ chain }: DiscoveryGraphProps) {
             <strong>{selected.title}</strong>
             <span className="discovery-access">{ACCESS_LABELS[selected.access]}</span>
           </div>
-          <p><strong>Local:</strong> {selected.location}</p>
+          <p><strong>Place:</strong> {selected.location}</p>
           {lockedByNode && (
             <p className="graph-detail-link">
               <Lock size={13} />
-              <strong>Liberado por:</strong> {lockedByNode.title} — {selected.lockLabel}
+              <strong>Unlocked by:</strong> {lockedByNode.title} — {selected.lockLabel}
             </p>
           )}
           {unlockedNodes.length > 0 && (
             <p className="graph-detail-link">
               <KeyRound size={13} />
-              <strong>Libera:</strong>{' '}
+              <strong>Unlocks:</strong>{' '}
               {unlockedNodes.map((n, i) => (
                 <span key={n.id}>
                   {i > 0 && '; '}

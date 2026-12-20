@@ -10,20 +10,20 @@ export function MainMenu() {
 
   return (
     <div className="menu-screen">
-      <h1 className="menu-title">Caixa sem remetente</h1>
+      <h1 className="menu-title">Box with no sender</h1>
       <div className="menu-options">
         <button className="menu-btn" onClick={handleNewGame}>
-          Novo Jogo
+          New game
         </button>
         <button className="menu-btn" disabled>
-          Continuar
+          Continue
         </button>
         <button className="menu-btn" onClick={() => window.close()}>
-          Sair
+          Quit
         </button>
       </div>
-      <button className="menu-btn-clear" onClick={clearGameData} title="Limpar todos os dados salvos">
-        Limpar dados
+      <button className="menu-btn-clear" onClick={clearGameData} title="Clear all saved data">
+        Clear data
       </button>
     </div>
   );

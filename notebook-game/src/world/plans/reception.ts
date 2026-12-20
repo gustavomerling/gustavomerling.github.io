@@ -1,7 +1,7 @@
 import { FLOOR_Y } from '../../game/constants';
 import type { PlanDef } from '../plan/types';
 
-// Recepção 6 × 6 m no térreo. Girada 90°: o elevador (norte da planta) fica a leste, na mesma prumada do corredor.
+// Reception 6 x 6 m on the ground floor. Rotated 90°: the elevator (north on the plan) sits east, on the same vertical as the corridor.
 export const reception: PlanDef = {
   id: 'reception',
   place: { origin: [12, -0.5], rot: 90, y: FLOOR_Y.lobby },

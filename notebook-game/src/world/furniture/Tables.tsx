@@ -6,7 +6,7 @@ export function CoffeeTable(p: FootProps) {
   return <TableBase {...p} h={0.75} top="#8b6f52" legs="#2c2c2c" />;
 }
 
-/** Escrivaninha com gaveteiro do lado de maior z. */
+// Desk with drawers on the larger z side.
 export function Desk(p: FootProps) {
   const { w, d } = p;
   const dz = d / 2 - 0.22;

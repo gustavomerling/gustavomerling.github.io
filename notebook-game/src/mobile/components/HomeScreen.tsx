@@ -4,7 +4,7 @@ interface HomeScreenProps {
   onOpen: (id: MobileAppId) => void;
 }
 
-/** Tela inicial com grade de apps, dock e indicador de página. */
+// Home screen with app grid, dock and page indicator.
 export function HomeScreen({ onOpen }: HomeScreenProps) {
   return (
     <div className="m-home">

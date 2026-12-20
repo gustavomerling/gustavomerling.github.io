@@ -11,7 +11,7 @@ import { Fade } from './Fade';
 import { Console } from './Console';
 import { Menu } from './menu/Menu';
 
-/** Tudo que é 2D por cima do 3D. Com ?shot=1 a tela de início some (prints). */
+// Everything 2D on top of the 3D. With ?shot=1 the start screen disappears (screenshots).
 export function Hud() {
   return (
     <div className="hud">

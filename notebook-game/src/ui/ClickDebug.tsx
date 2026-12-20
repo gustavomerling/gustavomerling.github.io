@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 
-/** Overlay de debug que mostra círculos de clique na tela do jogo. */
+// Debug overlay that shows click circles on the game screen.
 export function ClickDebug() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Map para armazenar indicadores ativos
+    // Map to store active indicators
     const indicators = new Map<number, { element: HTMLDivElement; timeout: ReturnType<typeof setTimeout> }>();
     let clickId = 0;
 
@@ -29,7 +29,7 @@ export function ClickDebug() {
       
       containerRef.current.appendChild(indicator);
 
-      // Remover após 300ms
+      // Remove after 300ms
       const timeout = setTimeout(() => {
         indicator.style.opacity = '0';
         setTimeout(() => {
@@ -44,7 +44,7 @@ export function ClickDebug() {
     window.addEventListener('mousedown', handleMouseDown);
     return () => {
       window.removeEventListener('mousedown', handleMouseDown);
-      // Limpar timeouts
+      // Clear timeouts
       indicators.forEach(({ timeout }) => clearTimeout(timeout));
     };
   }, []);

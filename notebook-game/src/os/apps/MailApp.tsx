@@ -3,7 +3,7 @@ import { ChevronLeft, Mail } from 'lucide-react';
 import { useGame } from '../../game/store';
 import { getMailbox, type MailMessage } from '../data/mail';
 
-/** Caixa de entrada somente leitura, com lista e leitura da mensagem. */
+// Read-only inbox, with message list and reading.
 export function MailApp() {
   const profile = useGame((s) => s.osProfile);
   const playerName = useGame((s) => s.playerName);
@@ -26,7 +26,7 @@ export function MailApp() {
     return (
       <div className="app-mail">
         <div className="app-toolbar">
-          <button type="button" className="icon-btn" onClick={() => setOpenId(null)} title="Voltar">
+          <button type="button" className="icon-btn" onClick={() => setOpenId(null)} title="Back">
             <ChevronLeft size={14} />
           </button>
           <strong className="mail-subject">{current.subject}</strong>
@@ -44,7 +44,7 @@ export function MailApp() {
     <div className="app-mail">
       <div className="app-toolbar">
         <Mail size={14} />
-        <strong>Caixa de entrada</strong>
+        <strong>Inbox</strong>
         <span className="notes-state">{messages.length} mensagens</span>
       </div>
       <ul className="mail-list">

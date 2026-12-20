@@ -4,11 +4,11 @@ interface StatusBarProps {
   onRightTap?: () => void;
 }
 
-/** Barra de status: hora, sinal, wifi e bateria. */
+// Status bar: time, signal, wifi and battery.
 export function StatusBar({ time, onLeftTap, onRightTap }: StatusBarProps) {
   return (
     <div className="m-status">
-      <button type="button" className="m-status-left" onClick={onLeftTap} aria-label="Abrir notificações">
+      <button type="button" className="m-status-left" onClick={onLeftTap} aria-label="Open notifications">
         {time}
       </button>
       <div className="m-status-right">
@@ -21,7 +21,7 @@ export function StatusBar({ time, onLeftTap, onRightTap }: StatusBarProps) {
         <span className="m-status-icon" aria-hidden>
           ▲
         </span>
-        <button type="button" className="m-status-battery" onClick={onRightTap} aria-label="Abrir centro de controle">
+        <button type="button" className="m-status-battery" onClick={onRightTap} aria-label="Open control center">
           87%
         </button>
       </div>

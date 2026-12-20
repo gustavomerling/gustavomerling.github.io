@@ -3,7 +3,7 @@ import { MailCheck, RotateCcw } from 'lucide-react';
 import { makeMailGame, MAIL_GAME_ROUND, type MailQuestion } from '../data/mailGame';
 import { MailGameReply, type MailGameReplyState } from './MailGameReply';
 
-/** Minigame de trabalho: ler 3 e-mails procedurais e escolher a resposta certa para cada um. */
+// Work minigame: read 3 procedural emails and choose the correct reply for each.
 export function MailGameApp() {
   const [mails, setMails] = useState<MailQuestion[]>(() => makeMailGame());
   const [step, setStep] = useState(0);
@@ -33,18 +33,18 @@ export function MailGameApp() {
         </div>
         <div className="mailgame-result">
           <strong className={hits === MAIL_GAME_ROUND ? 'mailgame-ok' : 'mailgame-bad'}>
-            {hits} de {MAIL_GAME_ROUND} respostas certas
+            {hits} of {MAIL_GAME_ROUND} correct replies
           </strong>
           <p>
             {hits === MAIL_GAME_ROUND
-              ? 'Caixa de entrada zerada. Bom trabalho!'
-              : 'Algumas respostas não batem com o que o remetente pediu. Tente de novo.'}
+              ? 'Inbox cleared. Good job!'
+              : 'Some replies do not match what the sender asked. Try again.'}
           </p>
         </div>
         <div className="app-statusbar">
-          <span>Fim da rodada.</span>
+          <span>End of round.</span>
           <button type="button" className="text-btn" onClick={restart}>
-            <RotateCcw size={10} /> Novos e-mails
+            <RotateCcw size={10} /> New emails
           </button>
         </div>
       </div>
@@ -75,7 +75,7 @@ export function MailGameApp() {
         <MailCheck size={14} />
         <strong>E-mail game</strong>
         <span className="mailgame-progress">
-          E-mail {step + 1} de {MAIL_GAME_ROUND}
+          Email {step + 1} of {MAIL_GAME_ROUND}
         </span>
       </div>
       <div className="mailgame-view">
@@ -85,7 +85,7 @@ export function MailGameApp() {
         </div>
         <strong className="mailgame-subject">{current.subject}</strong>
         <div className="mailgame-body">{current.body}</div>
-        <div className="mailgame-divider">Sua resposta</div>
+        <div className="mailgame-divider">Your reply</div>
         <div className="mailgame-replies">
           {current.options.map((text, i) => (
             <MailGameReply
@@ -103,13 +103,13 @@ export function MailGameApp() {
         <span className={answered ? (picked === current.answer ? 'mailgame-ok' : 'mailgame-bad') : undefined}>
           {answered
             ? picked === current.answer
-              ? 'Resposta certa.'
-              : 'Resposta errada: leia o e-mail de novo.'
-            : 'Escolha a resposta correta.'}
+              ? 'Correct reply.'
+              : 'Wrong reply: read the email again.'
+            : 'Choose the correct reply.'}
         </span>
         {answered && (
           <button type="button" className="text-btn" onClick={goNext}>
-            {last ? 'Ver resultado' : 'Próximo e-mail'}
+            {last ? 'See result' : 'Next email'}
           </button>
         )}
       </div>

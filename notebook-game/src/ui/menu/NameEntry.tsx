@@ -15,10 +15,10 @@ export function NameEntry() {
 
   return (
     <div className="menu-screen name-entry">
-      <h1 className="menu-title">Caixa sem remetente</h1>
+      <h1 className="menu-title">Box with no sender</h1>
       <form className="name-entry-form" onSubmit={handleSubmit}>
         <label htmlFor="player-name" className="name-entry-label">
-          Qual é o seu nome?
+          What is your name?
         </label>
         <input
           id="player-name"
@@ -26,12 +26,12 @@ export function NameEntry() {
           className="name-entry-input"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Digite seu nome"
+          placeholder="Type your name"
           autoFocus
           maxLength={30}
         />
         <button type="submit" className="menu-btn" disabled={name.trim().length === 0}>
-          Começar
+          Start
         </button>
       </form>
     </div>

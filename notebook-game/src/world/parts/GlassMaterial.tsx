@@ -1,4 +1,4 @@
-/** Vidro claro: transparente, com reflexo leve. Não escreve profundidade para não esconder o que está atrás. */
+// Clear glass: transparent, with light reflection. Does not write depth so it does not hide what is behind.
 export function GlassMaterial({ tint = '#d6eaee', opacity = 0.16 }: { tint?: string; opacity?: number }) {
   return (
     <meshStandardMaterial

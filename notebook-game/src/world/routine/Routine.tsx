@@ -4,7 +4,7 @@ import { CoffeeStation } from './CoffeeStation';
 import { BedSpot } from './BedSpot';
 import { ClockTicker } from './ClockTicker';
 
-/** Pontos da rotina diária: notebooks, cafeteira, cama e o relógio. */
+// Daily routine points: notebooks, coffee machine, bed and clock.
 export function Routine() {
   const caseLaptop = useGame((s) => s.caseLaptop);
   return (

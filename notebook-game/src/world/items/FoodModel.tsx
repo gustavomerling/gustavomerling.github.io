@@ -2,7 +2,7 @@ import { Part } from '../furniture/Part';
 
 const KRAFT = '#c8a678';
 
-/** Sacola de papel do delivery, boca dobrada e grampeada, com o adesivo vermelho do app. Origem no fundo. */
+/** Delivery paper bag, folded and stapled mouth, with the app's red sticker. Origin at the bottom. */
 export function FoodModel() {
   return (
     <>

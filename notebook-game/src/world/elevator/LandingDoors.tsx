@@ -5,9 +5,9 @@ import { CAR, DOOR_H, ELEVATOR_TIMING, FLOOR_Y, type Floor } from '../../game/co
 import { useGame } from '../../game/store';
 
 const PANEL_W = (CAR.doorZ1 - CAR.doorZ0) / 2;
-const SLIDE = PANEL_W + 0.02; // some inteira dentro da parede: vão livre de 1,4 m
+const SLIDE = PANEL_W + 0.02; // slides fully into the wall: clear opening of 1.4 m
 
-/** Porta de correr do elevador num andar: duas folhas que se abrem para os lados (eixo z). */
+// Sliding elevator door on a floor: two leaves that open to the sides (z axis).
 export function LandingDoors({ floor }: { floor: Floor }) {
   const open = useGame((s) => s.elevator.floor === floor && s.elevator.doorsOpen);
   const left = useRef<RapierRigidBody>(null);

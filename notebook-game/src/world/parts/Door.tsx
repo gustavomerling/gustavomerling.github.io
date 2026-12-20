@@ -17,7 +17,7 @@ interface Props {
 
 const THICK = 0.045;
 
-/** Porta de dobradiça animada por estado (aberta/fechada). Corpo cinemático: bloqueia o jogador. */
+// Hinged door animated by state (open/closed). Kinematic body: blocks the player.
 export function Door({ def, place, color = '#8a7a66' }: Props) {
   const body = useRef<RapierRigidBody>(null);
   const leaf = useRef<Group>(null);
@@ -49,8 +49,8 @@ export function Door({ def, place, color = '#8a7a66' }: Props) {
   });
 
   useInteractable(leaf, {
-    label: () => (def.locked ? 'Porta trancada' : open ? 'Fechar porta' : 'Abrir porta'),
-    use: () => (def.locked ? showToast('Trancada.') : toggleDoor(def.id)),
+    label: () => (def.locked ? 'Locked door' : open ? 'Close door' : 'Open door'),
+    use: () => (def.locked ? showToast('Locked.') : toggleDoor(def.id)),
   });
 
   const w = width - 0.02;

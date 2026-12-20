@@ -4,9 +4,9 @@ import type { Slice } from './types';
 
 export interface ElevatorSlice {
   elevator: { floor: Floor; doorsOpen: boolean; moving: boolean; target: Floor | null };
-  /** Botão de chamada no andar ou botão da cabine: leva a cabine até `floor` e abre as portas. */
+  // Call button on the floor or cabin button: takes the cabin to `floor` and opens the doors.
   sendElevator: (floor: Floor) => void;
-  /** Fecha as portas sem viajar (ex.: o jogador já saiu e foi para o corredor). */
+  // Closes the doors without traveling (e.g.: player already left for the hallway).
   closeElevator: () => void;
 }
 

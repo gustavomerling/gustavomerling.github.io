@@ -3,7 +3,7 @@ import { CITY } from './layout';
 import { facadeTexture } from '../materials/textures';
 import { NightWindows } from './NightWindows';
 
-/** Prédios ao longe, com janelas que acendem de noite. */
+// Buildings in the distance, with windows that light up at night.
 export function City() {
   return (
     <>

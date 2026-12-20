@@ -8,68 +8,68 @@ export interface MailMessage {
   body: string;
 }
 
-/** Caixa de entrada de exemplo por perfil. */
+// Sample inbox by profile.
 const BASE_MAILBOXES: Record<OsProfile, MailMessage[]> = {
   work: [
     {
       id: 'w1',
-      from: 'Equipe Financeiro',
-      subject: 'Fechamento do mês',
+      from: 'Finance team',
+      subject: 'Month-end closing',
       time: '08:12',
-      body: 'Bom dia, {name}.\n\nA planilha de custos já está atualizada na pasta Trabalho. Falta só a sua conferência antes da reunião de quinta.\n\nAbraços.',
+      body: 'Good morning, {name}.\n\nThe cost spreadsheet is already updated in the Work folder. Only your review is missing before Thursday\'s meeting.\n\nRegards.',
     },
     {
       id: 'w2',
-      from: 'Fornecedor Aurora',
-      subject: 'Renovação do contrato',
-      time: 'Ontem',
-      body: 'Prezado(a) {name},\n\nSegue em anexo a minuta de renovação. Pedimos atenção à cláusula 9ª, que trata do aviso prévio.\n\nAtenciosamente,\nEquipe Aurora.',
+      from: 'Aurora Supplier',
+      subject: 'Contract renewal',
+      time: 'Yesterday',
+      body: 'Dear {name},\n\nPlease find attached the renewal draft. We ask you to pay attention to clause 9, which deals with prior notice.\n\nSincerely,\nAurora team.',
     },
     {
       id: 'w3',
-      from: 'Recursos Humanos',
-      subject: 'Lembrete de férias',
-      time: 'Seg',
-      body: 'Olá, {name}.\n\nSeu saldo de férias está disponível para agendamento até o fim do trimestre. Responda este e-mail com as datas de preferência.',
+      from: 'Human Resources',
+      subject: 'Vacation reminder',
+      time: 'Mon',
+      body: 'Hello, {name}.\n\nYour vacation balance is available for scheduling until the end of the quarter. Reply to this email with your preferred dates.',
     },
   ],
   case: [
     {
       id: 'c1',
       from: 'Odete',
-      subject: 'Você esqueceu a chave aqui',
+      subject: 'You forgot your key here',
       time: '23:41',
-      body: 'Menina,\n\nA chave que você deixou comigo está na gaveta. Se precisar, é só passar. Não some assim de novo.\n\nOdete.',
+      body: 'Hey,\n\nThe key you left with me is in the drawer. If you need it, just stop by. Do not disappear like that again.\n\nOdete.',
     },
     {
       id: 'c2',
       from: 'Henrique Salles',
-      subject: 'Assunto pendente',
+      subject: 'Pending matter',
       time: '18:07',
-      body: 'Marina,\n\nPrecisamos conversar sobre o que ficou combinado. Me responda hoje, por favor. Não vou insistir para sempre.\n\nHenrique.',
+      body: 'Marina,\n\nWe need to talk about what was agreed. Please reply today. I will not insist forever.\n\nHenrique.',
     },
     {
       id: 'c3',
-      from: 'Notificações',
-      subject: 'Reserva confirmada',
-      time: '14/03',
-      body: 'Sua reserva no hotel na Baixa está confirmada para o dia 14. Apresente este e-mail na recepção.',
+      from: 'Notifications',
+      subject: 'Reservation confirmed',
+      time: '03/14',
+      body: 'Your reservation at the Baixa hotel is confirmed for the 14th. Present this email at the reception.',
     },
   ],
 };
 
 /**
- * Retorna a caixa de entrada personalizada com o nome do jogador.
- * Se o nome não for fornecido, usa uma saudação genérica.
+ * Returns the inbox personalized with the player's name.
+ * If no name is given, uses a generic greeting.
  */
 export function getMailbox(profile: OsProfile, playerName: string | null): MailMessage[] {
-  const name = playerName || 'você';
+  const name = playerName || 'you';
   return BASE_MAILBOXES[profile].map((msg) => ({
     ...msg,
     body: msg.body.replace(/\{name\}/g, name),
   }));
 }
 
-/** Legacy export para manter compatibilidade. */
+// Legacy export to keep compatibility.
 export const MAILBOXES = BASE_MAILBOXES;
 

@@ -6,9 +6,9 @@ export interface UiSlice {
   locked: boolean;
   prompt: string | null;
   toast: { text: string; id: number } | null;
-  /** Bilhete ou celular aberto na frente do jogador: trava o andar e o E vai para ele. */
+  // Note or phone open in front of the player: locks walking and E goes to it.
   modal: Modal | null;
-  /** Tela preta com um texto (troca de dia). */
+  // Black screen with a text (day change).
   fade: string | null;
   setLocked: (v: boolean) => void;
   setPrompt: (v: string | null) => void;

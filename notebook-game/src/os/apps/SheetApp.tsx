@@ -4,7 +4,7 @@ import { useGame } from '../../game/store';
 import { blankIds, expectedCells, makeSheet, parseTotal, type SheetPuzzle } from '../data/sheet';
 import { SheetCell, type SheetCellState } from './SheetCell';
 
-/** Minigame de trabalho: multiplicar quantidade × valor e preencher os 4 totais e o total geral. */
+// Work minigame: multiply quantity x value and fill the 4 totals and the grand total.
 export function SheetApp() {
   const [puzzle, setPuzzle] = useState<SheetPuzzle>(() => makeSheet());
   const [values, setValues] = useState<Record<string, string>>({});
@@ -31,7 +31,7 @@ export function SheetApp() {
 
   const setValue = (id: string, value: string) => setValues((v) => ({ ...v, [id]: value }));
 
-  /** Enter pula para o próximo campo vazio; com tudo preenchido, confere. */
+  // Enter jumps to the next empty field; with all filled, checks.
   const advance = (fromId: string) => {
     const start = order.indexOf(fromId);
     const rest = [...order.slice(start + 1), ...order.slice(0, start)];
@@ -50,22 +50,22 @@ export function SheetApp() {
   };
 
   const status = done
-    ? 'Fechamento conferido. Bom trabalho!'
+    ? 'Closing checked. Good job!'
     : checked
-      ? `${wrong} ${wrong === 1 ? 'célula ainda está errada' : 'células ainda estão erradas'}.`
-      : `${filled} de ${order.length} campos preenchidos.`;
+      ? `${wrong} ${wrong === 1 ? 'cell still wrong' : 'cells still wrong'}.`
+      : `${filled} of ${order.length} fields filled.`;
 
   return (
     <div className="app-sheet">
       <div className="app-toolbar">
         <FileSpreadsheet size={14} />
         <span className="sheet-title">{puzzle.title}</span>
-        <span className="sheet-hint">Valores em R$</span>
+        <span className="sheet-hint">Values in R$</span>
         <button
           type="button"
           className="icon-btn"
-          title="Abrir calculadora"
-          aria-label="Abrir calculadora"
+          title="Open calculator"
+          aria-label="Open calculator"
           onClick={() => openApp('calculator')}
         >
           <Calculator size={12} />
@@ -76,8 +76,8 @@ export function SheetApp() {
           <thead>
             <tr>
               <th>Item</th>
-              <th className="sheet-num">Qtd.</th>
-              <th className="sheet-num">Valor unit.</th>
+              <th className="sheet-num">Qty.</th>
+              <th className="sheet-num">Unit value</th>
               <th className="sheet-num">Total</th>
             </tr>
           </thead>
@@ -89,7 +89,7 @@ export function SheetApp() {
                 <td className="sheet-num">{row.unit}</td>
                 <SheetCell
                   cellId={row.cellId}
-                  label={`Total de ${row.name}`}
+                  label={`Total of ${row.name}`}
                   value={values[row.cellId] ?? ''}
                   state={marks[row.cellId]}
                   disabled={done}
@@ -101,10 +101,10 @@ export function SheetApp() {
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={3}>Total geral</td>
+              <td colSpan={3}>Grand total</td>
               <SheetCell
                 cellId={puzzle.grandId}
-                label="Total geral"
+                label="Grand total"
                 value={values[puzzle.grandId] ?? ''}
                 state={marks[puzzle.grandId]}
                 disabled={done}
@@ -119,11 +119,11 @@ export function SheetApp() {
         <span className={done ? 'sheet-status-ok' : checked ? 'sheet-status-bad' : undefined}>{status}</span>
         {done ? (
           <button type="button" className="text-btn" onClick={reset}>
-            <RotateCcw size={10} /> Nova planilha
+            <RotateCcw size={10} /> New spreadsheet
           </button>
         ) : (
           <button type="button" className="text-btn" disabled={filled === 0} onClick={() => setChecked(true)}>
-            Conferir
+            Check
           </button>
         )}
       </div>

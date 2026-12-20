@@ -10,7 +10,7 @@ interface Props {
   emissive?: string;
 }
 
-/** Cilindro (pernas, canos, bacias), com sombra. */
+/** Cylinder (legs, pipes, basins), with shadow. */
 export function Cyl({ at, r, color, roughness = 0.6, metalness = 0, rot, segments = 16, emissive }: Props) {
   return (
     <mesh position={at} rotation={rot} castShadow receiveShadow>

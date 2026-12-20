@@ -1,7 +1,7 @@
 import { useGame } from '../game/store';
 import { APP_META, APP_ORDER } from './appMeta';
 
-/** Menu Iniciar: todos os apps em grade, com o perfil atual no rodapé. */
+// Start menu: all apps in a grid, with the current profile in the footer.
 export function StartMenu() {
   const open = useGame((s) => s.osStartOpen);
   const openApp = useGame((s) => s.openApp);
@@ -26,8 +26,8 @@ export function StartMenu() {
       <div className="os-start-foot">
         <span className="os-avatar">{profile === 'work' ? 'T' : 'M'}</span>
         <div>
-          <strong>{profile === 'work' ? 'Notebook de trabalho' : 'Notebook de Marina'}</strong>
-          <small>CaixaOS · 640 × 360</small>
+          <strong>{profile === 'work' ? 'Work notebook' : 'Marina\'s notebook'}</strong>
+          <small>BoxOS · 640 x 360</small>
         </div>
       </div>
     </div>

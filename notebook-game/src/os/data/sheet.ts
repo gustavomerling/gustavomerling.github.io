@@ -1,21 +1,21 @@
-/** Planilha de trabalho (minigame "fechar o caixa"): dados e regras puras, sem React. */
+// Work spreadsheet (minigame "close the books"): pure data and rules, no React.
 
 export interface SheetItem {
   name: string;
-  /** Valor unitário em reais inteiros. */
+  // Unit value in whole reais.
   unit: number;
 }
 
 export interface SheetRow extends SheetItem {
   qty: number;
-  /** Id da célula de total que o jogador preenche. */
+  // Id of the total cell the player fills in.
   cellId: string;
 }
 
 export interface SheetPuzzle {
   title: string;
   rows: SheetRow[];
-  /** Id da célula do total geral. */
+  // Id of the grand total cell.
   grandId: string;
   grandTotal: number;
 }
@@ -25,14 +25,14 @@ const QTY_MIN = 2;
 const QTY_MAX = 6;
 
 const ITEMS: SheetItem[] = [
-  { name: 'Café', unit: 5 },
-  { name: 'Água', unit: 3 },
-  { name: 'Pão', unit: 7 },
-  { name: 'Leite', unit: 6 },
-  { name: 'Biscoito', unit: 4 },
-  { name: 'Suco', unit: 8 },
-  { name: 'Sabão', unit: 9 },
-  { name: 'Detergente', unit: 4 },
+  { name: 'Coffee', unit: 5 },
+  { name: 'Water', unit: 3 },
+  { name: 'Bread', unit: 7 },
+  { name: 'Milk', unit: 6 },
+  { name: 'Cookie', unit: 4 },
+  { name: 'Juice', unit: 8 },
+  { name: 'Soap', unit: 9 },
+  { name: 'Detergent', unit: 4 },
 ];
 
 interface PairOption {
@@ -42,7 +42,7 @@ interface PairOption {
   qb: number;
 }
 
-/** Todos os pares de itens (índices do pool) cujos produtos somam múltiplo de 10. */
+// All item pairs (indices from the pool) whose products sum to a multiple of 10.
 function pairOptions(pool: SheetItem[], indices: number[]): PairOption[] {
   const out: PairOption[] = [];
   for (let i = 0; i < indices.length; i++) {
@@ -61,8 +61,8 @@ function pairOptions(pool: SheetItem[], indices: number[]): PairOption[] {
 const pick = <T,>(list: T[], rand: () => number): T => list[Math.floor(rand() * list.length)];
 
 /**
- * Sorteia uma planilha nova: 4 produtos (qtd × valor unit.). As linhas vêm em dois pares,
- * e cada par soma sempre um múltiplo de 10 (ex.: 24 + 36, 12 + 8) para facilitar a conta.
+ * Draws a new spreadsheet: 4 products (qty x unit value). Rows come in two pairs,
+ * and each pair always sums to a multiple of 10 (e.g.: 24 + 36, 12 + 8) to ease the math.
  */
 export function makeSheet(rand: () => number = Math.random): SheetPuzzle {
   const pool = [...ITEMS];
@@ -80,7 +80,7 @@ export function makeSheet(rand: () => number = Math.random): SheetPuzzle {
       optB = pick(second, rand);
     }
   }
-  // Fallback determinístico (na prática o sorteio acima sempre acha dois pares).
+  // Deterministic fallback (in practice the draw above always finds two pairs).
   if (!optA || !optB) {
     optA = { a: 0, b: 1, qa: 2, qb: 2 };
     optB = { a: 2, b: 3, qa: 3, qb: 3 };
@@ -93,22 +93,22 @@ export function makeSheet(rand: () => number = Math.random): SheetPuzzle {
     rows.push({ ...pool[opt.b], qty: opt.qb, cellId: `linha-${rows.length}` });
   }
   const grandTotal = rows.reduce((sum, r) => sum + r.unit * r.qty, 0);
-  return { title: 'Fechamento de compras', rows, grandId: GRAND_ID, grandTotal };
+  return { title: 'Purchase closing', rows, grandId: GRAND_ID, grandTotal };
 }
 
-/** Ordem das células em branco: os 4 totais das linhas e, por último, o total geral. */
+// Order of blank cells: the 4 row totals and, last, the grand total.
 export function blankIds(puzzle: SheetPuzzle): string[] {
   return [...puzzle.rows.map((r) => r.cellId), puzzle.grandId];
 }
 
-/** Valor esperado (em reais inteiros) de cada célula em branco. */
+// Expected value (in whole reais) of each blank cell.
 export function expectedCells(puzzle: SheetPuzzle): Record<string, number> {
   const out: Record<string, number> = { [puzzle.grandId]: puzzle.grandTotal };
   for (const row of puzzle.rows) out[row.cellId] = row.unit * row.qty;
   return out;
 }
 
-/** Texto digitado (aceita "R$" e espaços) → reais inteiros; vazio ou inválido → null. */
+// Typed text (accepts "R$" and spaces) -> whole reais; empty or invalid -> null.
 export function parseTotal(raw: string): number | null {
   const cleaned = raw.replace(/r\$/gi, '').replace(/\s/g, '');
   if (!/^\d{1,6}$/.test(cleaned)) return null;

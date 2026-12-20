@@ -1,4 +1,4 @@
-// Dados de exemplo para apps de fonte no notebook (Mapas, Fotos, Banco, Corridas).
+// Sample data for source apps on the notebook (Maps, Photos, Bank, Rides).
 
 export interface SourceItem {
   title: string;
@@ -15,100 +15,100 @@ export interface SourceAppData {
 
 export const SOURCE_APPS: Record<string, SourceAppData> = {
   maps: {
-    title: 'Mapas',
+    title: 'Maps',
     accent: '#34a853',
-    intro: 'Locais e linha do tempo.',
+    intro: 'Places and timeline.',
     sections: [
       {
-        title: 'Linha do tempo',
+        title: 'Timeline',
         items: [
-          { title: 'Rua das Palmeiras, 120', meta: '14/03 — 23:14 às 23:47', lines: ['Permaneceu 33 minutos', 'Última localização registrada'] },
-          { title: 'Escritório Central', meta: '13/03 — 21:00', lines: ['Permaneceu 1h'] },
-          { title: 'Hotel Baixa', meta: '12/03 — 22:10', lines: ['Permaneceu 20 min'] },
+          { title: 'Palm Street, 120', meta: '03/14 — 23:14 to 23:47', lines: ['Stayed 33 minutes', 'Last recorded location'] },
+          { title: 'Central Office', meta: '03/13 — 21:00', lines: ['Stayed 1h'] },
+          { title: 'Baixa Hotel', meta: '03/12 — 22:10', lines: ['Stayed 20 min'] },
         ],
       },
       {
-        title: 'Locais salvos',
+        title: 'Saved places',
         items: [
-          { title: 'Sítio do Vale', meta: 'Favorito' },
-          { title: 'Aeroporto Internacional', meta: 'Favorito' },
-          { title: 'Hotel Baixa', meta: 'Favorito' },
-          { title: 'Escritório Central', meta: 'Favorito' },
+          { title: 'Vale Farm', meta: 'Favorite' },
+          { title: 'International Airport', meta: 'Favorite' },
+          { title: 'Baixa Hotel', meta: 'Favorite' },
+          { title: 'Central Office', meta: 'Favorite' },
         ],
       },
       {
-        title: 'Buscas recentes',
+        title: 'Recent searches',
         items: [
-          { title: '"estacionamento perto do centro"' },
-          { title: '"como chegar ao aeroporto"' },
-          { title: '"Rua das Palmeiras"' },
+          { title: '"parking near downtown"' },
+          { title: '"how to get to the airport"' },
+          { title: '"Palm Street"' },
         ],
       },
     ],
   },
   photos: {
-    title: 'Fotos',
+    title: 'Photos',
     accent: '#d6249f',
-    intro: 'Galeria do dispositivo.',
+    intro: 'Device gallery.',
     sections: [
       {
-        title: 'Álbum: Recentes',
+        title: 'Album: Recent',
         items: [
-          { title: 'IMG_4821.jpg', meta: '14/03 — 23:14', lines: ['Metadados: 23:14 · GPS 40.7128, -74.0060', 'Última foto tirada neste dispositivo'] },
-          { title: 'IMG_4820.jpg', meta: '14/03 — 21:00', lines: ['Metadados: 21:00 · sem GPS'] },
-          { title: 'IMG_4819.jpg', meta: '12/03 — 18:30', lines: ['Metadados: 18:30 · GPS 38.7223, -9.1393'] },
+          { title: 'IMG_4821.jpg', meta: '03/14 — 23:14', lines: ['Metadata: 23:14 · GPS 40.7128, -74.0060', 'Last photo taken on this device'] },
+          { title: 'IMG_4820.jpg', meta: '03/14 — 21:00', lines: ['Metadata: 21:00 · no GPS'] },
+          { title: 'IMG_4819.jpg', meta: '03/12 — 18:30', lines: ['Metadata: 18:30 · GPS 38.7223, -9.1393'] },
         ],
       },
       {
-        title: 'Álbum: Capturas de tela',
+        title: 'Album: Screenshots',
         items: [
-          { title: 'Screenshot_0314.png', meta: '14/03', lines: ['Conversa do WhatsApp aberta'] },
-          { title: 'Screenshot_0313.png', meta: '13/03', lines: ['E-mail do banco aberto'] },
+          { title: 'Screenshot_0314.png', meta: '03/14', lines: ['WhatsApp conversation open'] },
+          { title: 'Screenshot_0313.png', meta: '03/13', lines: ['Bank email open'] },
         ],
       },
     ],
   },
   bank: {
-    title: 'Banco',
+    title: 'Bank',
     accent: '#003399',
-    intro: 'Conta e extrato.',
+    intro: 'Account and statement.',
     sections: [
       {
-        title: 'Conta corrente',
+        title: 'Checking account',
         items: [
-          { title: 'Saldo', meta: 'R$ 3.214,80', lines: ['Agência 1234 · Conta 56789-0'] },
+          { title: 'Balance', meta: 'R$ 3.214,80', lines: ['Branch 1234 · Account 56789-0'] },
         ],
       },
       {
-        title: 'Extrato (últimos 30 dias)',
+        title: 'Statement (last 30 days)',
         items: [
-          { title: '14/03 — PIX enviado', meta: 'R$ 15.400,00', lines: ['Para: Henrique Salles'] },
-          { title: '12/03 — Compra no débito', meta: 'R$ 420,00', lines: ['Hotel Baixa'] },
-          { title: '10/03 — TED enviada', meta: 'R$ 8.750,00', lines: ['Para: Henrique Salles'] },
-          { title: '09/03 — Salário', meta: 'R$ 4.100,00', lines: ['Depósito'] },
+          { title: '03/14 — Instant sent', meta: 'R$ 15.400,00', lines: ['To: Henrique Salles'] },
+          { title: '03/12 — Debit purchase', meta: 'R$ 420,00', lines: ['Baixa Hotel'] },
+          { title: '03/10 — Wire sent', meta: 'R$ 8.750,00', lines: ['To: Henrique Salles'] },
+          { title: '03/09 — Salary', meta: 'R$ 4,100.00', lines: ['Deposit'] },
         ],
       },
     ],
   },
   rides: {
-    title: 'Corridas',
+    title: 'Rides',
     accent: '#111111',
-    intro: 'Histórico de viagens.',
+    intro: 'Trip history.',
     sections: [
       {
-        title: 'Suas viagens',
+        title: 'Your trips',
         items: [
-          { title: '14/03, 23:52 — Aeroporto Internacional → Terminal de Embarque', meta: 'R$ 47,20 · 22 min' },
-          { title: '12/03, 22:10 — Escritório Central → Rua das Palmeiras, 120', meta: 'R$ 18,90 · 11 min' },
+          { title: '03/14, 23:52 — International Airport → Departure Terminal', meta: 'R$ 47,20 · 22 min' },
+          { title: '03/12, 22:10 — Central Office → Palm Street, 120', meta: 'R$ 18.90 · 11 min' },
         ],
       },
       {
-        title: 'Pagamento',
-        items: [{ title: 'Cartão final 4821', meta: 'Visa' }],
+        title: 'Payment',
+        items: [{ title: 'Card ending 4821', meta: 'Visa' }],
       },
       {
-        title: 'Destino final',
-        items: [{ title: 'Terminal de Embarque', meta: 'Confirmado' }],
+        title: 'Final destination',
+        items: [{ title: 'Departure Terminal', meta: 'Confirmed' }],
       },
     ],
   },

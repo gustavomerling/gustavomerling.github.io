@@ -3,7 +3,7 @@ import type { FootProps } from './types';
 
 const WOOD = '#5a4636';
 
-/** Cama de solteiro larga, cabeceira no lado de menor z: estrado com pés, colchão, edredom dobrado e travesseiros. */
+// Wide single bed, headboard on the smaller z side: slats with legs, mattress, folded duvet and pillows.
 export function Bed({ w, d }: FootProps) {
   const lx = w / 2 - 0.06;
   const lz = d / 2 - 0.06;
@@ -14,7 +14,7 @@ export function Bed({ w, d }: FootProps) {
       ))}
       <Part at={[0, 0.2, 0]} size={[w, 0.12, d]} color={WOOD} radius={0.02} roughness={0.6} />
       <Part at={[0, 0.37, 0.01]} size={[w - 0.08, 0.22, d - 0.1]} color="#e4e6e8" radius={0.06} roughness={1} />
-      {/* edredom cobrindo dois terços, com a dobra virada */}
+      {/* duvet covering two thirds, with the fold turned */}
       <Part at={[0, 0.49, d * 0.13]} size={[w - 0.02, 0.07, d * 0.66]} color="#4f6176" radius={0.03} roughness={1} />
       <Part at={[0, 0.505, -d * 0.19]} size={[w - 0.04, 0.05, 0.22]} color="#5d7088" radius={0.024} roughness={1} />
       {[-0.27, 0.27].map((x) => (

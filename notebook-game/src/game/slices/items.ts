@@ -1,18 +1,18 @@
 import { BOX_START, inApartment, type Placed, type Vec3 } from '../places';
 import type { Slice } from './types';
 
-/** O que pode ir na mão. */
+// What can go in the hand.
 export type ItemId = 'box' | 'note' | 'coffee' | 'food';
 
 export interface ItemsSlice {
   held: ItemId | null;
   placed: Partial<Record<ItemId, Placed>>;
-  /** O bilhete já saiu da caixa (lido ao pôr a caixa dentro do apartamento). */
+  // The note already left the box (read when placing the box inside the apartment).
   noteRead: boolean;
-  /** O notebook que veio na caixa já está na escrivaninha. */
+  // The notebook that came in the box is already on the desk.
   caseLaptop: boolean;
   pick: (id: ItemId) => void;
-  /** Põe o item da mão em `pos`. Com `wall`, fica grudado na parede. */
+  // Puts the held item at `pos`. With `wall`, sticks to the wall.
   place: (pos: Vec3, rotY: number, wall?: [number, number]) => void;
   closeNote: () => void;
 }
@@ -36,7 +36,7 @@ export const createItemsSlice: Slice<ItemsSlice> = (set, get) => ({
     const { held, noteRead } = get();
     if (!held) return;
     set((s) => ({ held: null, placed: { ...s.placed, [held]: { pos, rotY, wall } } }));
-    // Primeira vez que a caixa entra no apartamento: o bilhete cai e é lido.
+    // First time the box enters the apartment: the note falls and is read.
     if (held === 'box' && !noteRead && inApartment(pos)) set({ noteRead: true, modal: 'note' });
   },
   closeNote: () => {

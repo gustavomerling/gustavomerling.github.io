@@ -3,7 +3,7 @@ interface HomeIndicatorProps {
   onSwitcher: () => void;
 }
 
-/** Indicador inferior: toque volta para a home, pressão longa abre o alternador. */
+// Bottom indicator: tap goes home, long press opens the switcher.
 export function HomeIndicator({ onHome, onSwitcher }: HomeIndicatorProps) {
   let timer: number | null = null;
   const start = () => {

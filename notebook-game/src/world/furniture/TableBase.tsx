@@ -5,11 +5,11 @@ interface Props extends FootProps {
   h: number;
   top: string;
   legs: string;
-  /** Saia sob o tampo (mesas). */
+  // Skirt under the top (tables).
   apron?: boolean;
 }
 
-/** Tampo arredondado + 4 pernas finas. Base de mesa do café, escrivaninha, mesa do iFood, cadeiras e banco. */
+// Rounded top + 4 thin legs. Base for coffee table, desk, iFood table, chairs and bench.
 export function TableBase({ w, d, h, top, legs, apron = true }: Props) {
   const lx = w / 2 - 0.05;
   const lz = d / 2 - 0.05;

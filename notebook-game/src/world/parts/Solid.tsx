@@ -8,7 +8,7 @@ interface Props {
   collide?: boolean;
 }
 
-/** Caixas fixas com colisão (paredes, pisos). Uma cuboide de colisão por caixa. */
+// Fixed boxes with collision (walls, floors). One collision cuboid per box.
 export function Solid({ boxes, color, roughness = 0.9, collide = true }: Props) {
   const meshes = boxes.map((b, i) => (
     <mesh key={i} position={b.center} castShadow receiveShadow>

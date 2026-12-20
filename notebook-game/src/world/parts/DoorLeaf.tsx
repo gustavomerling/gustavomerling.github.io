@@ -12,7 +12,7 @@ interface Props {
 const ALU = '#2f3336';
 const METAL = '#c9c9c4';
 
-/** Folha da porta, a partir da dobradiça (x = 0) até a ponta (x = width). Madeira com almofadas ou vidro com moldura. */
+// Door leaf, from the hinge (x = 0) to the tip (x = width). Wood with panels or glass with frame.
 export function DoorLeaf({ width: w, height: h, thick, color, glass }: Props) {
   const cx = w / 2 + 0.01;
   if (glass) {
@@ -33,7 +33,7 @@ export function DoorLeaf({ width: w, height: h, thick, color, glass }: Props) {
       </>
     );
   }
-  // folha lisa com duas almofadas em relevo dos dois lados
+  // flat leaf with two raised panels on both sides
   const panels: [number, number][] = [
     [h * 0.7, h * 0.42],
     [h * 0.27, h * 0.34],

@@ -1,4 +1,4 @@
-// Mapa de conexões da cadeia de descobertas: quem libera o quê.
+// Map of connections of the discovery chain: who unlocks what.
 
 import type { DiscoveryChain, DiscoveryNode, LockKind } from './discovery';
 
@@ -11,7 +11,7 @@ export interface ConnectionEdge {
   kind: EdgeKind;
 }
 
-/** Monta as arestas: chaves (senha, data) e as entradas do B.O. */
+/** Builds the edges: keys (password, date) and the B.O. entries. */
 export function buildEdges(chain: DiscoveryChain): ConnectionEdge[] {
   const edges: ConnectionEdge[] = [];
   for (const node of chain.nodes) {
@@ -59,8 +59,8 @@ export interface GraphLayout {
 }
 
 /**
- * Layout em colunas: o nível de cada nó é a quantidade de chaves até ele.
- * O B.O. fica na última coluna.
+ * Column layout: the level of each node is the number of keys until it.
+ * The BO sits in the last column.
  */
 export function layoutGraph(chain: DiscoveryChain): GraphLayout {
   const edges = buildEdges(chain);
@@ -133,13 +133,13 @@ export function layoutGraph(chain: DiscoveryChain): GraphLayout {
   };
 }
 
-/** Retorna o nó que libera este nó (se houver). */
+// Returns the node that unlocks this node (if any).
 export function getLockSource(chain: DiscoveryChain, node: DiscoveryNode): DiscoveryNode | undefined {
   if (!node.lockedBy) return undefined;
   return chain.nodes.find((n) => n.id === node.lockedBy);
 }
 
-/** Retorna os nós que dependem desta chave. */
+// Returns the nodes that depend on this key.
 export function getUnlockedNodes(chain: DiscoveryChain, node: DiscoveryNode): DiscoveryNode[] {
   return chain.nodes.filter((n) => n.lockedBy === node.id);
 }

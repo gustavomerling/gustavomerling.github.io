@@ -1,10 +1,10 @@
 import { useGame } from '../game/store';
 
-/** Dica do E no centro, logo abaixo da mira. */
+// E hint in the center, just below the crosshair.
 export function Prompt() {
   const prompt = useGame((s) => s.prompt);
   const seated = useGame((s) => !!s.seat);
-  if (!prompt || seated) return null; // sentado, a tela fica limpa (E continua levantando)
+  if (!prompt || seated) return null; // seated, the screen stays clean (E still stands up)
   return (
     <div className="prompt">
       <kbd>E</kbd>

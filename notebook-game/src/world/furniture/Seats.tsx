@@ -5,7 +5,7 @@ import type { FootProps } from './types';
 
 const WOOD = '#6d5844';
 
-/** Cadeira de madeira, encosto no lado de maior z (de frente para a mesa do café). */
+// Wooden chair, backrest on the larger z side (facing the coffee table).
 export function Chair({ w, d }: FootProps) {
   const bz = d / 2 - 0.03;
   return (
@@ -21,7 +21,7 @@ export function Chair({ w, d }: FootProps) {
   );
 }
 
-/** Cadeira de escritório, encosto no lado de menor x (de frente para a escrivaninha): base estrela com rodinhas. */
+// Office chair, backrest on the smaller x side (facing the desk): star base with casters.
 export function DeskChair({ w, d }: FootProps) {
   const r = Math.min(w, d) / 2;
   return (
@@ -54,7 +54,7 @@ export function DeskChair({ w, d }: FootProps) {
   );
 }
 
-/** Banco de ripas da recepção. */
+// Slatted bench of the reception.
 export function Bench({ w, d }: FootProps) {
   const long = Math.max(w, d);
   const alongX = w >= d;

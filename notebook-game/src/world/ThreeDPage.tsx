@@ -3,10 +3,10 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { ASSETS, type AssetDef } from './threeDCatalog';
 
-/** Só o que o rig usa do OrbitControls. */
+// Only what the rig uses from OrbitControls.
 type ControlsLike = { target: { set: (x: number, y: number, z: number) => void }; update: () => void };
 
-/** Mira a câmera no centro do asset selecionado, numa distância que cabe na tela. */
+// Aims the camera at the center of the selected asset, at a distance that fits the screen.
 function CameraRig({ def }: { def: AssetDef }) {
   const camera = useThree((s) => s.camera);
   const controls = useRef<ControlsLike>(null);
@@ -34,7 +34,7 @@ function CameraRig({ def }: { def: AssetDef }) {
   );
 }
 
-/** Cena de um asset: luz, piso, grade e o próprio componente. */
+// Scene of an asset: light, floor, grid and the component itself.
 function AssetScene({ def }: { def: AssetDef }) {
   const { Component, props, offsetY = 0 } = def;
   return (
@@ -59,12 +59,12 @@ function AssetScene({ def }: { def: AssetDef }) {
 export function ThreeDPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = ASSETS.find((a) => a.id === selectedId) ?? null;
-  const groups: AssetDef['group'][] = ['móveis', 'itens'];
+  const groups: AssetDef['group'][] = ['furniture', 'items'];
 
   return (
     <div className="three-d-page">
       <aside>
-        <h2>Assets 3D do Jogo</h2>
+        <h2>Game 3D Assets</h2>
         <nav>
           {groups.map((g) => (
             <section key={g} className="three-d-group">
@@ -92,10 +92,10 @@ export function ThreeDPage() {
                 <AssetScene def={selected} />
               </Canvas>
             </div>
-            <p className="three-d-caption">{selected.label} — arraste para girar, roda do mouse para aproximar</p>
+            <p className="three-d-caption">{selected.label} — drag to rotate, mouse wheel to zoom</p>
           </>
         ) : (
-          <p>Selecione um asset acima para visualizar em 3D.</p>
+          <p>Select an asset above to view it in 3D.</p>
         )}
       </main>
     </div>

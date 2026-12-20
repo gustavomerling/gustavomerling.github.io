@@ -19,9 +19,9 @@ interface Notification {
 }
 
 const INITIAL_NOTIFICATIONS: Notification[] = [
-  { id: 'n1', app: 'Mensagens', title: 'Marina', body: 'Não aguento mais. Descobri quem é.', time: '23:14' },
-  { id: 'n2', app: 'Banco', title: 'PIX realizado', body: 'R$ 15.400,00 para Henrique Salles.', time: '18:07' },
-  { id: 'n3', app: 'Corridas', title: 'Viagem concluída', body: 'Aeroporto → Terminal de Embarque.', time: 'ontem' },
+  { id: 'n1', app: 'Messages', title: 'Marina', body: 'I cannot take it anymore. I found out who it is.', time: '23:14' },
+  { id: 'n2', app: 'Bank', title: 'Instant done', body: 'R$ 15,400.00 to Henrique Salles.', time: '18:07' },
+  { id: 'n3', app: 'Rides', title: 'Trip done', body: 'Airport → Departure Terminal.', time: 'yesterday' },
 ];
 
 const INITIAL_SETTINGS = {
@@ -32,7 +32,7 @@ const INITIAL_SETTINGS = {
   volume: 50,
 };
 
-/** Sistema operacional mobile. */
+// Mobile operating system.
 export function MobileOs() {
   const [locked, setLocked] = useState(true);
   const [current, setCurrent] = useState<MobileAppId | null>(null);
@@ -47,7 +47,7 @@ export function MobileOs() {
 
   const now = new Date();
   const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const date = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const date = now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
 
   const openApp = (id: MobileAppId) => {
     setCurrent(id);

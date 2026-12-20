@@ -1,165 +1,165 @@
-# Apps e Sites do Universo do Jogo
+# Apps and Sites of the Game Universe
 
-Este documento mapeia os apps e sites reais usados no código e suas futuras versões fictícias do universo do jogo.
+This document maps the real apps and sites used in the code and their future fictional versions in the game universe.
 
-## Status Atual
-Atualmente usamos nomes reais (Gmail, WhatsApp, Uber, etc.) como placeholder. Futuramente, substituiremos por versões fictícias com identidade própria do universo.
+## Current Status
+We currently use real names (Gmail, WhatsApp, Uber, etc.) as placeholders. In the future, we will replace them with fictional versions with their own identity in the universe.
 
 ---
 
-## Mapeamento de Apps/Sites
+## App/Site Mapping
 
 ### E-mail
 - **Real:** Gmail
-- **Fictício:** _(a definir)_
-- **Uso:** E-mails do remetente, mensagens antigas, pistas
-- **Arquivos:** `src/game/discovery.ts`, `src/os/apps/MailApp.tsx`
+- **Fictional:** _(to define)_
+- **Use:** Sender's emails, old messages, clues
+- **Files:** `src/game/discovery.ts`, `src/os/apps/MailApp.tsx`
 
-### Mensagens
+### Messages
 - **Real:** WhatsApp
-- **Fictício:** _(a definir)_
-- **Uso:** Mensagens de texto, conversas, últimos contatos
-- **Arquivos:** `src/game/discovery.ts`
+- **Fictional:** _(to define)_
+- **Use:** Text messages, conversations, last contacts
+- **Files:** `src/game/discovery.ts`
 
-### Mapas e Localização
+### Maps and Location
 - **Real:** Google Maps (Timeline)
-- **Fictício:** _(a definir)_
-- **Uso:** Histórico de localização, última posição conhecida, rotas
-- **Arquivos:** `src/game/discovery.ts`
+- **Fictional:** _(to define)_
+- **Use:** Location history, last known position, routes
+- **Files:** `src/game/discovery.ts`
 
-### Calendário
+### Calendar
 - **Real:** Google Calendar
-- **Fictício:** _(a definir)_
-- **Uso:** Eventos, reuniões suspeitas, compromissos
-- **Arquivos:** `src/game/discovery.ts`
+- **Fictional:** _(to define)_
+- **Use:** Events, suspicious meetings, appointments
+- **Files:** `src/game/discovery.ts`
 
-### Navegador
+### Browser
 - **Real:** Chrome
-- **Fictício:** _(a definir)_
-- **Uso:** Histórico de navegação, buscas, sites visitados
-- **Arquivos:** `src/game/discovery.ts`
+- **Fictional:** _(to define)_
+- **Use:** Browsing history, searches, visited sites
+- **Files:** `src/game/discovery.ts`
 
-### Rede Social
+### Social Network
 - **Real:** Twitter / X
-- **Fictício:** _(a definir)_
-- **Uso:** Posts suspeitos, rumores, pistas falsas
-- **Arquivos:** `src/game/discovery.ts`
+- **Fictional:** _(to define)_
+- **Use:** Suspicious posts, rumors, false clues
+- **Files:** `src/game/discovery.ts`
 
-### Transporte
+### Transport
 - **Real:** Uber / 99
-- **Fictício:** _(a definir)_
-- **Uso:** Histórico de viagens, última corrida, rotas
-- **Arquivos:** `src/game/discovery.ts`
+- **Fictional:** _(to define)_
+- **Use:** Trip history, last ride, routes
+- **Files:** `src/game/discovery.ts`
 
-### Banco
-- **Real:** Banco do Brasil
-- **Fictício:** _(a definir)_
-- **Uso:** Extrato bancário, transferências suspeitas, PIX
-- **Arquivos:** `src/game/discovery.ts`
+### Bank
+- **Real:** Bank of Brazil
+- **Fictional:** _(to define)_
+- **Use:** Bank statement, suspicious transfers, PIX
+- **Files:** `src/game/discovery.ts`
 
-### Armazenamento em Nuvem
+### Cloud Storage
 - **Real:** Google Drive / Dropbox
-- **Fictício:** _(a definir)_
-- **Uso:** Arquivos sincronizados, backups, documentos ocultos
-- **Arquivos:** `src/game/discovery.ts` (tipo definido, ainda não usado)
+- **Fictional:** _(to define)_
+- **Use:** Synced files, backups, hidden documents
+- **Files:** `src/game/discovery.ts` (type defined, not yet used)
 
-### Fórum/Comunidade
-- **Real:** ForumBR (genérico)
-- **Fictício:** _(a definir)_
-- **Uso:** Discussões, investigações paralelas, rumores
-- **Arquivos:** `src/game/discovery.ts`
+### Forum/Community
+- **Real:** ForumBR (generic)
+- **Fictional:** _(to define)_
+- **Use:** Discussions, parallel investigations, rumors
+- **Files:** `src/game/discovery.ts`
 
-### Boletim de Ocorrência
-- **Real:** B.O. App (genérico)
-- **Fictício:** _(a definir)_
-- **Uso:** Registrar resolução do mistério, fechar o caso
-- **Arquivos:** `src/game/discovery.ts`
+### Police Report
+- **Real:** B.O. App (generic)
+- **Fictional:** _(to define)_
+- **Use:** Register resolution of the mystery, close the case
+- **Files:** `src/game/discovery.ts`
 
-### Rede Profissional
+### Professional Network
 - **Real:** LinkedIn
-- **Fictício:** _(a definir)_
-- **Uso:** Perfis de suspeitos, cúmplices, histórico profissional
-- **Arquivos:** `src/game/discovery.ts` (mencionado em URLs)
+- **Fictional:** _(to define)_
+- **Use:** Suspect profiles, accomplices, professional history
+- **Files:** `src/game/discovery.ts` (mentioned in URLs)
 
 ### iFood
 - **Real:** iFood
-- **Fictício:** _(a definir)_
-- **Uso:** Pedido de comida na rotina diária
-- **Arquivos:** `src/game/slices/day.ts`, UI de toast
+- **Fictional:** _(to define)_
+- **Use:** Food order in the daily routine
+- **Files:** `src/game/slices/day.ts`, toast UI
 
 ---
 
-## Como Substituir
+## How to Replace
 
-Quando formos criar as versões fictícias:
+When we create the fictional versions:
 
-1. **Escolher nomes** para cada app/site (ex: "NeoMail" em vez de Gmail)
-2. **Buscar e substituir** nos arquivos listados
-3. **Atualizar ícones** em `src/ui/menu/StoryPreview.tsx` (emojis ou ícones do lucide-react)
-4. **Criar identidade visual** para cada app no OS (ícones, cores, layouts)
-5. **Ajustar textos** para manter consistência com o universo fictício
+1. **Choose names** for each app/site (e.g.: "NeoMail" instead of Gmail)
+2. **Search and replace** in the listed files
+3. **Update icons** in `src/ui/menu/StoryPreview.tsx` (emojis or lucide-react icons)
+4. **Create visual identity** for each app in the OS (icons, colors, layouts)
+5. **Adjust texts** to keep consistency with the fictional universe
 
 ---
 
-## Tipos de Descoberta
+## Discovery Types
 
-Definidos em `src/game/discovery.ts`:
+Defined in `src/game/discovery.ts`:
 
 ```typescript
 export type SourceType =
-  | 'letter'      // Carta física
+  | 'letter'      // Physical letter
   | 'email'       // E-mail
-  | 'message'     // Mensagem de texto
-  | 'forum'       // Fórum online
-  | 'site'        // Site genérico
-  | 'file'        // Arquivo local
-  | 'note'        // Bloco de notas
+  | 'message'     // Text message
+  | 'forum'       // Online forum
+  | 'site'        // Generic site
+  | 'file'        // Local file
+  | 'note'        // Notepad
   | 'terminal'    // Terminal/console
-  | 'photo'       // Galeria de fotos
-  | 'maps'        // Mapas/localização
-  | 'calendar'    // Calendário
-  | 'browser'     // Histórico do navegador
-  | 'cloud'       // Nuvem (Drive/Dropbox)
-  | 'social'      // Rede social
-  | 'bank'        // Banco/extrato
-  | 'uber'        // Transporte por app
-  | 'boApp';      // B.O. App (resolução)
+  | 'photo'       // Photo gallery
+  | 'maps'        // Maps/location
+  | 'calendar'    // Calendar
+  | 'browser'     // Browser history
+  | 'cloud'       // Cloud (Drive/Dropbox)
+  | 'social'      // Social network
+  | 'bank'        // Bank/statement
+  | 'uber'        // Ride-hailing app
+  | 'boApp';      // B.O. App (resolution)
 ```
 
 ---
 
-## Níveis de Acesso
+## Access Levels
 
-Cada descoberta tem um nível de acesso:
+Each discovery has an access level:
 
-- **public:** Visível imediatamente (carta da caixa)
-- **unlocked:** Precisa desbloquear o notebook com a senha
-- **search:** Precisa investigar/procurar ativamente
-- **hidden:** Precisa descobrir senha ou encontrar arquivo oculto
-- **final:** Resolução final (B.O. App)
-
----
-
-## Próximos Passos
-
-1. ✅ Criar estrutura de descobertas por dificuldade
-2. ✅ Mapear apps/sites reais como placeholder
-3. ✅ Implementar visualização com accordions
-4. 🔲 Implementar os apps no OS (criar interfaces funcionais)
-5. 🔲 Criar identidade visual do universo fictício
-6. 🔲 Substituir nomes reais por fictícios
-7. 🔲 Implementar sistema de coleta de pistas no jogo
-8. 🔲 Implementar preenchimento do B.O. App
+- **public:** Visible immediately (box letter)
+- **unlocked:** Needs to unlock the notebook with the password
+- **search:** Needs to investigate/search actively
+- **hidden:** Needs to discover a password or find a hidden file
+- **final:** Final resolution (B.O. App)
 
 ---
 
-## Variação Procedural
+## Next Steps
 
-Cada história gera diferentes apps/sites dependendo do contexto:
+1. ✅ Create discovery structure by difficulty
+2. ✅ Map real apps/sites as placeholders
+3. ✅ Implement visualization with accordions
+4. 🔲 Implement the apps in the OS (create functional interfaces)
+5. 🔲 Create visual identity of the fictional universe
+6. 🔲 Replace real names with fictional ones
+7. 🔲 Implement clue collection system in the game
+8. 🔲 Implement B.O. App filling
 
-- **Fácil (2 descobertas):** Carta + E-mail
-- **Normal (4 descobertas):** + Notas pessoais
-- **Difícil (7 descobertas):** + Maps + Planilha + Navegador
-- **Mestre (12 descobertas):** + Rede social + Uber + Calendário + Banco + Terminal
+---
 
-A ordem e os apps específicos podem variar proceduralmente no futuro (ex: às vezes usar Uber, às vezes usar histórico de e-mails de confirmação de voo).
+## Procedural Variation
+
+Each story generates different apps/sites depending on context:
+
+- **Easy (2 discoveries):** Letter + E-mail
+- **Normal (4 discoveries):** + Personal notes
+- **Hard (7 discoveries):** + Maps + Spreadsheet + Browser
+- **Master (12 discoveries):** + Social network + Uber + Calendar + Bank + Terminal
+
+The order and specific apps may vary procedurally in the future (e.g.: sometimes use Uber, sometimes use flight confirmation emails).

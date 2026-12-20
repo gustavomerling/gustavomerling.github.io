@@ -1,13 +1,13 @@
 import { useState } from 'react';
 
 const CHATS = [
-  { id: 'marina', name: 'Marina', preview: 'Não aguento mais. Descobri quem é.', time: '23:14' },
-  { id: 'henrique', name: 'Henrique Salles', preview: 'Me responde hoje, por favor.', time: '18:07' },
-  { id: 'odete', name: 'Odete', preview: 'A chave está na gaveta.', time: '12/03' },
-  { id: 'familia', name: 'Grupo Família', preview: 'Alguém sabe da Marina?', time: '2 dias' },
+  { id: 'marina', name: 'Marina', preview: 'I cannot take it anymore. I found out who it is.', time: '23:14' },
+  { id: 'henrique', name: 'Henrique Salles', preview: 'Please reply today.', time: '18:07' },
+  { id: 'odete', name: 'Odete', preview: 'The key is in the drawer.', time: '03/12' },
+  { id: 'familia', name: 'Family group', preview: 'Does anyone know where Marina is?', time: '2 days' },
 ];
 
-/** App Mensagens: lista de conversas e chat simples. */
+// Messages app: conversation list and simple chat.
 export function MessagesApp() {
   const [open, setOpen] = useState<string | null>(null);
   const chat = CHATS.find((c) => c.id === open);
@@ -17,17 +17,17 @@ export function MessagesApp() {
       <div className="m-messages">
         <div className="m-messages-chat-head">
           <button type="button" onClick={() => setOpen(null)}>
-            Voltar
+            Back
           </button>
           <strong>{chat.name}</strong>
         </div>
         <div className="m-messages-thread">
           <div className="m-bubble in">{chat.preview}</div>
-          <div className="m-bubble out">Ok, entendi.</div>
+          <div className="m-bubble out">Ok, got it.</div>
         </div>
         <div className="m-messages-input">
-          <input placeholder="Mensagem" />
-          <button type="button">Enviar</button>
+          <input placeholder="Message" />
+          <button type="button">Send</button>
         </div>
       </div>
     );

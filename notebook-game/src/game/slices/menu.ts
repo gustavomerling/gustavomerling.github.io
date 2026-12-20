@@ -17,12 +17,12 @@ export interface MenuSlice {
 }
 
 function generateNoteFromStory(story: StoryData, playerName: string | null): { lines: string[]; sign: string } {
-  const name = playerName || 'você';
+  const name = playerName || 'you';
   return {
     lines: [
       `${name},`,
-      'Se esta caixa chegou até você, é porque eu não pude voltar.',
-      'Só você consegue abrir o que está aqui dentro. Não conte para ninguém.',
+      'If this box reached you, it is because I could not come back.',
+      'Only you can open what is inside. Do not tell anyone.',
       story.passwordHint,
     ],
     sign: story.sender,
@@ -43,7 +43,7 @@ function savePlayerName(name: string) {
   try {
     localStorage.setItem(STORAGE_KEY, name);
   } catch {
-    // Ignora erro de localStorage
+    // Ignores localStorage error
   }
 }
 

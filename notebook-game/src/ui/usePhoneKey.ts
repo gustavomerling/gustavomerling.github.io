@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useGame } from '../game/store';
 
-/** C abre e fecha o celular (não com o bilhete aberto, sentado ou na troca de dia). */
+// C opens and closes the phone (not with the note open, seated or during day change).
 export function usePhoneKey() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

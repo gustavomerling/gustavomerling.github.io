@@ -3,12 +3,12 @@ import { OS } from './layout';
 import { OsScreen } from './OsScreen';
 import { useFitScale } from './useFitScale';
 
-/** Rota /os: prévia do sistema operacional dos notebooks, ampliada para caber na janela. */
+// Route /os: preview of the notebooks' operating system, scaled to fit the window.
 export function OsPage() {
   const scale = useFitScale();
   useEffect(() => {
     const prev = document.title;
-    document.title = 'CaixaOS — 640 × 360';
+    document.title = 'BoxOS — 640 x 360';
     return () => {
       document.title = prev;
     };

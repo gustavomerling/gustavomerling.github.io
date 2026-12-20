@@ -6,7 +6,7 @@ import { APP_META } from './appMeta';
 import { OS } from './layout';
 import { AppView } from './apps/AppView';
 
-/** Janela arrastável pela barra de título, com minimizar, maximizar e fechar. */
+// Window draggable by the title bar, with minimize, maximize and close.
 export function WindowFrame({ win }: { win: OsWindow }) {
   const active = useGame((s) => s.osActive === win.id);
   const focusWindow = useGame((s) => s.focusWindow);
@@ -54,13 +54,13 @@ export function WindowFrame({ win }: { win: OsWindow }) {
         <Icon size={13} />
         <span className="os-title">{meta.title}</span>
         <div className="os-window-actions" onPointerDown={(e) => e.stopPropagation()}>
-          <button type="button" onClick={() => minimizeWindow(win.id)} title="Minimizar" aria-label="Minimizar">
+          <button type="button" onClick={() => minimizeWindow(win.id)} title="Minimize" aria-label="Minimize">
             <Minus size={12} />
           </button>
-          <button type="button" onClick={() => toggleMaximize(win.id)} title="Maximizar" aria-label="Maximizar">
+          <button type="button" onClick={() => toggleMaximize(win.id)} title="Maximize" aria-label="Maximize">
             <Square size={10} />
           </button>
-          <button type="button" className="close" onClick={() => closeWindow(win.id)} title="Fechar" aria-label="Fechar">
+          <button type="button" className="close" onClick={() => closeWindow(win.id)} title="Close" aria-label="Close">
             <X size={12} />
           </button>
         </div>

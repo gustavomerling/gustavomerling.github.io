@@ -1,214 +1,214 @@
-# Feature: Cadeia de Descobertas
+# Feature: Discovery Chain
 
-**Status:** ✅ Implementado  
-**Data:** 19/12/2026  
-**Arquivos principais:**
-- `src/game/discovery.ts` (tipos e geração)
-- `src/game/story.ts` (integração)
-- `src/ui/menu/StoryPreview.tsx` (visualização)
-- `src/styles/menu.css` (estilos dos accordions)
-
----
-
-## Objetivo
-
-Transformar a história gerada (antes um bloco de texto único) em uma **cadeia estruturada de descobertas**, onde cada informação tem:
-- **Origem clara:** onde é encontrada (app, site, arquivo)
-- **Nível de acesso:** se é público, precisa desbloquear, investigar ou é oculto
-- **Conteúdo completo:** o que o jogador verá ao encontrar aquela pista
+**Status:** ✅ Implemented  
+**Date:** 12/19/2026  
+**Main files:**
+- `src/game/discovery.ts` (types and generation)
+- `src/game/story.ts` (integration)
+- `src/ui/menu/StoryPreview.tsx` (visualization)
+- `src/styles/menu.css` (accordion styles)
 
 ---
 
-## Estrutura
+## Objective
 
-Cada descoberta (`DiscoveryNode`) tem:
+Turn the generated story (previously a single text block) into a **structured chain of discoveries**, where each piece of information has:
+- **Clear origin:** where it is found (app, site, file)
+- **Access level:** whether it is public, needs unlocking, investigating or is hidden
+- **Full content:** what the player will see when finding that clue
+
+---
+
+## Structure
+
+Each discovery (`DiscoveryNode`) has:
 
 ```typescript
 {
-  id: string;              // Identificador único
-  title: string;           // Título curto (ex: "Carta da caixa")
-  source: SourceType;      // Tipo (email, maps, uber, bank, etc.)
-  access: AccessLevel;     // Nível de acesso (public, unlocked, search, hidden, final)
-  location: string;        // Onde é encontrado (ex: "Gmail", "Google Maps")
-  reveals: string[];       // Lista de informações reveladas
-  content: string;         // Conteúdo completo (texto formatado)
-  unlocks?: string[];      // IDs das descobertas que esta desbloqueia (futuro)
+  id: string;              // Unique identifier
+  title: string;           // Short title (e.g.: "Box letter")
+  source: SourceType;      // Type (email, maps, uber, bank, etc.)
+  access: AccessLevel;     // Access level (public, unlocked, search, hidden, final)
+  location: string;        // Where it is found (e.g.: "Gmail", "Google Maps")
+  reveals: string[];       // List of revealed information
+  content: string;         // Full content (formatted text)
+  unlocks?: string[];      // IDs of discoveries this unlocks (future)
 }
 ```
 
 ---
 
-## Tipos de Fonte
+## Source Types
 
-17 tipos diferentes de fonte (definidos em `SourceType`):
+17 different source types (defined in `SourceType`):
 
-| Tipo | Ícone | Exemplo | Uso |
-|------|-------|---------|-----|
-| `letter` | ✉ | Carta da caixa | Sempre público, primeira pista |
-| `email` | 📧 | Gmail | E-mails do remetente |
-| `message` | 💬 | WhatsApp | Mensagens de texto |
-| `maps` | 🗺 | Google Maps | Histórico de localização |
-| `calendar` | 📅 | Google Calendar | Eventos e reuniões |
-| `browser` | 🔍 | Chrome | Histórico de navegação |
-| `social` | 📱 | Twitter/X | Posts e rumores |
-| `bank` | 💳 | Banco | Extrato e transferências |
-| `uber` | 🚗 | Uber/99 | Histórico de corridas |
-| `file` | 📄 | Arquivos | Documentos locais |
-| `note` | 📝 | Bloco de Notas | Notas pessoais |
-| `terminal` | ⌨ | Terminal | Histórico de comandos |
-| `photo` | 📷 | Galeria | Fotos (definido, não usado ainda) |
-| `cloud` | ☁ | Drive/Dropbox | Arquivos na nuvem (definido, não usado ainda) |
-| `forum` | 🌐 | ForumBR | Discussões online (definido, não usado ainda) |
-| `site` | 🔗 | Sites genéricos | Notícias e páginas (definido, não usado ainda) |
-| `boApp` | 🚔 | B.O. App | Resolução final |
-
----
-
-## Níveis de Acesso
-
-| Nível | Badge | Descrição |
-|-------|-------|-----------|
-| `public` | Público | Visível imediatamente (carta) |
-| `unlocked` | Desbloqueado | Requer senha do notebook |
-| `search` | Investigar | Requer busca ativa no sistema |
-| `hidden` | Oculto | Requer descobrir senha/arquivo oculto |
-| `final` | Resolução | B.O. App (preenchimento final) |
+| Type | Icon | Example | Use |
+|------|------|---------|-----|
+| `letter` | ✉ | Box letter | Always public, first clue |
+| `email` | 📧 | Gmail | Sender's emails |
+| `message` | 💬 | WhatsApp | Text messages |
+| `maps` | 🗺 | Google Maps | Location history |
+| `calendar` | 📅 | Google Calendar | Events and meetings |
+| `browser` | 🔍 | Chrome | Browsing history |
+| `social` | 📱 | Twitter/X | Posts and rumors |
+| `bank` | 💳 | Bank | Statement and transfers |
+| `uber` | 🚗 | Uber/99 | Ride history |
+| `file` | 📄 | Files | Local documents |
+| `note` | 📝 | Notepad | Personal notes |
+| `terminal` | ⌨ | Terminal | Command history |
+| `photo` | 📷 | Gallery | Photos (defined, not used yet) |
+| `cloud` | ☁ | Drive/Dropbox | Cloud files (defined, not used yet) |
+| `forum` | 🌐 | ForumBR | Online discussions (defined, not used yet) |
+| `site` | 🔗 | Generic sites | News and pages (defined, not used yet) |
+| `boApp` | 🚔 | B.O. App | Final resolution |
 
 ---
 
-## Por Dificuldade
+## Access Levels
 
-### Fácil (2 descobertas)
-1. **Carta da caixa** (public) → Senha do notebook
-2. **E-mail inicial** (unlocked) → Culpado + O que aconteceu
-
-### Normal (4 descobertas)
-1. **Carta da caixa** (public) → Senha do notebook
-2. **E-mail inicial** (unlocked) → Suspeito + Profissão + O que aconteceu
-3. **Notas pessoais** (search) → Motivos (2-3)
-4. **B.O. App** (final) → Resolução completa
-
-### Difícil (7 descobertas)
-1. **Carta da caixa** (public) → Senha
-2. **E-mail inicial** (unlocked) → Suspeito + Profissão + O que aconteceu
-3. **Notas pessoais** (search) → Motivos
-4. **Google Maps** (search) → Data + Local (Timeline com histórico de localização)
-5. **Planilha oculta** (hidden) → Método (transferências suspeitas)
-6. **Histórico do navegador** (search) → Cúmplice + Profissão (LinkedIn)
-7. **B.O. App** (final) → Resolução completa
-
-### Mestre (12 descobertas)
-1. **Carta da caixa** (public) → Senha
-2. **E-mail inicial** (unlocked) → Suspeito + Profissão + O que aconteceu
-3. **Notas pessoais** (search) → Motivos
-4. **Google Maps** (search) → Data + Local
-5. **Planilha oculta** (hidden) → Método
-6. **Histórico do navegador** (search) → Cúmplice
-7. **Twitter/X** (search) → Pista falsa + Verdade
-8. **Uber** (search) → Localização atual (última viagem ao aeroporto)
-9. **Google Calendar** (search) → Encontro suspeito (confirma cúmplice)
-10. **Extrato bancário** (hidden) → Transferências para o vilão (valores e datas)
-11. **Terminal** (hidden) → Prova decisiva (histórico de comandos)
-12. **B.O. App** (final) → Resolução completa
+| Level | Badge | Description |
+|-------|-------|-------------|
+| `public` | Public | Visible immediately (letter) |
+| `unlocked` | Unlocked | Requires notebook password |
+| `search` | Investigate | Requires active search in the system |
+| `hidden` | Hidden | Requires discovering password/hidden file |
+| `final` | Resolution | B.O. App (final filling) |
 
 ---
 
-## Visualização (UI)
+## By Difficulty
 
-A `StoryPreview` agora mostra **accordions expansíveis**:
+### Easy (2 discoveries)
+1. **Box letter** (public) → Notebook password
+2. **Initial email** (unlocked) → Culprit + What happened
+
+### Normal (4 discoveries)
+1. **Box letter** (public) → Notebook password
+2. **Initial email** (unlocked) → Suspect + Profession + What happened
+3. **Personal notes** (search) → Motives (2-3)
+4. **B.O. App** (final) → Full resolution
+
+### Hard (7 discoveries)
+1. **Box letter** (public) → Password
+2. **Initial email** (unlocked) → Suspect + Profession + What happened
+3. **Personal notes** (search) → Motives
+4. **Google Maps** (search) → Date + Place (Timeline with location history)
+5. **Hidden spreadsheet** (hidden) → Method (suspicious transfers)
+6. **Browser history** (search) → Accomplice + Profession (LinkedIn)
+7. **B.O. App** (final) → Full resolution
+
+### Master (12 discoveries)
+1. **Box letter** (public) → Password
+2. **Initial email** (unlocked) → Suspect + Profession + What happened
+3. **Personal notes** (search) → Motives
+4. **Google Maps** (search) → Date + Place
+5. **Hidden spreadsheet** (hidden) → Method
+6. **Browser history** (search) → Accomplice
+7. **Twitter/X** (search) → False clue + Truth
+8. **Uber** (search) → Current location (last trip to the airport)
+9. **Google Calendar** (search) → Suspicious meeting (confirms accomplice)
+10. **Bank statement** (hidden) → Transfers to the villain (amounts and dates)
+11. **Terminal** (hidden) → Decisive proof (command history)
+12. **B.O. App** (final) → Full resolution
+
+---
+
+## Visualization (UI)
+
+`StoryPreview` now shows **expandable accordions**:
 
 ```
 ┌─────────────────────────────────────────────────┐
-│  Cadeia de Descobertas                          │
-│  Dificuldade: Mestre · 12 descobertas           │
+│  Discovery Chain                                │
+│  Difficulty: Master · 12 discoveries            │
 ├─────────────────────────────────────────────────┤
-│  ▼ ✉  Carta da caixa            [Público]      │ <- Sempre aberto
-│     Localização: Caixa física                   │
-│     Informações: Senha, remetente...            │
-│     Conteúdo: [texto completo]                  │
+│  ▼ ✉  Box letter               [Public]        │ <- Always open
+│     Location: Physical box                       │
+│     Information: Password, sender...             │
+│     Content: [full text]                        │
 ├─────────────────────────────────────────────────┤
-│  ▶ 📧 E-mail inicial         [Desbloqueado]    │
+│  ▶ 📧 Initial email            [Unlocked]       │
 ├─────────────────────────────────────────────────┤
-│  ▶ 🗺  Histórico de localização [Investigar]   │
+│  ▶ 🗺  Location history        [Investigate]    │
 ├─────────────────────────────────────────────────┤
 │  ...                                            │
 ├─────────────────────────────────────────────────┤
-│  ▼ 🚔 Boletim de Ocorrência     [Resolução]    │ <- Sempre aberto
-│     Localização: B.O. App                       │
-│     Informações: Resolução completa             │
-│     Conteúdo: [resumo do caso]                  │
+│  ▼ 🚔 Police report            [Resolution]     │ <- Always open
+│     Location: B.O. App                           │
+│     Information: Full resolution                 │
+│     Content: [case summary]                     │
 └─────────────────────────────────────────────────┘
 ```
 
-**Destaque visual:**
-- Primeira descoberta (carta): borda amarela
-- Última descoberta (B.O.): borda azul
-- Acordeões abrem/fecham com animação suave
-- Badges coloridos por nível de acesso
+**Visual highlight:**
+- First discovery (letter): yellow border
+- Last discovery (B.O.): blue border
+- Accordions open/close with smooth animation
+- Colored badges by access level
 
 ---
 
-## Exemplo Real (Mestre)
+## Real Example (Master)
 
 ```typescript
 {
   id: 'maps-when-where',
-  title: 'Histórico de localização',
+  title: 'Location history',
   source: 'maps',
   access: 'search',
   location: 'Google Maps (Timeline)',
   reveals: [
-    'Data: 14 de março',
-    'Local: no estacionamento do prédio'
+    'Date: March 14',
+    'Place: in the building parking lot'
   ],
   content: `
-Google Maps — Sua Linha do Tempo
+Google Maps — Your Timeline
 
-14 de março
+March 14
 23:14 — 23:47
 
-no estacionamento do prédio
-Permaneceu 33 minutos
+in the building parking lot
+Stayed 33 minutes
 
-[Última localização registrada neste dispositivo]
+[Last location recorded on this device]
   `
 }
 ```
 
 ---
 
-## Futuro
+## Future
 
-### Próximas etapas:
-1. **Implementar apps no OS:** criar interfaces funcionais (Maps com timeline, Uber com histórico, etc.)
-2. **Sistema de coleta:** jogador marca descobertas conforme encontra
-3. **Preenchimento do B.O.:** interface para preencher o boletim com as informações coletadas
-4. **Variação procedural:** sortear apps diferentes para a mesma informação (ex: Uber OU e-mail de confirmação de voo)
-5. **Universo fictício:** substituir nomes reais por versões fictícias (ver `docs/APPS_SITES.md`)
+### Next steps:
+1. **Implement apps in the OS:** create functional interfaces (Maps with timeline, Uber with history, etc.)
+2. **Collection system:** player marks discoveries as found
+3. **Filling the B.O.:** interface to fill the report with collected information
+4. **Procedural variation:** draw different apps for the same information (e.g.: Uber OR flight confirmation email)
+5. **Fictional universe:** replace real names with fictional ones (see `docs/APPS_SITES.md`)
 
-### Ideias adicionais:
-- **Galeria de fotos:** foto com metadados (localização, data) revelando pistas
-- **Drive/Dropbox:** arquivo sincronizado que a pessoa esqueceu de deletar
-- **Fórum:** thread de investigação paralela com teorias
-- **Site de notícias:** reportagem sobre caso relacionado
-- **Dependências entre descobertas:** uma pista revela senha de outra (campo `unlocks`)
+### Additional ideas:
+- **Photo gallery:** photo with metadata (location, date) revealing clues
+- **Drive/Dropbox:** synced file the person forgot to delete
+- **Forum:** parallel investigation thread with theories
+- **News site:** report about a related case
+- **Dependencies between discoveries:** one clue reveals another's password (field `unlocks`)
 
 ---
 
-## Arquivos Criados/Modificados
+## Created/Modified Files
 
-### Criados:
-- ✅ `src/game/discovery.ts` — Tipos e função de geração
-- ✅ `docs/APPS_SITES.md` — Mapeamento apps reais → fictícios
-- ✅ `docs/features/cadeia-descobertas.md` — Esta documentação
+### Created:
+- ✅ `src/game/discovery.ts` — Types and generation function
+- ✅ `docs/APPS_SITES.md` — Mapping real apps → fictional
+- ✅ `docs/features/cadeia-descobertas.md` — This documentation
 
-### Modificados:
-- ✅ `src/game/story.ts` — Integração da cadeia na geração
-- ✅ `src/ui/menu/StoryPreview.tsx` — Accordions em vez de texto único
-- ✅ `src/styles/menu.css` — Estilos dos accordions
+### Modified:
+- ✅ `src/game/story.ts` — Discovery chain integration in generation
+- ✅ `src/ui/menu/StoryPreview.tsx` — Accordions instead of single text
+- ✅ `src/styles/menu.css` — Accordion styles
 
 ---
 
 ## Screenshots
 
-_(Aguardando teste visual do usuário)_
+_(Waiting for user's visual test)_

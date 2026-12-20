@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useGame } from '../game/store';
 
-/** Mensagem curta (ex.: "Trancada.") que some sozinha. */
+// Short message (e.g.: "Locked.") that disappears by itself.
 export function Toast() {
   const toast = useGame((s) => s.toast);
   const [visible, setVisible] = useState(false);

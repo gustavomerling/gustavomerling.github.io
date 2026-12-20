@@ -10,7 +10,7 @@ import { VhsEffects } from '../fx/VhsEffects';
 import { ReadyFlag } from '../fx/ReadyFlag';
 import { useGame } from './store';
 
-/** Cena 3D: física, mundo, jogador, interação e pós-processamento. */
+// 3D scene: physics, world, player, interaction and post-processing.
 export function GameCanvas() {
   const setLocked = useGame((s) => s.setLocked);
   const menuScreen = useGame((s) => s.menuScreen);

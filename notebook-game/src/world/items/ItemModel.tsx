@@ -4,7 +4,7 @@ import { NoteModel } from './NoteModel';
 import { CupModel } from './CupModel';
 import { FoodModel } from './FoodModel';
 
-/** Modelo de qualquer item que vai na mão. */
+// Model of any item that goes in the hand.
 export function ItemModel({ id }: { id: ItemId }) {
   switch (id) {
     case 'box':

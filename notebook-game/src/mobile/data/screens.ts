@@ -1,4 +1,4 @@
-// Tela-mock de apps do celular (texto puro, só para layout e quantidade).
+// Mock screens of phone apps (plain text, just for layout and quantity).
 
 export type MobileAppId =
   | 'home'
@@ -19,70 +19,70 @@ export type MobileAppId =
 
 export interface MobileAppMeta {
   title: string;
-  /** Descrição curta da tela. */
+  // Short description of the screen.
   description: string;
 }
 
-/** Mapa de apps disponíveis no celular (rótulo + descrição). */
+// Map of apps available on the phone (label + description).
 export const MOBILE_APPS: Record<MobileAppId, MobileAppMeta> = {
   home: {
-    title: 'Início',
-    description: 'Tela inicial com apps recentes',
+    title: 'Home',
+    description: 'Home screen with recent apps',
   },
   phone: {
-    title: 'Telefone',
-    description: 'Ligações e contatos rápidos',
+    title: 'Phone',
+    description: 'Calls and quick contacts',
   },
   messages: {
-    title: 'Mensagens',
-    description: 'WhatsApp e conversas',
+    title: 'Messages',
+    description: 'WhatsApp and conversations',
   },
   mail: {
-    title: 'E-mail',
-    description: 'Caixa de entrada',
+    title: 'Email',
+    description: 'Inbox',
   },
   browser: {
-    title: 'Buscador',
-    description: 'Sites e pesquisa',
+    title: 'Browser',
+    description: 'Sites and search',
   },
   maps: {
-    title: 'Mapas',
-    description: 'Localizações e rotas',
+    title: 'Maps',
+    description: 'Locations and routes',
   },
   photos: {
-    title: 'Fotos',
-    description: 'Galeria',
+    title: 'Photos',
+    description: 'Gallery',
   },
   calendar: {
-    title: 'Agenda',
-    description: 'Eventos e compromissos',
+    title: 'Calendar',
+    description: 'Events and appointments',
   },
   bank: {
-    title: 'Banco',
-    description: 'Conta e transferências',
+    title: 'Bank',
+    description: 'Account and transfers',
   },
   rides: {
-    title: 'Corridas',
-    description: 'Histórico de viagens',
+    title: 'Rides',
+    description: 'Trip history',
   },
   instagram: {
     title: 'Instagram',
-    description: 'Perfil e postagens',
+    description: 'Profile and posts',
   },
   facebook: {
     title: 'Facebook',
-    description: 'Perfil e atualizações',
+    description: 'Profile and updates',
   },
   x: {
     title: 'X / Twitter',
-    description: 'Posts e manchetes',
+    description: 'Posts and headlines',
   },
   bo: {
-    title: 'Boletim de Ocorrência',
-    description: 'Registro de ocorrência',
+    title: 'Police report',
+    description: 'Occurrence record',
   },
   settings: {
-    title: 'Ajustes',
-    description: 'Preferências do dispositivo',
+    title: 'Settings',
+    description: 'Device preferences',
   },
 };

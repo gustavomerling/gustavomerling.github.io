@@ -1,7 +1,7 @@
 import { useGame } from '../game/store';
 import { WindowFrame } from './WindowFrame';
 
-/** Todas as janelas abertas (as minimizadas ficam fora da tela, mas vivas na barra de tarefas). */
+// All open windows (minimized ones stay off-screen but alive in the taskbar).
 export function WindowLayer() {
   const windows = useGame((s) => s.osWindows);
   return (

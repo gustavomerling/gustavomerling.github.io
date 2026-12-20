@@ -1,4 +1,4 @@
-/** Cartão de papel, deitado (face para +y). Origem no centro, embaixo. */
+// Paper card, lying down (face to +y). Origin at center, bottom.
 export function NoteModel() {
   return (
     <>

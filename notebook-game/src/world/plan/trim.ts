@@ -3,7 +3,7 @@ import type { DoorDef, Vec2, WorldBox } from './types';
 const EPS = 1e-3;
 const same = (p: Vec2, q: Vec2) => Math.abs(p[0] - q[0]) < EPS && Math.abs(p[1] - q[1]) < EPS;
 
-/** Vãos de porta para os batentes (planta). Portas duplas que se encontram no meio viram um vão só. */
+// Door openings for the frames (plan). Double doors that meet in the middle become a single opening.
 export function doorSpans(doors: DoorDef[]): { a: Vec2; b: Vec2 }[] {
   const out: { a: Vec2; b: Vec2 }[] = [];
   const used = new Set<string>();
@@ -22,7 +22,7 @@ export function doorSpans(doors: DoorDef[]): { a: Vec2; b: Vec2 }[] {
 const BASE_H = 0.09;
 const BASE_OUT = 0.012;
 
-/** Rodapés: uma faixa baixa, um pouco mais grossa que a parede, em cada pedaço que toca o piso. */
+// Baseboards: a low strip, a bit thicker than the wall, on each piece that touches the floor.
 export function baseboards(solid: WorldBox[], floorY: number): WorldBox[] {
   const out: WorldBox[] = [];
   for (const b of solid) {

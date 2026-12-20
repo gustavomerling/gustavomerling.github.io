@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Camera, Zap, ZapOff } from 'lucide-react';
 
-/** App Câmera: visor mock e botão de captura. */
+// Camera app: mock viewfinder and capture button.
 export function CameraApp() {
   const [flash, setFlash] = useState(false);
   const [captured, setCaptured] = useState(0);
@@ -9,7 +9,7 @@ export function CameraApp() {
   return (
     <div className="m-camera">
       <div className="m-camera-viewfinder">
-        <span className="m-camera-hint">Visor</span>
+        <span className="m-camera-hint">Viewfinder</span>
       </div>
       <div className="m-camera-controls">
         <button type="button" onClick={() => setFlash((f) => !f)} aria-label="Flash">

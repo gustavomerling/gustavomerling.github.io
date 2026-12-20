@@ -1,7 +1,7 @@
-// Tira prints do jogo rodando no localhost (Playwright + Edge, sem baixar navegador).
-// Uso: npm run shot -- [--spawn room|corridor|lobby|all] [--pos x,y,z] [--yaw 90] [--pitch -10]
-//                     [--steps "hold:KeyW:1200,press:KeyE,wait:1500,shot:nome"] [--url http://localhost:5220/] [--out .shots/nome.png] [--wait 1500]
-// Passos: hold:<code>:<ms> segura a tecla; look:<yaw>:<pitch> vira a câmera; press:<code> aperta; wait:<ms> espera; shot:<nome> tira um print no meio; state imprime posição, dica do E, elevador, caixa e portas.
+// Takes screenshots of the game running on localhost (Playwright + Edge, no browser download).
+// Usage: npm run shot -- [--spawn room|corridor|lobby|all] [--pos x,y,z] [--yaw 90] [--pitch -10]
+//                     [--steps "hold:KeyW:1200,press:KeyE,wait:1500,shot:name"] [--url http://localhost:5220/] [--out .shots/name.png] [--wait 1500]
+// Steps: hold:<code>:<ms> holds the key; look:<yaw>:<pitch> turns the camera; press:<code> presses; wait:<ms> waits; shot:<name> takes a screenshot in the middle; state prints position, E hint, elevator, box and doors.
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -45,18 +45,18 @@ for (const spawn of spawns) {
       mkdirSync('.shots', { recursive: true });
       await page.screenshot({ path: `.shots/${a}.png` });
       console.log('print:', `.shots/${a}.png`);
-    } else if (kind === 'state') console.log('estado:', JSON.stringify(await page.evaluate(() => window.__gameDebug?.())));
+    } else if (kind === 'state') console.log('state:', JSON.stringify(await page.evaluate(() => window.__gameDebug?.())));
   }
   const out = spawns.length > 1 || !args.out ? `.shots/${spawn}${args.yaw ? `-y${args.yaw}` : ''}.png` : args.out;
   mkdirSync(dirname(out), { recursive: true });
   await page.screenshot({ path: out });
   console.log('print:', out);
-  console.log('estado:', JSON.stringify(await page.evaluate(() => window.__gameDebug?.())));
+  console.log('state:', JSON.stringify(await page.evaluate(() => window.__gameDebug?.())));
 }
 } catch (e) {
-  console.log('FALHOU:', e.message.split('\n')[0]);
+  console.log('FAILED:', e.message.split('\n')[0]);
   process.exitCode = 1;
 } finally {
-  if (errors.length) console.log('ERROS NO CONSOLE:\n' + errors.join('\n'));
+  if (errors.length) console.log('CONSOLE ERRORS:\n' + errors.join('\n'));
   await browser.close();
 }

@@ -6,9 +6,9 @@ import { clamp, clickAt, cursorScale, mirrorHoverRules, scrollAt, setVirtualHove
 const H = (SCREEN.px * 9) / 16;
 
 /**
- * Cursor virtual das telas dos notebooks: o mouse real está travado, então o movimento vira posição
- * deste cursor no HTML. Clique foca campo ou aciona botão sob a ponta; pointerdown/move/up sintéticos
- * deixam arrastar janelas e focar a janela clicada.
+ * Virtual cursor for notebook screens: the real mouse is locked, so movement becomes position
+ * of this cursor in the HTML. Click focuses a field or triggers a button under the tip; synthetic
+ * pointerdown/move/up allow dragging windows and focusing the clicked window.
  */
 export function ScreenCursor() {
   const ref = useRef<HTMLDivElement>(null);
@@ -25,11 +25,11 @@ export function ScreenCursor() {
     draw();
     mirrorHoverRules();
 
-    /** Posição da ponta da seta em coordenadas de cliente (única fonte de verdade para clique). */
+    // Position of the arrow tip in client coordinates (single source of truth for click).
     const tip = () => {
       const r = ref.current?.getBoundingClientRect();
       if (!r) return { x: 0, y: 0 };
-      // Ponta da seta do MousePointer2: ponto (3,3) de 24 no viewBox. Usa o rect real (já com a perspectiva 3D).
+      // Tip of the MousePointer2 arrow: point (3,3) of 24 in the viewBox. Uses the real rect (already with 3D perspective).
       return { x: r.left + r.width * TIP_RATIO, y: r.top + r.height * TIP_RATIO };
     };
 

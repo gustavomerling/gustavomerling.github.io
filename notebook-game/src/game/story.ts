@@ -1,4 +1,4 @@
-// Geração procedural da história do jogo.
+// Procedural generation of the game's story.
 
 import { generateDiscoveryChain } from './discovery';
 
@@ -14,139 +14,140 @@ export interface StoryData {
   password: string;
   passwordHint: string;
   
-  // O que aconteceu
+  // What happened
   whatHappened: string;
+  whatHappenedFirst: string;
   
-  // Vilão
+  // Villain
   villain: string;
   villainGender: 'male' | 'female';
   villainProfession: string;
   
-  // Motivos (médio+)
+  // Reasons (medium+)
   reasons?: string[];
   
-  // Contexto adicional (difícil+)
+  // Extra context (hard+)
   when?: string;
   where?: string;
-  whereCoords?: { lat: number; lng: number }; // coordenadas para o Maps
+  whereCoords?: { lat: number; lng: number }; // coordinates for Maps
   method?: string;
   accomplice?: { name: string; profession: string; gender: 'male' | 'female' };
   
-  // Pista falsa (mestre+)
+  // False clue (master+)
   falseClue?: { suspect: string; truth: string };
   
-  // Localização atual e prova (mestre+)
+  // Current location and proof (master+)
   currentLocation?: string;
   decisiveProof?: string;
   
-  // Cadeia de descobertas (onde cada info é revelada)
+  // Discovery chain (where each piece of info is revealed)
   discoveryChain?: import('./discovery').DiscoveryChain;
 }
 
 const NAMES = {
-  male: ['Carlos', 'Rafael', 'Miguel', 'Bruno', 'André', 'Pedro', 'Lucas', 'Gabriel', 'Daniel', 'Rodrigo'],
+  male: ['Carlos', 'Rafael', 'Miguel', 'Bruno', 'Andre', 'Pedro', 'Lucas', 'Gabriel', 'Daniel', 'Rodrigo'],
   female: ['Marina', 'Julia', 'Ana', 'Beatriz', 'Clara', 'Laura', 'Sofia', 'Fernanda', 'Carla', 'Renata'],
 };
 
 const RELATIONSHIPS = {
   male: [
-    { text: 'irmão', reveals: 'parentesco' },
-    { text: 'primo', reveals: 'parentesco' },
-    { text: 'melhor amigo', reveals: 'amizade' },
-    { text: 'ex-namorado', reveals: 'relacionamento passado' },
-    { text: 'colega de trabalho', reveals: 'trabalho' },
-    { text: 'vizinho', reveals: 'vizinhança' },
+    { text: 'brother', reveals: 'family' },
+    { text: 'cousin', reveals: 'family' },
+    { text: 'best friend', reveals: 'friendship' },
+    { text: 'ex-boyfriend', reveals: 'past relationship' },
+    { text: 'coworker', reveals: 'work' },
+    { text: 'neighbor', reveals: 'neighborhood' },
   ],
   female: [
-    { text: 'irmã', reveals: 'parentesco' },
-    { text: 'prima', reveals: 'parentesco' },
-    { text: 'melhor amiga', reveals: 'amizade' },
-    { text: 'ex-namorada', reveals: 'relacionamento passado' },
-    { text: 'colega de trabalho', reveals: 'trabalho' },
-    { text: 'vizinha', reveals: 'vizinhança' },
+    { text: 'sister', reveals: 'family' },
+    { text: 'cousin', reveals: 'family' },
+    { text: 'best friend', reveals: 'friendship' },
+    { text: 'ex-girlfriend', reveals: 'past relationship' },
+    { text: 'coworker', reveals: 'work' },
+    { text: 'neighbor', reveals: 'neighborhood' },
   ],
 };
 
 const PLACES = [
-  'Sítio Antigo', 'Casa da Serra', 'Praia das Conchas', 'Chalé do Lago',
-  'Fazenda Santa Rita', 'Casa de Campo', 'Refugio das Montanhas', 'Vila dos Pinheiros',
+  'Old Farm', 'Mountain House', 'Shell Beach', 'Lake Cabin',
+  'Santa Rita Ranch', 'Country House', 'Mountain Refuge', 'Pine Village',
 ];
 
 const WHAT_HAPPENED = [
-  'mudou de nome e foi viver em outro país',
-  'fingiu a própria morte e vive sob outro nome',
-  'descobriu uma fraude e precisou desaparecer',
-  'fugiu de uma dívida com agiotas',
-  'deixou tudo para trás por vontade própria',
-  'foi forçado a desaparecer por ameaças',
-  'descobriu um segredo perigoso',
+  { third: { male: 'changed his name and moved to another country', female: 'changed her name and moved to another country' }, first: 'changed my name and moved to another country' },
+  { third: { male: 'faked his own death and lives under another name', female: 'faked her own death and lives under another name' }, first: 'faked my own death and live under another name' },
+  { third: { male: 'discovered a fraud and had to disappear', female: 'discovered a fraud and had to disappear' }, first: 'discovered a fraud and had to disappear' },
+  { third: { male: 'fled a debt to loan sharks', female: 'fled a debt to loan sharks' }, first: 'fled a debt to loan sharks' },
+  { third: { male: 'left everything behind by choice', female: 'left everything behind by choice' }, first: 'left everything behind by choice' },
+  { third: { male: 'was forced to disappear due to threats', female: 'was forced to disappear due to threats' }, first: 'was forced to disappear due to threats' },
+  { third: { male: 'discovered a dangerous secret', female: 'discovered a dangerous secret' }, first: 'discovered a dangerous secret' },
 ];
 
 const REASONS = [
-  'dinheiro', 'chantagem', 'ciúme', 'uma herança', 
-  'medo de ser exposto', 'vingança', 'proteger outra pessoa', 
-  'dívida de jogo', 'fraude descoberta', 'segredo familiar',
+  'money', 'blackmail', 'jealousy', 'an inheritance',
+  'fear of being exposed', 'revenge', 'protecting someone else',
+  'gambling debt', 'discovered fraud', 'family secret',
 ];
 
 const VILLAINS = {
-  male: ['Henrique Salles', 'Otávio Braga', 'Murilo Campos', 'Ricardo Fonseca', 'Alberto Neves'],
-  female: ['Vanda Moreira', 'Letícia Nunes', 'Sandra Costa', 'Patrícia Lima', 'Mônica Vieira'],
+  male: ['Henrique Salles', 'Otavio Braga', 'Murilo Campos', 'Ricardo Fonseca', 'Alberto Neves'],
+  female: ['Vanda Moreira', 'Leticia Nunes', 'Sandra Costa', 'Patricia Lima', 'Monica Vieira'],
 };
 
 const PROFESSIONS = [
-  { male: 'contador', female: 'contadora' },
-  { male: 'síndico do prédio', female: 'síndica do prédio' },
-  { male: 'advogado', female: 'advogada' },
-  { male: 'chefe', female: 'chefe' },
-  { male: 'ex-sócio', female: 'ex-sócia' },
-  { male: 'médico', female: 'médica' },
-  { male: 'psicólogo', female: 'psicóloga' },
-  { male: 'gerente de banco', female: 'gerente de banco' },
-  { male: 'enfermeiro', female: 'enfermeira' },
-  { male: 'professor', female: 'professora' },
-  { male: 'terapeuta', female: 'terapeuta' },
+  { male: 'accountant', female: 'accountant' },
+  { male: 'building manager', female: 'building manager' },
+  { male: 'lawyer', female: 'lawyer' },
+  { male: 'boss', female: 'boss' },
+  { male: 'former partner', female: 'former partner' },
+  { male: 'doctor', female: 'doctor' },
+  { male: 'psychologist', female: 'psychologist' },
+  { male: 'bank manager', female: 'bank manager' },
+  { male: 'nurse', female: 'nurse' },
+  { male: 'teacher', female: 'teacher' },
+  { male: 'therapist', female: 'therapist' },
 ];
 
-const DATES = ['14 de março', '2 de agosto', '23 de outubro', '9 de janeiro', '30 de junho', '17 de dezembro'];
+const DATES = ['March 14', 'August 2', 'October 23', 'January 9', 'June 30', 'December 17'];
 
 const LOCATIONS = [
-  { text: 'no estacionamento do prédio', coords: { lat: -23.5505, lng: -46.6333 } },
-  { text: 'na rodoviária', coords: { lat: -23.5255, lng: -46.6392 } },
-  { text: 'no próprio apartamento', coords: { lat: -23.5629, lng: -46.6544 } },
-  { text: 'na saída do metrô', coords: { lat: -23.5475, lng: -46.6361 } },
-  { text: 'num café do centro', coords: { lat: -23.5505, lng: -46.6333 } },
-  { text: 'no escritório', coords: { lat: -23.5614, lng: -46.6558 } },
+  { text: 'in the building parking lot', coords: { lat: -23.5505, lng: -46.6333 } },
+  { text: 'at the bus station', coords: { lat: -23.5255, lng: -46.6392 } },
+  { text: 'in the apartment itself', coords: { lat: -23.5629, lng: -46.6544 } },
+  { text: 'at the subway exit', coords: { lat: -23.5475, lng: -46.6361 } },
+  { text: 'at a downtown cafe', coords: { lat: -23.5505, lng: -46.6333 } },
+  { text: 'at the office', coords: { lat: -23.5614, lng: -46.6558 } },
 ];
 
 const METHODS = [
-  'apagando registros bancários',
-  'forjando uma assinatura',
-  'usando uma conta falsa',
-  'alterando contratos',
-  'clonando documentos',
-  'interceptando e-mails',
-  'manipulando arquivos digitais',
+  'erasing bank records',
+  'forging a signature',
+  'using a fake account',
+  'altering contracts',
+  'cloning documents',
+  'intercepting emails',
+  'manipulating digital files',
 ];
 
 const FALSE_SUSPECTS = [
-  { suspect: 'um ex com histórico de ameaças', truth: 'estava fora do país e tem álibi' },
-  { suspect: 'um colega que mentiu sobre onde estava', truth: 'mentia por outro motivo pessoal' },
-  { suspect: 'uma conta anônima ameaçadora', truth: 'era apenas um golpe comum da internet' },
-  { suspect: 'um vizinho com comportamento estranho', truth: 'ele sofreu o mesmo golpe' },
+  { suspect: 'an ex with a history of threats', truth: 'was out of the country and has an alibi' },
+  { suspect: 'a coworker who lied about their whereabouts', truth: 'lied for another personal reason' },
+  { suspect: 'an anonymous threatening account', truth: 'was just a common internet scam' },
+  { suspect: 'a neighbor with strange behavior', truth: 'suffered the same scam' },
 ];
 
 const CURRENT_LOCATIONS = [
-  'Portugal', 'Argentina', 'interior de Minas', 'Canadá', 
-  'Chile', 'Espanha', 'sul do Brasil', 'Uruguai',
+  'Portugal', 'Argentina', 'inland Minas', 'Canada',
+  'Chile', 'Spain', 'southern Brazil', 'Uruguay',
 ];
 
 const DECISIVE_PROOFS = [
-  'a planilha oculta "Backup_2019"',
-  'uma mensagem de voz de dois minutos',
-  'a pasta oculta "Fotos_antigas"',
-  'o histórico do navegador de 14 de março',
-  'os e-mails deletados da conta secundária',
-  'o registro de transferências internacionais',
+  'the hidden spreadsheet "Backup_2019"',
+  'a two-minute voice message',
+  'the hidden folder "Old_photos"',
+  'the browser history from March 14',
+  'the deleted emails from the secondary account',
+  'the international transfer record',
 ];
 
 function pick<T>(arr: T[]): T {
@@ -166,13 +167,13 @@ function generatePassword(difficulty: Difficulty, place: string): { password: st
     const hintWords = words.map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
     return {
       password: pwd,
-      hint: `Lembre das iniciais: ${hintWords}.`,
+      hint: `Remember the initials: ${hintWords}.`,
     };
   } else if (difficulty === 'normal') {
     const pwd = words.map(w => w[0] + w[w.length - 1]).join('').toUpperCase();
     return {
       password: pwd,
-      hint: `Primeira e última de cada palavra que marcou nossas vidas: ${place}.`,
+      hint: `First and last letter of each word that marked our lives: ${place}.`,
     };
   } else {
     const initials = words.map(w => w[0]).join('').toUpperCase();
@@ -180,7 +181,7 @@ function generatePassword(difficulty: Difficulty, place: string): { password: st
     const pwd = initials + year;
     return {
       password: pwd,
-      hint: `As iniciais de "${place}" seguidas pelo ano que tudo mudou (${year}).`,
+      hint: `The initials of "${place}" followed by the year everything changed (${year}).`,
     };
   }
 }
@@ -193,7 +194,9 @@ export function generateStory(difficulty: Difficulty): StoryData {
   const date = `${Math.floor(Math.random() * 28) + 1}/${Math.floor(Math.random() * 12) + 1}/2024`;
   const { password, hint } = generatePassword(difficulty, place);
   
-  const whatHappened = pick(WHAT_HAPPENED);
+  const whatHappenedEntry = pick(WHAT_HAPPENED);
+  const whatHappened = senderGender === 'female' ? whatHappenedEntry.third.female : whatHappenedEntry.third.male;
+  const whatHappenedFirst = whatHappenedEntry.first;
   const villainGender = Math.random() < 0.5 ? 'female' : 'male';
   const villain = pick(villainGender === 'female' ? VILLAINS.female : VILLAINS.male);
   const professionData = pick(PROFESSIONS);
@@ -209,18 +212,19 @@ export function generateStory(difficulty: Difficulty): StoryData {
     password,
     passwordHint: hint,
     whatHappened,
+    whatHappenedFirst,
     villain,
     villainGender,
     villainProfession,
   };
   
-  // Médio: adiciona motivos e profissão do vilão (5 lacunas)
+  // Medium: adds reasons and villain's profession (5 blanks)
   if (difficulty === 'normal' || difficulty === 'hard' || difficulty === 'master') {
     const numReasons = 2 + Math.floor(Math.random() * 2);
     base.reasons = pickN(REASONS, numReasons);
   }
   
-  // Difícil: adiciona data, lugar, método e cúmplice (9 lacunas)
+  // Hard: adds date, place, method and accomplice (9 blanks)
   if (difficulty === 'hard' || difficulty === 'master') {
     base.when = pick(DATES);
     const locationData = pick(LOCATIONS);
@@ -237,7 +241,7 @@ export function generateStory(difficulty: Difficulty): StoryData {
     };
   }
   
-  // Mestre: adiciona pista falsa, localização atual e prova decisiva (14 lacunas)
+  // Master: adds false clue, current location and decisive proof (14 blanks)
   if (difficulty === 'master') {
     base.falseClue = pick(FALSE_SUSPECTS);
     base.currentLocation = pick(CURRENT_LOCATIONS);
@@ -256,61 +260,61 @@ export function formatStory(story: StoryData): string[] {
   const firstName = sender.split(' ')[0];
   
   const lines = [
-    `Você recebe uma caixa sem remetente. Dentro, um notebook trancado e um bilhete manuscrito.`,
+    `You receive a box with no sender. Inside, a locked notebook and a handwritten note.`,
     ``,
-    `"Se esta caixa chegou até você, é porque eu não pude voltar."`,
+    `"If this box reached you, it is because I could not come back."`,
     ``,
-    `A assinatura é de **${sender}**, seu/sua **${relationship}**. Vocês não se falam há anos.`,
+    `The signature is from **${sender}**, your **${relationship}**. You have not spoken in years.`,
     ``,
-    `A última vez que se viram foi em **${place}**, no dia **${date}**.`,
+    `The last time you saw each other was in **${place}**, on **${date}**.`,
     ``,
-    `O bilhete termina com uma frase enigmática: "${passwordHint}"`,
+    `The note ends with an enigmatic phrase: "${passwordHint}"`,
     ``,
-    `Senha do notebook: **${story.password}**`,
+    `Notebook password: **${story.password}**`,
     ``,
     `---`,
     ``,
-    `**Resumo do caso:**`,
+    `**Case summary:**`,
     ``,
   ];
   
-  // Fácil: 2 lacunas (culpado e o que aconteceu)
+  // Easy: 2 blanks (culprit and what happened)
   if (story.difficulty === 'easy') {
     lines.push(
-      `O culpado é **${villain}**.`,
+      `The culprit is **${villain}**.`,
       ``,
-      `**${sender}** sumiu porque **${whatHappened}**.`
+      `**${sender}** disappeared because **${whatHappened}**.`
     );
   }
-  // Médio: 5 lacunas (+ motivos e profissão)
+  // Medium: 5 blanks (+ reasons and profession)
   else if (story.difficulty === 'normal') {
     const reasonsList = story.reasons!.map(r => `**${r}**`).join(', ');
     lines.push(
-      `**${sender}** sumiu porque **${whatHappened}**, por ${story.reasons!.length} motivos: ${reasonsList}.`,
+      `**${sender}** disappeared because **${whatHappened}**, for ${story.reasons!.length} reasons: ${reasonsList}.`,
       ``,
-      `O culpado é **${villain}**, **${villainProfession}** de **${firstName}**.`
+      `The culprit is **${villain}**, **${villainProfession}** of **${firstName}**.`
     );
   }
-  // Difícil: 9 lacunas (+ data, lugar, método e cúmplice)
+  // Hard: 9 blanks (+ date, place, method and accomplice)
   else if (story.difficulty === 'hard') {
     const reasonsList = story.reasons!.map(r => `**${r}**`).join(', ');
     lines.push(
-      `**${sender}** sumiu em **${story.when}**, **${story.where}**, porque **${whatHappened}**, por ${story.reasons!.length} motivos: ${reasonsList}.`,
+      `**${sender}** disappeared on **${story.when}**, **${story.where}**, because **${whatHappened}**, for ${story.reasons!.length} reasons: ${reasonsList}.`,
       ``,
-      `O culpado é **${villain}**, **${villainProfession}** de **${firstName}**, que agiu **${story.method}**, com ajuda de **${story.accomplice!.name}**, **${story.accomplice!.profession}**.`
+      `The culprit is **${villain}**, **${villainProfession}** of **${firstName}**, who acted **${story.method}**, with help from **${story.accomplice!.name}**, **${story.accomplice!.profession}**.`
     );
   }
-  // Mestre: 14 lacunas (+ pista falsa, localização atual e prova)
+  // Master: 14 blanks (+ false clue, current location and proof)
   else {
     const reasonsList = story.reasons!.map(r => `**${r}**`).join(', ');
     lines.push(
-      `**${sender}** sumiu em **${story.when}**, **${story.where}**, porque **${whatHappened}**, por ${story.reasons!.length} motivos: ${reasonsList}.`,
+      `**${sender}** disappeared on **${story.when}**, **${story.where}**, because **${whatHappened}**, for ${story.reasons!.length} reasons: ${reasonsList}.`,
       ``,
-      `O culpado é **${villain}**, **${villainProfession}** de **${firstName}**, que agiu **${story.method}**, com ajuda de **${story.accomplice!.name}**, **${story.accomplice!.profession}**.`,
+      `The culprit is **${villain}**, **${villainProfession}** of **${firstName}**, who acted **${story.method}**, with help from **${story.accomplice!.name}**, **${story.accomplice!.profession}**.`,
       ``,
-      `Todos suspeitaram de **${story.falseClue!.suspect}**, mas ele é inocente porque **${story.falseClue!.truth}**.`,
+      `Everyone suspected **${story.falseClue!.suspect}**, but they are innocent because **${story.falseClue!.truth}**.`,
       ``,
-      `Hoje **${firstName}** está em **${story.currentLocation}**, e a prova decisiva está em **${story.decisiveProof}**.`
+      `Today **${firstName}** is in **${story.currentLocation}**, and the decisive proof is in **${story.decisiveProof}**.`
     );
   }
   

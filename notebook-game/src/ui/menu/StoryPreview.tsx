@@ -28,11 +28,11 @@ export function StoryPreview() {
     <div className="menu-screen story-screen">
       <div className="story-container">
         <div className="story-header">
-          <h2>Cadeia de Descobertas</h2>
+          <h2>Discovery chain</h2>
           <p className="story-subtitle">
-            Dificuldade: <strong>{story.difficulty === 'easy' ? 'Fácil' : story.difficulty === 'normal' ? 'Normal' : story.difficulty === 'hard' ? 'Difícil' : 'Mestre'}</strong>
+            Difficulty: <strong>{story.difficulty === 'easy' ? 'Easy' : story.difficulty === 'normal' ? 'Normal' : story.difficulty === 'hard' ? 'Hard' : 'Master'}</strong>
             {' · '}
-            {nodes.length} descoberta{nodes.length > 1 ? 's' : ''}
+            {nodes.length} discover{nodes.length > 1 ? 'ies' : 'y'}
           </p>
         </div>
 
@@ -44,7 +44,7 @@ export function StoryPreview() {
             onClick={() => setTab('connections')}
           >
             <Network size={16} />
-            Conexões
+            Connections
           </button>
           <button
             role="tab"
@@ -53,7 +53,7 @@ export function StoryPreview() {
             onClick={() => setTab('details')}
           >
             <List size={16} />
-            Detalhes
+            Details
           </button>
         </div>
 
@@ -66,13 +66,13 @@ export function StoryPreview() {
 
       <div className="story-actions">
         <button className="menu-btn" onClick={startGame}>
-          Começar
+          Start
         </button>
         <button className="menu-btn-secondary" onClick={handleRegenerate}>
-          Gerar nova história
+          Generate new story
         </button>
         <button className="menu-btn-back" onClick={showDifficulty}>
-          Voltar
+          Back
         </button>
       </div>
     </div>

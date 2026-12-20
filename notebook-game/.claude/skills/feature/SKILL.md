@@ -1,14 +1,14 @@
 ---
 name: feature
-description: Começa algo novo no notebook-game (Caixa sem remetente). Use quando o usuário digitar /feature ou pedir uma funcionalidade nova. Não commita; termina pedindo o teste.
+description: Starts something new in notebook-game (Box with no sender). Use when the user types /feature or asks for a new feature. Does not commit; ends by asking for testing.
 ---
 
-# /feature — algo novo
+# /feature — something new
 
-Pedido: $ARGUMENTS
+Request: $ARGUMENTS
 
-1. **Entender.** Se houver uma leitura óbvia, siga e diga qual tomou. Só pergunte o que só o usuário sabe. Consulte `docs/design.html` se a feature vier do documento de design.
-2. **Localizar** pelo `CLAUDE.md` → leia só o doc da área (`docs/ARCHITECTURE.md`, `WORLD.md`, `CONTROLS.md`).
-3. **Implementar em componentes pequenos e reutilizáveis.** Nada de arquivo monolítico. `.tsx` só exporta componentes; dados e lógica em `.ts`. Estado novo vira fatia em `src/game/slices/`. Texto em português, ícones do `lucide-react`, sem emoji.
-4. **Verificar:** `npx tsc -p tsconfig.json` precisa passar. Nunca derrube o `npm run dev` do usuário (5220). Prints só se o usuário pedir (`/print`).
-5. **Parar.** Sem commit. Termine com: o que mudou (links), a leitura do pedido, o que testar em http://localhost:5220/ e "Quando aprovar, rode /fechar."
+1. **Understand.** If there is an obvious reading, follow it and say which one you took. Only ask what only the user knows. Check `docs/design.html` if the feature comes from the design document.
+2. **Locate** via `CLAUDE.md` → read only the doc for the area (`docs/ARCHITECTURE.md`, `WORLD.md`, `CONTROLS.md`).
+3. **Implement in small reusable components.** No monolithic file. `.tsx` only exports components; data and logic in `.ts`. New state becomes a slice in `src/game/slices/`. Text in English, icons from `lucide-react`, no emoji.
+4. **Verify:** `npx tsc -p tsconfig.json` must pass. Never take down the user's `npm run dev` (5220). Screenshots only if the user asks (`/print`).
+5. **Stop.** No commit. End with: what changed (links), the reading of the request, what to test at http://localhost:5220/ and "When you approve, run /fechar."

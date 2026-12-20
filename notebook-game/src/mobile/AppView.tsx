@@ -14,7 +14,7 @@ interface AppViewProps {
   onSettingsChange: (next: any) => void;
 }
 
-/** Monta o app certo dentro do frame mobile. */
+/** Mounts the right app inside the mobile frame. */
 export function AppView({ app, settings, onSettingsChange }: AppViewProps) {
   switch (app) {
     case 'phone':

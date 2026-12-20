@@ -1,29 +1,29 @@
-# Caixa sem remetente (notebook-game)
+# Box with no sender (notebook-game)
 
-Jogo de investigação em primeira pessoa. React + Vite + TypeScript + React Three Fiber + Rapier + Zustand.
-Agora: apartamento, corredor e recepção em 3D (WASD + mouse + Shift, E para interagir, C celular) e o loop diário completo:
-caixa e bilhete (dia 1) → café → trabalho no notebook → iFood → investigação → dormir → próximo dia.
-Os notebooks rodam um sistema operacional em 640 × 360 (rota `/os` para prévia): Planilha (minigame de trabalho), Arquivos, Notas, Terminal, E-mail e Ajustes; perfil trabalho (limpo) e herdado (bagunçado, liberado pela senha do bilhete).
-A rota `/3d` abre o visualizador de assets 3D (móveis e itens, um por vez, com órbita do mouse). A rota `/mobile` abre o sistema operacional mobile (preview 360 × 640).
-Menu principal com captura de nome, seleção de dificuldade (Fácil, Normal, Difícil, Mestre) e geração procedural da história: vilão, profissão, motivos, método, cúmplice, pista falsa, localização e prova decisiva. O nome do jogador personaliza o bilhete e os e-mails de trabalho.
+First-person investigation game. React + Vite + TypeScript + React Three Fiber + Rapier + Zustand.
+Now: apartment, corridor and reception in 3D (WASD + mouse + Shift, E to interact, C phone) and the full daily loop:
+box and note (day 1) → coffee → work on the notebook → iFood → investigation → sleep → next day.
+The notebooks run an operating system at 640 × 360 (route `/os` for preview): Spreadsheet (work minigame), Files, Notes, Terminal, E-mail and Settings; work profile (clean) and inherited profile (messy, unlocked by the note password).
+Route `/3d` opens the 3D asset viewer (furniture and items, one at a time, with mouse orbit). Route `/mobile` opens the mobile operating system (preview 360 × 640).
+Main menu with name capture, difficulty selection (Easy, Normal, Hard, Master) and procedural story generation: villain, profession, motives, method, accomplice, false clue, location and decisive proof. The player name personalizes the note and the work emails.
 
-## Para onde ir (leia só o que a tarefa pedir)
-| Assunto | Documento |
+## Where to go (read only what the task asks for)
+| Subject | Document |
 |---|---|
-| Ideia do jogo, loop, mistério, visual VHS, stack completa | `docs/design.html` (documento de design original) |
-| Pastas, módulos, como as peças conversam | `docs/ARCHITECTURE.md` |
-| Plantas, coordenadas do mundo, andares, elevador | `docs/WORLD.md` |
-| Controles, interação (E), jogador | `docs/CONTROLS.md` |
-| Servidor dev, HMR, build, prints | `docs/WORKFLOW.md` |
+| Game idea, loop, mystery, VHS look, full stack | `docs/design.html` (original design document) |
+| Folders, modules, how the pieces talk | `docs/ARCHITECTURE.md` |
+| Floor plans, world coordinates, floors, elevator | `docs/WORLD.md` |
+| Controls, interaction (E), player | `docs/CONTROLS.md` |
+| Dev server, HMR, build, prints | `docs/WORKFLOW.md` |
 
-## Regras
-- Nada de arquivo monolítico: um componente por responsabilidade, peças reutilizáveis (`world/parts`, `world/furniture`).
-- Arquivos `.tsx` exportam só componentes (HMR do React). Dados e lógica em `.ts`.
-- Estado global no Zustand em fatias (`src/game/slices/`). Estado por quadro (posição do jogador) fica fora do React (`player/playerBridge.ts`).
-- Texto visível em português. Sem emoji: ícones vêm do `lucide-react`.
-- Nunca derrubar o `npm run dev` do usuário (porta 5220). Para testes próprios: `npx vite --port 5221 --strictPort --bypass-lock`, conferindo antes se já está no ar.
-- O usuário testa o visual. Prints só com `/print` ou quando ele pedir.
-- `AGENTS.md` é cópia idêntica deste arquivo: ao mudar um, copie para o outro.
+## Rules
+- No monolithic file: one component per responsibility, reusable pieces (`world/parts`, `world/furniture`).
+- `.tsx` files export only components (React HMR). Data and logic in `.ts`.
+- Global state in Zustand slices (`src/game/slices/`). Per-frame state (player position) stays outside React (`player/playerBridge.ts`).
+- Visible text in English. No emoji: icons come from `lucide-react`.
+- Never take down the user's `npm run dev` (port 5220). For own tests: `npx vite --port 5221 --strictPort --bypass-lock`, checking first if it is already up.
+- The user tests the visual. Prints only with `/print` or when they ask.
+- `AGENTS.md` is an identical copy of this file: when changing one, copy to the other.
 
 ## Skills
-`/feature` (algo novo), `/fix` (ajuste), `/fechar` (usuário testou: documentar e commitar), `/print` (tirar prints do localhost).
+`/feature` (something new), `/fix` (adjustment), `/fechar` (user tested: document and commit), `/print` (take prints of localhost).

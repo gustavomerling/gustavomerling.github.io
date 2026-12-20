@@ -10,7 +10,7 @@ import {
 
 type Mode = 'home' | 'site' | 'search' | 'favorites' | 'history';
 
-/** Navegador fictício no sistema operacional. */
+// Fictional browser in the operating system.
 export function BrowserApp() {
   const profile = useGame((s) => s.osProfile);
   const [mode, setMode] = useState<Mode>('home');
@@ -66,7 +66,7 @@ export function BrowserApp() {
   return (
     <div className="app-browser">
       <div className="app-browser-toolbar">
-        <button type="button" className="icon-btn" onClick={() => setMode('home')} title="Início">
+        <button type="button" className="icon-btn" onClick={() => setMode('home')} title="Home">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 12l9-9 9 9" /><path d="M5 10v10h14V10" /></svg>
         </button>
         <form
@@ -79,12 +79,12 @@ export function BrowserApp() {
           <input
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            placeholder="Endereço ou busca"
-            aria-label="Endereço"
+            placeholder="Address or search"
+            aria-label="Address"
           />
         </form>
         <button type="button" className="text-btn" onClick={() => submitAddress(address)}>
-          Ir
+          Go
         </button>
       </div>
 
@@ -104,8 +104,8 @@ export function BrowserApp() {
       <div className="app-browser-body">
         {mode === 'home' && (
           <div className="browser-home">
-            <h3>Caixa Busca</h3>
-            <p className="browser-sub">Pesquise ou escolha um site abaixo.</p>
+            <h3>Box Search</h3>
+            <p className="browser-sub">Search or choose a site below.</p>
             <form
               className="browser-search-form"
               onSubmit={(e) => {
@@ -116,11 +116,11 @@ export function BrowserApp() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="O que você procura?"
-                aria-label="Busca"
+                placeholder="What are you looking for?"
+                aria-label="Search"
               />
               <button type="submit" className="text-btn">
-                Buscar
+                Search
               </button>
             </form>
             <div className="browser-tiles">
@@ -145,7 +145,7 @@ export function BrowserApp() {
             <p className="browser-sub">
               Resultados para <strong>{query}</strong> ({searchResults.length})
             </p>
-            {searchResults.length === 0 && <p className="app-empty">Nenhum site encontrado.</p>}
+            {searchResults.length === 0 &&             <p className="app-empty">No sites found.</p>}
             {searchResults.map((s) => (
               <div key={s.id} className="browser-result" onClick={() => visit(s.id)}>
                 <span className="result-letter" style={{ color: s.accent }}>
@@ -215,7 +215,7 @@ export function BrowserApp() {
 
         {mode === 'history' && (
           <div className="browser-history">
-            {history.length === 0 && <p className="app-empty">Sem histórico.</p>}
+            {history.length === 0 && <p className="app-empty">No history.</p>}
             {history.map((h, i) => {
               const s = SITE_BY_ID[h.siteId];
               return (
@@ -232,16 +232,16 @@ export function BrowserApp() {
 
       <div className="app-statusbar">
         <button type="button" className="text-btn" onClick={goHome}>
-          Início
+          Home
         </button>
         <button type="button" className="text-btn" onClick={() => setMode('favorites')}>
-          Favoritos
+          Favorites
         </button>
         <button type="button" className="text-btn" onClick={() => setMode('history')}>
-          Histórico
+          History
         </button>
         <span style={{ marginLeft: 'auto', color: '#7b8a9b' }}>
-          {profile === 'work' ? 'Trabalho' : 'Marina'}
+          {profile === 'work' ? 'Work' : 'Marina'}
         </span>
       </div>
     </div>

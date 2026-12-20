@@ -2,10 +2,10 @@ import { useGame } from '../../game/store';
 import { generateStory, type Difficulty } from '../../game/story';
 
 const DIFFICULTIES: { id: Difficulty; label: string; desc: string }[] = [
-  { id: 'easy', label: 'Fácil', desc: '2 lacunas: culpado e o que aconteceu' },
-  { id: 'normal', label: 'Normal', desc: '5 lacunas: motivos e profissão do culpado' },
-  { id: 'hard', label: 'Difícil', desc: '9 lacunas: data, lugar, método e cúmplice' },
-  { id: 'master', label: 'Mestre', desc: '14 lacunas: pista falsa, localização e prova' },
+  { id: 'easy', label: 'Easy', desc: '2 blanks: culprit and what happened' },
+  { id: 'normal', label: 'Normal', desc: '5 blanks: reasons and culprit profession' },
+  { id: 'hard', label: 'Hard', desc: '9 blanks: date, place, method and accomplice' },
+  { id: 'master', label: 'Master', desc: '14 blanks: false clue, location and proof' },
 ];
 
 export function DifficultyScreen() {
@@ -19,7 +19,7 @@ export function DifficultyScreen() {
 
   return (
     <div className="menu-screen">
-      <h2 className="menu-subtitle">Escolha a dificuldade</h2>
+      <h2 className="menu-subtitle">Choose the difficulty</h2>
       <div className="difficulty-options">
         {DIFFICULTIES.map(({ id, label, desc }) => (
           <button key={id} className="difficulty-btn" onClick={() => handleSelect(id)}>
@@ -29,7 +29,7 @@ export function DifficultyScreen() {
         ))}
       </div>
       <button className="menu-btn-back" onClick={showMainMenu}>
-        Voltar
+        Back
       </button>
     </div>
   );

@@ -1,40 +1,40 @@
-# Mundo e plantas
+# World and plans
 
-Plantas no sistema do documento de design: x para a direita, z para baixo (planta), 1 unidade = 1 m.
-Cada `PlanDef` (`src/world/plans/`) tem `place` (origem, rotação, altura do piso), paredes, portas, móveis e luzes.
+Plans in the design document system: x to the right, z down (plan view), 1 unit = 1 m.
+Each `PlanDef` (`src/world/plans/`) has `place` (origin, rotation, floor height), walls, doors, furniture and lights.
 
-| Espaço | Origem (mundo) | Rotação | Piso (y) | Tamanho |
+| Space | Origin (world) | Rotation | Floor (y) | Size |
 |---|---|---|---|---|
-| Apartamento | (1,5; −5) | 0 | 9 (3º andar) | 6 × 5 |
-| Corredor | (0; 0) | 0 | 9 | 12 × 2 |
-| Recepção | (12; −0,5) | 90 | 0 (térreo) | 6 × 6 |
+| Apartment | (1.5; -5) | 0 | 9 (3rd floor) | 6 × 5 |
+| Corridor | (0; 0) | 0 | 9 | 12 × 2 |
+| Reception | (12; -0.5) | 90 | 0 (ground floor) | 6 × 6 |
 
-- `rot: 90`: o norte da planta (z negativo) aponta para o leste do mundo. Assim o elevador da recepção fica na mesma prumada do corredor.
-- Cabine do elevador: mundo x 12–14, z 0–2, porta na face oeste (z 0,3–1,7). `FLOOR_Y = { lobby: 0, apt: 9 }`. As portas fecham sozinhas quando o jogador chega à segunda porta do corredor (`unit-2`, x ≤ 9).
-- Portas seguem o desenho: `hinge`, `closed`, `open`. O vão na parede é aberto sozinho quando a porta está sobre a parede (`buildWalls`). Portas duplas encostadas viram um vão só.
-- Janelas: `openings` com `bottom`, `top` e `glass: true`.
-- A parede de cima do corredor entre x 1,5 e 7,5 pertence ao apartamento. O corredor tem um vão ali de x 1,41 a 7,59 (inclui as quinas, meia espessura de cada lado) para as paredes não se sobreporem (z-fighting). Paredes compartilhadas: só um espaço a desenha.
-- Paredes têm 18 cm (`WALL_T`) e lajes de teto 40 cm (crescem para cima): grossas para a luz não atravessar. O `BUILDING_MASS` encosta na face de fora das paredes (± `WALL_T / 2`) e o topo das unidades vizinhas acompanha o teto do 3º (12,1). Por cima de tudo há o `ROOF` (x −0,69 a 14,78; z −5,78 a 2,78; y 12,08 a 12,5), uma laje só com beiral de 0,6 m que fecha o vão do elevador e as emendas das lajes.
+- `rot: 90`: the north of the plan (negative z) points to the east of the world. Thus the reception elevator sits on the same vertical as the corridor.
+- Elevator cabin: world x 12-14, z 0-2, door on the west face (z 0.3-1.7). `FLOOR_Y = { lobby: 0, apt: 9 }`. The doors close on their own when the player reaches the second corridor door (`unit-2`, x ≤ 9).
+- Doors follow the drawing: `hinge`, `closed`, `open`. The opening in the wall is created on its own when the door sits on the wall (`buildWalls`). Adjacent double doors become a single opening.
+- Windows: `openings` with `bottom`, `top` and `glass: true`.
+- The top corridor wall between x 1.5 and 7.5 belongs to the apartment. The corridor has an opening there from x 1.41 to 7.59 (includes the corners, half thickness on each side) so the walls do not overlap (z-fighting). Shared walls: only one space draws them.
+- Walls are 18 cm (`WALL_T`) and ceiling slabs 40 cm (grow upward): thick so light does not pass through. `BUILDING_MASS` touches the outer face of the walls (± `WALL_T / 2`) and the top of the neighboring units follows the 3rd floor ceiling (12.1). On top of everything there is the `ROOF` (x -0.69 to 14.78; z -5.78 to 2.78; y 12.08 to 12.5), a single slab with 0.6 m eaves that closes the elevator shaft and the slab joints.
 
-## Mudanças em relação ao documento
-- Unidades 2 e 3 foram para x 8–9 e 10–11, porque o apartamento (6 m) ocupa x 1,5–7,5 do lado de cima do corredor.
-- Recepção girada 90° (ver acima).
-- A caixa do primeiro dia fica em (2,5; 9; 0,55), em frente à porta.
-- Cafeteira e notebooks saíram da planta do apartamento: são interativos e ficam em `world/routine`, com posições em `game/places.ts`.
+## Changes from the document
+- Units 2 and 3 moved to x 8-9 and 10-11, because the apartment (6 m) occupies x 1.5-7.5 on the top side of the corridor.
+- Reception rotated 90° (see above).
+- The first day's box sits at (2.5; 9; 0.55), in front of the door.
+- Coffee machine and notebooks left the apartment plan: they are interactive and live in `world/routine`, with positions in `game/places.ts`.
 
-## Pontos da rotina (`game/places.ts`)
-| Ponto | Mundo |
+## Routine points (`game/places.ts`)
+| Point | World |
 |---|---|
-| Notebook do trabalho / recebido | (7,1; 9,74; −2,15) / (7,1; 9,74; −1,25), tela para −x |
-| Cafeteira | (4,05; 9; −4,55) |
-| Cama (alvo do E) | centro (2,4; 9,28; −3,85), 1,4 × 1,9 |
-| Mesa do iFood (recepção) | (9,5; 0,75; 4,1) |
-| Acordar | (3,7; 9; −2,4), olhando 30° |
-| Apartamento (`inApartment`) | x 1,5–7,5, z −5–0 |
+| Work / received notebook | (7.1; 9.74; -2.15) / (7.1; 9.74; -1.25), screen facing -x |
+| Coffee machine | (4.05; 9; -4.55) |
+| Bed (E target) | center (2.4; 9.28; -3.85), 1.4 × 1.9 |
+| iFood table (reception) | (9.5; 0.75; 4.1) |
+| Wake up | (3.7; 9; -2.4), looking 30° |
+| Apartment (`inApartment`) | x 1.5-7.5, z -5-0 |
 
-## Lado de fora (`world/outside/layout.ts`)
-- A porta de vidro da recepção (x = 6) dá para oeste: calçada (x 2–6), faixa de grama (x −3–2), rua (x −11 a −3, 12 cm abaixo, com meio-fio) e calçada de lá.
-- Os andares 1 e 2 (y 2,8–8,8) e as unidades vizinhas do 3º são um volume só (`BUILDING_MASS`). Sob eles, de x 0 a 6, é pilotis com pilares. O `ROOF` cobre todo o topo (inclusive a caixa do elevador) e faz sombra sobre o prédio inteiro.
-- Árvores, postes (acendem ao escurecer) e prédios ao longe (`CITY`) são listas de dados.
-- Espelhos: fundo do elevador (parede leste) e sobre a pia do banheiro. Ambos só renderizam com o ambiente aberto: portas do elevador abertas ou porta do banheiro aberta.
-- Pisos: madeira (apartamento), azulejo (banheiro, via `floorPatches`), cimento (corredor), porcelanato (recepção).
+## Outside (`world/outside/layout.ts`)
+- The reception glass door (x = 6) opens west: sidewalk (x 2-6), grass strip (x -3-2), street (x -11 to -3, 12 cm lower, with curb) and the sidewalk on the other side.
+- Floors 1 and 2 (y 2.8-8.8) and the neighboring units of the 3rd are a single volume (`BUILDING_MASS`). Under them, from x 0 to 6, is pilotis with pillars. The `ROOF` covers the whole top (including the elevator box) and casts shadow over the whole building.
+- Trees, lamps (light up when it gets dark) and distant buildings (`CITY`) are data lists.
+- Mirrors: elevator back wall (east) and above the bathroom sink. Both only render with the environment open: elevator doors open or bathroom door open.
+- Floors: wood (apartment), tile (bathroom, via `floorPatches`), concrete (corridor), porcelain (reception).

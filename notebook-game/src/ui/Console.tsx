@@ -3,7 +3,7 @@ import { Terminal } from 'lucide-react';
 import { useGame } from '../game/store';
 import { isTyping } from '../interaction/typing';
 
-/** Console de comandos: abre com ' (quote), fecha com Esc e executa o texto no Enter. */
+// Command console: opens with ' (quote), closes with Esc and runs the text on Enter.
 export function Console() {
   const open = useGame((s) => s.consoleOpen);
   const log = useGame((s) => s.consoleLog);
@@ -47,7 +47,7 @@ export function Console() {
       <div className="console-head">
         <Terminal size={14} />
         <span>console</span>
-        <span className="console-hint">Esc fecha</span>
+        <span className="console-hint">Esc closes</span>
       </div>
       <div className="console-log" ref={output}>
         {log.map((line, i) => (
@@ -69,7 +69,7 @@ export function Console() {
           onChange={(e) => setText(e.target.value)}
           spellCheck={false}
           autoComplete="off"
-          aria-label="Comando"
+          aria-label="Command"
         />
       </form>
     </div>

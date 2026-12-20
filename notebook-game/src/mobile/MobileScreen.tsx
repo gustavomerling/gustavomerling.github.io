@@ -3,15 +3,15 @@ import { useGame } from '../game/store';
 import { MOBILE_APPS, type MobileAppId } from './data/screens';
 import { MobileHome } from './MobileHome';
 
-/** Estado da tela do celular. */
+/** Phone screen state. */
 interface MobileScreenState {
-  /** App aberto (null = tela inicial). */
+  /** Open app (null = home screen). */
   openApp: MobileAppId | null;
-  /** App que o celular estava mostrando (para voltar). */
+  /** App the phone was showing (to go back). */
   previousApp: MobileAppId | null;
 }
 
-/** Tela do celular que flutua na frente do jogador. */
+/** Phone screen that floats in front of the player. */
 export function MobileScreen({ mobileView = false }: { mobileView?: boolean } = {}) {
   const modal = useGame((s) => s.modal);
   const [state, setState] = useState<MobileScreenState>({
@@ -41,7 +41,7 @@ export function MobileScreen({ mobileView = false }: { mobileView?: boolean } = 
     <div className="phone-modal">
       <div className="phone">
         <div className="phone-bar">
-          <span>Telefone</span>
+          <span>Phone</span>
           <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
         </div>
         <div className="phone-content">
@@ -55,7 +55,7 @@ export function MobileScreen({ mobileView = false }: { mobileView?: boolean } = 
                 type="button"
                 className="phone-close"
                 onClick={closeCurrent}
-                title="Fechar"
+                title="Close"
               >
                 ✕
               </button>
@@ -64,7 +64,7 @@ export function MobileScreen({ mobileView = false }: { mobileView?: boolean } = 
         </div>
         <div className="phone-keys">
           <span>
-            <kbd>C</kbd> Fechar
+            <kbd>C</kbd> Close
           </span>
         </div>
       </div>

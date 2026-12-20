@@ -6,7 +6,7 @@ import { Slab } from '../parts/Slab';
 
 const FACADE = '#cfc6b6';
 
-/** O resto do prédio (andares que não se visitam) e os pilares do térreo. */
+// The rest of the building (floors not visited) and the ground floor pillars.
 export function BuildingShell() {
   return (
     <>

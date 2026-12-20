@@ -7,7 +7,7 @@ import { LandingDoors } from './LandingDoors';
 
 const FLOORS: Floor[] = ['apt', 'lobby'];
 
-/** Elevador completo: cabine, portas de cada andar e botões de chamada (na parede x = 12, à direita da porta). */
+// Complete elevator: cabin, doors on each floor and call buttons (on the wall x = 12, to the right of the door).
 export function Elevator() {
   const target = useGame((s) => s.elevator.target);
   const send = useGame((s) => s.sendElevator);
@@ -21,7 +21,7 @@ export function Elevator() {
           <CallButton
             position={[CAR.x0 - WALL_T / 2 - 0.01, FLOOR_Y[f] + 1.2, CAR.doorZ1 + 0.1]}
             rotationY={-Math.PI / 2}
-            label="Chamar elevador"
+            label="Call elevator"
             lit={target === f}
             onPress={() => send(f)}
           />

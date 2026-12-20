@@ -4,7 +4,7 @@ import { StartMenu } from './StartMenu';
 import { Taskbar } from './Taskbar';
 import { WindowLayer } from './WindowLayer';
 
-/** A área de trabalho inteira, desenhada exatamente em 640 × 360. */
+// The whole desktop, drawn exactly at 640 x 360.
 export function OsScreen() {
   const profile = useGame((s) => s.osProfile);
   const toggleStart = useGame((s) => s.toggleStart);

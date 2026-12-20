@@ -1,9 +1,9 @@
 import type { TextureKind } from '../materials/textures';
 
-// Plantas baixas no mesmo sistema do documento de design: x para a direita, z para baixo, 1 unidade = 1 m.
+// Floor plans in the same system as the design document: x to the right, z down, 1 unit = 1 m.
 export type Vec2 = [number, number];
 
-/** rot 0: planta igual ao mundo. rot 90: o "norte" da planta (z negativo) aponta para o leste do mundo (x positivo). */
+/** rot 0: plan matches the world. rot 90: the plan's "north" (negative z) points to the world's east (positive x). */
 export interface Placement {
   origin: Vec2;
   rot: 0 | 90;
@@ -11,9 +11,9 @@ export interface Placement {
 }
 
 export interface Opening {
-  from: number; // distância desde `a` ao longo da parede
+  from: number; // distance from `a` along the wall
   to: number;
-  bottom?: number; // peitoril (0 = porta)
+  bottom?: number; // sill (0 = door)
   top?: number; // verga
   glass?: boolean;
 }
@@ -24,14 +24,14 @@ export interface WallDef {
   openings?: Opening[];
 }
 
-/** Porta como no desenho: dobradiça, ponta fechada e ponta aberta (o arco tracejado). */
+// Door as drawn: hinge, closed tip and open tip (the dashed arc).
 export interface DoorDef {
   id: string;
   hinge: Vec2;
   closed: Vec2;
   open: Vec2;
   locked?: boolean;
-  /** Porta de vidro (moldura de alumínio): dá para ver através. */
+  // Glass door (aluminum frame): you can see through.
   glass?: boolean;
 }
 
@@ -49,9 +49,9 @@ export interface PlanDef {
   place: Placement;
   size: Vec2;
   floorColor: string;
-  /** Textura do piso (a cor vira só um tom por cima). */
+  // Floor texture (the color becomes just a tint on top).
   floorTexture?: TextureKind;
-  /** Remendos de piso por cima do principal (ex.: azulejo do banheiro). */
+  /** Floor patches on top of the main one (e.g.: bathroom tiles). */
   floorPatches?: { rect: [number, number, number, number]; texture: TextureKind }[];
   wallColor: string;
   walls: WallDef[];
@@ -60,7 +60,7 @@ export interface PlanDef {
   lights: Vec2[];
 }
 
-/** Caixa já no mundo: centro e tamanho. */
+// Box already in the world: center and size.
 export interface WorldBox {
   center: [number, number, number];
   size: [number, number, number];

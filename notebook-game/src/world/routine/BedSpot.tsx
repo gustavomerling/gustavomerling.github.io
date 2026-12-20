@@ -6,7 +6,7 @@ import { useInteractable } from '../../interaction/useInteractable';
 import { Hotspot } from '../parts/Hotspot';
 import { bedLabel } from './labels';
 
-/** A cama responde ao E na hora de dormir. */
+/** The bed responds to E at sleep time. */
 export function BedSpot() {
   const ref = useRef<Mesh>(null);
   useInteractable(ref, { label: bedLabel, use: () => useGame.getState().sleep() });

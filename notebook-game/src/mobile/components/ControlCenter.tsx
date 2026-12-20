@@ -12,7 +12,7 @@ interface ControlCenterProps {
   onClose: () => void;
 }
 
-/** Centro de controle com toggles e sliders. */
+// Control center with toggles and sliders.
 export function ControlCenter({ settings, onChange, onClose }: ControlCenterProps) {
   const toggle = (key: 'wifi' | 'bluetooth' | 'dark') =>
     onChange({ ...settings, [key]: !settings[key] });
@@ -20,9 +20,9 @@ export function ControlCenter({ settings, onChange, onClose }: ControlCenterProp
     <div className="m-overlay m-control" onClick={onClose}>
       <div className="m-overlay-panel" onClick={(e) => e.stopPropagation()}>
         <div className="m-overlay-head">
-          <strong>Controle</strong>
+          <strong>Control</strong>
           <button type="button" onClick={onClose}>
-            Fechar
+            Close
           </button>
         </div>
         <div className="m-control-grid">
@@ -33,11 +33,11 @@ export function ControlCenter({ settings, onChange, onClose }: ControlCenterProp
             Bluetooth
           </button>
           <button type="button" className={`m-toggle ${settings.dark ? 'on' : ''}`} onClick={() => toggle('dark')}>
-            Modo escuro
+            Dark mode
           </button>
         </div>
         <label className="m-slider">
-          Brilho
+          Brightness
           <input
             type="range"
             min={0}

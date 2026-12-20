@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NOTE } from '../../game/routine';
 import { useGame } from '../../game/store';
 
-/** Campo de senha do notebook recebido. Enter confere e libera o sistema. */
+/** Password field of the received notebook. Enter checks and unlocks the system. */
 export function PasswordField() {
   const [value, setValue] = useState('');
   const [msg, setMsg] = useState('');
@@ -12,16 +12,16 @@ export function PasswordField() {
       onSubmit={(e) => {
         e.preventDefault();
         if (value.trim().toUpperCase() === NOTE.password) {
-          setMsg('Senha correta.');
+          setMsg('Correct password.');
           useGame.getState().unlockCase();
         } else {
-          setMsg('Senha incorreta.');
+          setMsg('Wrong password.');
         }
       }}
     >
       <input
         type="password"
-        placeholder="Digite a senha"
+        placeholder="Enter the password"
         value={value}
         onChange={(e) => {
           setValue(e.target.value);

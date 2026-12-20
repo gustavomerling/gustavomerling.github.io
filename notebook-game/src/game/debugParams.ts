@@ -1,4 +1,4 @@
-// Parâmetros de URL para prints e testes: ?spawn=room|corridor|lobby&pos=x,y,z&yaw=90&pitch=-10&shot=1&devmode=1
+// URL parameters for prints and tests: ?spawn=room|corridor|lobby&pos=x,y,z&yaw=90&pitch=-10&shot=1&devmode=1
 export type SpawnId = 'room' | 'corridor' | 'lobby';
 
 const params = new URLSearchParams(window.location.search);

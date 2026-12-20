@@ -3,9 +3,9 @@ import { Play } from 'lucide-react';
 import { useGame } from '../game/store';
 import { formatClock } from '../game/routine';
 
-const MONTHS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
-/** Carimbo de fita no canto: PLAY, hora do jogo e a data (o dia 1 é a data de hoje). */
+// Tape stamp in the corner: PLAY, game time and date (day 1 is today's date).
 export function VhsStamp() {
   const minutes = useGame((s) => s.minutes);
   const day = useGame((s) => s.day);

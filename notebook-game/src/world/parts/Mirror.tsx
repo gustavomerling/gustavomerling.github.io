@@ -7,14 +7,14 @@ interface Props {
   /** Largura e altura do vidro. */
   size: [number, number];
   position: [number, number, number];
-  /** O espelho olha para +z local; gire para virar. */
+  /** The mirror looks at local +z; rotate to turn. */
   rotationY?: number;
-  /** Desligado, não redesenha a cena (ex.: porta fechada esconde o espelho). */
+  // Off, does not redraw the scene (e.g.: closed door hides the mirror).
   enabled?: boolean;
   frame?: string;
 }
 
-/** Espelho de verdade: reflete a cena, inclusive o corpo do jogador (camada PLAYER_LAYER). */
+/** Real mirror: reflects the scene, including the player body (PLAYER_LAYER). */
 export function Mirror({ size: [w, h], position, rotationY = 0, enabled = true, frame = '#6b7073' }: Props) {
   const mirror = useMemo(() => {
     const res = 768;
@@ -25,7 +25,7 @@ export function Mirror({ size: [w, h], position, rotationY = 0, enabled = true, 
       clipBias: 0.003,
       multisample: 0,
     });
-    // a câmera do reflexo também enxerga o corpo do jogador
+    // the reflection camera also sees the player body
     const base = r.getReflectionCamera.bind(r);
     r.getReflectionCamera = (cam: Camera) => {
       const c = base(cam);

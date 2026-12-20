@@ -9,10 +9,10 @@ interface Props {
   intensity?: number;
 }
 
-/** Até onde o jogador precisa estar para a sombra desta luz ser refeita a cada quadro. */
+// How close the player must be for this light's shadow to be rebuilt each frame.
 const SHADOW_RANGE = 8;
 
-/** Luminária de teto: cúpula acesa + spot para baixo, com sombra (refeita só com o jogador por perto). */
+// Ceiling lamp: lit dome + downward spot, with shadow (rebuilt only when the player is nearby).
 export function CeilingLight({ position, intensity = 5 }: Props) {
   const [x, y, z] = position;
   const light = useRef<SpotLight>(null);
@@ -54,7 +54,7 @@ export function CeilingLight({ position, intensity = 5 }: Props) {
         color="#ffeedd"
         castShadow
         shadow-mapSize={[512, 512]}
-        // sem bias e com near longe da lâmpada: senão a luz do cômodo vizinho vaza nas quinas das paredes
+        // no bias and near far from the lamp: otherwise the neighbor room light leaks on the wall corners
         shadow-bias={0}
         shadow-normalBias={0.01}
         shadow-camera-near={0.25}

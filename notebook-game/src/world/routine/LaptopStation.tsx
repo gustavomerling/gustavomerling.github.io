@@ -7,7 +7,7 @@ import { LaptopModel } from './LaptopModel';
 import { LaptopScreen } from './LaptopScreen';
 import { laptopLabel } from './labels';
 
-/** Notebook na escrivaninha: E senta na frente dele, que abre e mostra a tela. */
+// Notebook on the desk: E sits in front of it, it opens and shows the screen.
 export function LaptopStation({ id }: { id: SeatId }) {
   const ref = useRef<Group>(null);
   const seated = useGame((s) => s.seat === id);

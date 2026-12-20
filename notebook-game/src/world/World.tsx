@@ -10,7 +10,7 @@ import { Outside } from './outside/Outside';
 
 const PLANS = [apartment, corridor, reception];
 
-/** Céu, área externa, os três espaços 3D, o elevador, os itens soltos e os pontos da rotina. */
+// Sky, outdoor area, the three 3D spaces, the elevator, loose items and routine points.
 export function World() {
   return (
     <>

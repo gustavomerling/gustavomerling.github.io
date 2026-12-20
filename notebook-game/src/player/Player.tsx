@@ -12,13 +12,13 @@ import { HeldItem } from './HeldItem';
 import { PlayerBody } from './PlayerBody';
 import { seatPose } from '../game/places';
 
-const CENTER = PLAYER.halfHeight + PLAYER.radius; // pés → centro da cápsula
+const CENTER = PLAYER.halfHeight + PLAYER.radius; // feet -> center of the capsule
 const GRAVITY = 20;
 const dir = new Vector3();
 const vel = new Vector3();
 const NO_KEYS = new Set<string>();
 
-/** Primeira pessoa: cápsula cinemática com o controlador de personagem do Rapier. */
+// First person: kinematic capsule with the Rapier character controller.
 export function Player() {
   const body = useRef<RapierRigidBody>(null);
   const collider = useRef<RapierCollider>(null);
@@ -28,7 +28,7 @@ export function Player() {
   const fallSpeed = useRef(0);
   const bob = useRef(0);
 
-  // Criado no efeito (e não em useMemo) para sobreviver ao duplo mount do StrictMode e ao HMR.
+  // Created in the effect (not useMemo) to survive StrictMode double mount and HMR.
   const controllerRef = useRef<ReturnType<typeof world.createCharacterController> | null>(null);
   useEffect(() => {
     const c = world.createCharacterController(0.02);
@@ -42,12 +42,12 @@ export function Player() {
     };
   }, [world]);
 
-  // Olhar inicial (pode vir da URL, para prints)
+  // Initial look (may come from the URL, for screenshots)
   useEffect(() => {
     camera.rotation.set((debugParams.pitchDeg * Math.PI) / 180, (debugParams.yawDeg * Math.PI) / 180, 0, 'YXZ');
   }, [camera]);
 
-  // Modo desenvolvedor: já ativa noroutine e senta no notebook de trabalho.
+  // Developer mode: already enables noroutine and sits at the work notebook.
   useEffect(() => {
     if (!debugParams.devmode) return;
     const unsub = useGame.subscribe((s) => {
@@ -84,7 +84,7 @@ export function Player() {
       return;
     }
 
-    // Sentado no notebook: câmera travada na frente da tela (o mouse move o cursor dela) e o corpo parado.
+    // Seated at the notebook: camera locked in front of the screen (mouse moves its cursor) and body stopped.
     const g = useGame.getState();
     if (g.seat) {
       const cam = camera as PerspectiveCamera;
@@ -114,11 +114,11 @@ export function Player() {
     }
     rb.setNextKinematicTranslation(next);
 
-    // balanço leve da câmera ao andar
+    // light camera bob while walking
     bob.current += dt * speed * 2.4;
     const bobY = speed > 0.1 ? Math.sin(bob.current * 2) * 0.025 : 0;
     const feet = next.y - CENTER;
-    // tremor leve enquanto o elevador viaja
+    // slight shake while the elevator travels
     const shake = g.elevator.moving ? (Math.random() - 0.5) * 0.006 : 0;
     camera.position.set(next.x + shake, feet + PLAYER.eye + bobY + shake, next.z);
     playerBridge.pos.set(next.x, feet, next.z);

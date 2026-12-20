@@ -17,7 +17,7 @@ const APP_ORDER: MobileAppId[] = [
   'settings',
 ];
 
-/** Tela inicial do celular: grade de apps. */
+/** Phone home screen: app grid. */
 export function MobileHome({ onOpen }: { onOpen: (id: MobileAppId) => void }) {
   return (
     <div className="mobile-home">

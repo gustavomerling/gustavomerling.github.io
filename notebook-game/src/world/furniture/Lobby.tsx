@@ -1,7 +1,7 @@
 import { Part } from './Part';
 import type { FootProps } from './types';
 
-/** Balcão da portaria: corpo de madeira com friso, tampo escuro saliente e rodapé recuado. */
+// Reception counter: wooden body with groove, dark protruding top and recessed base.
 export function Counter({ w, d }: FootProps) {
   const alongX = w >= d;
   return (
@@ -21,7 +21,7 @@ export function Counter({ w, d }: FootProps) {
   );
 }
 
-/** Escaninhos das encomendas: armário metálico de portinhas com puxador e plaquinha. */
+// Package lockers: metal cabinet of small doors with handle and nameplate.
 export function Lockers({ w, d }: FootProps) {
   const long = Math.max(w, d);
   const alongX = w >= d;

@@ -6,7 +6,7 @@ import { useInteractable } from '../../interaction/useInteractable';
 import { CoffeeMachine } from '../furniture/Gadgets';
 import { coffeeLabel } from './labels';
 
-/** Cafeteira da mesa do café: E pega uma xícara. */
+// Coffee machine on the coffee table: E grabs a cup.
 export function CoffeeStation() {
   const ref = useRef<Group>(null);
   useInteractable(ref, { label: coffeeLabel, use: () => useGame.getState().takeCoffee() });

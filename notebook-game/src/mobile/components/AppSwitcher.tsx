@@ -9,12 +9,12 @@ interface AppSwitcherProps {
   onDone: () => void;
 }
 
-/** Alternador de apps recentes (cards). */
+// Recent apps switcher (cards).
 export function AppSwitcher({ recent, current, onOpen, onCloseApp, onDone }: AppSwitcherProps) {
   return (
     <div className="m-switcher" onClick={onDone}>
       <div className="m-switcher-cards" onClick={(e) => e.stopPropagation()}>
-        {recent.length === 0 && <div className="m-switcher-empty">Nenhum app recente</div>}
+        {recent.length === 0 && <div className="m-switcher-empty">No recent apps</div>}
         {recent.map((id) => {
           const meta = MOBILE_APPS[id];
           const Icon = meta.icon;
@@ -32,7 +32,7 @@ export function AppSwitcher({ recent, current, onOpen, onCloseApp, onDone }: App
                     e.stopPropagation();
                     onCloseApp(id);
                   }}
-                  aria-label="Fechar app"
+                  aria-label="Close app"
                 >
                   <X size={12} />
                 </button>
@@ -41,7 +41,7 @@ export function AppSwitcher({ recent, current, onOpen, onCloseApp, onDone }: App
           );
         })}
       </div>
-      <div className="m-switcher-hint">Toque fora para fechar</div>
+      <div className="m-switcher-hint">Tap outside to close</div>
     </div>
   );
 }

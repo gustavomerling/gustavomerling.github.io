@@ -6,7 +6,7 @@ import { Keyboard } from './Keyboard';
 const LID_OPEN = -(Math.PI / 2 + 0.22);
 const ALU = '#9ea3a8';
 
-/** Notebook com a tela virada para +z local. Aberto, `children` vai na tela (plano XY, de frente). */
+/** Notebook with the screen facing local +z. Open, `children` goes on the screen (XY plane, facing front). */
 export function LaptopModel({ open, children }: { open: boolean; children?: ReactNode }) {
   return (
     <>

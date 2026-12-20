@@ -3,7 +3,7 @@ import { ChevronLeft, FileText, Folder } from 'lucide-react';
 import { useGame } from '../../game/store';
 import { FILE_SYSTEMS, findNode, folderPath, type FsFile, type FsFolder } from '../data/files';
 
-/** Navegador de pastas simples. Clique em pasta entra; clique em arquivo abre nas Notas. */
+/** Simple folder browser. Click on a folder enters; click on a file opens it in Notes. */
 export function FilesApp() {
   const profile = useGame((s) => s.osProfile);
   const openApp = useGame((s) => s.openApp);
@@ -38,7 +38,7 @@ export function FilesApp() {
           className="icon-btn"
           disabled={!parent}
           onClick={() => parent && setCurrentId(parent.id)}
-          title="Voltar"
+          title="Back"
         >
           <ChevronLeft size={14} />
         </button>
@@ -64,14 +64,14 @@ export function FilesApp() {
             >
               {node.kind === 'folder' ? <Folder size={15} /> : <FileText size={15} />}
               <span>{node.name}</span>
-              <small>{node.kind === 'folder' ? `${node.children.length} itens` : 'texto'}</small>
+              <small>{node.kind === 'folder' ? `${node.children.length} items` : 'text'}</small>
             </button>
           </li>
         ))}
-        {!folderNode.children.length && <li className="app-empty">Pasta vazia.</li>}
+        {!folderNode.children.length && <li className="app-empty">Empty folder.</li>}
       </ul>
       <div className="app-statusbar">
-        <span>{selected ? 'Clique de novo para abrir' : 'Um clique seleciona, o segundo abre'}</span>
+        <span>{selected ? 'Click again to open' : 'One click selects, the second opens'}</span>
         {selected && (
           <button
             type="button"
@@ -81,7 +81,7 @@ export function FilesApp() {
               if (node) open(node);
             }}
           >
-            Abrir
+            Open
           </button>
         )}
       </div>

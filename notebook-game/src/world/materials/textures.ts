@@ -1,11 +1,11 @@
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace, type Texture } from 'three';
 
-// Texturas desenhadas em canvas (sem arquivos): pisos, chão de fora e fachadas.
+// Textures drawn on canvas (no files): floors, outdoor ground and facades.
 export type TextureKind = 'wood' | 'tile' | 'smallTile' | 'concrete' | 'pavement' | 'asphalt' | 'grass';
 
 type Draw = (g: CanvasRenderingContext2D, s: number, rnd: () => number) => void;
 
-/** Aleatório com semente: a textura sai igual toda vez. */
+// Seeded random: the texture comes out the same every time.
 function seeded(seed: number) {
   let a = seed;
   return () => {
@@ -24,7 +24,7 @@ function speckle(g: CanvasRenderingContext2D, s: number, rnd: () => number, n: n
 }
 
 const DRAW: Record<TextureKind, { meters: number; draw: Draw }> = {
-  // tacos de madeira: 6 réguas por quadro, emendas desencontradas
+  // wood planks: 6 boards per tile, staggered joints
   wood: {
     meters: 1.8,
     draw: (g, s, rnd) => {
@@ -86,7 +86,7 @@ const DRAW: Record<TextureKind, { meters: number; draw: Draw }> = {
         }
     },
   },
-  // piso de cimento queimado do corredor
+  // burned cement floor of the corridor
   concrete: {
     meters: 2.4,
     draw: (g, s, rnd) => {
@@ -106,7 +106,7 @@ const DRAW: Record<TextureKind, { meters: number; draw: Draw }> = {
       g.fillRect(0, 0, 2, s);
     },
   },
-  // calçada de placas de concreto 50 cm
+  // sidewalk of 50 cm concrete slabs
   pavement: {
     meters: 1,
     draw: (g, s, rnd) => {
@@ -165,7 +165,7 @@ function canvasTexture(key: string, size: number, draw: Draw, seed: number) {
   return t;
 }
 
-/** Textura de piso para uma área de `w` × `d` metros (repete na escala real). */
+// Floor texture for an area of `w` x `d` meters (repeats at real scale).
 export function surfaceTexture(kind: TextureKind, w: number, d: number): Texture {
   const { meters, draw } = DRAW[kind];
   const t = canvasTexture(kind, 512, draw, kind.length * 977).clone();
@@ -174,7 +174,7 @@ export function surfaceTexture(kind: TextureKind, w: number, d: number): Texture
   return t;
 }
 
-/** Fachada de prédio ao longe: `lit` = só as janelas acesas (para o brilho de noite). */
+// Distant building facade: `lit` = only lit windows (for the night glow).
 export function facadeTexture(lit: boolean, w: number, h: number, seed: number): Texture {
   const key = lit ? 'facade-lit' : 'facade';
   const t = canvasTexture(
@@ -197,7 +197,7 @@ export function facadeTexture(lit: boolean, w: number, h: number, seed: number):
     },
     7,
   ).clone();
-  // cada quadro tem 8 × 8 janelas: 2,6 m × 3 m cada
+  // each tile has 8 x 8 windows: 2.6 m x 3 m each
   t.repeat.set(w / (8 * 2.6), h / (8 * 3));
   t.offset.set((seed * 0.37) % 1, (seed * 0.61) % 1);
   t.needsUpdate = true;

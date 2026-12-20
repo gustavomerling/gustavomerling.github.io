@@ -11,7 +11,7 @@ declare global {
   }
 }
 
-/** Marca `window.__gameReady` depois de alguns quadros (o script de prints espera por isso) e expõe `__gameDebug()`. */
+// Marks `window.__gameReady` after a few frames (the print script waits for it) and exposes `__gameDebug()`.
 export function ReadyFlag() {
   const frames = useRef(0);
   const camera = useThree((s) => s.camera);

@@ -1,6 +1,6 @@
 import { SCREEN, SCREEN_FILL } from '../../game/places';
 
-/** Pixels do HTML da tela por pixel do mouse. Baseado no rect real da tela no DOM. */
+/** HTML screen pixels per mouse pixel. Based on the real rect of the screen in the DOM. */
 export function cursorScale() {
   const el = document.querySelector('.laptop-os, .os-screen');
   if (el) {
@@ -13,7 +13,7 @@ export function cursorScale() {
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-/** Clique do cursor virtual: acha o elemento sob a ponta da seta e foca/clica nele (o mouse real está travado). */
+// Virtual cursor click: finds the element under the arrow tip and focuses/clicks it (the real mouse is locked).
 export function clickAt(_cursor: HTMLElement, tipX: number, tipY: number) {
   const el = document.elementFromPoint(tipX, tipY);
   if (!el) return;
@@ -21,13 +21,13 @@ export function clickAt(_cursor: HTMLElement, tipX: number, tipY: number) {
     el.focus();
     return;
   }
-  // Ícones lucide são SVG (não HTMLElement): sobe pelo closest para achar o botão.
+  // Lucide icons are SVG (not HTMLElement): walk up via closest to find the button.
   const btn = el.closest('button, [role="button"]');
   if (btn instanceof HTMLElement) { btn.click(); return; }
   el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 }
 
-/** O mouse real está travado, então :hover nunca dispara. Duplica cada regra :hover como .vhover (aplicada pelo cursor virtual). */
+// The real mouse is locked, so :hover never fires. Duplicates each :hover rule as .vhover (applied by the virtual cursor).
 let hoverMirrored = false;
 export function mirrorHoverRules() {
   if (hoverMirrored) return;
@@ -46,7 +46,7 @@ export function mirrorHoverRules() {
 }
 
 let hovered: Element[] = [];
-/** Marca o elemento sob a ponta (e seus ancestrais) com .vhover, como o navegador faria com :hover. */
+/** Marks the element under the tip (and its ancestors) with .vhover, as the browser would with :hover. */
 export function setVirtualHover(x: number, y: number) {
   const el = document.elementFromPoint(x, y);
   const next: Element[] = [];
@@ -56,7 +56,7 @@ export function setVirtualHover(x: number, y: number) {
   hovered = next;
 }
 
-/** Rola o ancestral rolável mais próximo do elemento sob a ponta. */
+// Scrolls the nearest scrollable ancestor of the element under the tip.
 export function scrollAt(x: number, y: number, dx: number, dy: number) {
   for (let n: Element | null = document.elementFromPoint(x, y); n; n = n.parentElement) {
     const s = getComputedStyle(n);

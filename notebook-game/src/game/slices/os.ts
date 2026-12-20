@@ -15,14 +15,14 @@ export interface OsWindow {
   minimized: boolean;
   maximized: boolean;
   z: number;
-  /** Arquivo aberto no editor de texto, quando veio dos Arquivos. */
+  // File opened in the text editor, when coming from Files.
   fileId?: string;
 }
 
 export interface OsSlice {
-  /** 'work' = notebook de trabalho (limpo); 'case' = notebook herdado (bagunçado). */
+  // 'work' = work notebook (clean); 'case' = inherited notebook (messy).
   osProfile: OsProfile;
-  /** O notebook herdado já aceitou a senha do bilhete. */
+  // The inherited notebook already accepted the note password.
   caseUnlocked: boolean;
   unlockCase: () => void;
   osWindows: OsWindow[];
@@ -42,7 +42,7 @@ export interface OsSlice {
 
 function initialProfile(): OsProfile {
   if (typeof window === 'undefined') return 'work';
-  return new URLSearchParams(window.location.search).get('perfil') === 'case' ? 'case' : 'work';
+  return new URLSearchParams(window.location.search).get('profile') === 'case' ? 'case' : 'work';
 }
 
 function topWindow(windows: OsWindow[]) {

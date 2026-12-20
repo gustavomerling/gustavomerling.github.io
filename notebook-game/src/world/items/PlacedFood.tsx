@@ -6,13 +6,13 @@ import type { Placed } from '../../game/places';
 import { inApartment } from '../../game/places';
 import { FoodModel } from './FoodModel';
 
-/** O pedido: na mesa da recepção ele é pego; dentro do apartamento, comido. */
+// The order: picked up at the reception table; inside the apartment, eaten.
 export function PlacedFood({ at }: { at: Placed }) {
   const ref = useRef<Group>(null);
   useInteractable(ref, {
     label: () => {
       if (useGame.getState().held) return null;
-      return inApartment(at.pos) ? 'Comer' : 'Pegar o iFood';
+      return inApartment(at.pos) ? 'Eat' : 'Pick up the iFood';
     },
     use: () => {
       const s = useGame.getState();

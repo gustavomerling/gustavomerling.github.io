@@ -10,7 +10,7 @@ interface Props {
   onPress: () => void;
 }
 
-/** Botão de parede (chamada no andar ou painel da cabine). Acende quando está ativo. */
+// Wall button (call on the floor or cabin panel). Lights up when active.
 export function CallButton({ position, rotationY = 0, label, lit, onPress }: Props) {
   const btn = useRef<Mesh>(null);
   useInteractable(btn, { label: () => label, use: onPress });

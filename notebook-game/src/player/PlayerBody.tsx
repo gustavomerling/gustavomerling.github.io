@@ -8,8 +8,8 @@ import { playerBridge } from './playerBridge';
 import { BODY } from './bodyLook';
 
 /**
- * Corpo do jogador. Fica na camada PLAYER_LAYER: a câmera em primeira pessoa não o vê,
- * mas espelhos e sombras sim. Olha para −z local; pernas e braços balançam ao andar.
+ * Player body. Stays on PLAYER_LAYER: the first-person camera does not see it,
+ * but mirrors and shadows do. Looks along local -z; legs and arms swing while walking.
  */
 export function PlayerBody() {
   const root = useRef<Group>(null);

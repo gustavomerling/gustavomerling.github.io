@@ -3,14 +3,14 @@ interface SettingsAppProps {
   onChange: (next: any) => void;
 }
 
-/** App Ajustes: preferências do dispositivo. */
+// Settings app: device preferences.
 export function SettingsApp({ settings, onChange }: SettingsAppProps) {
   const toggle = (key: 'wifi' | 'bluetooth' | 'dark') =>
     onChange({ ...settings, [key]: !settings[key] });
   return (
     <div className="m-settings">
       <div className="m-settings-section">
-        <h4>Rede</h4>
+        <h4>Network</h4>
         <label className="m-settings-row">
           Wi-Fi
           <input type="checkbox" checked={settings.wifi} onChange={() => toggle('wifi')} />
@@ -21,13 +21,13 @@ export function SettingsApp({ settings, onChange }: SettingsAppProps) {
         </label>
       </div>
       <div className="m-settings-section">
-        <h4>Tela</h4>
+        <h4>Display</h4>
         <label className="m-settings-row">
-          Modo escuro
+          Dark mode
           <input type="checkbox" checked={settings.dark} onChange={() => toggle('dark')} />
         </label>
         <label className="m-settings-row">
-          Brilho
+          Brightness
           <input
             type="range"
             min={0}
@@ -38,7 +38,7 @@ export function SettingsApp({ settings, onChange }: SettingsAppProps) {
         </label>
       </div>
       <div className="m-settings-section">
-        <h4>Som</h4>
+        <h4>Sound</h4>
         <label className="m-settings-row">
           Volume
           <input

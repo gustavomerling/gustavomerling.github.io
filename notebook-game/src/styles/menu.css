@@ -13,7 +13,7 @@
   letter-spacing: 0.12em; text-transform: uppercase; color: #9fb3c2;
 }
 
-/* Sidebar lateral de seleção */
+/* Side selection sidebar */
 .three-d-page aside {
   width: 200px; padding: 20px 12px; background: rgba(0, 0, 0, 0.6);
   border-right: 1px solid rgba(255, 255, 255, 0.1);
@@ -54,7 +54,7 @@
   border-radius: 4px;
 }
 
-/* Área principal de visualização 3D */
+/* Main 3D view area */
 .three-d-page main {
   flex: 1; min-width: 0; padding: 20px; display: flex; flex-direction: column;
   align-items: stretch; justify-content: center; gap: 10px; min-height: 0;
@@ -75,7 +75,7 @@
   font-size: 14px;
 }
 
-/* Responsive: sidebar fica em cima em telas pequenas */
+/* Responsive: sidebar goes on top on small screens */
 @media (max-width: 768px) {
   .three-d-page {
     flex-direction: column;
@@ -164,7 +164,7 @@
   color: #e8eef2; border-color: rgba(255, 255, 255, 0.5);
 }
 
-/* Tela de dificuldade */
+/* Difficulty screen */
 
 .difficulty-options {
   display: flex; flex-direction: column; gap: 18px; width: 420px;
@@ -192,7 +192,7 @@
   font-size: 14px; opacity: 0.8; letter-spacing: 0.02em;
 }
 
-/* Tela de história */
+/* Story screen */
 
 .story-screen {
   gap: 24px; width: min(960px, 94vw);
@@ -404,7 +404,7 @@
   color: #ffd966;
 }
 
-/* Mapa de conexões */
+/* Connections map */
 
 .graph-wrap {
   display: flex; flex-direction: column; gap: 14px;
@@ -523,7 +523,7 @@
   margin-bottom: 2px;
 }
 
-/* Tela de entrada de nome */
+/* Name entry screen */
 
 .name-entry {
   gap: 40px;
@@ -557,7 +557,7 @@
   box-shadow: 0 0 16px rgba(255, 255, 255, 0.1);
 }
 
-/* Botão de limpar dados */
+/* Clear data button */
 
 .menu-btn-clear {
   position: absolute; bottom: 20px; right: 20px;

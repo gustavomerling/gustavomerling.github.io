@@ -23,22 +23,22 @@ export type MobileAppId =
 export interface MobileAppMeta {
   title: string;
   icon: LucideIcon;
-  /** Cor de destaque do app. */
+  // Accent color of the app.
   color: string;
 }
 
 export const MOBILE_APPS: Record<MobileAppId, MobileAppMeta> = {
-  phone: { title: 'Telefone', icon: Phone, color: '#2f9e62' },
-  messages: { title: 'Mensagens', icon: MessageCircle, color: '#2f6fd0' },
-  camera: { title: 'Câmera', icon: Camera, color: '#3a3a3c' },
-  photos: { title: 'Fotos', icon: ImageIcon, color: '#d6249f' },
-  maps: { title: 'Mapas', icon: MapIcon, color: '#34a853' },
-  rides: { title: 'Corridas', icon: Car, color: '#111111' },
-  bank: { title: 'Banco', icon: Banknote, color: '#003399' },
-  settings: { title: 'Ajustes', icon: Settings, color: '#6b7b8f' },
+  phone: { title: 'Phone', icon: Phone, color: '#2f9e62' },
+  messages: { title: 'Messages', icon: MessageCircle, color: '#2f6fd0' },
+  camera: { title: 'Camera', icon: Camera, color: '#3a3a3c' },
+  photos: { title: 'Photos', icon: ImageIcon, color: '#d6249f' },
+  maps: { title: 'Maps', icon: MapIcon, color: '#34a853' },
+  rides: { title: 'Rides', icon: Car, color: '#111111' },
+  bank: { title: 'Bank', icon: Banknote, color: '#003399' },
+  settings: { title: 'Settings', icon: Settings, color: '#6b7b8f' },
 };
 
-/** Ordem dos apps na tela inicial. */
+// Order of apps on the home screen.
 export const MOBILE_APP_ORDER: MobileAppId[] = [
   'phone',
   'messages',
@@ -50,5 +50,5 @@ export const MOBILE_APP_ORDER: MobileAppId[] = [
   'settings',
 ];
 
-/** Apps que ficam no dock (inferior). */
+// Apps that stay in the dock (bottom).
 export const MOBILE_DOCK: MobileAppId[] = ['phone', 'messages', 'camera', 'photos'];

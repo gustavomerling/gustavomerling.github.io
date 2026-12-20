@@ -3,7 +3,7 @@ import { useGame } from '../game/store';
 import { formatClock } from '../game/routine';
 import { usePhoneKey } from './usePhoneKey';
 
-/** Celular na frente do jogador. Às 18h ele pede o iFood (E). */
+// Phone in front of the player. At 6pm it orders food (E).
 export function Phone() {
   usePhoneKey();
   const open = useGame((s) => s.modal === 'phone');
@@ -19,14 +19,14 @@ export function Phone() {
           <span>{formatClock(minutes)}</span>
         </div>
         <div className="phone-app">
-          <div className="phone-title">iFood</div>
+          <div className="phone-title">Food delivery</div>
           {phase === 'order' && (
             <div className="phone-card">
               <UtensilsCrossed size={28} />
               <div>
-                <strong>Marmita do dia</strong>
-                <span>Arroz, feijão, frango grelhado</span>
-                <span>R$ 24,90</span>
+                <strong>Daily meal</strong>
+                <span>Rice, beans, grilled chicken</span>
+                <span>R$ 24.90</span>
               </div>
             </div>
           )}
@@ -34,21 +34,21 @@ export function Phone() {
             <div className="phone-card">
               <Bike size={28} />
               <div>
-                <strong>{arrived ? 'Pedido entregue' : 'Pedido a caminho'}</strong>
-                <span>{arrived ? 'Está na mesa da recepção.' : 'Será deixado na recepção.'}</span>
+                <strong>{arrived ? 'Order delivered' : 'Order on the way'}</strong>
+                <span>{arrived ? 'It is on the lobby table.' : 'It will be left in the lobby.'}</span>
               </div>
             </div>
           )}
-          {phase !== 'order' && phase !== 'food' && <p className="phone-empty">Nenhum pedido agora.</p>}
+          {phase !== 'order' && phase !== 'food' && <p className="phone-empty">No orders right now.</p>}
         </div>
         <div className="phone-keys">
           {phase === 'order' && (
             <span>
-              <kbd>E</kbd> Pedir
+              <kbd>E</kbd> Order
             </span>
           )}
           <span>
-            <kbd>C</kbd> Fechar
+            <kbd>C</kbd> Close
           </span>
         </div>
       </div>

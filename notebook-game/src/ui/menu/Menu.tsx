@@ -10,7 +10,7 @@ export function Menu() {
 
   if (!menuScreen) return null;
 
-  // Se o jogador ainda não informou o nome, mostra a tela de entrada
+  // If the player has not entered a name yet, show the entry screen
   if (!playerName) {
     return (
       <div className="menu-overlay">
