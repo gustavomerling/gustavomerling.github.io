@@ -32,7 +32,7 @@ export function MailApp() {
           <strong className="mail-subject">{current.subject}</strong>
         </div>
         <div className="mail-meta">
-          <span>De: {current.from}</span>
+          <span>From: {current.from}</span>
           <span>{current.time}</span>
         </div>
         <div className="mail-body">{current.body}</div>
@@ -45,7 +45,7 @@ export function MailApp() {
       <div className="app-toolbar">
         <Mail size={14} />
         <strong>Inbox</strong>
-        <span className="notes-state">{messages.length} mensagens</span>
+        <span className="notes-state">{messages.length} messages</span>
       </div>
       <ul className="mail-list">
         {messages.map((m) => (

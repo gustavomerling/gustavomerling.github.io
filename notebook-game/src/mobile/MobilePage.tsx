@@ -1,22 +1,30 @@
 import { useEffect, useState } from 'react';
 import { MobileOs } from './MobileOs';
 
-/** Route /mobile: mobile operating system. */
+function fitMobile() {
+  const pad = 24;
+  return Math.min((window.innerWidth - pad) / 360, (window.innerHeight - pad) / 640);
+}
+
+/** Route /mobile: Pockit mobile operating system (360 x 640). */
 export function MobilePage() {
-  const [scale, setScale] = useState(() => Math.min(window.innerWidth / 360, window.innerHeight / 640));
+  const [scale, setScale] = useState(fitMobile);
   useEffect(() => {
-    const onResize = () => setScale(Math.min(window.innerWidth / 360, window.innerHeight / 640));
+    const prev = document.title;
+    const onResize = () => setScale(fitMobile());
     window.addEventListener('resize', onResize);
-    document.title = 'BoxMobile — phone';
+    document.title = 'Pockit — 360 x 640';
     return () => {
       window.removeEventListener('resize', onResize);
-      document.title = 'Box with no sender';
+      document.title = prev;
     };
   }, []);
   return (
     <div className="mobile-page">
-      <div className="mobile-shell" style={{ transform: `scale(${scale})` }}>
-        <MobileOs />
+      <div className="mobile-frame-wrap" style={{ width: 360 * scale, height: 640 * scale }}>
+        <div className="mobile-shell" style={{ transform: `scale(${scale})` }}>
+          <MobileOs />
+        </div>
       </div>
     </div>
   );

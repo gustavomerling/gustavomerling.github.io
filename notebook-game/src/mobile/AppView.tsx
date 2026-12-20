@@ -7,15 +7,25 @@ import { MapsApp } from './apps/MapsApp';
 import { RidesApp } from './apps/RidesApp';
 import { BankApp } from './apps/BankApp';
 import { SettingsApp } from './apps/SettingsApp';
+import { DesignSystemApp } from './apps/DesignSystemApp';
+
+interface MobileSettings {
+  wifi: boolean;
+  bluetooth: boolean;
+  dark: boolean;
+  brightness: number;
+  volume: number;
+}
 
 interface AppViewProps {
   app: MobileAppId;
-  settings: { wifi: boolean; bluetooth: boolean; dark: boolean; brightness: number; volume: number };
-  onSettingsChange: (next: any) => void;
+  settings: MobileSettings;
+  onSettingsChange: (next: MobileSettings) => void;
+  onOpenApp: (id: MobileAppId) => void;
 }
 
 /** Mounts the right app inside the mobile frame. */
-export function AppView({ app, settings, onSettingsChange }: AppViewProps) {
+export function AppView({ app, settings, onSettingsChange, onOpenApp }: AppViewProps) {
   switch (app) {
     case 'phone':
       return <PhoneApp />;
@@ -32,6 +42,8 @@ export function AppView({ app, settings, onSettingsChange }: AppViewProps) {
     case 'bank':
       return <BankApp />;
     case 'settings':
-      return <SettingsApp settings={settings} onChange={onSettingsChange} />;
+      return <SettingsApp settings={settings} onChange={onSettingsChange} onOpenDesign={() => onOpenApp('designsystem')} />;
+    case 'designsystem':
+      return <DesignSystemApp />;
   }
 }

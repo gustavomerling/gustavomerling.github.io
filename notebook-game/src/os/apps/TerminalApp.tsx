@@ -126,9 +126,9 @@ export function TerminalApp() {
         break;
       case 'neofetch':
         push(
-          { text: '  BoxOS 0.1' },
+          { text: '  Lumos 1.0 (Oblivion)' },
           { text: `  profile: ${profile === 'work' ? 'Work' : 'Inherited'}` },
-          { text: '  tela:   640 × 360' },
+          { text: '  display: 640 × 360' },
           { text: `  open windows: ${useGame.getState().osWindows.length}` },
         );
         break;

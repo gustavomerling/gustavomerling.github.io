@@ -94,7 +94,7 @@ export const createOsSlice: Slice<OsSlice> = (set, get) => ({
       w: meta.w,
       h: meta.h,
       minimized: false,
-      maximized: false,
+      maximized: Boolean(meta.startMaximized),
       z,
       fileId: opts?.fileId,
     };

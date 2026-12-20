@@ -1,37 +1,43 @@
-import { Html } from '@react-three/drei';
 import { Lock } from 'lucide-react';
 import { useGame } from '../../game/store';
-import { SCREEN, type SeatId } from '../../game/places';
+import { SCREEN_FILL } from '../../game/places';
+import { OS } from '../../os/layout';
 import { OsScreen } from '../../os/OsScreen';
-import { SCREEN_DISTANCE_FACTOR } from './labels';
+import { useFitScale } from '../../os/useFitScale';
 import { ScreenCursor } from './ScreenCursor';
 import { PasswordField } from './PasswordField';
 
-// Notebook screen in HTML 16:9 (640 x 360): locks on inherited until password, then shows the OS.
-export function LaptopScreen({ id }: { id: SeatId }) {
+// Crisp 2D notebook screen overlay (640 x 360 scaled like /os) aligned over the 3D laptop bezel while seated.
+export function LaptopScreen() {
+  const seat = useGame((s) => s.seat);
   const unlocked = useGame((s) => s.caseUnlocked);
-  const locked = id === 'case' && !unlocked;
-  const height = (SCREEN.px * 9) / 16;
+  const scale = useFitScale(SCREEN_FILL);
+  if (!seat) return null;
+  const locked = seat === 'case' && !unlocked;
   return (
-    <Html transform distanceFactor={SCREEN_DISTANCE_FACTOR} position={[0, 0, 0.0005]} zIndexRange={[5, 0]} pointerEvents="none">
-      {locked ? (
-        <div className="laptop-screen case" style={{ width: SCREEN.px, height }}>
-          <header>
-            <Lock size={16} />
-            <span>Marina's notebook</span>
-          </header>
-          <div className="lock">
-            <Lock size={40} />
-            <PasswordField />
-          </div>
-          <ScreenCursor />
+    <div className="laptop-overlay">
+      <div className="laptop-shell" style={{ width: OS.w * scale, height: OS.h * scale }}>
+        <div className="os-scale" style={{ transform: `scale(${scale})` }}>
+          {locked ? (
+            <div className="laptop-screen case" style={{ width: OS.w, height: OS.h }}>
+              <header>
+                <Lock size={16} />
+                <span>Marina's notebook</span>
+              </header>
+              <div className="lock">
+                <Lock size={40} />
+                <PasswordField />
+              </div>
+              <ScreenCursor />
+            </div>
+          ) : (
+            <div className="laptop-os" style={{ width: OS.w, height: OS.h }}>
+              <OsScreen />
+              <ScreenCursor />
+            </div>
+          )}
         </div>
-      ) : (
-        <div className="laptop-os" style={{ width: SCREEN.px, height }}>
-          <OsScreen />
-          <ScreenCursor />
-        </div>
-      )}
-    </Html>
+      </div>
+    </div>
   );
 }

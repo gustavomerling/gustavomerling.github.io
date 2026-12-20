@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
 import { OS } from './layout';
 
-function fit() {
-  return Math.min(window.innerWidth / OS.w, window.innerHeight / OS.h);
+function fit(fill: number) {
+  return Math.min((window.innerWidth * fill) / OS.w, (window.innerHeight * fill) / OS.h);
 }
 
 // Scales the 640 x 360 screen to fit the browser window without distortion.
-export function useFitScale() {
-  const [scale, setScale] = useState(fit);
+export function useFitScale(fill = 1) {
+  const [scale, setScale] = useState(() => fit(fill));
   useEffect(() => {
-    const onResize = () => setScale(fit());
+    const onResize = () => setScale(fit(fill));
+    onResize();
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, []);
+  }, [fill]);
   return scale;
 }

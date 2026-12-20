@@ -1,5 +1,5 @@
 import { useGame } from '../../game/store';
-import { SCREEN, type SeatId } from '../../game/places';
+import type { SeatId } from '../../game/places';
 
 // What E shows at each point of the routine. null = does not respond now (and the surface accepts items).
 
@@ -21,6 +21,3 @@ export function bedLabel(): string | null {
   const s = useGame.getState();
   return s.phase === 'sleep' && !s.held ? 'Sleep' : null;
 }
-
-// Scale of drei's <Html transform>: 1 CSS px = distanceFactor / 400 m.
-export const SCREEN_DISTANCE_FACTOR = (400 * SCREEN.w) / SCREEN.px;

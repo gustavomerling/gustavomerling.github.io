@@ -1,4 +1,6 @@
-// Sample data for source apps on the notebook (Maps, Photos, Bank, Rides).
+import { getBrandInfo } from '../../brands/brandLookup';
+
+// Sample data for source apps on the notebook (Wayfinder, LastPic, Banco, LastRide).
 
 export interface SourceItem {
   title: string;
@@ -7,16 +9,22 @@ export interface SourceItem {
 }
 
 export interface SourceAppData {
+  brandId: string;
   title: string;
   accent: string;
   intro: string;
   sections: { title: string; items: SourceItem[] }[];
 }
 
+function accentOf(brandId: string, fallback: string) {
+  return getBrandInfo(brandId)?.palette[2] ?? getBrandInfo(brandId)?.color ?? fallback;
+}
+
 export const SOURCE_APPS: Record<string, SourceAppData> = {
   maps: {
-    title: 'Maps',
-    accent: '#34a853',
+    brandId: 'maps',
+    title: 'Wayfinder',
+    accent: accentOf('maps', '#0ea5e9'),
     intro: 'Places and timeline.',
     sections: [
       {
@@ -47,8 +55,9 @@ export const SOURCE_APPS: Record<string, SourceAppData> = {
     ],
   },
   photos: {
-    title: 'Photos',
-    accent: '#d6249f',
+    brandId: 'photos',
+    title: 'LastPic',
+    accent: accentOf('photos', '#e11d48'),
     intro: 'Device gallery.',
     sections: [
       {
@@ -62,49 +71,51 @@ export const SOURCE_APPS: Record<string, SourceAppData> = {
       {
         title: 'Album: Screenshots',
         items: [
-          { title: 'Screenshot_0314.png', meta: '03/14', lines: ['WhatsApp conversation open'] },
-          { title: 'Screenshot_0313.png', meta: '03/13', lines: ['Bank email open'] },
+          { title: 'Screenshot_0314.png', meta: '03/14', lines: ['Chatto conversation open'] },
+          { title: 'Screenshot_0313.png', meta: '03/13', lines: ['Banco email open'] },
         ],
       },
     ],
   },
   bank: {
-    title: 'Bank',
-    accent: '#003399',
+    brandId: 'bank',
+    title: 'Banco',
+    accent: accentOf('bank', '#1e3a8a'),
     intro: 'Account and statement.',
     sections: [
       {
         title: 'Checking account',
         items: [
-          { title: 'Balance', meta: 'R$ 3.214,80', lines: ['Branch 1234 · Account 56789-0'] },
+          { title: 'Balance', meta: 'R$ 3,214.80', lines: ['Branch 1234 · Account 56789-0'] },
         ],
       },
       {
         title: 'Statement (last 30 days)',
         items: [
-          { title: '03/14 — Instant sent', meta: 'R$ 15.400,00', lines: ['To: Henrique Salles'] },
-          { title: '03/12 — Debit purchase', meta: 'R$ 420,00', lines: ['Baixa Hotel'] },
-          { title: '03/10 — Wire sent', meta: 'R$ 8.750,00', lines: ['To: Henrique Salles'] },
+          { title: '03/14 — Instant sent', meta: 'R$ 15,400.00', lines: ['To: Henrique Salles'] },
+          { title: '03/12 — Debit purchase', meta: 'R$ 420.00', lines: ['Baixa Hotel'] },
+          { title: '03/10 — Wire sent', meta: 'R$ 8,750.00', lines: ['To: Henrique Salles'] },
           { title: '03/09 — Salary', meta: 'R$ 4,100.00', lines: ['Deposit'] },
         ],
       },
     ],
   },
   rides: {
-    title: 'Rides',
-    accent: '#111111',
+    brandId: 'ride-hailing',
+    title: 'LastRide',
+    accent: accentOf('ride-hailing', '#e36a2c'),
     intro: 'Trip history.',
     sections: [
       {
         title: 'Your trips',
         items: [
-          { title: '03/14, 23:52 — International Airport → Departure Terminal', meta: 'R$ 47,20 · 22 min' },
+          { title: '03/14, 23:52 — International Airport → Departure Terminal', meta: 'R$ 47.20 · 22 min' },
           { title: '03/12, 22:10 — Central Office → Palm Street, 120', meta: 'R$ 18.90 · 11 min' },
         ],
       },
       {
         title: 'Payment',
-        items: [{ title: 'Card ending 4821', meta: 'Visa' }],
+        items: [{ title: 'Card ending 4821', meta: 'Swipex' }],
       },
       {
         title: 'Final destination',

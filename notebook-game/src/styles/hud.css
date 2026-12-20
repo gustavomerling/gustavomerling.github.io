@@ -93,7 +93,12 @@
 
 .screen-cursor { position: absolute; left: 0; top: 0; pointer-events: none; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); z-index: 10001; }
 
-.laptop-screen { position: relative; }
+.laptop-overlay {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  pointer-events: none; z-index: 5;
+}
+.laptop-shell { position: relative; overflow: hidden; }
+.laptop-screen { position: relative; pointer-events: auto; }
 .laptop-os { position: relative; overflow: hidden; pointer-events: auto; }
 .laptop-os .os-screen { position: absolute; left: 0; top: 0; }
 

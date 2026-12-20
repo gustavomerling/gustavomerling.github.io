@@ -7,8 +7,11 @@ import {
   MessageCircle,
   Phone,
   Settings,
+  SwatchBook,
   type LucideIcon,
 } from 'lucide-react';
+import { getBrandInfo } from '../../brands/brandLookup';
+import type { SystemIconId } from '../../designSystem/tokens';
 
 export type MobileAppId =
   | 'phone'
@@ -18,36 +21,39 @@ export type MobileAppId =
   | 'maps'
   | 'rides'
   | 'bank'
-  | 'settings';
+  | 'settings'
+  | 'designsystem';
 
 export interface MobileAppMeta {
   title: string;
   icon: LucideIcon;
+  // Bespoke brand id from src/brands (used as squircle icon tile and inside app chrome).
+  brandId?: string;
+  // Unified system squircle icon id (matches brand plate geometry).
+  systemIcon?: SystemIconId;
   // Accent color of the app.
   color: string;
 }
 
+function brandColor(brandId: string, fallback: string) {
+  return getBrandInfo(brandId)?.palette[2] ?? getBrandInfo(brandId)?.color ?? fallback;
+}
+
 export const MOBILE_APPS: Record<MobileAppId, MobileAppMeta> = {
-  phone: { title: 'Phone', icon: Phone, color: '#2f9e62' },
-  messages: { title: 'Messages', icon: MessageCircle, color: '#2f6fd0' },
-  camera: { title: 'Camera', icon: Camera, color: '#3a3a3c' },
-  photos: { title: 'Photos', icon: ImageIcon, color: '#d6249f' },
-  maps: { title: 'Maps', icon: MapIcon, color: '#34a853' },
-  rides: { title: 'Rides', icon: Car, color: '#111111' },
-  bank: { title: 'Bank', icon: Banknote, color: '#003399' },
-  settings: { title: 'Settings', icon: Settings, color: '#6b7b8f' },
+  phone: { title: 'Phone', icon: Phone, systemIcon: 'phone', color: '#16a34a' },
+  messages: { title: 'Chatto', icon: MessageCircle, brandId: 'messaging', color: brandColor('messaging', '#22c55e') },
+  camera: { title: 'Camera', icon: Camera, systemIcon: 'camera', color: '#475569' },
+  photos: { title: 'LastPic', icon: ImageIcon, brandId: 'photos', color: brandColor('photos', '#e11d48') },
+  maps: { title: 'Wayfinder', icon: MapIcon, brandId: 'maps', color: brandColor('maps', '#0ea5e9') },
+  rides: { title: 'LastRide', icon: Car, brandId: 'ride-hailing', color: brandColor('ride-hailing', '#e36a2c') },
+  bank: { title: 'Banco', icon: Banknote, brandId: 'bank', color: brandColor('bank', '#1e3a8a') },
+  settings: { title: 'Settings', icon: Settings, systemIcon: 'settings', color: '#64748b' },
+  designsystem: { title: 'Design', icon: SwatchBook, systemIcon: 'design', color: '#7c3aed' },
 };
 
-// Order of apps on the home screen.
-export const MOBILE_APP_ORDER: MobileAppId[] = [
-  'phone',
-  'messages',
-  'camera',
-  'photos',
-  'maps',
-  'rides',
-  'bank',
-  'settings',
+// Home screen page 1 (main apps) and page 2 (system & reference).
+export const MOBILE_HOME_PAGES: MobileAppId[][] = [
+  ['messages', 'photos', 'maps', 'rides', 'bank', 'phone', 'camera', 'settings', 'designsystem'],
 ];
 
 // Apps that stay in the dock (bottom).

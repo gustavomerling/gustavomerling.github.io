@@ -2,6 +2,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react';
 import { Minus, Square, X } from 'lucide-react';
 import { useGame } from '../game/store';
 import type { OsWindow } from '../game/slices/os';
+import { AppIcon } from './AppIcon';
 import { APP_META } from './appMeta';
 import { OS } from './layout';
 import { AppView } from './apps/AppView';
@@ -15,7 +16,6 @@ export function WindowFrame({ win }: { win: OsWindow }) {
   const toggleMaximize = useGame((s) => s.toggleMaximize);
   const moveWindow = useGame((s) => s.moveWindow);
   const meta = APP_META[win.app];
-  const Icon = meta.icon;
 
   const startDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -51,7 +51,7 @@ export function WindowFrame({ win }: { win: OsWindow }) {
       aria-label={meta.title}
     >
       <div className="os-titlebar" onPointerDown={startDrag} onDoubleClick={() => toggleMaximize(win.id)}>
-        <Icon size={13} />
+        <AppIcon app={win.app} size={15} />
         <span className="os-title">{meta.title}</span>
         <div className="os-window-actions" onPointerDown={(e) => e.stopPropagation()}>
           <button type="button" onClick={() => minimizeWindow(win.id)} title="Minimize" aria-label="Minimize">

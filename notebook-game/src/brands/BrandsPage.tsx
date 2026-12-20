@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { SELECTED_BRANDS, type SelectedMonopoly } from './brandsSelection';
+import { SELECTED_BRANDS } from './brandsSelection';
+import { BrandLogo } from './BrandLogo';
+import { BrandLockup } from './BrandLockup';
+import { MonopolyLogo } from './MonopolyLogo';
+import { LogotypeView } from './logotypes/LogotypeView';
+import { LANGUAGES, TILE_FILL, type MonopolyId } from './languages';
+import { BRAND_PALETTES, PALETTE_ROLES, houseFor, paletteFor, readable } from './palettes';
+import { wordmarkFor } from './wordmarks';
 import './brands.css';
 
 export function BrandsPage() {
@@ -21,7 +28,26 @@ export function BrandsPage() {
   const [copied, setCopied] = useState(false);
   const [showJson, setShowJson] = useState(false);
 
-  const json = useMemo(() => JSON.stringify(SELECTED_BRANDS, null, 2), []);
+  const json = useMemo(
+    () =>
+      JSON.stringify(
+        SELECTED_BRANDS.map((m) => ({
+          ...m,
+          language: LANGUAGES[m.monopolyId as MonopolyId].label,
+          houseFont: LANGUAGES[m.monopolyId as MonopolyId].wordmark.font,
+          housePalette: houseFor(m.monopolyId).colors,
+          houseMood: houseFor(m.monopolyId).mood,
+          brands: m.brands.map((b) => ({
+            ...b,
+            palette: paletteFor(b.brandId),
+            wordmark: wordmarkFor(b.brandId),
+          })),
+        })),
+        null,
+        2,
+      ),
+    [],
+  );
 
   const copy = async () => {
     try {
@@ -38,8 +64,8 @@ export function BrandsPage() {
       <header className="brands-header">
         <div className="brands-header-row">
           <div>
-            <h1>Brand replacement planner</h1>
-            <p>Final selection: 5 monopolies, one chosen name each, one chosen identity per brand.</p>
+            <h1>Brand identity system</h1>
+            <p>5 monopolies. Each one has a house palette and a shared graphic language. Every brand has an icon and a logo.</p>
           </div>
           <div className="brands-header-actions">
             <button type="button" onClick={copy}>{copied ? 'Copied!' : 'Copy JSON'}</button>
@@ -50,29 +76,117 @@ export function BrandsPage() {
         </div>
       </header>
 
-      <div className="brands-columns">
-        {SELECTED_BRANDS.map((m: SelectedMonopoly) => (
-          <section key={m.monopolyId} className="brands-column">
-            <h2 className="brands-column-title">{m.monopolyName}</h2>
-            <p className="brands-column-rationale">{m.monopolyRationale}</p>
-            <p className="brands-column-id">{m.monopolyId}</p>
-            <ul className="brands-brand-list">
-              {m.brands.map((b) => (
-                <li key={b.brandId} className="brands-brand-item">
-                  <div className="brands-brand-head">
-                    <span className="brands-swatch" style={{ background: b.chosen.color }} />
-                    <strong className="brands-brand-name">{b.chosen.name}</strong>
+      <section className="brands-legend">
+        <p>
+          The icon is the app tile. The logo is the name, in that product&apos;s own type, with the symbol beside it and no tile.
+          Brands in one monopoly share a tile shape, a stroke and a signature. Palettes use one ladder (tint, light, core, deep,
+          accent) and never use black or white. The monopoly itself now has a palette too.
+        </p>
+        <ul className="brands-legend-list">
+          {SELECTED_BRANDS.map((m) => {
+            const lang = LANGUAGES[m.monopolyId as MonopolyId];
+            const house = houseFor(m.monopolyId);
+            return (
+              <li key={m.monopolyId}>
+                <span className="brands-legend-dot" style={{ background: house.colors[2] }} />
+                <strong>{lang.label}</strong>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {SELECTED_BRANDS.map((m) => {
+        const languageId = m.monopolyId as MonopolyId;
+        const lang = LANGUAGES[languageId];
+        const house = houseFor(languageId);
+        return (
+          <section
+            key={m.monopolyId}
+            className={`brands-monopoly brands-monopoly--${languageId}`}
+            style={{ ['--house' as string]: house.colors[2] }}
+          >
+            <header className="brands-monopoly-head">
+              <div className="brands-monopoly-stage">
+                <div className="brand-icon">
+                  <MonopolyLogo monopolyId={languageId} />
+                  <span className="brand-caption">Icon</span>
+                </div>
+                <div className="brand-logo brands-monopoly-logowrap">
+                  <LogotypeView id={languageId} kind="monopoly" name={m.monopolyName} palette={house.colors} />
+                  <span className="brand-caption">Logo</span>
+                </div>
+              </div>
+              <div className="brands-monopoly-text">
+                <p className="brands-monopoly-rationale">{m.monopolyRationale}</p>
+                <p className="brands-monopoly-rule">
+                  <span className="brands-tag">{lang.label}</span>
+                  {lang.rule}
+                </p>
+                <p className="brands-monopoly-rule">
+                  <span className="brands-tag">House font</span>
+                  {lang.wordmark.font.split(',')[0].replace(/'/g, '')}
+                </p>
+                <div className="brands-house">
+                  <span className="brands-tag">Palette</span>
+                  <div className="brands-house-palette">
+                    {house.colors.map((hex, i) => (
+                      <div key={hex + i} className="brands-house-swatch" title={`${PALETTE_ROLES[i]} ${hex}`}>
+                        <span style={{ background: hex }} />
+                        <em>{PALETTE_ROLES[i]}</em>
+                        <code>{hex.replace('#', '')}</code>
+                      </div>
+                    ))}
                   </div>
-                  <span className="brands-brand-real">{b.realName}</span>
-                  <span className="brands-brand-line">Logo: {b.chosen.logo}</span>
-                  <span className="brands-brand-line">Type: {b.chosen.typography}</span>
-                  <span className="brands-brand-rationale">{b.chosen.rationale}</span>
-                </li>
-              ))}
+                  <p className="brands-house-mood">{house.mood}</p>
+                </div>
+              </div>
+              <div className="brands-monopoly-count">{m.brands.length} brands</div>
+            </header>
+
+            <ul className="brands-grid">
+              {m.brands.map((b) => {
+                const palette = BRAND_PALETTES[b.brandId] ?? [];
+                const mark = wordmarkFor(b.brandId);
+                const tile = TILE_FILL[lang.shape];
+                const iconColor =
+                  lang.shape === 'disc'
+                    ? b.chosen.color
+                    : readable(tile, b.chosen.color, palette);
+                return (
+                  <li key={b.brandId} className="brand-card">
+                    <div className="brand-stage">
+                      <div className="brand-icon">
+                        <BrandLogo brandId={b.brandId} color={iconColor} language={languageId} size={68} palette={palette} />
+                        <span className="brand-caption">Icon</span>
+                      </div>
+                      <div className="brand-logo">
+                        <BrandLockup brandId={b.brandId} name={b.chosen.name} language={languageId} palette={palette} />
+                        <span className="brand-caption">Logo</span>
+                      </div>
+                    </div>
+                    <span className="brand-card-real">{b.realName}</span>
+
+                    <div className="brand-palette">
+                      {palette.map((hex, i) => (
+                        <div key={hex + i} className="brand-swatch" title={`${PALETTE_ROLES[i] ?? ''} ${hex}`}>
+                          <span style={{ background: hex }} />
+                          <code>{hex.replace('#', '')}</code>
+                        </div>
+                      ))}
+                    </div>
+
+                    <p className="brand-card-type">
+                      <span className="brand-card-font">{mark.family}</span> {mark.weight} · {b.chosen.typography}</p>
+                    <p className="brand-card-line">{b.chosen.logo}</p>
+                    <p className="brand-card-rationale">{b.chosen.rationale}</p>
+                  </li>
+                );
+              })}
             </ul>
           </section>
-        ))}
-      </div>
+        );
+      })}
 
       {showJson && <pre className="brands-json">{json}</pre>}
     </div>

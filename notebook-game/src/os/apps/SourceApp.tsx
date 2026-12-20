@@ -1,3 +1,5 @@
+import { BrandLogo } from '../../brands/BrandLogo';
+import { getBrandPalette } from '../../brands/brandLookup';
 import { useGame } from '../../game/store';
 import { SOURCE_APPS } from '../data/sourceApps';
 
@@ -5,7 +7,7 @@ interface SourceAppProps {
   kind: string;
 }
 
-// Simple viewer for source apps (Maps, Photos, Bank, Rides).
+// Simple viewer for branded source apps (Wayfinder, LastPic, Banco, LastRide).
 export function SourceApp({ kind }: SourceAppProps) {
   const profile = useGame((s) => s.osProfile);
   const data = SOURCE_APPS[kind];
@@ -15,7 +17,7 @@ export function SourceApp({ kind }: SourceAppProps) {
   return (
     <div className="app-source">
       <div className="app-toolbar">
-        <span style={{ color: data.accent, fontWeight: 700 }}>{data.title.charAt(0)}</span>
+        <BrandLogo brandId={data.brandId} size={18} palette={getBrandPalette(data.brandId)} />
         <strong>{data.title}</strong>
         <span className="notes-state">{profile === 'work' ? 'Work' : 'Marina'}</span>
       </div>

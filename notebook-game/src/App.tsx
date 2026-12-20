@@ -1,5 +1,6 @@
 import { GameCanvas } from './game/GameCanvas';
 import { Hud } from './ui/Hud';
+import { LaptopScreen } from './world/routine/LaptopScreen';
 import { OsPage } from './os/OsPage';
 import { MobilePage } from './mobile/MobilePage';
 import { isOsRoute } from './os/route';
@@ -20,6 +21,7 @@ export function App() {
   return (
     <div className="app">
       <GameCanvas />
+      <LaptopScreen />
       <Hud />
     </div>
   );

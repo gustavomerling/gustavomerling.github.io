@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles/base.css';
 import './styles/hud.css';
+import './brands/brands.css';
+import './styles/oblivionOs.css';
 import './os/os.css';
 import './mobile/mobile.css';
 

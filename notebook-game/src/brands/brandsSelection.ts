@@ -62,9 +62,9 @@ export const SELECTED_BRANDS: SelectedMonopoly[] = [
     monopolyName: 'Graveyard Shift',
     monopolyRationale: 'Delivering while you sleep. Or do not.',
     brands: [
-      { brandId: 'ride-hailing', realName: 'Uber', chosen: { name: 'LastRide', logo: 'Car with skull on hood', typography: 'Clean sans, medium', color: '#111827', rationale: 'Your final trip.' } },
-      { brandId: 'ride-hailing-alt', realName: '99', chosen: { name: 'FinalFare', logo: 'Meter at 0.00, stopped', typography: 'Playful sans, bold', color: '#92400e', rationale: 'Pay up. It is your last.' } },
-      { brandId: 'food-delivery', realName: 'iFood', chosen: { name: 'DeadFood', logo: 'Burger with skull patty', typography: 'Appetizing rounded sans, bold', color: '#991b1b', rationale: 'Delivered cold. Like the grave.' } },
+      { brandId: 'ride-hailing', realName: 'Uber', chosen: { name: 'LastRide', logo: 'Hearse car, cross on the roof', typography: 'Clean sans, medium', color: '#E36A2C', rationale: 'Your final trip.' } },
+      { brandId: 'ride-hailing-alt', realName: '99', chosen: { name: 'FinalFare', logo: 'Meter crossed out at zero', typography: 'Playful sans, bold', color: '#E09A12', rationale: 'Pay up. It is your last.' } },
+      { brandId: 'food-delivery', realName: 'iFood', chosen: { name: 'DeadFood', logo: 'Burger with a skull in the patty', typography: 'Appetizing rounded sans, bold', color: '#C5362B', rationale: 'Delivered cold. Like the grave.' } },
     ],
   },
   {

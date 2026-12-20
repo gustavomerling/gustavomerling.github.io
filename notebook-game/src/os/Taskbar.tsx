@@ -1,9 +1,10 @@
-import { CalendarDays, LayoutGrid } from 'lucide-react';
+import { BatteryFull, SunMedium, Volume2, Wifi } from 'lucide-react';
 import { useGame } from '../game/store';
 import { formatClock } from '../game/routine';
+import { AppIcon } from './AppIcon';
 import { APP_META } from './appMeta';
 
-// Bottom bar: Start, open windows and game clock.
+// Bottom taskbar: monochrome Lumos Start button, active window pills, and system tray.
 export function Taskbar() {
   const windows = useGame((s) => s.osWindows);
   const active = useGame((s) => s.osActive);
@@ -21,13 +22,16 @@ export function Taskbar() {
         className={`os-start-btn ${startOpen ? 'open' : ''}`}
         onClick={() => toggleStart()}
         title="Start"
+        aria-label="Open Start menu"
       >
-        <LayoutGrid size={14} />
-        <span>Start</span>
+        <SunMedium size={14} strokeWidth={2.2} />
+        <span>Lumos</span>
       </button>
+
+      <div className="os-tasks-sep" aria-hidden />
+
       <div className="os-tasks">
         {windows.map((w) => {
-          const Icon = APP_META[w.app].icon;
           const isActive = active === w.id && !w.minimized;
           return (
             <button
@@ -37,16 +41,23 @@ export function Taskbar() {
               title={APP_META[w.app].title}
               onClick={() => (isActive ? minimizeWindow(w.id) : focusWindow(w.id))}
             >
-              <Icon size={13} />
+              <AppIcon app={w.app} size={17} />
             </button>
           );
         })}
       </div>
+
       <div className="os-tray">
-        <span className="os-day">
-          <CalendarDays size={12} /> Day {day}
-        </span>
-        <time>{formatClock(minutes)}</time>
+        <div className="os-tray-icons" aria-hidden>
+          <Wifi size={11} />
+          <Volume2 size={11} />
+          <BatteryFull size={12} />
+        </div>
+        <div className="os-tray-sep" aria-hidden />
+        <div className="os-tray-clock">
+          <time>{formatClock(minutes)}</time>
+          <span className="os-day">Day {day}</span>
+        </div>
       </div>
     </footer>
   );

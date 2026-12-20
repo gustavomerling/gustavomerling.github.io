@@ -1,36 +1,49 @@
-interface SettingsAppProps {
-  settings: { wifi: boolean; bluetooth: boolean; dark: boolean; brightness: number; volume: number };
-  onChange: (next: any) => void;
+import { SwatchBook } from 'lucide-react';
+import { BrandLogo } from '../../brands/BrandLogo';
+import { getBrandPalette } from '../../brands/brandLookup';
+
+interface ControlSettings {
+  wifi: boolean;
+  bluetooth: boolean;
+  dark: boolean;
+  brightness: number;
+  volume: number;
 }
 
-// Settings app: device preferences.
-export function SettingsApp({ settings, onChange }: SettingsAppProps) {
+interface SettingsAppProps {
+  settings: ControlSettings;
+  onChange: (next: ControlSettings) => void;
+  onOpenDesign: () => void;
+}
+
+// Settings app: unified Oblivion switches, sliders, and Pockit OS card.
+export function SettingsApp({ settings, onChange, onOpenDesign }: SettingsAppProps) {
   const toggle = (key: 'wifi' | 'bluetooth' | 'dark') =>
     onChange({ ...settings, [key]: !settings[key] });
   return (
     <div className="m-settings">
       <div className="m-settings-section">
         <h4>Network</h4>
-        <label className="m-settings-row">
-          Wi-Fi
-          <input type="checkbox" checked={settings.wifi} onChange={() => toggle('wifi')} />
-        </label>
-        <label className="m-settings-row">
-          Bluetooth
-          <input type="checkbox" checked={settings.bluetooth} onChange={() => toggle('bluetooth')} />
-        </label>
+        <div className="m-settings-row">
+          <span>Wi-Fi</span>
+          <button type="button" className={`ds-switch ${settings.wifi ? 'on' : ''}`} onClick={() => toggle('wifi')} aria-label="Toggle Wi-Fi" />
+        </div>
+        <div className="m-settings-row">
+          <span>Bluetooth</span>
+          <button type="button" className={`ds-switch ${settings.bluetooth ? 'on' : ''}`} onClick={() => toggle('bluetooth')} aria-label="Toggle Bluetooth" />
+        </div>
       </div>
       <div className="m-settings-section">
         <h4>Display</h4>
+        <div className="m-settings-row">
+          <span>Dark mode</span>
+          <button type="button" className={`ds-switch ${settings.dark ? 'on' : ''}`} onClick={() => toggle('dark')} aria-label="Toggle Dark mode" />
+        </div>
         <label className="m-settings-row">
-          Dark mode
-          <input type="checkbox" checked={settings.dark} onChange={() => toggle('dark')} />
-        </label>
-        <label className="m-settings-row">
-          Brightness
+          <span>Brightness</span>
           <input
             type="range"
-            min={0}
+            min={15}
             max={100}
             value={settings.brightness}
             onChange={(e) => onChange({ ...settings, brightness: Number(e.target.value) })}
@@ -40,7 +53,7 @@ export function SettingsApp({ settings, onChange }: SettingsAppProps) {
       <div className="m-settings-section">
         <h4>Sound</h4>
         <label className="m-settings-row">
-          Volume
+          <span>Volume</span>
           <input
             type="range"
             min={0}
@@ -49,6 +62,17 @@ export function SettingsApp({ settings, onChange }: SettingsAppProps) {
             onChange={(e) => onChange({ ...settings, volume: Number(e.target.value) })}
           />
         </label>
+      </div>
+      <div className="m-settings-about">
+        <BrandLogo brandId="mobile-os" size={28} palette={getBrandPalette('mobile-os')} />
+        <div>
+          <strong>Pockit OS</strong>
+          <small>by Oblivion · 360 × 640</small>
+        </div>
+        <button type="button" className="ds-btn secondary" onClick={onOpenDesign}>
+          <SwatchBook size={12} />
+          DS
+        </button>
       </div>
     </div>
   );

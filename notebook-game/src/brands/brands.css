@@ -1,18 +1,20 @@
 .brands-page {
-  max-width: 1600px;
+  max-width: 1500px;
   margin: 0 auto;
-  padding: 24px 16px 64px;
+  padding: 28px 20px 72px;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: #1f2937;
-  background: #f8fafc;
+  background: #f6f7f9;
   min-height: 100vh;
 }
-.brands-header { margin-bottom: 20px; }
+
+/* header */
+.brands-header { margin-bottom: 16px; }
 .brands-header-row {
   display: flex; align-items: flex-end; justify-content: space-between;
   gap: 16px; flex-wrap: wrap;
 }
-.brands-header h1 { margin: 0 0 4px; font-size: 24px; }
+.brands-header h1 { margin: 0 0 4px; font-size: 24px; letter-spacing: -0.01em; }
 .brands-header p { color: #64748b; margin: 0; font-size: 13px; }
 .brands-header-actions { display: flex; gap: 8px; }
 .brands-header-actions button {
@@ -20,41 +22,725 @@
   border-radius: 6px; cursor: pointer; font-size: 14px;
 }
 .brands-secondary { background: #fff !important; color: #2563eb !important; }
-.brands-columns {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
-  align-items: start;
-}
-.brands-column {
+
+/* legend */
+.brands-legend {
   background: #fff;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+.brands-legend p { margin: 0 0 10px; font-size: 12.5px; color: #475569; line-height: 1.55; max-width: 90ch; }
+.brands-legend-list {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 8px 18px;
+}
+.brands-legend-list li { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #334155; }
+.brands-legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+/* monopoly section */
+.brands-monopoly {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-top: 3px solid var(--house, #cbd5e1);
+  border-radius: 14px;
+  padding: 18px 18px 20px;
+  margin-bottom: 18px;
+}
+.brands-monopoly-head {
+  display: flex; align-items: center; gap: 16px;
+  padding-bottom: 14px; margin-bottom: 16px;
+  border-bottom: 1px solid #eef1f5;
+}
+.brands-monopoly-text { flex: 1; min-width: 0; }
+.brands-monopoly-head h2 { margin: 0 0 2px; font-size: 20px; }
+.brands-monopoly-rationale { margin: 0 0 6px; font-size: 12px; color: #64748b; font-style: italic; }
+.brands-monopoly-rule { margin: 0; font-size: 11.5px; color: #475569; line-height: 1.5; max-width: 88ch; }
+.brands-tag {
+  display: inline-block; margin-right: 8px; padding: 2px 7px;
+  border-radius: 999px; background: #eef2f7; color: #334155;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.brands-monopoly-count { font-size: 11px; color: #94a3b8; white-space: nowrap; align-self: flex-start; margin-top: 6px; }
+
+.brands-house { margin-top: 10px; max-width: 440px; }
+.brands-house-palette { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.brands-house-swatch span {
+  display: block; height: 34px; border-radius: 6px;
+  box-shadow: inset 0 0 0 1px #00000018;
+}
+.brands-house-swatch em, .brands-house-swatch code {
+  display: block; font-style: normal; font-size: 9px; color: #64748b; line-height: 1.3;
+}
+.brands-house-swatch code { color: #94a3b8; letter-spacing: 0.02em; }
+.brands-house-mood { margin: 6px 0 0; font-size: 12px; color: #64748b; }
+
+/* brand cards */
+.brands-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+.brand-card {
+  border: 1px solid #eef1f5;
+  border-radius: 10px;
   padding: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+  background: #fcfcfd;
 }
-.brands-column-title { margin: 0 0 2px; font-size: 16px; text-transform: capitalize; }
-.brands-column-rationale { font-size: 11px; color: #64748b; font-style: italic; margin: 0 0 2px; }
-.brands-column-id { font-size: 10px; color: #94a3b8; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.05em; }
-.brands-brand-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
-.brands-brand-item {
-  border-top: 1px solid #f1f5f9;
-  padding-top: 8px;
-  display: flex; flex-direction: column; gap: 2px;
+.brand-stage { display: flex; gap: 8px; align-items: stretch; }
+.brand-icon, .brand-logo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.brand-logo { flex: 1; }
+.brand-icon svg { filter: drop-shadow(0 2px 2px #0f172a14); }
+.brand-caption {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #94a3b8;
 }
-.brands-brand-item:first-child { border-top: none; padding-top: 0; }
-.brands-brand-head { display: flex; align-items: center; gap: 6px; }
-.brands-swatch { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; border: 1px solid #0002; }
-.brands-brand-name { font-size: 13px; }
-.brands-brand-real { font-size: 11px; color: #94a3b8; }
-.brands-brand-line { font-size: 10px; color: #64748b; }
-.brands-brand-rationale { font-size: 10px; color: #64748b; font-style: italic; margin-top: 2px; }
+.brand-lockup {
+  flex: 1;
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px 8px 2px;
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px #00000014;
+}
+.brand-lockup-type { min-width: 0; display: flex; flex-direction: column; gap: 5px; padding-bottom: 2px; }
+.brand-lockup-name { font-size: 18px; line-height: 1.05; }
+.brand-lockup-rule {
+  display: block; height: 3px; width: 36%; border-radius: 2px;
+  background: var(--rule);
+}
+.brand-lockup--social .brand-lockup-rule { height: 5px; width: 18px; border-radius: 99px; }
+.brand-lockup--transport .brand-lockup-rule {
+  position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 4px; border-radius: 0;
+}
+.brand-lockup--plain {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0 4px 0 8px;
+  overflow: visible;
+}
+.brands-monopoly-stage {
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+  flex-shrink: 0;
+  padding-right: 18px;
+  border-right: 1px solid #eef1f5;
+}
+.brands-monopoly-logowrap {
+  justify-content: flex-end;
+}
+.brands-monopoly-logowrap .logotype {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* pure typographic logotypes (Iron Vault family) */
+.logotype {
+  display: inline-flex;
+  flex-direction: column;
+  width: fit-content;
+  user-select: none;
+}
+
+/* Iron Vault monopoly */
+.logotype--iron-vault {
+  gap: 0;
+}
+.logotype-iv-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  line-height: 1;
+  padding-bottom: 5px;
+  font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+}
+.logotype-iv-iron {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.logotype-iv-sep {
+  display: block;
+  width: 1px;
+  height: 20px;
+  opacity: 0.78;
+}
+.logotype-iv-vault {
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+}
+.logotype-iv-top-rule {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+}
+.logotype-iv-bottom-rule {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  width: 100%;
+}
+.logotype-iv-line {
+  flex: 1;
+  height: 1px;
+  opacity: 0.85;
+}
+.logotype-iv-led {
+  width: 16px;
+  height: 2.5px;
+  border-radius: 99px;
+}
+
+/* Banco */
+.logotype--banco {
+  align-items: center;
+}
+.logotype-banco-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 3px;
+}
+.logotype-banco-hair {
+  flex: 1;
+  height: 1px;
+  opacity: 0.9;
+}
+.logotype-banco-diamond {
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+.logotype-banco-name {
+  font-family: 'Book Antiqua', 'Palatino Linotype', Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1.05;
+  padding-left: 0.2em; /* optical center to offset trailing tracking */
+}
+.logotype-banco-rule-main {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  margin-top: 4px;
+}
+.logotype-banco-rule-sub {
+  display: block;
+  width: 82%;
+  height: 1px;
+  margin-top: 2.5px;
+}
+
+/* Swipex */
+.logotype--swipex {
+  gap: 1px;
+}
+.logotype-sx-row {
+  display: flex;
+  align-items: baseline;
+  line-height: 0.96;
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  font-style: italic;
+}
+.logotype-sx-swipe {
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+}
+.logotype-sx-x {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  margin-left: 0.5px;
+}
+.logotype-sx-blade {
+  display: block;
+  width: calc(100% + 8px);
+  height: 8px;
+  margin-left: -2px;
+}
+
+/* Daily Leak monopoly */
+.logotype-dl-top {
+  display: block;
+  width: 100%;
+  height: 1px;
+  opacity: 0.55;
+  margin-bottom: 4px;
+}
+.logotype-dl-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  line-height: 0.98;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+}
+.logotype-dl-daily {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.logotype-dl-leak {
+  font-size: 25px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+.logotype-dl-bottom {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  margin-top: 5px;
+}
+.logotype-dl-rule-main {
+  flex: 2;
+  height: 2px;
+}
+.logotype-dl-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.logotype-dl-rule-sub {
+  flex: 1;
+  height: 2px;
+}
+
+/* Beacon */
+.logotype--beacon {
+  align-items: center;
+}
+.logotype-bn-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  margin-bottom: 3px;
+}
+.logotype-bn-line {
+  flex: 1;
+  height: 1px;
+  opacity: 0.85;
+}
+.logotype-bn-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.logotype-bn-name {
+  font-family: Georgia, 'Iowan Old Style', serif;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.02;
+  padding-left: 0.14em;
+}
+.logotype-bn-bottom {
+  display: block;
+  width: 100%;
+  height: 2px;
+  margin-top: 4px;
+}
+
+/* Plaza */
+.logotype--plaza {
+  gap: 4px;
+}
+.logotype-pz-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 0.96;
+}
+.logotype-pz-name {
+  font-family: 'Segoe UI', Corbel, sans-serif;
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.logotype-pz-stop {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+}
+.logotype-pz-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.logotype-pz-dots span {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.logotype-pz-dots .logotype-pz-dash {
+  width: 28px;
+  height: 3px;
+  border-radius: 99px;
+}
+
+/* Reporta */
+.logotype-rp-top {
+  display: block;
+  width: 100%;
+  height: 3px;
+  margin-bottom: 3px;
+}
+.logotype-rp-name {
+  font-family: 'Arial Narrow', 'Bahnschrift', 'Segoe UI', sans-serif;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.0;
+}
+.logotype-rp-bottom {
+  display: flex;
+  gap: 3px;
+  margin-top: 4px;
+  width: 100%;
+}
+.logotype-rp-bar {
+  flex: 1;
+  height: 2px;
+}
+.logotype-rp-tail {
+  flex: 2;
+  height: 2px;
+}
+
+/* Graveyard Shift monopoly */
+.logotype-gs-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 0.96;
+  font-family: 'Arial Narrow', 'Bahnschrift', 'Segoe UI', sans-serif;
+}
+.logotype-gs-main {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+.logotype-gs-accent {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+.logotype-gs-road {
+  display: flex;
+  gap: 4px;
+  margin-top: 5px;
+  width: 100%;
+}
+.logotype-gs-road span {
+  display: block;
+  height: 3.5px;
+  border-radius: 1px;
+}
+
+/* LastRide */
+.logotype-lr-row {
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  line-height: 0.98;
+  font-family: 'Bahnschrift', 'DIN Alternate', 'Segoe UI', sans-serif;
+}
+.logotype-lr-last {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.logotype-lr-ride {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.logotype-lr-bar {
+  display: block;
+  width: 100%;
+  height: 3.5px;
+  margin-top: 4px;
+}
+
+/* FinalFare */
+.logotype-ff-row {
+  display: flex;
+  align-items: baseline;
+  line-height: 0.98;
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  font-style: italic;
+}
+.logotype-ff-final {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.logotype-ff-fare {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.logotype-ff-rule {
+  display: flex;
+  gap: 3px;
+  margin-top: 4px;
+  width: 100%;
+}
+.logotype-ff-amber {
+  flex: 2.2;
+  height: 3px;
+  transform: skewX(-24deg);
+}
+.logotype-ff-teal {
+  flex: 1;
+  height: 3px;
+  transform: skewX(-24deg);
+}
+
+/* DeadFood */
+.logotype-df-row {
+  display: flex;
+  align-items: baseline;
+  line-height: 0.98;
+  font-family: 'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', sans-serif;
+}
+.logotype-df-dead {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.logotype-df-food {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.logotype-df-pill {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  margin-top: 4px;
+}
+
+/* spec-driven pure typographic logotypes (Glasshouse & Oblivion) */
+.logotype--styled {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  position: relative;
+}
+.logotype-styled-body {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.logotype-styled-row {
+  display: flex;
+  align-items: baseline;
+  line-height: 0.98;
+}
+.logotype-inline-dot {
+  display: inline-block;
+  margin-left: 3px;
+  flex-shrink: 0;
+}
+.logotype-cursor-block {
+  display: inline-block;
+  width: 9px;
+  height: 0.78em;
+  margin-left: 4px;
+  border-radius: 1.5px;
+  align-self: center;
+}
+.logotype--leftbar {
+  gap: 9px;
+}
+.logotype-left-accent {
+  display: block;
+  width: 4px;
+  height: 26px;
+  border-radius: 99px;
+  flex-shrink: 0;
+}
+.logotype--brackets {
+  padding: 5px 10px;
+}
+.logotype--brackets::before,
+.logotype--brackets::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--bracket, #3b82f6);
+  pointer-events: none;
+}
+.logotype--brackets::before {
+  top: 0;
+  left: 0;
+  border-right: none;
+  border-bottom: none;
+}
+.logotype--brackets::after {
+  right: 0;
+  bottom: 0;
+  border-left: none;
+  border-top: none;
+}
+.logotype-rule-overline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.logotype-rule-overline-bar {
+  flex: 1;
+  height: 2.5px;
+  border-radius: 99px;
+}
+.logotype-rule-overline-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.logotype-rule-dashed {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+.logotype-rule-dashed-line {
+  flex: 1;
+  height: 0;
+  border-bottom: 2.5px dashed;
+}
+.logotype-rule-step {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  width: 100%;
+}
+.logotype-rule-step span {
+  display: block;
+  height: 4px;
+  border-radius: 1.5px;
+}
+.logotype-rule-wave {
+  display: block;
+  width: 100%;
+  height: 7px;
+}
+.logotype-rule-solid {
+  display: block;
+}
+.logotype-rule-split {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+}
+.logotype-rule-split span {
+  display: block;
+  border-radius: 1px;
+}
+.logotype-rule-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.logotype-rule-dot {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.logotype-rule-dash {
+  display: block;
+  width: 24px;
+  height: 3px;
+  border-radius: 99px;
+}
+.logotype-rule-dotend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+.logotype-rule-dotend-line {
+  flex: 1;
+  height: 2.5px;
+  border-radius: 99px;
+}
+.logotype-rule-dotend-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.logotype-rule-double {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+  width: 100%;
+}
+.logotype-rule-double span {
+  display: block;
+  width: 100%;
+  border-radius: 1px;
+}
+
+.brand-lockup--finance {
+  padding-left: 10px;
+  gap: 8px;
+}
+.brand-lockup--finance .brand-lockup-rule {
+  height: 1px; width: 100%;
+  box-shadow: 0 3px 0 var(--rule);
+}
+.brand-lockup--media .brand-lockup-rule { height: 2px; width: 78%; }
+.brand-card-real { font-size: 10.5px; color: #94a3b8; }
+
+.brand-palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.brand-swatch { display: flex; flex-direction: column; gap: 3px; }
+.brand-swatch span {
+  display: block; height: 24px; border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #00000014;
+}
+.brand-swatch code { font-size: 8.5px; color: #94a3b8; text-align: center; letter-spacing: 0.02em; }
+
+.brand-card-type { margin: 0; font-size: 10.5px; color: #64748b; line-height: 1.4; }
+.brand-card-font { color: #0f172a; font-weight: 600; }
+.brand-card-line { margin: 0; font-size: 10.5px; color: #94a3b8; }
+.brand-card-rationale { margin: 0; font-size: 10.5px; color: #64748b; font-style: italic; line-height: 1.45; }
+
 .brands-json {
-  background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px;
-  font-size: 12px; overflow: auto; max-height: 400px; margin: 20px 0 0;
+  background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px;
+  font-size: 12px; overflow: auto; max-height: 420px; margin: 20px 0 0;
 }
-@media (max-width: 1100px) {
-  .brands-columns { grid-template-columns: repeat(3, 1fr); }
-}
+
 @media (max-width: 720px) {
-  .brands-columns { grid-template-columns: 1fr; }
+  .brands-monopoly-head { flex-wrap: wrap; }
+  .brands-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .brands-grid { grid-template-columns: 1fr; }
 }

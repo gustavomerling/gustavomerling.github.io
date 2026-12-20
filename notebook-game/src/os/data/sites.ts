@@ -1,5 +1,7 @@
-// Fictional sites used by the notebook and phone browser.
-// All sample content (plain text) just to test layout and quantity.
+import { getBrandInfo } from '../../brands/brandLookup';
+
+// Fictional sites used by the notebook (Glide) and phone browser.
+// Identities come directly from src/brands (SELECTED_BRANDS).
 
 export type SiteCategory =
   | 'search'
@@ -29,32 +31,36 @@ export interface SiteSection {
 
 export interface Site {
   id: string;
+  brandId: string;
   name: string;
   domain: string;
   category: SiteCategory;
-  // Color of the site icon/letter.
   accent: string;
-  letter: string;
   summary: string;
   sections: SiteSection[];
   /** Extra words for the search. */
   keywords?: string[];
 }
 
+function accentOf(brandId: string, fallback: string) {
+  return getBrandInfo(brandId)?.palette[2] ?? getBrandInfo(brandId)?.color ?? fallback;
+}
+
 export const SITES: Site[] = [
   {
     id: 'search',
-    name: 'Box Search',
-    domain: 'search.box',
+    brandId: 'search',
+    name: 'Seek',
+    domain: 'seek.obv',
     category: 'search',
-    accent: '#2f6fd0',
-    letter: 'Q',
-    summary: 'Search engine for the fictional web.',
+    accent: accentOf('search', '#2563eb'),
+    summary: 'Search engine across the network.',
+    keywords: ['search', 'web', 'lookup'],
     sections: [
       {
         title: 'Most searched',
         lines: [
-          'today\'s news',
+          "today's news",
           'address Palm Street',
           'Instant query',
           'consulting contracts',
@@ -64,20 +70,20 @@ export const SITES: Site[] = [
   },
   {
     id: 'gmail',
-    name: 'Gmail',
-    domain: 'mail.google.com',
+    brandId: 'email',
+    name: 'Mailo',
+    domain: 'mailo.obv',
     category: 'email',
-    accent: '#d93025',
-    letter: 'G',
-    summary: 'Email of the inherited profile.',
-    keywords: ['email', 'mail', 'inbox'],
+    accent: accentOf('email', '#ef4444'),
+    summary: 'Email inbox of the inherited profile.',
+    keywords: ['email', 'mail', 'inbox', 'mailo'],
     sections: [
       {
         title: 'Inbox (3 unread)',
         lines: [
           'Marina — If something happens to me — 23:41 — "If you are reading this, do not trust anyone."',
           'Henrique Salles — Pending matter — 18:07 — "We need to talk about what was agreed."',
-          'Bank — Movement alert — yesterday — "Instant of R$ 15,400.00 completed."',
+          'Banco — Movement alert — yesterday — "Instant of R$ 15,400.00 completed."',
           'Odete — Key in the drawer — 03/12 — "Drop by when you can."',
         ],
       },
@@ -89,13 +95,13 @@ export const SITES: Site[] = [
   },
   {
     id: 'whatsapp',
-    name: 'WhatsApp Web',
-    domain: 'web.whatsapp.com',
+    brandId: 'messaging',
+    name: 'Chatto',
+    domain: 'web.chatto.app',
     category: 'message',
-    accent: '#1faa59',
-    letter: 'W',
+    accent: accentOf('messaging', '#22c55e'),
     summary: 'Conversations and phone contacts.',
-    keywords: ['message', 'messages', 'chat', 'conversation', 'whatsapp'],
+    keywords: ['message', 'messages', 'chat', 'conversation', 'chatto'],
     sections: [
       {
         title: 'Recent conversations',
@@ -114,13 +120,13 @@ export const SITES: Site[] = [
   },
   {
     id: 'instagram',
-    name: 'Instagram',
-    domain: 'instagram.com',
+    brandId: 'photo-social',
+    name: 'Picta',
+    domain: 'picta.social',
     category: 'social',
-    accent: '#d6249f',
-    letter: 'I',
-    summary: 'Profiles and private messages.',
-    keywords: ['social network', 'photo', 'stories', 'dm'],
+    accent: accentOf('photo-social', '#d946ef'),
+    summary: 'Photos, profiles and private messages.',
+    keywords: ['social network', 'photo', 'stories', 'dm', 'picta'],
     sections: [
       {
         title: 'Profiles',
@@ -145,13 +151,13 @@ export const SITES: Site[] = [
   },
   {
     id: 'facebook',
-    name: 'Facebook',
-    domain: 'facebook.com',
+    brandId: 'general-social',
+    name: 'GhostFace',
+    domain: 'ghostface.social',
     category: 'social',
-    accent: '#1877f2',
-    letter: 'F',
+    accent: accentOf('general-social', '#4f46e5'),
     summary: 'Public and private profiles.',
-    keywords: ['social network', 'profile'],
+    keywords: ['social network', 'profile', 'ghostface'],
     sections: [
       {
         title: 'Profiles',
@@ -165,13 +171,13 @@ export const SITES: Site[] = [
   },
   {
     id: 'x',
-    name: 'X / Twitter',
-    domain: 'x.com',
+    brandId: 'microblog',
+    name: 'Chirp',
+    domain: 'chirp.social',
     category: 'social',
-    accent: '#0f1419',
-    letter: 'X',
+    accent: accentOf('microblog', '#0ea5e9'),
     summary: 'Public and anonymous posts.',
-    keywords: ['twitter', 'post', 'social network'],
+    keywords: ['chirp', 'post', 'social network', 'feed'],
     sections: [
       {
         title: 'Recent posts',
@@ -185,13 +191,13 @@ export const SITES: Site[] = [
   },
   {
     id: 'linkedin',
-    name: 'LinkedIn',
-    domain: 'linkedin.com',
+    brandId: 'professional',
+    name: 'Worknet',
+    domain: 'worknet.social',
     category: 'social',
-    accent: '#0a66c2',
-    letter: 'in',
+    accent: accentOf('professional', '#1d4ed8'),
     summary: 'Professional profiles and contacts.',
-    keywords: ['professional', 'job', 'contact'],
+    keywords: ['professional', 'job', 'contact', 'worknet'],
     sections: [
       {
         title: 'Profiles',
@@ -208,13 +214,13 @@ export const SITES: Site[] = [
   },
   {
     id: 'maps',
-    name: 'Google Maps',
-    domain: 'maps.google.com',
+    brandId: 'maps',
+    name: 'Wayfinder',
+    domain: 'wayfinder.obv',
     category: 'maps',
-    accent: '#34a853',
-    letter: 'M',
+    accent: accentOf('maps', '#0ea5e9'),
     summary: 'Timeline and saved places.',
-    keywords: ['map', 'location', 'place', 'timeline', 'address'],
+    keywords: ['map', 'location', 'place', 'timeline', 'address', 'wayfinder'],
     sections: [
       {
         title: 'Your timeline',
@@ -236,13 +242,13 @@ export const SITES: Site[] = [
   },
   {
     id: 'calendar',
-    name: 'Google Calendar',
-    domain: 'calendar.google.com',
+    brandId: 'calendar',
+    name: 'Sched',
+    domain: 'sched.obv',
     category: 'calendar',
-    accent: '#4285f4',
-    letter: 'C',
+    accent: accentOf('calendar', '#8b5cf6'),
     summary: 'Appointments and events.',
-    keywords: ['calendar', 'agenda', 'event', 'appointment'],
+    keywords: ['calendar', 'agenda', 'event', 'appointment', 'sched'],
     sections: [
       {
         title: 'Upcoming events',
@@ -260,16 +266,16 @@ export const SITES: Site[] = [
   },
   {
     id: 'drive',
-    name: 'Google Drive',
-    domain: 'drive.google.com',
+    brandId: 'cloud',
+    name: 'Skybox',
+    domain: 'skybox.obv',
     category: 'cloud',
-    accent: '#e0a800',
-    letter: 'D',
-    summary: 'Files in the cloud.',
-    keywords: ['cloud', 'file', 'files', 'backup', 'drive'],
+    accent: accentOf('cloud', '#38BDF8'),
+    summary: 'Files and backups in the cloud.',
+    keywords: ['cloud', 'file', 'files', 'backup', 'skybox'],
     sections: [
       {
-        title: 'My Drive',
+        title: 'My Skybox',
         lines: [
           'Private/.backup/new_address.txt — modified 03/14',
           'Private/contracts/signed_contract.pdf — 03/12',
@@ -284,13 +290,13 @@ export const SITES: Site[] = [
   },
   {
     id: 'forumbr',
-    name: 'Forum BR',
-    domain: 'forumbr.net',
+    brandId: 'forum',
+    name: 'Plaza',
+    domain: 'plaza.leak',
     category: 'forum',
-    accent: '#7c3aed',
-    letter: 'F',
+    accent: accentOf('forum', '#6d28d9'),
     summary: 'Forum with topics and discussions.',
-    keywords: ['forum', 'topic', 'discussion'],
+    keywords: ['forum', 'topic', 'discussion', 'plaza'],
     sections: [
       {
         title: 'Topics',
@@ -308,13 +314,13 @@ export const SITES: Site[] = [
   },
   {
     id: 'g1',
-    name: 'G1 Portal',
-    domain: 'g1.globo.com',
+    brandId: 'news-portal',
+    name: 'Beacon',
+    domain: 'beacon.leak',
     category: 'news',
-    accent: '#c4170c',
-    letter: 'G1',
-    summary: 'News and headlines.',
-    keywords: ['news', 'newspaper', 'portal'],
+    accent: accentOf('news-portal', '#8c1d18'),
+    summary: 'Daily headlines and breaking news.',
+    keywords: ['news', 'newspaper', 'portal', 'beacon'],
     sections: [
       {
         title: 'Headlines',
@@ -332,13 +338,13 @@ export const SITES: Site[] = [
   },
   {
     id: 'uber',
-    name: 'Uber',
-    domain: 'uber.com',
+    brandId: 'ride-hailing',
+    name: 'LastRide',
+    domain: 'lastride.shift',
     category: 'transport',
-    accent: '#111111',
-    letter: 'U',
-    summary: 'Trip history.',
-    keywords: ['ride', 'trip', 'transport', 'taxi'],
+    accent: accentOf('ride-hailing', '#e36a2c'),
+    summary: 'Trip history and receipts.',
+    keywords: ['ride', 'trip', 'transport', 'taxi', 'lastride'],
     sections: [
       {
         title: 'Your trips',
@@ -350,19 +356,19 @@ export const SITES: Site[] = [
       },
       {
         title: 'Payment',
-        lines: ['Card ending 4821'],
+        lines: ['Swipex card ending 4821'],
       },
     ],
   },
   {
     id: 'bank',
-    name: 'Bank of Brazil',
-    domain: 'bb.com.br',
+    brandId: 'bank',
+    name: 'Banco',
+    domain: 'banco.vault',
     category: 'bank',
-    accent: '#003399',
-    letter: 'B',
+    accent: accentOf('bank', '#1e3a8a'),
     summary: 'Statement and transfers.',
-    keywords: ['bank', 'statement', 'pix', 'transfer', 'money'],
+    keywords: ['bank', 'banco', 'statement', 'instant', 'transfer', 'money'],
     sections: [
       {
         title: 'Checking account',
@@ -381,13 +387,13 @@ export const SITES: Site[] = [
   },
   {
     id: 'bo',
-    name: 'B.O. App',
-    domain: 'servicos.gov.br/bo',
+    brandId: 'police-report',
+    name: 'Reporta',
+    domain: 'reporta.gov',
     category: 'government',
-    accent: '#1f6feb',
-    letter: 'BO',
-    summary: 'Police report.',
-    keywords: ['report', 'occurrence', 'police', 'registry'],
+    accent: accentOf('police-report', '#1e40af'),
+    summary: 'Official police report portal.',
+    keywords: ['report', 'occurrence', 'police', 'registry', 'reporta'],
     sections: [
       {
         title: 'Police report — draft',
@@ -405,13 +411,13 @@ export const SITES: Site[] = [
   },
   {
     id: 'dating',
-    name: 'Dates',
-    domain: 'encontros.social',
+    brandId: 'dating',
+    name: 'Matcha',
+    domain: 'matcha.social',
     category: 'utility',
-    accent: '#e11d74',
-    letter: 'E',
+    accent: accentOf('dating', '#ec4899'),
     summary: 'Dating site with restricted area.',
-    keywords: ['relationship', 'profile', 'date'],
+    keywords: ['relationship', 'profile', 'date', 'matcha'],
     sections: [
       {
         title: 'Restricted area',
@@ -431,7 +437,7 @@ export const SITES: Site[] = [
 
 export const SITE_BY_ID: Record<string, Site> = Object.fromEntries(SITES.map((s) => [s.id, s]));
 
-/** Sites that appear in the browser's favorites bar. */
+/** Sites that appear in the browser's favorites bar and home shortcuts. */
 export const BROWSER_FAVORITES = [
   'gmail',
   'whatsapp',
@@ -449,11 +455,11 @@ export const BROWSER_FAVORITES = [
 
 // Sample browsing history (besides what the player visits).
 export const BROWSER_HISTORY_SEED: { time: string; title: string; siteId: string }[] = [
-  { time: '22:45', title: 'LinkedIn — Henrique Salles', siteId: 'linkedin' },
-  { time: '22:47', title: 'Box Search — "reliable consultant"', siteId: 'search' },
-  { time: '22:51', title: 'Forum BR — Unsolved case', siteId: 'forumbr' },
-  { time: '23:02', title: 'Google Maps — Palm Street, 120', siteId: 'maps' },
-  { time: '23:10', title: 'Gmail — If something happens to me', siteId: 'gmail' },
+  { time: '22:45', title: 'Worknet — Henrique Salles', siteId: 'linkedin' },
+  { time: '22:47', title: 'Seek — "reliable consultant"', siteId: 'search' },
+  { time: '22:51', title: 'Plaza — Unsolved case', siteId: 'forumbr' },
+  { time: '23:02', title: 'Wayfinder — Palm Street, 120', siteId: 'maps' },
+  { time: '23:10', title: 'Mailo — If something happens to me', siteId: 'gmail' },
 ];
 
 function norm(text: string) {
@@ -469,7 +475,7 @@ function norm(text: string) {
 export function siteByAddress(input: string): Site | null {
   const q = norm(input);
   if (!q) return null;
-  const exact = SITES.find((s) => s.id === q || norm(s.domain) === q || norm(s.name) === q);
+  const exact = SITES.find((s) => s.id === q || s.brandId === q || norm(s.domain) === q || norm(s.name) === q);
   if (exact) return exact;
   return (
     SITES.find((s) => q.length >= 3 && (norm(s.name).startsWith(q) || norm(s.domain).startsWith(q) || s.id.startsWith(q))) ??
