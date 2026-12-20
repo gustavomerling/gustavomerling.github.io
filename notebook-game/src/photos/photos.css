@@ -1,0 +1,126 @@
+/* Route /photos: procedural avatar and photo preview. */
+.photos-page {
+  height: 100vh;
+  overflow-y: auto;
+  background: #14161a;
+  color: #e7e3d8;
+  padding: 24px clamp(16px, 4vw, 48px) 48px;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.photos-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-bottom: 24px;
+}
+
+.photos-head h1 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.photos-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.photos-input {
+  width: 180px;
+  padding: 7px 10px;
+  border: 1px solid #3a3f48;
+  border-radius: 6px;
+  background: #1d2026;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+
+.photos-input:focus {
+  outline: none;
+  border-color: #8a8f98;
+}
+
+.photos-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid #3a3f48;
+  border-radius: 6px;
+  background: #23272e;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.photos-btn:hover {
+  background: #2d323b;
+}
+
+.photos-section {
+  margin-bottom: 32px;
+}
+
+.photos-section h2 {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9a9fa8;
+  margin: 0 0 12px;
+}
+
+.photos-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.photos-grid-avatar {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+
+.photos-grid-photo {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+.photo-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.photo-card img {
+  display: block;
+  image-rendering: pixelated;
+  background: #0e1013;
+}
+
+.photo-card-avatar img {
+  width: 100%;
+  max-width: 128px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 4px;
+}
+
+.photo-card:not(.photo-card-avatar) img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 2px;
+}
+
+.photo-card figcaption {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
+  color: #8a9099;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
