@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Gamepad2 } from 'lucide-react';
 import { SELECTED_BRANDS } from './brandsSelection';
 import { BrandLogo } from './BrandLogo';
 import { BrandLockup } from './BrandLockup';
@@ -7,6 +8,12 @@ import { LogotypeView } from './logotypes/LogotypeView';
 import { LANGUAGES, TILE_FILL, type MonopolyId } from './languages';
 import { BRAND_PALETTES, PALETTE_ROLES, houseFor, paletteFor, readable } from './palettes';
 import { wordmarkFor } from './wordmarks';
+import { BrandSiteModal } from './sites/BrandSiteModal';
+import { entryForBrand } from './sites/apps/monopolyApps';
+import { brandKind } from './brandKind';
+import { brandSiteSubject, monopolySiteSubject } from './sites/genericSite';
+import type { SiteSubject } from './sites/siteTypes';
+import type { SelectedBrand, SelectedMonopoly } from './brandsSelection';
 import './brands.css';
 
 export function BrandsPage() {
@@ -27,6 +34,8 @@ export function BrandsPage() {
 
   const [copied, setCopied] = useState(false);
   const [showJson, setShowJson] = useState(false);
+  const [activeSite, setActiveSite] = useState<SiteSubject | null>(null);
+  const [appRequest, setAppRequest] = useState<{ appId: string; nonce: number; game?: boolean } | null>(null);
 
   const json = useMemo(
     () =>
@@ -57,6 +66,31 @@ export function BrandsPage() {
     } catch {
       setCopied(false);
     }
+  };
+
+  const openBrandSite = (brand: SelectedBrand, monopoly: SelectedMonopoly, appId?: string, game?: boolean) => {
+    setActiveSite(
+      brandSiteSubject({
+        brandId: brand.brandId,
+        name: brand.chosen.name,
+        tagline: brand.chosen.rationale,
+        monopolyId: monopoly.monopolyId as MonopolyId,
+        monopolyName: monopoly.monopolyName,
+        monopolyTagline: monopoly.monopolyRationale,
+        palette: paletteFor(brand.brandId),
+      }),
+    );
+    if (appId) setAppRequest({ appId, nonce: Date.now(), game });
+  };
+
+  const openMonopolySite = (monopoly: SelectedMonopoly) => {
+    setActiveSite(
+      monopolySiteSubject({
+        monopolyId: monopoly.monopolyId as MonopolyId,
+        name: monopoly.monopolyName,
+        tagline: monopoly.monopolyRationale,
+      }),
+    );
   };
 
   return (
@@ -121,28 +155,36 @@ export function BrandsPage() {
                 <p className="brands-monopoly-rationale">{m.monopolyRationale}</p>
                 <p className="brands-monopoly-rule">
                   <span className="brands-tag">{lang.label}</span>
-                  {lang.rule}
+                  <span className="brands-monopoly-rule-text">{lang.rule}</span>
                 </p>
                 <p className="brands-monopoly-rule">
                   <span className="brands-tag">House font</span>
-                  {lang.wordmark.font.split(',')[0].replace(/'/g, '')}
+                  <span className="brands-monopoly-rule-text">
+                    {lang.wordmark.font.split(',')[0].replace(/'/g, '')}
+                  </span>
                 </p>
-                <div className="brands-house">
-                  <span className="brands-tag">Palette</span>
-                  <div className="brands-house-palette">
-                    {house.colors.map((hex, i) => (
-                      <div key={hex + i} className="brands-house-swatch" title={`${PALETTE_ROLES[i]} ${hex}`}>
-                        <span style={{ background: hex }} />
-                        <em>{PALETTE_ROLES[i]}</em>
-                        <code>{hex.replace('#', '')}</code>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="brands-house-mood">{house.mood}</p>
-                </div>
               </div>
-              <div className="brands-monopoly-count">{m.brands.length} brands</div>
+              <div className="brands-monopoly-side">
+                <div className="brands-monopoly-count">{m.brands.length} brands</div>
+                <button type="button" className="brands-monopoly-visit" onClick={() => openMonopolySite(m)}>
+                  Visit site
+                </button>
+              </div>
             </header>
+
+            <div className="brands-house-row">
+              <span className="brands-tag">Palette</span>
+              <div className="brands-house-palette">
+                {house.colors.map((hex, i) => (
+                  <div key={hex + i} className="brands-house-swatch" title={`${PALETTE_ROLES[i]} ${hex}`}>
+                    <span style={{ background: hex }} />
+                    <em>{PALETTE_ROLES[i]}</em>
+                    <code>{hex.replace('#', '')}</code>
+                  </div>
+                ))}
+              </div>
+              <p className="brands-house-mood">{house.mood}</p>
+            </div>
 
             <ul className="brands-grid">
               {m.brands.map((b) => {
@@ -153,6 +195,7 @@ export function BrandsPage() {
                   lang.shape === 'disc'
                     ? b.chosen.color
                     : readable(tile, b.chosen.color, palette);
+                const appEntry = entryForBrand(b.brandId);
                 return (
                   <li key={b.brandId} className="brand-card">
                     <div className="brand-stage">
@@ -165,7 +208,12 @@ export function BrandsPage() {
                         <span className="brand-caption">Logo</span>
                       </div>
                     </div>
-                    <span className="brand-card-real">{b.realName}</span>
+                    <div className="brand-card-metarow">
+                      <span className="brand-card-kind">
+                        <i aria-hidden /> {brandKind(b.brandId)}
+                      </span>
+                      <span className="brand-card-real">replaces {b.realName}</span>
+                    </div>
 
                     <div className="brand-palette">
                       {palette.map((hex, i) => (
@@ -180,6 +228,35 @@ export function BrandsPage() {
                       <span className="brand-card-font">{mark.family}</span> {mark.weight} · {b.chosen.typography}</p>
                     <p className="brand-card-line">{b.chosen.logo}</p>
                     <p className="brand-card-rationale">{b.chosen.rationale}</p>
+                    <div className="brand-card-actions">
+                      {appEntry && (
+                        <button
+                          type="button"
+                          className="brand-card-openapp"
+                          onClick={() => openBrandSite(b, m, appEntry.appId)}
+                          aria-label={`Open the ${appEntry.label} app`}
+                        >
+                          Open App
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="brand-card-details"
+                        onClick={() => openBrandSite(b, m)}
+                      >
+                        Visit site
+                      </button>
+                      {appEntry && (b.brandId === 'spreadsheet' || b.brandId === 'email') && (
+                        <button
+                          type="button"
+                          className="brand-card-game"
+                          onClick={() => openBrandSite(b, m, appEntry.appId, true)}
+                          aria-label={`Play the ${appEntry.label} work game`}
+                        >
+                          <Gamepad2 size={13} aria-hidden /> Game
+                        </button>
+                      )}
+                    </div>
                   </li>
                 );
               })}
@@ -187,6 +264,13 @@ export function BrandsPage() {
           </section>
         );
       })}
+
+      <BrandSiteModal
+        subject={activeSite}
+        onClose={() => setActiveSite(null)}
+        onNavigate={setActiveSite}
+        appRequest={appRequest}
+      />
 
       {showJson && <pre className="brands-json">{json}</pre>}
     </div>

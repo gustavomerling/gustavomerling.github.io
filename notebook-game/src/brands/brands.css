@@ -50,22 +50,42 @@
 }
 .brands-monopoly-head {
   display: flex; align-items: center; gap: 16px;
-  padding-bottom: 14px; margin-bottom: 16px;
-  border-bottom: 1px solid #eef1f5;
+  padding-bottom: 0; margin-bottom: 12px;
 }
-.brands-monopoly-text { flex: 1; min-width: 0; }
+.brands-monopoly-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
 .brands-monopoly-head h2 { margin: 0 0 2px; font-size: 20px; }
-.brands-monopoly-rationale { margin: 0 0 6px; font-size: 12px; color: #64748b; font-style: italic; }
-.brands-monopoly-rule { margin: 0; font-size: 11.5px; color: #475569; line-height: 1.5; max-width: 88ch; }
+.brands-monopoly-rationale { margin: 0 0 8px; font-size: 14px; color: #334155; font-style: italic; }
+.brands-monopoly-rule { display: flex; gap: 12px; align-items: flex-start; margin: 0; font-size: 11.5px; color: #475569; line-height: 1.5; max-width: 88ch; }
+/* Tag column fixed width so the two info rows align their texts. */
+.brands-monopoly-rule .brands-tag { flex: 0 0 168px; margin-right: 0; text-align: center; }
+.brands-monopoly-rule-text { flex: 1; min-width: 0; padding-top: 1px; }
 .brands-tag {
   display: inline-block; margin-right: 8px; padding: 2px 7px;
   border-radius: 999px; background: #eef2f7; color: #334155;
   font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
 }
 .brands-monopoly-count { font-size: 11px; color: #94a3b8; white-space: nowrap; align-self: flex-start; margin-top: 6px; }
+.brands-monopoly-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; align-self: flex-start; }
+.brands-monopoly-visit {
+  padding: 7px 12px;
+  border: 1px solid var(--house, #cbd5e1);
+  background: #fff;
+  color: #334155;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.brands-monopoly-visit:hover { background: #f8fafc; border-color: #94a3b8; }
 
-.brands-house { margin-top: 10px; max-width: 440px; }
-.brands-house-palette { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.brands-house-row {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 0 0 14px; margin-bottom: 16px;
+  border-bottom: 1px solid #eef1f5;
+}
+.brands-house-row .brands-house-palette { flex: 1; max-width: 640px; margin-top: 0; }
+.brands-house-palette { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .brands-house-swatch span {
   display: block; height: 34px; border-radius: 6px;
   box-shadow: inset 0 0 0 1px #00000018;
@@ -74,7 +94,7 @@
   display: block; font-style: normal; font-size: 9px; color: #64748b; line-height: 1.3;
 }
 .brands-house-swatch code { color: #94a3b8; letter-spacing: 0.02em; }
-.brands-house-mood { margin: 6px 0 0; font-size: 12px; color: #64748b; }
+.brands-house-mood { margin: 0; flex: 0 1 340px; font-size: 12px; color: #64748b; font-style: italic; }
 
 /* brand cards */
 .brands-grid {
@@ -717,7 +737,15 @@
   box-shadow: 0 3px 0 var(--rule);
 }
 .brand-lockup--media .brand-lockup-rule { height: 2px; width: 78%; }
-.brand-card-real { font-size: 10.5px; color: #94a3b8; }
+.brand-card-metarow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand-card-kind {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 9px; border-radius: 999px; background: #eef2f7;
+  color: #334155; font-size: 9.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.brand-card-kind i { width: 7px; height: 7px; border-radius: 50%; background: var(--house, #94a3b8); flex-shrink: 0; }
+.brand-card-real { font-size: 10.5px; color: #94a3b8; text-align: right; }
 
 .brand-palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 .brand-swatch { display: flex; flex-direction: column; gap: 3px; }
@@ -732,6 +760,54 @@
 .brand-card-line { margin: 0; font-size: 10.5px; color: #94a3b8; }
 .brand-card-rationale { margin: 0; font-size: 10.5px; color: #64748b; font-style: italic; line-height: 1.45; }
 
+.brand-card-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.brand-card-details {
+  padding: 7px 10px;
+  border: 1px solid #dbe3ee;
+  background: #fff;
+  color: #334155;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.brand-card-details:hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+/* Direct-to-app shortcut, filled with the monopoly house color. */
+.brand-card-openapp {
+  padding: 7px 10px;
+  border: 1px solid var(--house, #2563eb);
+  background: var(--house, #2563eb);
+  color: #fff;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.brand-card-openapp:hover { filter: brightness(1.12); }
+/* Work-game shortcut (Grid spreadsheet game, Mailo email game). */
+.brand-card-game {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--house, #94a3b8);
+  background: #fff;
+  color: var(--house, #334155);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.brand-card-game:hover { background: #f8fafc; }
+
 .brands-json {
   background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px;
   font-size: 12px; overflow: auto; max-height: 420px; margin: 20px 0 0;
@@ -740,6 +816,7 @@
 @media (max-width: 720px) {
   .brands-monopoly-head { flex-wrap: wrap; }
   .brands-grid { grid-template-columns: 1fr; }
+  .brands-monopoly-rule .brands-tag { flex-basis: 122px; }
 }
 @media (max-width: 480px) {
   .brands-grid { grid-template-columns: 1fr; }

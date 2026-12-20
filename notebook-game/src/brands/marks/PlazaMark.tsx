@@ -42,13 +42,13 @@ export function PlazaMark({ size = 68, bare = false, palette, label = 'Plaza' }:
 
       {!bare && (
         <g>
-          <rect x="1" y="1" width="62" height="62" rx="12" fill={`url(#pz-paper-${uid})`} stroke={deep} strokeOpacity="0.18" strokeWidth="1.2" />
+          <rect x="1" y="1" width="62" height="62" rx="0" fill={`url(#pz-paper-${uid})`} stroke={deep} strokeOpacity="0.18" strokeWidth="1.2" />
           <rect
             x="5.5"
             y="5.5"
             width="53"
             height="53"
-            rx="8.2"
+            rx="0"
             fill="none"
             stroke={purple}
             strokeOpacity="0.22"

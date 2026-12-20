@@ -1,0 +1,119 @@
+import { ConsoleApp } from './console/ConsoleApp';
+import { FilerApp } from './filer/FilerApp';
+import { GridApp } from './grid/GridApp';
+import { LastPicApp } from './lastpic/LastPicApp';
+import { MailoApp } from './mailo/MailoApp';
+import { MonopolyAppNav } from './MonopolyAppNav';
+import { NumApp } from './num/NumApp';
+import { SchedApp } from './sched/SchedApp';
+import { ScribbleApp } from './scribble/ScribbleApp';
+import { SeekApp } from './seek/SeekApp';
+import { SkyboxApp } from './skybox/SkyboxApp';
+import { WayfinderApp } from './wayfinder/WayfinderApp';
+import type { MonopolyAppEntry } from './monopolyApps';
+import { siteStyleVars } from '../siteVars';
+import type { SiteSubject } from '../siteTypes';
+
+interface WebAppViewProps {
+  appId: string;
+  subject: SiteSubject;
+  mobile: boolean;
+  /** Signed-in account for this subject's monopoly, if any (SSO session). */
+  sessionAccount: string | null;
+  /** Land straight in the work game (from the /brands card Game button). */
+  startInGame?: boolean;
+  onSignIn: (email: string) => void;
+  onSignOut: () => void;
+  onOpenSite: () => void;
+  onOpenBrand: (brandId: string) => void;
+  /** Shared nav (web apps only): straight into another web app. */
+  onOpenMonopolySite: () => void;
+  onOpenAppEntry: (entry: MonopolyAppEntry) => void;
+}
+
+const WEB_APP_IDS = new Set(['seek', 'mailo', 'wayfinder', 'sched', 'skybox']);
+
+/** Shell shown inside the modal once a site's hero button opens its web app. */
+export function WebAppView({
+  appId,
+  subject,
+  mobile,
+  sessionAccount,
+  startInGame,
+  onSignIn,
+  onSignOut,
+  onOpenSite,
+  onOpenBrand,
+  onOpenMonopolySite,
+  onOpenAppEntry,
+}: WebAppViewProps) {
+  // Remount gated apps when the session changes so sign-out re-locks them.
+  const sessionKey = sessionAccount ?? 'guest';
+  return (
+    <div className="bs-app" style={siteStyleVars(subject)}>
+      {WEB_APP_IDS.has(appId) && (
+        <MonopolyAppNav
+          subject={subject}
+          sessionAccount={sessionAccount}
+          onOpenMonopolySite={onOpenMonopolySite}
+          onOpenAppEntry={onOpenAppEntry}
+          onSignOut={onSignOut}
+        />
+      )}
+      {appId === 'seek' ? (
+        <SeekApp mobile={mobile} onOpenBrand={onOpenBrand} onOpenSite={onOpenSite} palette={subject.palette} />
+      ) : appId === 'mailo' ? (
+        <MailoApp
+          key={sessionKey}
+          mobile={mobile}
+          sessionAccount={sessionAccount}
+          startInGame={startInGame}
+          onSignIn={onSignIn}
+          onOpenSite={onOpenSite}
+          palette={subject.palette}
+        />
+      ) : appId === 'wayfinder' ? (
+        <WayfinderApp
+          key={sessionKey}
+          mobile={mobile}
+          sessionAccount={sessionAccount}
+          onSignIn={onSignIn}
+          onOpenSite={onOpenSite}
+          palette={subject.palette}
+        />
+      ) : appId === 'sched' ? (
+        <SchedApp
+          key={sessionKey}
+          mobile={mobile}
+          sessionAccount={sessionAccount}
+          onSignIn={onSignIn}
+          onOpenSite={onOpenSite}
+          palette={subject.palette}
+        />
+      ) : appId === 'skybox' ? (
+        <SkyboxApp
+          key={sessionKey}
+          mobile={mobile}
+          sessionAccount={sessionAccount}
+          onSignIn={onSignIn}
+          onOpenSite={onOpenSite}
+          palette={subject.palette}
+        />
+      ) : appId === 'grid' ? (
+        <GridApp mobile={mobile} startInGame={startInGame} palette={subject.palette} />
+      ) : appId === 'num' ? (
+        <NumApp mobile={mobile} palette={subject.palette} />
+      ) : appId === 'filer' ? (
+        <FilerApp mobile={mobile} palette={subject.palette} />
+      ) : appId === 'scribble' ? (
+        <ScribbleApp mobile={mobile} palette={subject.palette} />
+      ) : appId === 'console' ? (
+        <ConsoleApp mobile={mobile} palette={subject.palette} />
+      ) : appId === 'lastpic' ? (
+        <LastPicApp mobile={mobile} palette={subject.palette} />
+      ) : (
+        <p className="bs-app-missing">This web app is next in line.</p>
+      )}
+    </div>
+  );
+}

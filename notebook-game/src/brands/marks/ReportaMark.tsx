@@ -46,13 +46,13 @@ export function ReportaMark({ size = 68, bare = false, palette, label = 'Reporta
 
       {!bare && (
         <g>
-          <rect x="1" y="1" width="62" height="62" rx="12" fill={`url(#rp-paper-${uid})`} stroke={navy} strokeOpacity="0.18" strokeWidth="1.2" />
+          <rect x="1" y="1" width="62" height="62" rx="0" fill={`url(#rp-paper-${uid})`} stroke={navy} strokeOpacity="0.18" strokeWidth="1.2" />
           <rect
             x="5.5"
             y="5.5"
             width="53"
             height="53"
-            rx="8.2"
+            rx="0"
             fill="none"
             stroke={blue}
             strokeOpacity="0.22"

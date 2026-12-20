@@ -1,5 +1,23 @@
 # Changelog — Discovery Chain
 
+## [12/20/2026] - Feature: One Login Per Monopoly (SSO) + Skybox Web App
+
+### Implemented
+- **Monopoly session mechanic** (`src/brands/sites/BrandSiteModal.tsx`, `apps/MonopolyLogin.tsx`)
+  - One sign-in per monopoly: logging in to any of its web apps unlocks the others (SSO demo state in the modal, keyed by monopoly)
+  - Mailo inbox, Wayfinder history, Sched calendar and Skybox files now skip their login gate when the Oblivion session exists
+  - Public by design: Seek search and the Wayfinder map itself (history stays gated)
+- **Skybox web app** (`src/brands/sites/apps/skybox/`)
+  - Login gate, folder browsing with breadcrumbs, file preview, shared backup, and password-locked Restricted files
+- **Shared monopoly nav + native app previews**
+  - Web apps of a monopoly share a nav strip (`MonopolyAppNav`, icon-only house mark, apps drawer, account dropdown with sign-out) to transit between them; native apps stay out of it
+  - Oblivion native apps (Grid, Num, Filer, Scribble, Console, LastPic) now render inside the `/brands` modal for testing outside the OS
+  - App headers standardized (logotype only, search on the logo line); Grid/Mailo gained in-modal work games (Game button on the `/brands` card); calculator is full-width on desktop; Filer gained system chrome (nav bar, breadcrumbs, subfolders, sort, grid/list); Scribble notes are renamable; LastPic gained folders and a photo modal
+- **Documentation**
+  - Mechanic registered in `docs/ARCHITECTURE.md` (brand sites & web apps bullet)
+
+---
+
 ## [12/19/2026] - Feature: Connections Between Discoveries and Tabbed Map
 
 ### Implemented

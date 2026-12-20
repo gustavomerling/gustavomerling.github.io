@@ -50,7 +50,7 @@ export function DailyLeakMark({ size = 72, bare = false, palette, label = 'Daily
       {!bare && (
         <g>
           {/* Aged newsprint seal plate */}
-          <rect x="1" y="1" width="62" height="62" rx="12" fill={`url(#dl-paper-${uid})`} stroke={ink} strokeOpacity="0.2" strokeWidth="1.2" />
+          <rect x="1" y="1" width="62" height="62" rx="0" fill={`url(#dl-paper-${uid})`} stroke={ink} strokeOpacity="0.2" strokeWidth="1.2" />
           {/* Subtle press grain horizontal lines */}
           <g stroke={ink} strokeOpacity="0.045" strokeWidth="1">
             <line x1="6" y1="18" x2="58" y2="18" />
@@ -63,7 +63,7 @@ export function DailyLeakMark({ size = 72, bare = false, palette, label = 'Daily
             y="5.5"
             width="53"
             height="53"
-            rx="8.2"
+            rx="0"
             fill="none"
             stroke={ink}
             strokeOpacity="0.24"
