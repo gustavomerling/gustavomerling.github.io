@@ -40,6 +40,11 @@ export const MONOPOLY_APPS: Partial<Record<MonopolyId, MonopolyAppEntry[]>> = {
     { brandId: 'professional', appId: 'worknet', label: 'Worknet', kind: 'web' },
     { brandId: 'dating', appId: 'matcha', label: 'Matcha', kind: 'web' },
   ],
+  transport: [
+    { brandId: 'ride-hailing', appId: 'lastride', label: 'LastRide', kind: 'web' },
+    { brandId: 'ride-hailing-alt', appId: 'finalfare', label: 'FinalFare', kind: 'web' },
+    { brandId: 'food-delivery', appId: 'deadfood', label: 'DeadFood', kind: 'web' },
+  ],
 };
 
 export function appsForMonopoly(monopolyId: MonopolyId): MonopolyAppEntry[] {

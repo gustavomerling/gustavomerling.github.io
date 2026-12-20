@@ -1,5 +1,18 @@
 # Changelog — Discovery Chain
 
+## [12/20/2026] - Feature: Graveyard Shift Web Apps
+
+### Implemented
+- **Three Graveyard Shift web apps** (`src/brands/sites/apps/lastride/`, `finalfare/`, `deadfood/`), built like the others: institutional hero button and **Open App** card button open the app in the modal; they are public (no login gate — the Graveyard Shift monopoly has no SSO demo)
+  - **LastRide** — ride-hailing flow with a stylized route map, destination picker, ride options (car type/ETA/price), driver assignment with rating, and trip history with star ratings
+  - **FinalFare** — upfront-fare flow with route map, locked fare breakdown (trip + service fee), driver match/confirm, and fare history with status
+  - **DeadFood** — food delivery flow with restaurant cards (cover photo, rating, delivery time/fee), per-restaurant menu with dish photos/prices/add-to-cart, cart + place order, and order tracking
+  - Shared stylized `RouteMap` SVG (`apps/shared/RouteMap.tsx`) for the two ride apps; all three adapt to desktop and the mobile frame (360 × 640)
+- Registered in `src/brands/sites/apps/webApps.ts` (brand sites' hero/nav button becomes "Open LastRide" / "Open FinalFare" / "Open DeadFood") and in `monopolyApps.ts` (`transport` web entries under the shared `MonopolyAppNav` drawer); the three brands are now classified `Web app` in `brandKind.ts`
+- Documented in `docs/ARCHITECTURE.md` (brand sites & web apps bullet); rebuilt dist/.
+
+---
+
 ## [12/20/2026] - Fix: LastPic Photo Overlay Stays Inside the Modal
 
 ### Fixed

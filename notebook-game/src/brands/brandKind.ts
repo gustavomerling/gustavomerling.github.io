@@ -37,10 +37,10 @@ export const BRAND_KIND: Record<string, BrandKind> = {
   microblog: 'Web app',
   professional: 'Web app',
   dating: 'Web app',
-  // Graveyard Shift (mobile-first; the web page is account/history only)
-  'ride-hailing': 'Mobile app',
-  'ride-hailing-alt': 'Mobile app',
-  'food-delivery': 'Mobile app',
+  // Graveyard Shift (web apps built; the mobile OS keeps the phone versions)
+  'ride-hailing': 'Web app',
+  'ride-hailing-alt': 'Web app',
+  'food-delivery': 'Web app',
   // Iron Vault
   bank: 'Web app',
   'card-network': 'Network',

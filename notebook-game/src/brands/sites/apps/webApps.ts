@@ -10,6 +10,8 @@
  * built), photo-social (Picta, built), general-social (GhostFace, built),
  * microblog (Chirp, built), professional (Worknet, built), dating (Matcha,
  * built), bank (Banco), forum (Plaza), police-report (Reporta).
+ * Graveyard Shift's three (LastRide, FinalFare, DeadFood) are built too;
+ * they open directly, without a login gate.
  */
 
 export interface WebAppDef {
@@ -33,6 +35,9 @@ export const WEB_APPS: Record<string, WebAppDef> = {
   microblog: { id: 'chirp', brandId: 'microblog', ctaLabel: 'Start chirping' },
   professional: { id: 'worknet', brandId: 'professional', ctaLabel: 'Open Worknet' },
   dating: { id: 'matcha', brandId: 'dating', ctaLabel: 'Find a match' },
+  'ride-hailing': { id: 'lastride', brandId: 'ride-hailing', ctaLabel: 'Open LastRide' },
+  'ride-hailing-alt': { id: 'finalfare', brandId: 'ride-hailing-alt', ctaLabel: 'Open FinalFare' },
+  'food-delivery': { id: 'deadfood', brandId: 'food-delivery', ctaLabel: 'Open DeadFood' },
 };
 
 export function webAppForBrand(brandId: string): WebAppDef | undefined {

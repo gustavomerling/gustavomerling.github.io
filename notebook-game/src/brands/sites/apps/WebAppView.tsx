@@ -1,10 +1,13 @@
 import { ChattoApp } from './chatto/ChattoApp';
 import { ChirpApp } from './chirp/ChirpApp';
 import { ConsoleApp } from './console/ConsoleApp';
+import { DeadFoodApp } from './deadfood/DeadFoodApp';
+import { FinalFareApp } from './finalfare/FinalFareApp';
 import { FilerApp } from './filer/FilerApp';
 import { GhostFaceApp } from './ghostface/GhostFaceApp';
 import { GridApp } from './grid/GridApp';
 import { LastPicApp } from './lastpic/LastPicApp';
+import { LastRideApp } from './lastride/LastRideApp';
 import { MatchaApp } from './matcha/MatchaApp';
 import { MailoApp } from './mailo/MailoApp';
 import { MonopolyAppNav } from './MonopolyAppNav';
@@ -49,6 +52,9 @@ const WEB_APP_IDS = new Set([
   'chirp',
   'worknet',
   'matcha',
+  'lastride',
+  'finalfare',
+  'deadfood',
 ]);
 
 /** Shell shown inside the modal once a site's hero button opens its web app. */
@@ -171,6 +177,12 @@ export function WebAppView({
           onOpenSite={onOpenSite}
           palette={subject.palette}
         />
+      ) : appId === 'lastride' ? (
+        <LastRideApp mobile={mobile} onOpenSite={onOpenSite} palette={subject.palette} />
+      ) : appId === 'finalfare' ? (
+        <FinalFareApp mobile={mobile} onOpenSite={onOpenSite} palette={subject.palette} />
+      ) : appId === 'deadfood' ? (
+        <DeadFoodApp mobile={mobile} onOpenSite={onOpenSite} palette={subject.palette} />
       ) : appId === 'grid' ? (
         <GridApp mobile={mobile} startInGame={startInGame} palette={subject.palette} />
       ) : appId === 'num' ? (
