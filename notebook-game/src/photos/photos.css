@@ -144,3 +144,17 @@
 .photos-grid-avatar .photo-card {
   max-width: 128px;
 }
+
+/* Cast rows: one avatar followed by three photos with the same person. */
+.photos-cast {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.photos-cast-row {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 128px repeat(3, minmax(180px, 1fr));
+  align-items: start;
+}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { RefreshCw, Shuffle } from 'lucide-react';
 import { PhotoCard } from './PhotoCard';
-import type { PhotoKind } from './render';
+import { castForSeed, SECTIONS } from './photosPageData';
 
 const DEFAULT_SEED = 'box-001';
 
@@ -10,20 +10,6 @@ function randomSeed(): string {
     .toString(16)
     .padStart(6, '0')}`;
 }
-
-interface Section {
-  kind: PhotoKind;
-  title: string;
-  count: number;
-}
-
-const SECTIONS: Section[] = [
-  { kind: 'avatar', title: 'Avatars — 64 x 64', count: 12 },
-  { kind: 'photo', title: 'Photos — 160 x 90', count: 6 },
-  { kind: 'car', title: 'Cars — 160 x 90', count: 6 },
-  { kind: 'food', title: 'Food — 160 x 90', count: 8 },
-  { kind: 'place', title: 'Places — 160 x 90', count: 6 },
-];
 
 // Route /photos: preview of the procedural avatars, photos, cars, food and places.
 export function PhotosPage() {
@@ -38,6 +24,7 @@ export function PhotosPage() {
       })),
     [seed],
   );
+  const cast = useMemo(() => castForSeed(seed), [seed]);
 
   useEffect(() => {
     const prev = document.title;
@@ -81,6 +68,23 @@ export function PhotosPage() {
           </button>
         </form>
       </header>
+
+      <section className="photos-section">
+        <h2>
+          Cast — same name, same face
+          <span>avatar + photos they appear in</span>
+        </h2>
+        <div className="photos-cast">
+          {cast.map((row) => (
+            <div key={row.name} className="photos-cast-row">
+              <PhotoCard seed={row.name} kind="avatar" label={row.name} />
+              {row.shots.map((shot) => (
+                <PhotoCard key={shot.seed} seed={shot.seed} kind="photo" people={shot.people} label={shot.label} />
+              ))}
+            </div>
+          ))}
+        </div>
+      </section>
 
       {seeds.map((section) => (
         <section key={section.kind} className="photos-section">

@@ -129,7 +129,7 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
                 <span className={`bs-ride-status is-${stage}`}>{stage === 'assigned' ? 'Arriving in 4 min' : 'Trip finished'}</span>
               </div>
               <div className="bs-ride-carphoto">
-                <ProcImage kind="car" seed={`${driver.name}:${driver.car}`} alt={`${driver.car}, ${driver.color}`} />
+                <ProcImage kind="car" seed={`${driver.name}:${driver.car}`} plate={driver.plate} color={driver.color} alt={`${driver.car}, ${driver.color}, ${driver.plate}`} />
               </div>
               <div className="bs-ride-driver-car">
                 <span><Car size={14} aria-hidden /> {driver.car} · {driver.color}</span>

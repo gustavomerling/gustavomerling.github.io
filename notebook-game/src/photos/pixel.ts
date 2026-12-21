@@ -78,20 +78,41 @@ function eachPixel(ctx: Ctx, w: number, h: number, fn: (r: number, g: number, b:
 
 export type Tone = 'color' | 'sepia' | 'bw';
 
-/** Film finish applied to the whole image. */
-export function applyTone(ctx: Ctx, w: number, h: number, tone: Tone): void {
-  if (tone === 'color') return;
+/** Film finish applied to the whole image. strength 0..1 blends with the original color. */
+export function applyTone(ctx: Ctx, w: number, h: number, tone: Tone, strength = 1): void {
+  if (tone === 'color' || strength <= 0) return;
+  const k = Math.min(1, strength);
   eachPixel(ctx, w, h, (r, g, b) => {
+    let tr: number;
+    let tg: number;
+    let tb: number;
     if (tone === 'bw') {
       const l = 0.299 * r + 0.587 * g + 0.114 * b;
-      return [l, l, l];
+      tr = l;
+      tg = l;
+      tb = l;
+    } else {
+      tr = 0.393 * r + 0.769 * g + 0.189 * b;
+      tg = 0.349 * r + 0.686 * g + 0.168 * b;
+      tb = 0.272 * r + 0.534 * g + 0.131 * b;
     }
-    return [
-      0.393 * r + 0.769 * g + 0.189 * b,
-      0.349 * r + 0.686 * g + 0.168 * b,
-      0.272 * r + 0.534 * g + 0.131 * b,
-    ];
+    return [r + (tr - r) * k, g + (tg - g) * k, b + (tb - b) * k];
   });
+}
+
+/** Faded print: lifts the blacks and pushes a color cast (rgb 0..255). */
+export function fade(ctx: Ctx, w: number, h: number, lift: number, tint: [number, number, number], tintAmount: number): void {
+  const keep = 1 - lift / 255;
+  eachPixel(ctx, w, h, (r, g, b) => [
+    lift + r * keep + (tint[0] - 128) * tintAmount,
+    lift + g * keep + (tint[1] - 128) * tintAmount,
+    lift + b * keep + (tint[2] - 128) * tintAmount,
+  ]);
+}
+
+/** Multiply every channel (night, dusk). */
+export function tint(ctx: Ctx, w: number, h: number, mul: [number, number, number]): void {
+  eachPixel(ctx, w, h, (r, g, b) => [r * mul[0], g * mul[1], b * mul[2]]);
 }
 
 /** Random brightness noise. amount is the max change per channel. */

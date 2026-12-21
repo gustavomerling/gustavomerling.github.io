@@ -155,7 +155,7 @@ export function FinalFareApp({ mobile, onOpenSite, palette }: FinalFareAppProps)
               {searchResults.length === 0 && <p className="bs-gh-muted">No drivers match “{query}”.</p>}
             </div>
             <div className="bs-ride-carphoto">
-              <ProcImage kind="car" seed={`${driver.name}:${driver.car}:${route.id}`} alt={`${driver.car}, ${driver.plate}`} />
+              <ProcImage kind="car" seed={`${driver.name}:${driver.car}:${route.id}`} plate={driver.plate} alt={`${driver.car}, ${driver.plate}`} />
             </div>
             {stage === 'enroute' && (
               <div className="bs-ff-actions">

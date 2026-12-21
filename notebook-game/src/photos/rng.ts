@@ -32,3 +32,14 @@ export function int(rng: Rng, min: number, max: number): number {
 export function chance(rng: Rng, p: number): boolean {
   return rng() < p;
 }
+
+/** Pick by weight: entries are [value, weight]. */
+export function weighted<T>(rng: Rng, entries: readonly (readonly [T, number])[]): T {
+  const total = entries.reduce((s, [, w]) => s + w, 0);
+  let r = rng() * total;
+  for (const [value, w] of entries) {
+    r -= w;
+    if (r < 0) return value;
+  }
+  return entries[entries.length - 1][0];
+}
