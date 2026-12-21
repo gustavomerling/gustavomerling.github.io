@@ -1,5 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Bike, Clock, MapPin, Minus, Plus, Search, ShoppingBag, Star } from 'lucide-react';
+import { RouteMap } from '../shared/RouteMap';
+import { AccountAvatar } from '../shared/AccountAvatar';
 import { ProcImage } from '../../../../photos/ProcImage';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { DEAD_FOOD_ORDERS, DEAD_FOOD_RESTAURANTS, formatPrice, type DeadFoodOrder, type DeadFoodRestaurant } from './deadfoodData';
@@ -16,6 +18,8 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [orders, setOrders] = useState<DeadFoodOrder[]>(DEAD_FOOD_ORDERS);
+  const [cartRestaurantId, setCartRestaurantId] = useState<string | null>(null);
+  const [pendingRestaurantId, setPendingRestaurantId] = useState<string | null>(null);
 
   const term = query.trim().toLowerCase();
   const restaurants = useMemo(
@@ -24,7 +28,10 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
   );
   const active: DeadFoodRestaurant | null = DEAD_FOOD_RESTAURANTS.find((r) => r.id === activeId) ?? null;
 
-  const add = (dishId: string) => setCart((c) => ({ ...c, [dishId]: (c[dishId] ?? 0) + 1 }));
+  const add = (dishId: string) => {
+    if (active) setCartRestaurantId(active.id);
+    setCart((c) => ({ ...c, [dishId]: (c[dishId] ?? 0) + 1 }));
+  };
   const dec = (dishId: string) => setCart((c) => {
     const next = { ...c };
     const n = (next[dishId] ?? 0) - 1;
@@ -38,22 +45,46 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
   const cartTotal = cartEntries.reduce((sum, e) => sum + e.dish.price * e.qty, 0);
   const cartCount = cartEntries.reduce((sum, e) => sum + e.qty, 0);
 
+  // Orders advance on their own — the customer watches, the courier rides.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setOrders((prev) => {
+        const idx = prev.findIndex((o) => o.status !== 'Delivered');
+        if (idx < 0) return prev;
+        const next = [...prev];
+        const current = next[idx];
+        next[idx] = { ...current, status: current.status === 'Preparing' ? 'On the way' : 'Delivered' };
+        return next;
+      });
+    }, 6000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const openRestaurant = (id: string) => {
+    if (cartCount > 0 && cartRestaurantId && cartRestaurantId !== id) {
+      setPendingRestaurantId(id);
+      return;
+    }
+    setActiveId(id);
+    setPendingRestaurantId(null);
+  };
+
   const placeOrder = () => {
     if (!active || cartEntries.length === 0) return;
     const items = cartEntries.map((e) => `${e.qty}x ${e.dish.name}`).join(', ');
     setOrders((prev) => [{ id: `o${Date.now()}`, restaurant: active.name, items, total: formatPrice(cartTotal), placed: 'now', status: 'Preparing' }, ...prev]);
     setCart({});
+    setCartRestaurantId(null);
     setActiveId(null);
   };
 
-  const nextStatus = (id: string) => {
-    const NEXT: Record<DeadFoodOrder['status'], DeadFoodOrder['status']> = {
-      Preparing: 'On the way',
-      'On the way': 'Delivered',
-      Delivered: 'Delivered',
-    };
-    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status: NEXT[o.status] } : o)));
+  const COURIERS: Record<string, string> = {
+    'Norte Kitchen': 'Caio Mota',
+    'Rua 9 Comida': 'Duda Reis',
+    'Bairro Bakery': 'Igor Sales',
+    'After Hours Diner': 'Nadia Prado',
   };
+  const activeOrder = orders.find((o) => o.status !== 'Delivered') ?? null;
 
   return (
     <div className={`bs-gh${mobile ? ' bs-gh--mobile' : ''}`}>
@@ -70,9 +101,24 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
       {!active ? (
         <>
           <p className="bs-df-hero">Delivered cold. <span>Like the grave.</span></p>
+          {pendingRestaurantId && (
+            <div className="bs-gh-card bs-df-switchbar" role="alert">
+              <span>Switching restaurant discards {cartCount} item{cartCount > 1 ? 's' : ''} from your cart.</span>
+              <span className="bs-df-switchactions">
+                <button type="button" className="bs-gh-action is-outline" onClick={() => setPendingRestaurantId(null)}>Keep cart</button>
+                <button
+                  type="button"
+                  className="bs-gh-action"
+                  onClick={() => { setCart({}); setCartRestaurantId(null); setActiveId(pendingRestaurantId); setPendingRestaurantId(null); }}
+                >
+                  Discard & switch
+                </button>
+              </span>
+            </div>
+          )}
           <div className="bs-df-restaurants">
             {restaurants.length === 0 ? <p className="bs-gh-empty bs-gh-card">No restaurants match “{query}”.</p> : restaurants.map((r) => (
-              <button key={r.id} type="button" className="bs-df-restaurant bs-gh-card" onClick={() => { setActiveId(r.id); setCart({}); }}>
+              <button key={r.id} type="button" className="bs-df-restaurant bs-gh-card" onClick={() => openRestaurant(r.id)}>
                 <div className="bs-df-cover" aria-hidden="true">
                   <ProcImage kind="place" seed={`restaurant:${r.id}`} alt="" />
                   <span className="bs-df-cover-tag">{r.tag}</span>
@@ -95,7 +141,7 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
         </>
       ) : (
         <div className="bs-df-menu">
-          <button type="button" className="bs-mail-backlink" onClick={() => { setActiveId(null); setCart({}); }}>
+          <button type="button" className="bs-mail-backlink" onClick={() => setActiveId(null)}>
             <ArrowLeft size={14} aria-hidden /> Restaurants
           </button>
           <div className="bs-df-menu-hero">
@@ -158,12 +204,37 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
         </div>
       )}
 
+      {activeOrder && (
+        <section className="bs-gh-card bs-df-courier" aria-label="Delivery tracking">
+          <div className="bs-df-courier-top">
+            <AccountAvatar seed={COURIERS[activeOrder.restaurant] ?? 'Courier'} />
+            <span className="bs-gh-persontext">
+              <strong>{COURIERS[activeOrder.restaurant] ?? 'Courier'} is delivering your {activeOrder.restaurant} order</strong>
+              <span className="bs-gh-muted"><Bike size={12} aria-hidden /> {activeOrder.status === 'Preparing' ? 'At the counter, getting ready' : 'On the way to Corridor 12'}</span>
+            </span>
+            <span className={`bs-ff-status is-${activeOrder.status.toLowerCase().replace(/\s+/g, '-')}`}>{activeOrder.status}</span>
+          </div>
+          <RouteMap
+            from={{ x: 14, y: 72, label: activeOrder.restaurant.split(' ')[0] }}
+            to={{ x: 84, y: 26, label: 'Corridor 12' }}
+            route={[[14, 72], [14, 48], [52, 48], [52, 26], [84, 26]]}
+            progress={activeOrder.status === 'Preparing' ? 0.15 : 0.65}
+            accent={palette[2] ?? '#c5362b'}
+            ink={palette[3] ?? '#2a241e'}
+            label={`Delivery route from ${activeOrder.restaurant}`}
+          />
+        </section>
+      )}
+
       <section className="bs-ride-history" aria-label="Orders">
         <h3 className="bs-gh-h">Orders</h3>
         {orders.length === 0 ? <p className="bs-gh-empty bs-gh-card">No orders yet.</p> : (
           <div className="bs-ride-trips">
             {orders.map((o) => (
               <article key={o.id} className="bs-gh-card bs-ride-trip">
+                <span className="bs-df-orderthumb" aria-hidden>
+                  <ProcImage kind="place" seed={`restaurant:${o.restaurant}`} alt="" />
+                </span>
                 <div className="bs-ride-trip-top">
                   <span className="bs-ride-trip-route"><strong>{o.restaurant}</strong><span>{o.items}</span></span>
                   <strong className="bs-ride-trip-fare">{o.total}</strong>
@@ -172,11 +243,7 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
                   <span className="bs-gh-muted">{o.placed}</span>
                   <span className="bs-df-order-status">
                     <span className={`bs-ff-status is-${o.status.toLowerCase().replace(/\s+/g, '-')}`}>{o.status}</span>
-                    {o.status !== 'Delivered' && (
-                      <button type="button" className="bs-gh-action is-outline bs-df-next" onClick={() => nextStatus(o.id)}>
-                        {o.status === 'Preparing' ? 'Send out' : 'Mark delivered'}
-                      </button>
-                    )}
+                    {o.status !== 'Delivered' && <span className="bs-gh-muted">updates on its own…</span>}
                   </span>
                 </div>
               </article>

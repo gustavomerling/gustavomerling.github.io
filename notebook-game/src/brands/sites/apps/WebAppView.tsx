@@ -40,6 +40,10 @@ interface WebAppViewProps {
   onSignOut: () => void;
   onOpenSite: () => void;
   onOpenBrand: (brandId: string) => void;
+  /** Seek results: open an app directly, optionally on a specific post/topic. */
+  onOpenSeekTarget?: (appId: string, itemId?: string) => void;
+  /** Deep-linked post from Seek (app + item + nonce to retrigger). */
+  postRequest?: { appId: string; itemId: string; nonce: number } | null;
   /** Shared nav (web apps only): straight into another web app. */
   onOpenMonopolySite: () => void;
   onOpenAppEntry: (entry: MonopolyAppEntry) => void;
@@ -78,6 +82,8 @@ export function WebAppView({
   onSignOut,
   onOpenSite,
   onOpenBrand,
+  onOpenSeekTarget,
+  postRequest,
   onOpenMonopolySite,
   onOpenAppEntry,
 }: WebAppViewProps) {
@@ -95,7 +101,7 @@ export function WebAppView({
         />
       )}
       {appId === 'seek' ? (
-        <SeekApp mobile={mobile} onOpenBrand={onOpenBrand} onOpenSite={onOpenSite} palette={subject.palette} />
+        <SeekApp mobile={mobile} onOpenBrand={onOpenBrand} onOpenSeekTarget={onOpenSeekTarget} onOpenSite={onOpenSite} palette={subject.palette} />
       ) : appId === 'mailo' ? (
         <MailoApp
           key={sessionKey}
@@ -212,9 +218,21 @@ export function WebAppView({
           palette={subject.palette}
         />
       ) : appId === 'beacon' ? (
-        <BeaconApp mobile={mobile} onOpenSite={onOpenSite} palette={subject.palette} />
+        <BeaconApp
+          mobile={mobile}
+          onOpenSite={onOpenSite}
+          palette={subject.palette}
+          initialArticleId={postRequest?.appId === 'beacon' ? postRequest.itemId : null}
+          initialPostNonce={postRequest?.appId === 'beacon' ? postRequest.nonce : null}
+        />
       ) : appId === 'plaza' ? (
-        <PlazaApp mobile={mobile} onOpenSite={onOpenSite} palette={subject.palette} />
+        <PlazaApp
+          mobile={mobile}
+          onOpenSite={onOpenSite}
+          palette={subject.palette}
+          initialTopicId={postRequest?.appId === 'plaza' ? postRequest.itemId : null}
+          initialPostNonce={postRequest?.appId === 'plaza' ? postRequest.nonce : null}
+        />
       ) : appId === 'reporta' ? (
         <ReportaApp mobile={mobile} onOpenSite={onOpenSite} palette={subject.palette} />
       ) : appId === 'grid' ? (

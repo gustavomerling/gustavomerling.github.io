@@ -5,6 +5,7 @@ import { WayfinderHistory } from './WayfinderHistory';
 import { WayfinderLogin } from './WayfinderLogin';
 import { WayfinderMap } from './WayfinderMap';
 import { WAY_PLACES } from './wayfinderData';
+import { ProcImage } from '../../../../photos/ProcImage';
 
 interface WayfinderAppProps {
   mobile: boolean;
@@ -23,6 +24,8 @@ export function WayfinderApp({ mobile, sessionAccount, onSignIn, onOpenSite, pal
   const [account, setAccount] = useState(sessionAccount ?? '');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string>(WAY_PLACES[0].id);
+
+  const selectedPlace = WAY_PLACES.find((p) => p.id === selectedId) ?? WAY_PLACES[0];
 
   const places = useMemo(() => {
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -108,12 +111,23 @@ export function WayfinderApp({ mobile, sessionAccount, onSignIn, onOpenSite, pal
                 onClick={() => setSelectedId(place.id)}
                 aria-current={place.id === selectedId ? 'true' : undefined}
               >
-                <strong>{place.name}</strong>
-                <span>{place.detail}</span>
+                <span className="bs-wf-thumb" aria-hidden>
+                  <ProcImage kind="place" seed={place.id} alt="" />
+                </span>
+                <span className="bs-wf-place-text">
+                  <strong>{place.name}</strong>
+                  <span>{place.detail}</span>
+                </span>
               </button>
             ))
           )}
         </nav>
+        <figure className="bs-wf-detailphoto">
+          <ProcImage kind="place" seed={selectedPlace.id} alt={`Photo of ${selectedPlace.name}`} />
+          <figcaption>
+            <strong>{selectedPlace.name}</strong> · {selectedPlace.detail}
+          </figcaption>
+        </figure>
       </div>
     </div>
   );

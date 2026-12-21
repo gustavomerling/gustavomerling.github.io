@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AppBrandRow } from '../AppBrandRow';
 import { GridGame } from './GridGame';
+import { GridSpotGame } from './GridSpotGame';
 
 interface GridAppProps {
   mobile: boolean;
@@ -19,7 +20,7 @@ const INITIAL = [
 /** Grid spreadsheet preview: editable cells with live row sums and total. */
 export function GridApp({ mobile, startInGame, palette }: GridAppProps) {
   const [cells, setCells] = useState<string[][]>(INITIAL);
-  const [view, setView] = useState<'sheet' | 'game'>(startInGame ? 'game' : 'sheet');
+  const [view, setView] = useState<'sheet' | 'game' | 'spot'>(startInGame ? 'game' : 'sheet');
 
   const setCell = (r: number, c: number, value: string) =>
     setCells((prev) => prev.map((row, ri) => (ri === r ? row.map((v, ci) => (ci === c ? value : v)) : row)));
@@ -34,10 +35,16 @@ export function GridApp({ mobile, startInGame, palette }: GridAppProps) {
   if (view === 'game') {
     return <GridGame palette={palette} onExitGame={() => setView('sheet')} />;
   }
+  if (view === 'spot') {
+    return <GridSpotGame palette={palette} onExitGame={() => setView('sheet')} />;
+  }
 
   return (
     <div className={`bs-native${mobile ? ' bs-native--mobile' : ''}`}>
       <AppBrandRow brandId="spreadsheet" name="Grid" palette={palette}>
+        <button type="button" className="bs-native-reset" onClick={() => setView('spot')}>
+          Spot the error
+        </button>
         <button type="button" className="bs-native-reset" onClick={() => setCells(INITIAL)}>
           New sheet
         </button>

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Car, Clock, MapPin, Navigation, Search, Star, User } from 'lucide-react';
+import { Car, Clock, MapPin, Navigation, Search, Star, User, X } from 'lucide-react';
 import { ProcImage } from '../../../../photos/ProcImage';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { RouteMap } from '../shared/RouteMap';
+import { RidePrefs, ridePickupLabel, RIDE_PAYMENTS, type RidePrefsValue } from '../shared/RidePrefs';
 import {
   fareFor,
   LAST_RIDE_DRIVERS,
@@ -30,8 +31,14 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
   const [tripRating, setTripRating] = useState(0);
   const [trips, setTrips] = useState<LastRideTrip[]>(LAST_RIDE_TRIPS);
   const [lastTripId, setLastTripId] = useState<string | null>(null);
+  const [prefs, setPrefs] = useState<RidePrefsValue>({ pickup: 'Current location', customPickup: '', payment: RIDE_PAYMENTS[0] });
+  const [customDest, setCustomDest] = useState('');
+  const [draftDest, setDraftDest] = useState('');
+  const [showDraftDest, setShowDraftDest] = useState(false);
 
-  const stop = LAST_RIDE_STOPS.find((s) => s.id === stopId) ?? LAST_RIDE_STOPS[0];
+  const baseStop = LAST_RIDE_STOPS.find((s) => s.id === stopId) ?? LAST_RIDE_STOPS[0];
+  const stop = customDest ? { ...baseStop, id: 'custom', label: customDest, note: 'Custom address' } : baseStop;
+  const pickupLabel = ridePickupLabel(prefs);
   const option = RIDE_OPTIONS.find((o) => o.id === optionId) ?? RIDE_OPTIONS[0];
   const driver = LAST_RIDE_DRIVERS[stopId === 'palm' ? 1 : 0];
   const core = palette[2] ?? '#e36a2c';
@@ -58,7 +65,7 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
     setTrips((prev) => [
       {
         id,
-        from: LAST_RIDE_PICKUP.label,
+        from: pickupLabel,
         to: stop.label,
         date: 'Today',
         time: 'now',
@@ -154,11 +161,11 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
             <h3 className="bs-gh-h">Where to?</h3>
             <div className="bs-ride-pickup">
               <span className="bs-ride-pickup-dot" aria-hidden />
-              <span>Current location</span>
+              <span>{pickupLabel}</span>
             </div>
             <div className="bs-ride-dests">
               {filteredStops.map((s) => (
-                <button key={s.id} type="button" className={`bs-ride-dest${s.id === stopId ? ' is-active' : ''}`} aria-pressed={s.id === stopId} onClick={() => { setStopId(s.id); if (stage === 'done') setStage('pick'); }}>
+                <button key={s.id} type="button" className={`bs-ride-dest${!customDest && s.id === stopId ? ' is-active' : ''}`} aria-pressed={!customDest && s.id === stopId} onClick={() => { setStopId(s.id); setCustomDest(''); if (stage === 'done') setStage('pick'); }}>
                   <span className="bs-ride-dest-thumb" aria-hidden>
                     <ProcImage kind="place" seed={s.id} alt="" />
                   </span>
@@ -169,11 +176,30 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
                   <span className="bs-ride-dest-km">{s.distance}</span>
                 </button>
               ))}
+              {customDest ? (
+                <div className="bs-ride-dest is-active bs-ff-customdest">
+                  <span className="bs-ride-dest-thumb" aria-hidden>
+                    <ProcImage kind="place" seed={`custom:${customDest}`} alt="" />
+                  </span>
+                  <span className="bs-ride-dest-text"><strong>{customDest}</strong><span>Custom address</span></span>
+                  <button type="button" className="bs-gh-iconbtn" onClick={() => setCustomDest('')} aria-label="Remove custom destination"><X size={14} aria-hidden /></button>
+                </div>
+              ) : showDraftDest ? (
+                <span className="bs-ff-draftdest">
+                  <input type="text" value={draftDest} onChange={(e) => setDraftDest(e.target.value)} placeholder="Street and number" aria-label="Custom destination address" autoFocus />
+                  <button type="button" className="bs-gh-action" disabled={!draftDest.trim()} onClick={() => { setCustomDest(draftDest.trim()); setDraftDest(''); setShowDraftDest(false); if (stage === 'done') setStage('pick'); }}>Use address</button>
+                </span>
+              ) : (
+                <button type="button" className="bs-ride-dest" onClick={() => setShowDraftDest(true)}>
+                  <span className="bs-ride-dest-text"><strong>Other address…</strong><span>Type a destination</span></span>
+                </button>
+              )}
             </div>
           </section>
 
           <section className="bs-gh-card" aria-label="Ride options">
             <h3 className="bs-gh-h">Choose a ride</h3>
+            <RidePrefs value={prefs} onChange={setPrefs} />
             <div className="bs-ride-options">
               {RIDE_OPTIONS.map((o) => (
                 <button key={o.id} type="button" className={`bs-ride-option${o.id === optionId ? ' is-active' : ''}`} aria-pressed={o.id === optionId} onClick={() => setOptionId(o.id)}>
@@ -189,7 +215,7 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
             <button type="button" className="bs-gh-action bs-ride-cta" onClick={requestRide} disabled={stage === 'assigned'}>
               {stage === 'assigned' ? `Driver assigned · ${driver.name}` : `Request ${option.name}`}
             </button>
-            <p className="bs-ride-paid"><span>Paid with Swipex •••• 4821</span></p>
+            <p className="bs-ride-paid"><span>Paid with {prefs.payment}</span></p>
           </section>
         </div>
       </div>

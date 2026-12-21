@@ -15,6 +15,7 @@ export interface PlazaReply {
   author: string;
   time: string;
   body: string;
+  likes?: number;
 }
 
 export interface PlazaTopic {

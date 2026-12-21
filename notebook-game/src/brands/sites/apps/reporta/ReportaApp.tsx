@@ -1,12 +1,18 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ClipboardList, FilePlus2, MapPin, Search } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
+import { useGame } from '../../../../game/store';
+import { ProcImage } from '../../../../photos/ProcImage';
+import { AccountAvatar } from '../shared/AccountAvatar';
 import {
   nextReportNumber,
+  REPORT_AUTOCOMPLETE,
+  REPORT_LEVELS,
+  REPORT_LEVEL_ORDER,
   REPORTA_PRECINCTS,
   REPORTA_RECORDS,
-  REPORTA_TYPES,
   reportStatusClass,
+  type ReportLevel,
   type ReportRecord,
   type ReportStatus,
 } from './reportaData';
@@ -19,21 +25,85 @@ interface ReportaAppProps {
 
 type Tab = 'records' | 'file';
 
-/** Reporta web app: public police records and a simple report-filing form. No login. */
+function playerDisplayName(): string {
+  try {
+    return localStorage.getItem('notebook-game-player-name') || 'You';
+  } catch {
+    return 'You';
+  }
+}
+
+interface DocLineProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options?: readonly string[];
+  placeholder?: string;
+  required?: boolean;
+}
+
+/** One underlined line of the ELECTRONIC POLICE REPORT, 100% autocomplete. */
+function DocLine({ label, value, onChange, options, placeholder, required }: DocLineProps) {
+  const listId = `rep-ac-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  return (
+    <label className="bs-rep-docline">
+      <span>
+        {label}
+        {required ? ' *' : ''}:
+      </span>
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        list={options ? listId : undefined}
+        autoComplete="off"
+      />
+      {options && (
+        <datalist id={listId}>
+          {options.map((option) => (
+            <option key={option} value={option} />
+          ))}
+        </datalist>
+      )}
+    </label>
+  );
+}
+
+/** Reporta web app: public police records + the ELECTRONIC POLICE REPORT autocomplete form. */
 export function ReportaApp({ mobile, onOpenSite, palette }: ReportaAppProps) {
   const [records, setRecords] = useState<ReportRecord[]>(REPORTA_RECORDS);
   const [tab, setTab] = useState<Tab>('records');
   const [activeId, setActiveId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
 
-  // Filing form state.
-  const [type, setType] = useState(REPORTA_TYPES[0]);
-  const [date, setDate] = useState('03/15');
-  const [time, setTime] = useState('10:00');
+  // Difficulty ladder mirrored from the game (Easy 2 / Normal 5 / Hard 9 / Master 14
+  // blanks in generateBOContent). In-game the level is seeded from the story
+  // difficulty; in /brands preview the chips override it.
+  const storyDifficulty = useGame((s) => s.currentStory?.difficulty);
+  const [levelOverride, setLevelOverride] = useState<ReportLevel | null>(null);
+  const level: ReportLevel = levelOverride ?? storyDifficulty ?? 'normal';
+  const levelInfo = REPORT_LEVELS[level];
+  const tier = (need: ReportLevel) => REPORT_LEVEL_ORDER.indexOf(level) >= REPORT_LEVEL_ORDER.indexOf(need);
+
+  // ELECTRONIC POLICE REPORT lines
+  const [type, setType] = useState('');
+  const [reporter, setReporter] = useState(() => playerDisplayName());
+  const [subject, setSubject] = useState('');
+  const [who, setWho] = useState('');
+  const [what, setWhat] = useState('');
+  const [reasons, setReasons] = useState('');
+  const [responsible, setResponsible] = useState('');
+  const [responsibleRole, setResponsibleRole] = useState('');
+  const [date, setDate] = useState('');
+  const [place, setPlace] = useState('');
   const [precinct, setPrecinct] = useState(REPORTA_PRECINCTS[2]);
-  const [location, setLocation] = useState('');
-  const [reporter, setReporter] = useState('');
-  const [narrative, setNarrative] = useState('');
+  const [method, setMethod] = useState('');
+  const [accomplice, setAccomplice] = useState('');
+  const [accompliceRole, setAccompliceRole] = useState('');
+  const [falseClue, setFalseClue] = useState('');
+  const [currentLocation, setCurrentLocation] = useState('');
+  const [proof, setProof] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const term = query.trim().toLowerCase();
@@ -50,33 +120,74 @@ export function ReportaApp({ mobile, onOpenSite, palette }: ReportaAppProps) {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (location.trim().length < 3) {
-      setError('Enter the location of the occurrence.');
-      return;
-    }
-    if (narrative.trim().length < 10) {
-      setError('Describe what happened in at least a full sentence.');
+    const missing: string[] = [];
+    if (type.trim().length < 3) missing.push('type of occurrence');
+    if (who.trim().length < 2) missing.push('who the report is about');
+    if (what.trim().length < 10) missing.push('what happened');
+    if (responsible.trim().length < 2) missing.push('who is responsible');
+    if (tier('normal') && reasons.trim().length < 3) missing.push('reasons');
+    if (tier('hard') && date.trim().length < 3) missing.push('date');
+    if (tier('hard') && place.trim().length < 3) missing.push('place');
+    if (tier('hard') && method.trim().length < 3) missing.push('method');
+    if (tier('hard') && accomplice.trim().length < 2) missing.push('accomplice');
+    if (tier('master') && falseClue.trim().length < 5) missing.push('false clue');
+    if (tier('master') && currentLocation.trim().length < 3) missing.push('current location');
+    if (tier('master') && proof.trim().length < 5) missing.push('decisive proof');
+    if (missing.length > 0) {
+      setError(`On ${levelInfo.label}, fill in: ${missing.join(', ')}. Pick a suggestion or type your own.`);
       return;
     }
     setError(null);
+
+    const lines: string[] = [`${who.trim()} ${what.trim()}.`];
+    if (tier('normal') && reasons.trim()) lines.push(`Reasons: ${reasons.trim()}.`);
+    lines.push(
+      `Responsible: ${responsible.trim()}${tier('normal') && responsibleRole.trim() ? ` (${responsibleRole.trim()} of ${who.trim().split(' ')[0]})` : ''}.`,
+    );
+    if (tier('hard')) {
+      lines.push(
+        `Method: ${method.trim()}.`,
+        `Accomplice: ${accomplice.trim()}${accompliceRole.trim() ? ` (${accompliceRole.trim()})` : ''}.`,
+      );
+    }
+    if (tier('master')) {
+      lines.push(
+        `False clue: ${falseClue.trim()}.`,
+        `Current location: ${currentLocation.trim()}.`,
+        `Decisive proof: ${proof.trim()}.`,
+      );
+    }
+
     const record: ReportRecord = {
       id: nextReportNumber(records),
-      type,
+      type: type.trim(),
       status: 'Filed' as ReportStatus,
-      date: date.trim() || 'today',
-      time: time.trim() || '—',
+      date: tier('hard') ? date.trim() : 'today',
+      time: 'now',
       precinct,
-      location: location.trim(),
+      location: place.trim() || subject.trim() || 'Not specified',
       reporter: reporter.trim() || 'Anonymous',
-      narrative: [narrative.trim()],
+      narrative: lines,
     };
     setRecords((prev) => [record, ...prev]);
     setActiveId(record.id);
     setTab('records');
     setQuery('');
-    setLocation('');
-    setReporter('');
-    setNarrative('');
+    setType('');
+    setSubject('');
+    setWho('');
+    setWhat('');
+    setReasons('');
+    setResponsible('');
+    setResponsibleRole('');
+    setDate('');
+    setPlace('');
+    setMethod('');
+    setAccomplice('');
+    setAccompliceRole('');
+    setFalseClue('');
+    setCurrentLocation('');
+    setProof('');
   };
 
   return (
@@ -102,11 +213,7 @@ export function ReportaApp({ mobile, onOpenSite, palette }: ReportaAppProps) {
 
       {active ? (
         <div className="bs-rep-detail">
-          <button
-            type="button"
-            className="bs-plaza-back"
-            onClick={() => setActiveId(null)}
-          >
+          <button type="button" className="bs-plaza-back" onClick={() => setActiveId(null)}>
             <ArrowLeft size={14} aria-hidden /> Records
           </button>
 
@@ -116,12 +223,15 @@ export function ReportaApp({ mobile, onOpenSite, palette }: ReportaAppProps) {
           </div>
           <h2>{active.type}</h2>
 
+          <figure className="bs-rep-placephoto">
+            <ProcImage kind="place" seed={`place:${active.location}`} alt={`Photo of ${active.location}`} />
+            <figcaption>{active.location} · {active.date}, {active.time}</figcaption>
+          </figure>
+
           <dl className="bs-rep-info">
             <div>
               <dt>Date</dt>
-              <dd>
-                {active.date} · {active.time}
-              </dd>
+              <dd>{active.date} · {active.time}</dd>
             </div>
             <div>
               <dt>Precinct</dt>
@@ -133,7 +243,14 @@ export function ReportaApp({ mobile, onOpenSite, palette }: ReportaAppProps) {
             </div>
             <div>
               <dt>Reported by</dt>
-              <dd>{active.reporter}</dd>
+              <dd>
+                {active.reporter !== 'Anonymous' && active.reporter !== 'Confidential' && (
+                  <>
+                    <AccountAvatar seed={active.reporter} className="bs-rep-reportavatar" />{' '}
+                  </>
+                )}
+                {active.reporter}
+              </dd>
             </div>
           </dl>
 
@@ -192,70 +309,62 @@ export function ReportaApp({ mobile, onOpenSite, palette }: ReportaAppProps) {
               </ul>
             )
           ) : (
-            <form className="bs-gh-card bs-rep-form" onSubmit={submit} noValidate>
-              <div className="bs-rep-form-row">
-                <label className="bs-rep-field">
-                  <span>Type of occurrence</span>
-                  <select value={type} onChange={(e) => setType(e.target.value)}>
-                    {REPORTA_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="bs-rep-field">
-                  <span>Precinct</span>
-                  <select value={precinct} onChange={(e) => setPrecinct(e.target.value)}>
-                    {REPORTA_PRECINCTS.map((p) => (
-                      <option key={p} value={p}>
-                        {p}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+            <form className="bs-gh-card bs-rep-form bs-rep-doc" onSubmit={submit} noValidate>
+              <div className="bs-rep-levels" role="group" aria-label="Report level">
+                {REPORT_LEVEL_ORDER.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`bs-gh-pillbtn${level === id ? ' is-on' : ''}`}
+                    onClick={() => setLevelOverride(id)}
+                    aria-pressed={level === id}
+                    title={`${REPORT_LEVELS[id].blanks} blanks`}
+                  >
+                    {REPORT_LEVELS[id].label} · {REPORT_LEVELS[id].blanks}
+                  </button>
+                ))}
+                <span className="bs-gh-muted">Same blanks as the case summary, by level.</span>
               </div>
 
-              <div className="bs-rep-form-row">
-                <label className="bs-rep-field">
-                  <span>Date</span>
-                  <input type="text" value={date} onChange={(e) => setDate(e.target.value)} placeholder="MM/DD" />
-                </label>
-                <label className="bs-rep-field">
-                  <span>Time</span>
-                  <input type="text" value={time} onChange={(e) => setTime(e.target.value)} placeholder="HH:MM" />
-                </label>
-              </div>
+              <h3 className="bs-rep-doc-title">ELECTRONIC POLICE REPORT</h3>
 
-              <label className="bs-rep-field">
-                <span>Location</span>
-                <input
-                  type="text"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Street, number or place"
-                />
-              </label>
+              <DocLine label="Reporter" value={reporter} onChange={setReporter} options={[playerDisplayName(), 'Anonymous', reporter]} />
+              <DocLine label="Subject" value={subject} onChange={setSubject} options={REPORT_AUTOCOMPLETE.subjects} placeholder="Disappearance of ..." />
+              <DocLine label="Type" value={type} onChange={setType} options={levelInfo.types} required placeholder="Theft, Fraud..." />
 
-              <label className="bs-rep-field">
-                <span>Reported by</span>
-                <input
-                  type="text"
-                  value={reporter}
-                  onChange={(e) => setReporter(e.target.value)}
-                  placeholder="Name, or leave blank for Anonymous"
-                />
-              </label>
+              <p className="bs-rep-doc-section">CASE SUMMARY:</p>
+              <p className="bs-rep-doc-sentence">
+                <DocLine label="Who" value={who} onChange={setWho} options={REPORT_AUTOCOMPLETE.people} required placeholder="Andre" />{' '}
+                <DocLine label="What happened" value={what} onChange={setWhat} options={REPORT_AUTOCOMPLETE.whatHappened} required placeholder="discovered a fraud and had to disappear" />
+              </p>
 
-              <label className="bs-rep-field">
-                <span>What happened</span>
-                <textarea
-                  value={narrative}
-                  onChange={(e) => setNarrative(e.target.value)}
-                  rows={5}
-                  placeholder="Write what you saw or what was taken, in your own words."
-                />
-              </label>
+              {tier('normal') && (
+                <DocLine label="Reasons" value={reasons} onChange={setReasons} options={REPORT_AUTOCOMPLETE.reasons} required placeholder="blackmail, family secret" />
+              )}
+              <DocLine label="Responsible" value={responsible} onChange={setResponsible} options={REPORT_AUTOCOMPLETE.responsible} required placeholder="Leticia Nunes" />
+              {tier('normal') && (
+                <DocLine label="Responsible's role" value={responsibleRole} onChange={setResponsibleRole} options={REPORT_AUTOCOMPLETE.roles} placeholder="teacher of Andre" />
+              )}
+
+              {tier('hard') && (
+                <>
+                  <DocLine label="Date" value={date} onChange={setDate} options={REPORT_AUTOCOMPLETE.dates} required placeholder="June 30" />
+                  <DocLine label="Place" value={place} onChange={setPlace} options={REPORT_AUTOCOMPLETE.places} required placeholder="at the office" />
+                  <DocLine label="Method" value={method} onChange={setMethod} options={REPORT_AUTOCOMPLETE.methods} required placeholder="using a fake account" />
+                  <DocLine label="Accomplice" value={accomplice} onChange={setAccomplice} options={REPORT_AUTOCOMPLETE.responsible} required placeholder="Henrique Salles" />
+                  <DocLine label="Accomplice's role" value={accompliceRole} onChange={setAccompliceRole} options={REPORT_AUTOCOMPLETE.roles} placeholder="former partner" />
+                </>
+              )}
+
+              {tier('master') && (
+                <>
+                  <DocLine label="False clue" value={falseClue} onChange={setFalseClue} options={REPORT_AUTOCOMPLETE.falseClues} required placeholder="a neighbor with strange behavior (suffered the same scam)" />
+                  <DocLine label="Current location" value={currentLocation} onChange={setCurrentLocation} options={REPORT_AUTOCOMPLETE.currentLocations} required placeholder="southern Brazil" />
+                  <DocLine label="Decisive proof" value={proof} onChange={setProof} options={REPORT_AUTOCOMPLETE.proofs} required placeholder="the deleted emails from the secondary account" />
+                </>
+              )}
+
+              <DocLine label="Precinct" value={precinct} onChange={setPrecinct} options={REPORTA_PRECINCTS} />
 
               {error && (
                 <p className="bs-mail-error" role="alert">

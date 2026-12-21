@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowLeft, Clock, Eye, Lock, LockOpen, MessageSquare, Pin, Send } from 'lucide-react';
+import { ArrowLeft, Clock, Eye, Lock, LockOpen, MessageSquare, Pin, Send, ThumbsUp } from 'lucide-react';
+import { AccountAvatar } from '../shared/AccountAvatar';
 import type { PlazaTopic } from './plazaData';
 
 interface PlazaTopicViewProps {
@@ -16,6 +17,7 @@ export function PlazaTopicView({ topic, unlocked, onUnlock, onReply, onBack }: P
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  const [liked, setLiked] = useState<ReadonlySet<string>>(new Set());
 
   const isLocked = !!topic.locked && !unlocked;
 
@@ -37,9 +39,19 @@ export function PlazaTopicView({ topic, unlocked, onUnlock, onReply, onBack }: P
     setDraft('');
   };
 
+  const toggleLike = (id: string) =>
+    setLiked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
   const postMeta = (author: string, time: string) => (
     <span className="bs-plaza-post-head">
+      <AccountAvatar seed={author} className="bs-plaza-avatar" />
       <span className="bs-plaza-post-author">{author}</span>
+      {author === topic.author && <span className="bs-plaza-op">OP</span>}
       <span className="bs-plaza-meta">
         <span>
           <Clock size={11} aria-hidden /> {time}
@@ -120,6 +132,15 @@ export function PlazaTopicView({ topic, unlocked, onUnlock, onReply, onBack }: P
                 <article key={reply.id} className="bs-gh-card bs-plaza-post">
                   {postMeta(reply.author, reply.time)}
                   <p>{reply.body}</p>
+                  <button
+                    type="button"
+                    className={`bs-plaza-like${liked.has(reply.id) ? ' is-liked' : ''}`}
+                    onClick={() => toggleLike(reply.id)}
+                    aria-pressed={liked.has(reply.id)}
+                    aria-label={`${liked.has(reply.id) ? 'Unlike' : 'Like'} reply by ${reply.author}`}
+                  >
+                    <ThumbsUp size={12} aria-hidden /> {(reply.likes ?? 0) + (liked.has(reply.id) ? 1 : 0)}
+                  </button>
                 </article>
               ))
             )}

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, Search, Send } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { MonopolyLogin } from '../MonopolyLogin';
+import { AccountAvatar } from '../shared/AccountAvatar';
 import { CHATTO_CONVERSATIONS, type Conversation } from './chattoData';
 
 interface ChattoAppProps {
@@ -11,15 +12,6 @@ interface ChattoAppProps {
   onSignIn: (email: string) => void;
   onOpenSite: () => void;
   palette: string[];
-}
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
 }
 
 /** Chatto web app: conversation list + chat pane behind the Glasshouse SSO. */
@@ -92,8 +84,8 @@ export function ChattoApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
               onClick={() => open(conversation.id)}
               aria-current={conversation.id === activeId ? 'true' : undefined}
             >
-              <span className="bs-gh-avatar" aria-hidden>
-                {initials(conversation.name)}
+              <span className="bs-chatto-avatarwrap">
+                <AccountAvatar seed={conversation.name} />
                 {conversation.online && <span className="bs-chatto-dot" />}
               </span>
               <span className="bs-chatto-rowtext">

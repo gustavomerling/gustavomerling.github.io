@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Heart, MessageCircle, Repeat2, Search } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { MonopolyLogin } from '../MonopolyLogin';
+import { AccountAvatar } from '../shared/AccountAvatar';
 import { CHIRP_LIMIT, CHIRP_POSTS, type ChirpPost } from './chirpData';
 
 interface ChirpAppProps {
@@ -11,15 +12,6 @@ interface ChirpAppProps {
   onSignIn: (email: string) => void;
   onOpenSite: () => void;
   palette: string[];
-}
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
 }
 
 /** "gustavo.merling@…" → "Gustavo Merling" — the account's public name. */
@@ -145,9 +137,7 @@ export function ChirpApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
             const isRechirped = rechirped.has(post.id);
             return (
               <article key={post.id} className="bs-gh-card bs-chirp-item">
-                <span className="bs-gh-avatar" aria-hidden>
-                  {initials(post.author)}
-                </span>
+                <AccountAvatar seed={post.author} />
                 <div className="bs-chirp-main">
                   <p className="bs-chirp-meta">
                     <strong>{post.author}</strong> <span className="bs-gh-muted">{post.handle} · {post.time}</span>

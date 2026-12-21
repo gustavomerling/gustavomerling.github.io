@@ -4,7 +4,7 @@
  * kept here so the brands layer stays self-contained.
  */
 
-export type MailFolderId = 'inbox' | 'sent' | 'drafts' | 'spam';
+export type MailFolderId = 'inbox' | 'sent' | 'drafts' | 'spam' | 'archive';
 
 export interface MailFolder {
   id: MailFolderId;
@@ -16,6 +16,7 @@ export const MAIL_FOLDERS: MailFolder[] = [
   { id: 'sent', label: 'Sent' },
   { id: 'drafts', label: 'Drafts' },
   { id: 'spam', label: 'Spam' },
+  { id: 'archive', label: 'Archive' },
 ];
 
 export interface MailMessage {
@@ -26,6 +27,8 @@ export interface MailMessage {
   time: string;
   body: string[];
   unread?: boolean;
+  /** Attachment file name, when the message carries one. */
+  attachment?: string;
 }
 
 export const MAIL_MESSAGES: MailMessage[] = [
@@ -48,6 +51,7 @@ export const MAIL_MESSAGES: MailMessage[] = [
     subject: 'Pending matter',
     time: '18:07',
     unread: true,
+    attachment: 'contract_signed.pdf',
     body: [
       'We need to talk about what was agreed.',
       'Come to the office tomorrow morning. Bring the signed contract — the paper one. Leave the notebook at home.',
@@ -60,6 +64,7 @@ export const MAIL_MESSAGES: MailMessage[] = [
     subject: 'Movement alert',
     time: 'Yesterday',
     unread: true,
+    attachment: 'statement_0314.pdf',
     body: [
       'An instant transfer of R$ 15,400.00 was completed from your checking account.',
       'If you did not recognize this movement, sign in to Banco and review the statement. Iron Vault keeps every movement in writing.',

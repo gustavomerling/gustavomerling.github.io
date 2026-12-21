@@ -1,7 +1,8 @@
 /**
- * Email-game scenarios (work minigame): each email has two candidate
- * replies; one is right, the other swaps a single datum (date, value,
- * extension…). Mirrors the OS MailGameApp models.
+ * Email-game scenarios (work minigame): each email asks for a decision and
+ * one reply is the trivially right call, the other is the obvious mistake.
+ * No datum-spotting (dates/values) — common sense is the answer key.
+ * Mirrors the OS MailGameApp models.
  */
 
 export interface MailGameScenario {
@@ -15,68 +16,68 @@ export interface MailGameScenario {
 
 export const MAIL_GAME_SCENARIOS: MailGameScenario[] = [
   {
-    id: 'meeting',
+    id: 'spam-prize',
+    from: 'Prize Desk',
+    subject: 'You have WON a prize!',
+    body: 'Congratulations! You won a gift card. Reply with your full name, address and bank details within 24 hours to claim it.',
+    correct: 'Delete it as spam — real prizes do not ask for bank details.',
+    wrong: 'Reply quickly with my details so I do not miss the prize.',
+  },
+  {
+    id: 'urgent-boss',
     from: 'Henrique Salles',
-    subject: 'Meeting moved',
-    body: 'The meeting moves from Tuesday at 10:00 to Thursday at 14:00. Bring the signed contract — paper only.',
-    correct: 'Thursday at 14:00 works. I will bring the signed paper contract.',
-    wrong: 'Tuesday at 10:00 works. I will bring the signed paper contract.',
+    subject: 'Can you cover the client call?',
+    body: 'The client call moved up and I am stuck in traffic. Can you cover the first ten minutes and take notes?',
+    correct: 'Of course — I will cover the call and send you the notes right after.',
+    wrong: 'Sorry, that sounds like a you problem. Good luck.',
   },
   {
-    id: 'attachment',
-    from: 'Finance Desk',
-    subject: 'Q3 report attached',
-    body: 'The Q3 report is attached as Q3_final.xlsx. Please check tab 4 before the review.',
-    correct: 'Received Q3_final.xlsx — checking tab 4 now.',
-    wrong: 'Received Q2_final.xlsx — checking tab 4 now.',
+    id: 'suspicious-link',
+    from: 'IT Support (unknown sender)',
+    subject: 'Your password expires in 1 hour — act now!',
+    body: 'Click the link below immediately to keep your account. The link goes to a page that is not our usual login.',
+    correct: 'Do not click it — report it to IT through the usual channel instead.',
+    wrong: 'Click fast and type my password before the account locks.',
   },
   {
-    id: 'purchase',
+    id: 'angry-client',
+    from: 'Client — Vista Hotels',
+    subject: 'Our delivery is late again',
+    body: 'This is the second late delivery this month. We are losing bookings because of it.',
+    correct: 'I am sorry — I will fix it today and confirm the new time by the end of the day.',
+    wrong: 'Your team gave us the wrong address, so this one is on you.',
+  },
+  {
+    id: 'meeting-clash',
     from: 'Office Manager',
-    subject: 'Chairs purchase',
-    body: 'Please approve 40 chairs for the annex wing. Budget line is R$ 1,200.',
-    correct: 'Approved: 40 chairs within the R$ 1,200 budget line.',
-    wrong: 'Approved: 14 chairs within the R$ 1,200 budget line.',
+    subject: 'Friday planning meeting',
+    body: 'I scheduled the planning meeting for Friday morning. Let me know if that works for you.',
+    correct: 'Friday morning clashes with a client visit — could we move it to the afternoon?',
+    wrong: 'Ignore the invite and hope nobody notices I was not there.',
   },
   {
-    id: 'invoice',
-    from: 'Supplies Co.',
-    subject: 'Invoice #4821 due 03/20',
-    body: 'Invoice #4821, R$ 850.00, is due on 03/20. Late payment adds a 2% fee.',
-    correct: 'Noted: invoice #4821, R$ 850.00, due 03/20.',
-    wrong: 'Noted: invoice #4821, R$ 850.00, due 03/12.',
+    id: 'attachment-share',
+    from: 'Marina',
+    subject: 'Quick favour',
+    body: 'I sent you the contract draft. Could you check the last page before I send it to the client?',
+    correct: 'Thanks — I will check the last page and reply before you send it.',
+    wrong: 'Forward it to the whole company so everyone can check it.',
   },
   {
-    id: 'extension',
-    from: 'IT Support',
-    subject: 'Your extension changed',
-    body: 'Your phone extension changed to 4512. The old extension 4152 is retired.',
-    correct: 'Understood — my extension is now 4512.',
-    wrong: 'Understood — my extension is now 4152.',
-  },
-  {
-    id: 'refund',
-    from: 'Billing',
-    subject: 'Refund processed',
-    body: 'A refund of R$ 230.00 was sent back to the card ending 4821. It lands in 3–5 business days.',
-    correct: 'Thanks — expecting R$ 230.00 back on the card ending 4821.',
-    wrong: 'Thanks — expecting R$ 320.00 back on the card ending 4821.',
-  },
-  {
-    id: 'pickup',
-    from: 'Reception',
-    subject: 'Package waiting',
-    body: 'A parcel for you is at reception until 18:00 today. Bring an ID.',
-    correct: 'I will pick it up before 18:00 with ID in hand.',
-    wrong: 'I will pick it up before 16:00 with ID in hand.',
-  },
-  {
-    id: 'deadline',
+    id: 'handover',
     from: 'Project Lead',
-    subject: 'Delivery deadline',
-    body: 'Final delivery is due Friday at 12:00 sharp. No extensions this time.',
-    correct: 'Confirmed: final delivery Friday at 12:00 sharp.',
-    wrong: 'Confirmed: final delivery Thursday at 12:00 sharp.',
+    subject: 'Who covers while I am on leave?',
+    body: 'I will be away next week. Please make sure anything urgent is covered while I am out.',
+    correct: 'I will leave clear handover notes and cover the urgent items next week.',
+    wrong: 'Delete your out-of-office replies and let everything pile up.',
+  },
+  {
+    id: 'confidential',
+    from: 'Finance Desk',
+    subject: 'Salary spreadsheet — keep inside the team',
+    body: 'Attached is the salary review for our team only. Please keep it inside the team.',
+    correct: 'Understood — I will keep it inside the team and not forward it.',
+    wrong: 'Share it in the general chat so everyone stays informed.',
   },
 ];
 

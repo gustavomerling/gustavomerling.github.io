@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
-import { Archive, ChevronLeft, ChevronRight, FileText, Folder, Image as ImageIcon, LayoutGrid, List, Search } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Archive, ChevronLeft, ChevronRight, FileText, Folder, Image as ImageIcon, LayoutGrid, List, Search, X } from 'lucide-react';
 import { AppBrandRow } from '../AppBrandRow';
 import { dateValue, itemsInFolder, sizeValue, type FilerItem } from './filerData';
+import { ProcImage } from '../../../../photos/ProcImage';
 
 interface FilerAppProps {
   mobile: boolean;
@@ -25,6 +26,11 @@ export function FilerApp({ mobile, palette }: FilerAppProps) {
   const [sort, setSort] = useState<SortMode>('name');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (selectedId) panelRef.current?.scrollIntoView({ block: 'start' });
+  }, [selectedId]);
 
   const segments = path === '' ? [] : path.split('/');
   const parentPath = segments.length <= 1 ? '' : segments.slice(0, -1).join('/');
@@ -156,9 +162,15 @@ export function FilerApp({ mobile, palette }: FilerAppProps) {
                   onClick={() => open(item)}
                   aria-label={item.name}
                 >
-                  <span className="bs-sky-file-icon">
-                    <Icon size={22} aria-hidden />
-                  </span>
+                  {item.kind === 'image' ? (
+                    <span className="bs-sky-thumb" aria-hidden>
+                      <ProcImage kind="photo" seed={item.id} alt="" />
+                    </span>
+                  ) : (
+                    <span className="bs-sky-file-icon">
+                      <Icon size={22} aria-hidden />
+                    </span>
+                  )}
                   <span className="bs-sky-file-name">{item.name}</span>
                   <span className="bs-sky-file-meta">
                     {item.size} · {item.modified}
@@ -197,15 +209,31 @@ export function FilerApp({ mobile, palette }: FilerAppProps) {
       )}
 
       {selected && selected.kind !== 'folder' && (
-        <article className="bs-filer-preview" aria-live="polite">
+        <div
+          className="bs-file-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${selected.name} preview`}
+          onClick={(e) => { if (e.target === e.currentTarget) setSelectedId(null); }}
+        >
+        <article ref={panelRef} className="bs-filer-preview bs-file-modalpanel" aria-live="polite">
+          <button type="button" className="bs-file-close" onClick={() => setSelectedId(null)} aria-label="Close preview">
+            <X size={16} aria-hidden />
+          </button>
           <h3>{selected.name}</h3>
           <p className="bs-mail-read-meta">
             {selected.path || 'Files'} · {selected.size} · {selected.modified}
           </p>
+          {selected.kind === 'image' && (
+            <span className="bs-filer-previewimg">
+              <ProcImage kind="photo" seed={selected.id} alt={`Preview of ${selected.name}`} />
+            </span>
+          )}
           {selected.body.map((paragraph, i) => (
             <p key={i}>{paragraph}</p>
           ))}
         </article>
+        </div>
       )}
     </div>
   );

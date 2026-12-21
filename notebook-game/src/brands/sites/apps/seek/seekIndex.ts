@@ -29,6 +29,18 @@ export const SEEK_INDEX: SeekEntry[] = [
   { name: 'Banco', domain: 'banco.vault', brandId: 'bank', summary: 'Statement and transfers.', keywords: ['bank', 'statement', 'instant', 'transfer', 'money'] },
   { name: 'Reporta', domain: 'reporta.gov', brandId: 'police-report', summary: 'Official police report portal.', keywords: ['report', 'occurrence', 'police', 'registry'] },
   { name: 'Matcha', domain: 'matcha.social', brandId: 'dating', summary: 'Dating profiles and messages.', keywords: ['relationship', 'profile', 'date', 'match'] },
+  { name: 'Lumos', domain: 'lumos.obv', brandId: 'computer-os', summary: 'The notebook operating system.', keywords: ['operating system', 'desktop', 'windows', 'macos', 'laptop'] },
+  { name: 'Pockit', domain: 'pockit.obv', brandId: 'mobile-os', summary: 'The phone in your pocket. Mostly.', keywords: ['phone', 'mobile', 'ios', 'android'] },
+  { name: 'Glide', domain: 'glide.obv', brandId: 'browser', summary: 'The browser Seek lives in.', keywords: ['browser', 'chrome', 'web'] },
+  { name: 'Grid', domain: 'grid.obv', brandId: 'spreadsheet', summary: 'Spreadsheets, rows and regret.', keywords: ['spreadsheet', 'excel', 'sheet', 'cells'] },
+  { name: 'Num', domain: 'num.obv', brandId: 'calculator', summary: 'Numbers. Mostly wrong.', keywords: ['calculator', 'math', 'numbers'] },
+  { name: 'Filer', domain: 'filer.obv', brandId: 'files', summary: 'Local files and folders.', keywords: ['files', 'folders', 'documents'] },
+  { name: 'Scribble', domain: 'scribble.obv', brandId: 'notes', summary: 'Loose notes, quick thoughts.', keywords: ['notes', 'notebook', 'writing'] },
+  { name: 'Console', domain: 'console.obv', brandId: 'terminal', summary: 'A terminal that answers back.', keywords: ['terminal', 'commands', 'cli'] },
+  { name: 'LastPic', domain: 'lastpic.obv', brandId: 'photos', summary: 'Photos on this device.', keywords: ['photos', 'gallery', 'pictures', 'camera'] },
+  { name: 'FinalFare', domain: 'finalfare.shift', brandId: 'ride-hailing-alt', summary: 'Upfront fares, locked before you ride.', keywords: ['ride', 'fare', 'taxi', '99'] },
+  { name: 'DeadFood', domain: 'deadfood.shift', brandId: 'food-delivery', summary: 'Food delivery, delivered cold.', keywords: ['food', 'delivery', 'restaurant', 'ifood'] },
+  { name: 'Swipex', domain: 'swipex.vault', brandId: 'card-network', summary: 'The card network behind every swipe.', keywords: ['card', 'credit', 'visa', 'mastercard', 'invoice'] },
 ];
 
 export const SEEK_TRENDING = ['today’s news', 'Palm Street', 'consulting contracts', 'reliable consultant'];

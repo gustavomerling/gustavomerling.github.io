@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
-import { Bookmark, Heart, MapPin, Search } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Bookmark, Heart, MapPin, Search, Send, X } from 'lucide-react';
 import { ProcImage } from '../../../../photos/ProcImage';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { MonopolyLogin } from '../MonopolyLogin';
-import { PICTA_POSTS, PICTA_STORIES } from './pictaData';
+import { PICTA_POSTS, PICTA_STORIES, type PictaPost } from './pictaData';
+import { AccountAvatar } from '../shared/AccountAvatar';
+import { accountDisplayName } from '../shared/account';
 
 interface PictaAppProps {
   mobile: boolean;
@@ -20,12 +22,68 @@ export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
   const [query, setQuery] = useState('');
   const [liked, setLiked] = useState<ReadonlySet<string>>(new Set());
   const [saved, setSaved] = useState<ReadonlySet<string>>(new Set());
+  const [feedPosts, setFeedPosts] = useState<PictaPost[]>(PICTA_POSTS);
+  const [viewingStory, setViewingStory] = useState<number | null>(null);
+  const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
+  const [captionDraft, setCaptionDraft] = useState('');
+  const viewerRef = useRef<HTMLDivElement>(null);
+
+  // The backdrop covers the whole app column: align the panel to the top
+  // of the view on open (stories sit at the top, so this barely scrolls).
+  useEffect(() => {
+    if (viewingStory !== null) viewerRef.current?.scrollIntoView({ block: 'start' });
+  }, [viewingStory]);
+
+  // Story timer: auto-advance after 5s; the last story closes instead of looping.
+  useEffect(() => {
+    if (viewingStory === null) return;
+    const timer = setTimeout(() => {
+      if (viewingStory >= PICTA_STORIES.length - 1) setViewingStory(null);
+      else setViewingStory(viewingStory + 1);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [viewingStory]);
 
   const posts = useMemo(() => {
     const term = query.trim().toLowerCase();
-    if (!term) return PICTA_POSTS;
-    return PICTA_POSTS.filter((p) => `${p.user} ${p.handle} ${p.location} ${p.caption}`.toLowerCase().includes(term));
-  }, [query]);
+    if (!term) return feedPosts;
+    return feedPosts.filter((p) => `${p.user} ${p.handle} ${p.location} ${p.caption}`.toLowerCase().includes(term));
+  }, [query, feedPosts]);
+
+  const ownName = account ? accountDisplayName(account) : 'You';
+  const ownHandle = account ? `@${account.split('@')[0].trim().toLowerCase() || 'you'}` : '@you';
+
+  const addComment = (postId: string) => {
+    const text = (commentDrafts[postId] ?? '').trim();
+    if (!text) return;
+    setFeedPosts((prev) =>
+      prev.map((p) => (p.id === postId ? { ...p, comments: [...p.comments, { user: ownHandle, text }] } : p)),
+    );
+    setCommentDrafts((prev) => ({ ...prev, [postId]: '' }));
+  };
+
+  const publishPhoto = () => {
+    const caption = captionDraft.trim();
+    if (!caption) return;
+    const post: PictaPost = {
+      id: `mine-${Date.now()}`,
+      user: ownName,
+      handle: ownHandle,
+      location: 'Palm Street, corridor',
+      caption,
+      likes: 0,
+      comments: [],
+      gradient: ['#d946ef', '#86198f'],
+      tag: 'You',
+    };
+    setFeedPosts((prev) => [post, ...prev]);
+    setCaptionDraft('');
+  };
+
+  const stepStory = (delta: number) =>
+    setViewingStory((current) =>
+      current === null ? null : (current + delta + PICTA_STORIES.length) % PICTA_STORIES.length,
+    );
 
   const toggle = (set: ReadonlySet<string>, id: string, apply: (next: ReadonlySet<string>) => void) => {
     const next = new Set(set);
@@ -73,14 +131,37 @@ export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
 
       <div className="bs-picta-stories" aria-label="Stories">
         {PICTA_STORIES.map((story) => (
-          <span key={story.user} className="bs-picta-story">
+          <button
+            key={story.user}
+            type="button"
+            className="bs-picta-story bs-picta-storybutton"
+            onClick={() => setViewingStory(PICTA_STORIES.indexOf(story))}
+            aria-label={`View ${story.user}'s story`}
+          >
             <span className="bs-picta-storyring" style={{ background: story.gradient }} aria-hidden>
               <ProcImage kind="avatar" seed={story.user} alt="" className="bs-gh-avatar bs-gh-avatar--img bs-picta-storyavatar" />
             </span>
             <span className="bs-picta-storyname">{story.user.split(' ')[0]}</span>
-          </span>
+          </button>
         ))}
       </div>
+
+      <form
+        className="bs-gh-card bs-picta-composer"
+        onSubmit={(e) => { e.preventDefault(); publishPhoto(); }}
+      >
+        <AccountAvatar seed={ownName} />
+        <input
+          type="text"
+          value={captionDraft}
+          onChange={(e) => setCaptionDraft(e.target.value)}
+          placeholder="Post a photo — say something about it…"
+          aria-label="Caption for your new photo post"
+        />
+        <button type="submit" className="bs-gh-action" disabled={!captionDraft.trim()}>
+          Post photo
+        </button>
+      </form>
 
       {posts.length === 0 ? (
         <p className="bs-gh-empty bs-gh-card">No photos match “{query}”. The filters are hiding something.</p>
@@ -133,12 +214,62 @@ export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
                 </p>
                 {post.comments.map((comment, i) => (
                   <p key={i} className="bs-picta-comment">
+                    <AccountAvatar seed={comment.user} className="bs-picta-commentavatar" />{' '}
                     <strong>{comment.user}</strong> {comment.text}
                   </p>
                 ))}
+                <form
+                  className="bs-picta-commentform"
+                  onSubmit={(e) => { e.preventDefault(); addComment(post.id); }}
+                >
+                  <input
+                    type="text"
+                    value={commentDrafts[post.id] ?? ''}
+                    onChange={(e) => setCommentDrafts((prev) => ({ ...prev, [post.id]: e.target.value }))}
+                    placeholder="Add a comment…"
+                    aria-label={`Comment on ${post.user}'s photo`}
+                  />
+                  <button type="submit" className="bs-gh-iconbtn" disabled={!(commentDrafts[post.id] ?? '').trim()} aria-label="Post comment">
+                    <Send size={15} aria-hidden />
+                  </button>
+                </form>
               </article>
             );
           })}
+        </div>
+      )}
+
+      {viewingStory !== null && (
+        <div
+          className="bs-picta-viewer"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${PICTA_STORIES[viewingStory].user}'s story`}
+          onClick={(e) => { if (e.target === e.currentTarget) setViewingStory(null); }}
+        >
+          <div className="bs-picta-viewerpanel" ref={viewerRef}>
+            <div className="bs-picta-storymedia">
+              <ProcImage kind="photo" seed={`story:${PICTA_STORIES[viewingStory].user}`} alt={`${PICTA_STORIES[viewingStory].user}'s story photo`} />
+              <button type="button" className="bs-picta-tapzone is-left" onClick={() => stepStory(-1)} aria-label="Previous story" />
+              <button type="button" className="bs-picta-tapzone is-right" onClick={() => stepStory(1)} aria-label="Next story" />
+              <div className="bs-picta-storybars" aria-hidden>
+                {PICTA_STORIES.map((story, i) => (
+                  <span key={story.user} className={`bs-picta-storybar${i < viewingStory ? ' is-done' : ''}${i === viewingStory ? ' is-current' : ''}`}>
+                    {i === viewingStory && <i key={viewingStory} />}
+                  </span>
+                ))}
+              </div>
+              <header className="bs-picta-storyhead">
+                <AccountAvatar seed={PICTA_STORIES[viewingStory].user} className="bs-picta-commentavatar" />
+                <strong>{PICTA_STORIES[viewingStory].user}</strong>
+                <span>5h</span>
+                <button type="button" className="bs-picta-storyclose" onClick={() => setViewingStory(null)} aria-label="Close story">
+                  <X size={18} aria-hidden />
+                </button>
+              </header>
+              <p className="bs-picta-storyfoot">Seen by everyone, saved by nobody.</p>
+            </div>
+          </div>
         </div>
       )}
 

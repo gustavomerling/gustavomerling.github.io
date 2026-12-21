@@ -1,4 +1,5 @@
-// Email game (work minigame): 3 procedural emails with 2 replies each, one correct. Pure data and rules, no React.
+// Email game (work minigame): 3 emails, each asking for a decision. Pick the
+// trivially right reply. No datum-spotting — common sense is the answer key.
 
 export interface MailQuestion {
   id: string;
@@ -6,185 +7,113 @@ export interface MailQuestion {
   subject: string;
   time: string;
   body: string;
-  // Two possible replies: one correct and one wrong, in random order.
   options: [string, string];
-  // Index of the correct reply in `options`.
   answer: 0 | 1;
 }
 
 export const MAIL_GAME_ROUND = 3;
 
-const REMETENTES = ['Finance team', 'Purchasing', 'Human Resources', 'Board', 'Logistics', 'Customer service'];
-const DIAS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-const SALAS = ['room 2', 'room 3', 'room 4', 'room 5'];
-const HORAS = ['9am', '10am', '11am', '2pm', '3pm', '4pm', '5pm'];
-const ARQUIVOS = ['Sales spreadsheet', 'Cost report', 'Supplier list', 'Stock control', 'Meeting minutes'];
-const PRODUTOS = ['coffee', 'sugar', 'A4 paper', 'mineral water', 'disposable cups', 'detergent'];
-const CAIXAS = [4, 6, 8, 10, 12];
-const EVENTOS = ['Friday meeting', 'supplier fair', 'get-together', 'training week'];
-const DATAS = ['day 5', 'day 10', 'day 12', 'day 15', 'day 20', 'day 28'];
-const PRAZOS = [2, 3, 4, 5];
-const NOMES = ['Carla', 'Roger', 'Patricia', 'Bruno', 'Fernanda', 'Tiago'];
-const RAMAIS = ['204', '215', '230', '318', '402'];
-const ASSUNTOS = ['the contract renewal', 'the delayed order', 'the invoice change', 'the supplier registration'];
-const VALORES = [120, 250, 380, 450, 600, 740];
-const DIAS_UTEIS = [2, 3, 5, 7];
-const LOCAIS = ['reception', 'front desk', 'training room', 'building entrance'];
-const DOCUMENTOS = ['photo ID', 'badge', 'invoice', 'proof of address'];
-const HORARIOS = ['08:14', '09:02', '09:47', '10:21', '11:05', '13:32', '14:18', '15:40'];
-
-const pick = <T,>(list: readonly T[], rand: () => number): T => list[Math.floor(rand() * list.length)];
-
-// One drawn item and another different from the same deck (correct, wrong).
-function pair<T>(list: readonly T[], rand: () => number): [T, T] {
-  const right = pick(list, rand);
-  const rest = list.filter((item) => item !== right);
-  return [right, pick(rest, rand)];
-}
-
-interface Draft {
+interface ScenarioDraft {
   from: string;
   subject: string;
+  time: string;
   body: string;
   right: string;
   wrong: string;
 }
 
-type Template = (rand: () => number) => Draft;
-
-const TEMPLATES: Template[] = [
-  // Meeting postponed
-  (rand) => {
-    const from = pick(REMETENTES, rand);
-    const [dia, diaAntigo] = pair(DIAS, rand);
-    const [hora] = pair(HORAS, rand);
-    const [sala] = pair(SALAS, rand);
-    return {
-      from,
-      subject: `${diaAntigo} meeting postponed`,
-      body: `Hello,\n\nThe ${diaAntigo} meeting was postponed to ${dia}. Can you confirm attendance in ${sala}, at ${hora}?\n\n${from}.`,
-      right: `I confirm attendance on ${dia}, at ${hora}, in ${sala}.`,
-      wrong: `I confirm attendance on ${diaAntigo}, at ${hora}, in ${sala}.`,
-    };
+const SCENARIOS: ScenarioDraft[] = [
+  {
+    from: 'Prize Desk',
+    subject: 'You have WON a gift card!',
+    time: '08:14',
+    body: 'Congratulations! Reply with your full name, address and bank details within 24 hours to claim your prize.',
+    right: 'Delete it as spam — real prizes do not ask for bank details.',
+    wrong: 'Reply quickly with my details so I do not miss the prize.',
   },
-  // Attachment
-  (rand) => {
-    const from = pick(REMETENTES, rand);
-    const [arquivo, outro] = pair(ARQUIVOS, rand);
-    return {
-      from,
-      subject: 'Files of the week',
-      body: `Good morning,\n\nAttached: ${arquivo}. I will send ${outro} tomorrow.\n\n${from}.`,
-      right: `Received. I will review ${arquivo} and wait for ${outro}.`,
-      wrong: `Received. I will review ${outro} and wait for ${arquivo}.`,
-    };
+  {
+    from: 'Henrique Salles',
+    subject: 'Can you cover the client call?',
+    time: '09:02',
+    body: 'The client call moved up and I am stuck in traffic. Can you cover the first ten minutes and take notes?',
+    right: 'Of course — I will cover the call and send you the notes right after.',
+    wrong: 'Sorry, that sounds like a you problem. Good luck.',
   },
-  // Purchase order
-  (rand) => {
-    const from = pick(REMETENTES, rand);
-    const [produto, outro] = pair(PRODUTOS, rand);
-    const [qtd] = pair(CAIXAS, rand);
-    const [evento] = pair(EVENTOS, rand);
-    return {
-      from,
-      subject: 'Purchase order',
-      body: `Hi,\n\nWe need ${qtd} boxes of ${produto} for the ${evento}. We still have stock of ${outro}.\n\n${from}.`,
-      right: `Sure, I will arrange ${qtd} boxes of ${produto}.`,
-      wrong: `Sure, I will arrange ${qtd} boxes of ${outro}.`,
-    };
+  {
+    from: 'IT Support (unknown sender)',
+    subject: 'Your password expires in 1 hour!',
+    time: '09:47',
+    body: 'Click the link immediately to keep your account. The link does not go to our usual login page.',
+    right: 'Do not click it — report it to IT through the usual channel instead.',
+    wrong: 'Click fast and type my password before the account locks.',
   },
-  // Payment and invoice
-  (rand) => {
-    const from = pick(REMETENTES, rand);
-    const [vence, prazo] = pair(DATAS, rand);
-    return {
-      from,
-      subject: 'Payment and invoice',
-      body: `Dear,\n\nPayment is due on ${vence}. The invoice must arrive by ${prazo}.\n\n${from}.`,
-      right: `Understood. The invoice arrives by ${prazo} and payment is due on ${vence}.`,
-      wrong: `Understood. The invoice arrives by ${vence} and payment is due on ${prazo}.`,
-    };
+  {
+    from: 'Client — Vista Hotels',
+    subject: 'Our delivery is late again',
+    time: '10:21',
+    body: 'This is the second late delivery this month. We are losing bookings because of it.',
+    right: 'I am sorry — I will fix it today and confirm the new time by the end of the day.',
+    wrong: 'Your team gave us the wrong address, so this one is on you.',
   },
-  // Responsible contact
-  (rand) => {
-    const from = pick(REMETENTES, rand);
-    const [pessoa] = pair(NOMES, rand);
-    const [ramal, outroRamal] = pair(RAMAIS, rand);
-    const [assunto] = pair(ASSUNTOS, rand);
-    return {
-      from,
-      subject: 'Responsible contact',
-      body: `Hello,\n\nRegarding ${assunto}, talk to ${pessoa}, extension ${ramal}. I will be out until Monday.\n\n${from}.`,
-      right: `I will talk to ${pessoa} on extension ${ramal}.`,
-      wrong: `I will talk to ${pessoa} on extension ${outroRamal}.`,
-    };
+  {
+    from: 'Office Manager',
+    subject: 'Friday planning meeting',
+    time: '11:05',
+    body: 'I scheduled the planning meeting for Friday morning. Let me know if that works for you.',
+    right: 'Friday morning clashes with a client visit — could we move it to the afternoon?',
+    wrong: 'Ignore the invite and hope nobody notices I was not there.',
   },
-  // Reimbursement
-  (rand) => {
-    const from = pick(REMETENTES, rand);
-    const [valor, outroValor] = pair(VALORES, rand);
-    const [dias, outrosDias] = pair(DIAS_UTEIS, rand);
-    return {
-      from,
-      subject: 'Reimbursement approved',
-      body: `Hello,\n\nYour reimbursement of R$ ${valor} was approved. The amount will be in your account within ${dias} business days.\n\n${from}.`,
-      right: `Sure. I will wait for R$ ${valor} within ${dias} business days.`,
-      wrong: `Sure. I will wait for R$ ${outroValor} within ${outrosDias} business days.`,
-    };
+  {
+    from: 'Marina',
+    subject: 'Quick favour',
+    time: '13:32',
+    body: 'I sent you the contract draft. Could you check the last page before I send it to the client?',
+    right: 'Thanks — I will check the last page and reply before you send it.',
+    wrong: 'Forward it to the whole company so everyone can check it.',
   },
-  // Pickup
-  (rand) => {
-    const from = pick(REMETENTES, rand);
-    const [local, outroLocal] = pair(LOCAIS, rand);
-    const [hora, outraHora] = pair(HORAS, rand);
-    const [doc, outroDoc] = pair(DOCUMENTOS, rand);
-    return {
-      from,
-      subject: 'Pickup scheduled',
-      body: `Good morning,\n\nPickup will be at ${local}, at ${hora}. Do not forget to bring ${doc}.\n\n${from}.`,
-      right: `Confirmed. I will go to ${local} at ${hora} with ${doc}.`,
-      wrong: `Confirmed. I will go to ${outroLocal} at ${outraHora} with ${outroDoc}.`,
-    };
+  {
+    from: 'Project Lead',
+    subject: 'Who covers while I am on leave?',
+    time: '14:18',
+    body: 'I will be away next week. Please make sure anything urgent is covered while I am out.',
+    right: 'I will leave clear handover notes and cover the urgent items next week.',
+    wrong: 'Delete your out-of-office replies and let everything pile up.',
   },
-  // Delivery deadline
-  (rand) => {
-    const from = pick(REMETENTES, rand);
-    const [dia, outroDia] = pair(DIAS, rand);
-    const [prazo, outroPrazo] = pair(PRAZOS, rand);
-    return {
-      from,
-      subject: 'Delivery deadline',
-      body: `Hi,\n\nThe order will be shipped on ${dia} and arrives within ${prazo} business days. Can you notify the client?\n\n${from}.`,
-      right: `Sure. I will notify the client: shipped on ${dia}, delivery within ${prazo} business days.`,
-      wrong: `Sure. I will notify the client: shipped on ${outroDia}, delivery within ${outroPrazo} business days.`,
-    };
+  {
+    from: 'Finance Desk',
+    subject: 'Salary spreadsheet — keep inside the team',
+    time: '15:40',
+    body: 'Attached is the salary review for our team only. Please keep it inside the team.',
+    right: 'Understood — I will keep it inside the team and not forward it.',
+    wrong: 'Share it in the general chat so everyone stays informed.',
   },
 ];
 
-/**
- * Draws a new round: 3 emails of different templates, with drawn data,
- * and the 2 replies of each in random order.
- */
-export function makeMailGame(rand: () => number = Math.random): MailQuestion[] {
-  const pool = [...TEMPLATES];
-  const chosen: Template[] = [];
-  while (chosen.length < MAIL_GAME_ROUND && pool.length) {
-    const i = Math.floor(rand() * pool.length);
-    chosen.push(pool.splice(i, 1)[0]);
+function shuffled<T>(arr: readonly T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  const times = [...HORARIOS];
-  return chosen.map((make, i) => {
-    const draft = make(rand);
-    const swap = rand() < 0.5;
-    const time = times.splice(Math.floor(rand() * times.length), 1)[0];
-    return {
-      id: `mail-${i}`,
-      from: draft.from,
-      subject: draft.subject,
-      time,
-      body: draft.body,
-      options: swap ? [draft.wrong, draft.right] : [draft.right, draft.wrong],
-      answer: swap ? 1 : 0,
-    };
-  });
+  return copy;
+}
+
+/** Draws a new round: 3 distinct scenarios with the two replies in random order. */
+export function makeMailGame(rand: () => number = Math.random): MailQuestion[] {
+  // Math.random-driven shuffle keeps the existing signature for callers/tests.
+  void rand;
+  return shuffled(SCENARIOS)
+    .slice(0, MAIL_GAME_ROUND)
+    .map((s, i) => {
+      const swap = Math.random() < 0.5;
+      return {
+        id: `mail-${i}`,
+        from: s.from,
+        subject: s.subject,
+        time: s.time,
+        body: s.body,
+        options: swap ? [s.wrong, s.right] : [s.right, s.wrong],
+        answer: (swap ? 1 : 0) as 0 | 1,
+      };
+    });
 }

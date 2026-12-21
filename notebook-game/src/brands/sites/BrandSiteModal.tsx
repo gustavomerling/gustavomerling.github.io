@@ -3,7 +3,7 @@ import type { MonopolyId } from '../languages';
 import { Lock, Monitor, Smartphone, X } from 'lucide-react';
 import { brandSiteSubjectById, buildGenericSite, monopolySiteSubjectById } from './genericSite';
 import { buildMonopolySite } from './monopolySite';
-import { entryForBrand, type MonopolyAppEntry } from './apps/monopolyApps';
+import { entryForApp, entryForBrand, type MonopolyAppEntry } from './apps/monopolyApps';
 import { GenericSiteView } from './GenericSiteView';
 import { WebAppView } from './apps/WebAppView';
 import type { SiteSubject } from './siteTypes';
@@ -28,6 +28,8 @@ export function BrandSiteModal({ subject, onClose, onNavigate, appRequest }: Bra
   const [openAppId, setOpenAppId] = useState<string | null>(null);
   const [startInGame, setStartInGame] = useState(false);
   const [mobileFrame, setMobileFrame] = useState(false);
+  /** Deep link from Seek results: open this app straight on this post/topic. */
+  const [postRequest, setPostRequest] = useState<{ appId: string; itemId: string; nonce: number } | null>(null);
   // One login per monopoly (SSO demo): signing in to any of a monopoly's
   // web apps unlocks the others for this page session. Seek stays public.
   const [sessions, setSessions] = useState<Partial<Record<MonopolyId, string>>>({});
@@ -81,6 +83,24 @@ export function BrandSiteModal({ subject, onClose, onNavigate, appRequest }: Bra
       if (next) onNavigate?.(next);
     },
     [onNavigate],
+  );
+
+  /** Seek result click: land straight in the target app (and post), not on its home page. */
+  const openSeekTarget = useCallback(
+    (appId: string, itemId?: string) => {
+      if (itemId) setPostRequest({ appId, itemId, nonce: Date.now() });
+      setStartInGame(false);
+      const entry = entryForApp(appId);
+      const next = entry ? brandSiteSubjectById(entry.brandId) : undefined;
+      if (next && next.id !== subject?.id) {
+        pendingAppRef.current = appId;
+        onNavigate?.(next);
+      } else {
+        setOpenAppId(appId);
+        if (bodyRef.current) bodyRef.current.scrollTop = 0;
+      }
+    },
+    [onNavigate, subject],
   );
 
   const openMonopolySite = useCallback(() => {
@@ -180,6 +200,8 @@ export function BrandSiteModal({ subject, onClose, onNavigate, appRequest }: Bra
               onSignOut={signOut}
               onOpenSite={() => setOpenAppId(null)}
               onOpenBrand={openBrand}
+              onOpenSeekTarget={openSeekTarget}
+              postRequest={postRequest}
               onOpenMonopolySite={openMonopolySite}
               onOpenAppEntry={openAppEntry}
             />

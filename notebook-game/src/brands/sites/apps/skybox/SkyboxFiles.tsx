@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
-import { Archive, ChevronRight, FileText, FileType2, Folder, Image as ImageIcon, Lock, Search, Users } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Archive, ChevronRight, FileText, FileType2, Folder, Image as ImageIcon, Lock, Search, Users, X } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { itemsIn, SKY_ITEMS, type SkyItem } from './skyboxData';
+import { ProcImage } from '../../../../photos/ProcImage';
 
 interface SkyboxFilesProps {
   mobile: boolean;
@@ -30,6 +31,12 @@ export function SkyboxFiles({ mobile, palette }: SkyboxFilesProps) {
   const [unlocked, setUnlocked] = useState<ReadonlySet<string>>(new Set());
   const [unlockDraft, setUnlockDraft] = useState('');
   const [unlockError, setUnlockError] = useState<string | null>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  // Bring the modal panel to the top of the view when a file opens.
+  useEffect(() => {
+    if (selectedId) panelRef.current?.scrollIntoView({ block: 'start' });
+  }, [selectedId]);
 
   const items = useMemo(() => {
     const base = (() => {
@@ -173,9 +180,15 @@ export function SkyboxFiles({ mobile, palette }: SkyboxFilesProps) {
                       onClick={() => openItem(item)}
                       aria-label={isLocked ? `${item.name}, locked` : item.name}
                     >
-                      <span className="bs-sky-file-icon">
-                        <Icon size={22} aria-hidden />
-                      </span>
+                      {item.kind === 'image' && !isLocked ? (
+                        <span className="bs-sky-thumb" aria-hidden>
+                          <ProcImage kind="photo" seed={item.id} alt="" />
+                        </span>
+                      ) : (
+                        <span className="bs-sky-file-icon">
+                          <Icon size={22} aria-hidden />
+                        </span>
+                      )}
                       <span className="bs-sky-file-name">{item.name}</span>
                       <span className="bs-sky-file-meta">
                         {item.size} · {item.modified}
@@ -199,7 +212,17 @@ export function SkyboxFiles({ mobile, palette }: SkyboxFilesProps) {
           )}
 
           {selected && (
-            <section className="bs-sky-preview" aria-live="polite">
+            <div
+              className="bs-file-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${selected.name} preview`}
+              onClick={(e) => { if (e.target === e.currentTarget) setSelectedId(null); }}
+            >
+            <section ref={panelRef} className="bs-sky-preview bs-file-modalpanel" aria-live="polite">
+              <button type="button" className="bs-file-close" onClick={() => setSelectedId(null)} aria-label="Close preview">
+                <X size={16} aria-hidden />
+              </button>
               <h3>{selected.name}</h3>
               <p className="bs-sky-preview-meta">
                 {selected.size} · modified {selected.modified}
@@ -233,13 +256,14 @@ export function SkyboxFiles({ mobile, palette }: SkyboxFilesProps) {
                   {selected.contents?.map((line) => <li key={line}>{line}</li>)}
                 </ul>
               ) : selected.kind === 'image' ? (
-                <div className="bs-sky-image" role="img" aria-label="Photo preview placeholder">
-                  <ImageIcon size={28} aria-hidden />
+                <div className="bs-sky-image">
+                  <ProcImage kind="photo" seed={selected.id} alt={`Preview of ${selected.name}`} />
                 </div>
               ) : null}
               {(!selected.locked || unlocked.has(selected.id)) &&
                 selected.body?.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
             </section>
+            </div>
           )}
         </div>
       </div>

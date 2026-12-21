@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Lock, Mail } from 'lucide-react';
 import { LogotypeView } from '../../logotypes/LogotypeView';
+import { rememberedAccountEmail } from './shared/account';
 
 interface MonopolyLoginProps {
   brandId: string;
@@ -10,6 +11,8 @@ interface MonopolyLoginProps {
   learnMoreText: string;
   /** Email field placeholder; defaults to the Oblivion account domain. */
   emailPlaceholder?: string;
+  /** Pre-filled email; defaults to the remembered account for the monopoly domain. */
+  initialEmail?: string;
   palette: string[];
   onSignIn: (email: string) => void;
   /** The "Learn more" text links back to the institutional site. */
@@ -28,11 +31,13 @@ export function MonopolyLogin({
   subtitle,
   learnMoreText,
   emailPlaceholder = 'you@oblivion.mail',
+  initialEmail,
   palette,
   onSignIn,
   onOpenSite,
 }: MonopolyLoginProps) {
-  const [email, setEmail] = useState('');
+  const domain = emailPlaceholder.split('@')[1] ?? 'oblivion.mail';
+  const [email, setEmail] = useState(() => initialEmail ?? rememberedAccountEmail(domain));
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -55,6 +60,7 @@ export function MonopolyLogin({
       <form className="bs-mail-login-card" onSubmit={submit} noValidate>
         <h2>{title}</h2>
         <p className="bs-mail-login-sub">{subtitle}</p>
+        <p className="bs-mail-login-sub">Remembered on this device — just add your password.</p>
 
         <label className="bs-mail-field">
           <span>Email</span>
@@ -66,7 +72,6 @@ export function MonopolyLogin({
               onChange={(e) => setEmail(e.target.value)}
               placeholder={emailPlaceholder}
               autoComplete="username"
-              autoFocus
             />
           </span>
         </label>
@@ -81,6 +86,7 @@ export function MonopolyLogin({
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Your password"
               autoComplete="current-password"
+              autoFocus
             />
           </span>
         </label>

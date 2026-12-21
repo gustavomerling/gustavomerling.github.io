@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Clock, Newspaper, Search } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
+import { ProcImage } from '../../../../photos/ProcImage';
+import { AccountAvatar } from '../shared/AccountAvatar';
 import {
   BEACON_ARTICLES,
   BEACON_EDITION,
@@ -13,10 +15,13 @@ interface BeaconAppProps {
   mobile: boolean;
   onOpenSite: () => void;
   palette: string[];
+  /** Deep link from Seek: open this article on mount / when the nonce changes. */
+  initialArticleId?: string | null;
+  initialPostNonce?: number | null;
 }
 
 /** Beacon web app: Daily Leak's front page, sections, search and article reader. No login. */
-export function BeaconApp({ mobile, onOpenSite, palette }: BeaconAppProps) {
+export function BeaconApp({ mobile, onOpenSite, palette, initialArticleId, initialPostNonce }: BeaconAppProps) {
   const [section, setSection] = useState<'Front page' | BeaconSection>('Front page');
   const [query, setQuery] = useState('');
   const [articleId, setArticleId] = useState<string | null>(null);
@@ -32,6 +37,10 @@ export function BeaconApp({ mobile, onOpenSite, palette }: BeaconAppProps) {
     return BEACON_ARTICLES.filter((a) => a.section === section);
   }, [section, term]);
 
+  useEffect(() => {
+    if (initialPostNonce && initialArticleId) setArticleId(initialArticleId);
+  }, [initialPostNonce, initialArticleId]);
+
   const active = BEACON_ARTICLES.find((a) => a.id === articleId) ?? null;
   const showLead = !term && section === 'Front page' && !active && visible.length > 0;
   const lead = showLead ? visible[0] : null;
@@ -43,7 +52,7 @@ export function BeaconApp({ mobile, onOpenSite, palette }: BeaconAppProps) {
 
   const byline = (a: BeaconArticle) => (
     <span className="bs-bcn-byline">
-      by {a.byline} · <Clock size={11} aria-hidden /> {BEACON_EDITION}, {a.time}
+      <AccountAvatar seed={a.byline} className="bs-bcn-authoravatar" /> by {a.byline} · <Clock size={11} aria-hidden /> {BEACON_EDITION}, {a.time}
     </span>
   );
 
@@ -76,6 +85,10 @@ export function BeaconApp({ mobile, onOpenSite, palette }: BeaconAppProps) {
           <span className="bs-bcn-sect">{active.section}</span>
           <h2 className="bs-bcn-headline">{active.title}</h2>
           <p className="bs-bcn-dek">{active.dek}</p>
+          <span className="bs-bcn-photo">
+            <ProcImage kind="photo" seed={active.id} alt={`Photo for “${active.title}”`} />
+          </span>
+          <span className="bs-bcn-caption">Photo by the Beacon desk · {active.section} desk, {BEACON_EDITION}</span>
           {byline(active)}
           <div className="bs-bcn-body">
             {active.body.map((paragraph, i) => (
@@ -127,6 +140,9 @@ export function BeaconApp({ mobile, onOpenSite, palette }: BeaconAppProps) {
                     <span className="bs-bcn-sect">{lead.section}</span>
                     <span className="bs-bcn-time">{BEACON_EDITION}, {lead.time}</span>
                   </span>
+                  <span className="bs-bcn-photo">
+                    <ProcImage kind="photo" seed={lead.id} alt={`Photo for “${lead.title}”`} />
+                  </span>
                   <h3>{lead.title}</h3>
                   <p className="bs-bcn-dek">{lead.dek}</p>
                   {byline(lead)}
@@ -145,6 +161,9 @@ export function BeaconApp({ mobile, onOpenSite, palette }: BeaconAppProps) {
                     <span className="bs-bcn-time">
                       <Clock size={11} aria-hidden /> {a.time}
                     </span>
+                  </span>
+                  <span className="bs-bcn-thumb">
+                    <ProcImage kind="photo" seed={a.id} alt="" />
                   </span>
                   <h3>{a.title}</h3>
                   <p className="bs-bcn-dek">{a.dek}</p>

@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { LayoutGrid, LogOut } from 'lucide-react';
 import { MonopolyLogo } from '../../MonopolyLogo';
 import { BrandLogo } from '../../BrandLogo';
-import { houseFor, paletteFor } from '../../palettes';
+import { paletteFor } from '../../palettes';
 import { monopolySiteSubjectById } from '../genericSite';
 import { siteStyleVars } from '../siteVars';
 import { appsForMonopoly, type MonopolyAppEntry } from './monopolyApps';
 import type { SiteSubject } from '../siteTypes';
+import { AccountAvatar } from './shared/AccountAvatar';
+import { accountDisplayName } from './shared/account';
 
 interface MonopolyAppNavProps {
   subject: SiteSubject;
@@ -37,7 +39,6 @@ export function MonopolyAppNav({
   const [menuOpen, setMenuOpen] = useState(false);
   const apps = appsForMonopoly(subject.monopolyId).filter((entry) => entry.kind === 'web');
 
-  const houseCore = houseFor(subject.monopolyId).colors[2];
   // The nav is styled by the MONOPOLY's identity, not the current app's:
   // its own --bs-* vars override the app's for this subtree.
   const monopolySubject = monopolySiteSubjectById(subject.monopolyId) ?? subject;
@@ -57,9 +58,7 @@ export function MonopolyAppNav({
 
   if (apps.length === 0) return null;
 
-  const accountName = sessionAccount
-    ? sessionAccount.split('@')[0].replace(/[._-]+/g, ' ').trim() || sessionAccount
-    : null;
+  const accountName = sessionAccount ? accountDisplayName(sessionAccount) : null;
 
   return (
     <div className="bs-monopoly-nav" style={siteStyleVars(monopolySubject)}>
@@ -100,9 +99,7 @@ export function MonopolyAppNav({
               aria-label={`Account ${sessionAccount}`}
               title={sessionAccount ?? undefined}
             >
-              <span className="bs-monopoly-avatar" style={{ background: houseCore }} aria-hidden>
-                {accountName[0].toUpperCase()}
-              </span>
+              <AccountAvatar seed={accountName} className="bs-monopoly-avatar" />
               <span className="bs-monopoly-account-name">{accountName}</span>
             </button>
             {menuOpen && (

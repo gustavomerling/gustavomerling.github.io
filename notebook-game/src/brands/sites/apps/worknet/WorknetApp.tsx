@@ -2,6 +2,11 @@ import { useMemo, useState } from 'react';
 import { Briefcase, Check, MapPin, Search } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { MonopolyLogin } from '../MonopolyLogin';
+import { AccountAvatar } from '../shared/AccountAvatar';
+import { accountDisplayName } from '../shared/account';
+import { ProcImage } from '../../../../photos/ProcImage';
+import { MonopolyLogo } from '../../../MonopolyLogo';
+import type { MonopolyId } from '../../../languages';
 import { WORKNET_JOBS, WORKNET_PEOPLE } from './worknetData';
 
 interface WorknetAppProps {
@@ -15,13 +20,11 @@ interface WorknetAppProps {
 
 type ConnectState = 'none' | 'pending' | 'connected';
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
+/** Each hiring company sits under a monopoly house — show its logo, not a place photo. */
+function companyMonopoly(company: string): MonopolyId {
+  if (company.includes('Glasshouse')) return 'social';
+  if (company.includes('Palm')) return 'transport';
+  return 'tech';
 }
 
 /** Worknet web app: profile, people and jobs behind the Glasshouse SSO. */
@@ -30,6 +33,7 @@ export function WorknetApp({ mobile, sessionAccount, onSignIn, onOpenSite, palet
   const [query, setQuery] = useState('');
   const [applied, setApplied] = useState<ReadonlySet<string>>(new Set());
   const [connections, setConnections] = useState<Readonly<Record<string, ConnectState>>>({});
+  const [messaged, setMessaged] = useState<ReadonlySet<string>>(new Set());
 
   const matches = (text: string) => {
     const term = query.trim().toLowerCase();
@@ -50,13 +54,8 @@ export function WorknetApp({ mobile, sessionAccount, onSignIn, onOpenSite, palet
 
   const apply = (id: string) => setApplied((prev) => new Set(prev).add(id));
 
-  const cycleConnect = (id: string) => {
-    setConnections((prev) => {
-      const current = prev[id] ?? 'none';
-      const next: ConnectState = current === 'none' ? 'pending' : current === 'pending' ? 'connected' : 'none';
-      return { ...prev, [id]: next };
-    });
-  };
+  const setConnection = (id: string, state: ConnectState) =>
+    setConnections((prev) => ({ ...prev, [id]: state }));
 
   if (!account) {
     return (
@@ -77,7 +76,7 @@ export function WorknetApp({ mobile, sessionAccount, onSignIn, onOpenSite, palet
     );
   }
 
-  const accountName = account.split('@')[0].replace(/[._-]+/g, ' ').trim() || account;
+  const accountName = accountDisplayName(account);
 
   return (
     <div className={`bs-gh${mobile ? ' bs-gh--mobile' : ''}`}>
@@ -99,10 +98,11 @@ export function WorknetApp({ mobile, sessionAccount, onSignIn, onOpenSite, palet
 
       <div className="bs-gh-body-grid">
         <aside className="bs-gh-side">
-          <section className="bs-gh-card bs-gf-profile" aria-label="Your Worknet profile">
-            <span className="bs-gh-avatar bs-gh-avatar--lg" aria-hidden>
-              {initials(accountName)}
-            </span>
+          <section className="bs-gh-card bs-gf-profile bs-wn-profile" aria-label="Your Worknet profile">
+            <div className="bs-wn-cover">
+              <ProcImage kind="place" seed={`cover:${accountName}`} alt="" />
+            </div>
+            <AccountAvatar seed={accountName} large />
             <strong>{accountName}</strong>
             <span className="bs-gh-muted">Open to work · profile public</span>
             <span className="bs-wn-stats">
@@ -128,6 +128,9 @@ export function WorknetApp({ mobile, sessionAccount, onSignIn, onOpenSite, palet
                 const hasApplied = applied.has(job.id);
                 return (
                   <article key={job.id} className="bs-gh-card bs-wn-job">
+                    <span className="bs-wn-companylogo" aria-hidden>
+                      <MonopolyLogo monopolyId={companyMonopoly(job.company)} size={30} />
+                    </span>
                     <span className="bs-gh-persontext">
                       <strong>{job.title}</strong>
                       <span>{job.company}</span>
@@ -164,22 +167,62 @@ export function WorknetApp({ mobile, sessionAccount, onSignIn, onOpenSite, palet
                 const state = connections[person.id] ?? 'none';
                 return (
                   <article key={person.id} className="bs-gh-card bs-wn-person">
-                    <span className="bs-gh-avatar" aria-hidden>
-                      {initials(person.name)}
-                    </span>
+                    <AccountAvatar seed={person.name} />
                     <span className="bs-gh-persontext">
                       <strong>{person.name}</strong>
                       <span>{person.headline}</span>
                       <span className="bs-gh-muted">{person.mutual}</span>
                     </span>
-                    <button
-                      type="button"
-                      className={`bs-gh-action is-outline${state === 'connected' ? ' is-done' : ''}`}
-                      onClick={() => cycleConnect(person.id)}
-                      aria-label={`Connect with ${person.name}`}
-                    >
-                      {state === 'none' ? 'Connect' : state === 'pending' ? 'Pending…' : 'Connected'}
-                    </button>
+                    {state === 'none' && (
+                      <button
+                        type="button"
+                        className="bs-gh-action is-outline"
+                        onClick={() => setConnection(person.id, 'pending')}
+                        aria-label={`Connect with ${person.name}`}
+                      >
+                        Connect
+                      </button>
+                    )}
+                    {state === 'pending' && (
+                      <span className="bs-wn-connectactions">
+                        <button type="button" className="bs-gh-action is-outline" disabled>
+                          Pending…
+                        </button>
+                        <button
+                          type="button"
+                          className="bs-gh-action is-outline"
+                          onClick={() => setConnection(person.id, 'none')}
+                          aria-label={`Withdraw invitation to ${person.name}`}
+                        >
+                          Withdraw
+                        </button>
+                        <button
+                          type="button"
+                          className="bs-gh-action is-outline"
+                          onClick={() => setConnection(person.id, 'connected')}
+                          aria-label={`Simulate ${person.name} accepting`}
+                          title="Demo: simulate acceptance"
+                        >
+                          Accept (demo)
+                        </button>
+                      </span>
+                    )}
+                    {state === 'connected' && (
+                      <span className="bs-wn-connectactions">
+                        <span className="bs-gh-action is-done" aria-label={`Connected with ${person.name}`}>
+                          <Check size={14} aria-hidden /> Connected
+                        </span>
+                        <button
+                          type="button"
+                          className="bs-gh-action is-outline"
+                          disabled={messaged.has(person.id)}
+                          onClick={() => setMessaged((prev) => new Set(prev).add(person.id))}
+                          aria-label={`Message ${person.name}`}
+                        >
+                          {messaged.has(person.id) ? 'Message sent' : 'Message'}
+                        </button>
+                      </span>
+                    )}
                   </article>
                 );
               })

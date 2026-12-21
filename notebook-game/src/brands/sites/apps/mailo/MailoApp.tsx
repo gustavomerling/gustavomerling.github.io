@@ -17,9 +17,11 @@ interface MailoAppProps {
 /** Mailo web app: sign-in first (unless the monopoly session already exists), then the inbox. */
 export function MailoApp({ mobile, sessionAccount, startInGame, onSignIn, onOpenSite, palette }: MailoAppProps) {
   const [signedIn, setSignedIn] = useState(sessionAccount !== null);
+  const [account, setAccount] = useState<string | null>(sessionAccount);
   const [view, setView] = useState<'inbox' | 'game'>(startInGame ? 'game' : 'inbox');
   const signIn = (email: string) => {
     setSignedIn(true);
+    setAccount(email);
     onSignIn(email);
   };
   if (!signedIn) {
@@ -28,6 +30,6 @@ export function MailoApp({ mobile, sessionAccount, startInGame, onSignIn, onOpen
   return view === 'game' ? (
     <MailGame palette={palette} onExitGame={() => setView('inbox')} />
   ) : (
-    <MailoInbox mobile={mobile} palette={palette} />
+    <MailoInbox mobile={mobile} palette={palette} account={account} />
   );
 }

@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Landmark, PiggyBank, Search } from 'lucide-react';
+import { Fragment, useMemo, useState } from 'react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CreditCard, Gamepad2, Landmark, PiggyBank, Receipt, Search, Zap } from 'lucide-react';
+import { AccountAvatar } from '../shared/AccountAvatar';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import {
   BANCO_ACCOUNT,
@@ -11,7 +12,30 @@ import {
   formatBRL,
   parseAmount,
   type BankMovement,
+  type BancoAccount,
 } from './bancoData';
+
+/** Work game: sort each statement movement into its category. */
+const SORT_CATEGORIES = ['Income', 'Bills', 'Card & stay', 'Transfer'] as const;
+type SortCategory = (typeof SORT_CATEGORIES)[number];
+const SORT_ANSWERS: Record<string, SortCategory> = {
+  m1: 'Transfer',
+  m2: 'Card & stay',
+  m3: 'Income',
+  m4: 'Transfer',
+  m6: 'Bills',
+  m7: 'Income',
+};
+const SORT_ORDER = ['m3', 'm6', 'm2', 'm4', 'm7', 'm1'];
+
+const CHANNEL_ICON = {
+  Instant: Zap,
+  Wire: ArrowDownLeft,
+  'Card purchase': CreditCard,
+  Bill: Receipt,
+  Transfer: ArrowLeftRight,
+  Yield: PiggyBank,
+} as const;
 
 interface BancoHomeProps {
   mobile: boolean;
@@ -28,16 +52,38 @@ export function BancoHome({ mobile, palette, holder }: BancoHomeProps) {
   const [amountDraft, setAmountDraft] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [accountFilter, setAccountFilter] = useState<'all' | BancoAccount>('all');
+  const [sortIndex, setSortIndex] = useState(0);
+  const [sortPick, setSortPick] = useState<SortCategory | null>(null);
+  const [sortScore, setSortScore] = useState(0);
+
+  const sortMovement = BANCO_MOVEMENTS.find((m) => m.id === SORT_ORDER[sortIndex]) ?? null;
+  const sortDone = sortIndex >= SORT_ORDER.length;
+  const pickSort = (category: SortCategory) => {
+    if (sortPick || !sortMovement) return;
+    setSortPick(category);
+    if (category === SORT_ANSWERS[sortMovement.id]) setSortScore((s) => s + 1);
+  };
+  const nextSort = () => {
+    setSortIndex((i) => i + 1);
+    setSortPick(null);
+  };
+  const restartSort = () => {
+    setSortIndex(0);
+    setSortPick(null);
+    setSortScore(0);
+  };
 
   const term = query.trim().toLowerCase();
   const visible = useMemo(
     () =>
       movements.filter(
         (m) =>
-          !term ||
-          `${m.title} ${m.party} ${m.date} ${m.channel} ${m.account}`.toLowerCase().includes(term),
+          (accountFilter === 'all' || m.account === accountFilter) &&
+          (!term ||
+            `${m.title} ${m.party} ${m.date} ${m.channel} ${m.account}`.toLowerCase().includes(term)),
       ),
-    [movements, term],
+    [movements, term, accountFilter],
   );
 
   const move = (direction: 'deposit' | 'withdraw') => {
@@ -106,6 +152,7 @@ export function BancoHome({ mobile, palette, holder }: BancoHomeProps) {
             <span className="bs-bank-icon" aria-hidden>
               <Landmark size={18} />
             </span>
+            <AccountAvatar seed={holder} className="bs-bank-holderavatar" />
             <span className="bs-gh-muted">Checking · {holder}</span>
           </div>
           <span className="bs-bank-label">Available balance</span>
@@ -159,16 +206,34 @@ export function BancoHome({ mobile, palette, holder }: BancoHomeProps) {
         <h3 className="bs-gh-h">
           Statement <span className="bs-gh-muted">({visible.length})</span>
         </h3>
+        <div className="bs-bank-tabs" role="group" aria-label="Filter statement by account">
+          {([['all', 'All accounts'], ['checking', 'Checking'], ['savings', 'Savings']] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={`bs-gh-pillbtn${accountFilter === id ? ' is-on' : ''}`}
+              onClick={() => setAccountFilter(id)}
+              aria-pressed={accountFilter === id}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         {visible.length === 0 ? (
           <p className="bs-gh-empty bs-gh-card">No movements match “{query}”.</p>
         ) : (
           <ul className="bs-bank-list">
-            {visible.map((m) => {
+            {visible.map((m, i) => {
               const isIn = m.amount >= 0;
+              const RowIcon = CHANNEL_ICON[m.channel as keyof typeof CHANNEL_ICON] ?? (isIn ? ArrowDownLeft : ArrowUpRight);
               return (
+                <Fragment key={m.id}>
+                  {(i === 0 || visible[i - 1].date !== m.date) && (
+                    <li key={`day-${m.date}-${i}`} className="bs-bank-group" aria-hidden>{m.date}</li>
+                  )}
                 <li key={m.id} className="bs-gh-card bs-bank-row">
                   <span className={`bs-bank-row-icon${isIn ? ' is-in' : ''}`} aria-hidden>
-                    {isIn ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}
+                    <RowIcon size={16} />
                   </span>
                   <span className="bs-bank-row-main">
                     <strong>{m.title}</strong>
@@ -181,10 +246,60 @@ export function BancoHome({ mobile, palette, holder }: BancoHomeProps) {
                     {formatBRL(m.amount)}
                   </strong>
                 </li>
+                </Fragment>
               );
             })}
           </ul>
         )}
+      </section>
+
+      <section className="bs-gh-card bs-bank-sortgame" aria-label="Sort the statement game">
+        <h3 className="bs-gh-h"><Gamepad2 size={16} aria-hidden /> Sort the statement</h3>
+        {sortDone ? (
+          <>
+            <p role="status">
+              {sortScore} of {SORT_ORDER.length} sorted right. {sortScore === SORT_ORDER.length ? 'The ledger approves.' : 'The ledger keeps every name — now it keeps yours too.'}
+            </p>
+            <button type="button" className="bs-gh-action" onClick={restartSort}>Play again</button>
+          </>
+        ) : sortMovement ? (
+          <>
+            <p className="bs-gh-muted">Movement {sortIndex + 1} of {SORT_ORDER.length} · score {sortScore}</p>
+            <p className="bs-bank-sortprompt">
+              <strong>{sortMovement.title}</strong> · {sortMovement.party} · {formatBRL(sortMovement.amount)}
+            </p>
+            <div className="bs-bank-sortbtns" role="group" aria-label="Choose a category">
+              {SORT_CATEGORIES.map((category) => {
+                const isAnswer = category === SORT_ANSWERS[sortMovement.id];
+                const isPick = sortPick === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    className={`bs-gh-pillbtn${sortPick && isAnswer ? ' is-on' : ''}${isPick && !isAnswer ? ' is-wrong' : ''}`}
+                    onClick={() => pickSort(category)}
+                    disabled={sortPick !== null}
+                    aria-pressed={isPick}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+            </div>
+            {sortPick && (
+              <>
+                <p role="status">
+                  {sortPick === SORT_ANSWERS[sortMovement.id]
+                    ? `Right — that one is ${SORT_ANSWERS[sortMovement.id]}.`
+                    : `Not quite — that one is ${SORT_ANSWERS[sortMovement.id]}.`}
+                </p>
+                <button type="button" className="bs-gh-action" onClick={nextSort}>
+                  {sortIndex + 1 >= SORT_ORDER.length ? 'See result' : 'Next movement'}
+                </button>
+              </>
+            )}
+          </>
+        ) : null}
       </section>
     </div>
   );

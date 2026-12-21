@@ -60,6 +60,14 @@ export function appsForMonopoly(monopolyId: MonopolyId): MonopolyAppEntry[] {
   return MONOPOLY_APPS[monopolyId] ?? [];
 }
 
+export function entryForApp(appId: string): MonopolyAppEntry | undefined {
+  for (const entries of Object.values(MONOPOLY_APPS)) {
+    const hit = entries?.find((e) => e.appId === appId);
+    if (hit) return hit;
+  }
+  return undefined;
+}
+
 export function entryForBrand(brandId: string): MonopolyAppEntry | undefined {
   for (const entries of Object.values(MONOPOLY_APPS)) {
     const hit = entries?.find((e) => e.brandId === brandId);

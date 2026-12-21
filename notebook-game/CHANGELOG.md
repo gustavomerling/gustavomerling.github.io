@@ -1,5 +1,20 @@
 # Changelog — Discovery Chain
 
+## [12/21/2026] - Feature: Brand Apps Polish Round (Photos, Logins, Work Games, Seek Deep Links)
+
+### Implemented
+- **Photos everywhere + natural heights**: shared `AccountAvatar` (Chatto, Chirp, Worknet, MonopolyAppNav, Plaza, Beacon authors, Banco holder, Mailo senders) replaces initials/text; landscape photos in brand apps render at natural 16:9 height (Picta, Matcha, rides, DeadFood, LastPic, GhostFace cover, Skybox/Filer previews, mobile photo tiles now 16:9) instead of fixed-height cover crops — small list thumbs and square avatars still crop
+- **Remembered logins**: `MonopolyLogin` opens with the account email pre-filled (player name slugged onto the monopoly domain via `rememberedAccountEmail` in `shared/account.ts`) and focus on the password; `MailoLogin`/`WayfinderLogin` are now thin wrappers around it
+- **Work games**: email game redesigned in both `brands/.../mailGameData.ts` and `os/data/mailGame.ts` — 8 decision scenarios (spam, suspicious link, angry client…) with the trivially right reply, no datum-swapping; new **Spot the error** wrong-total game in Grid (`GridSpotGame.tsx`, from the sheet header) and **Sort the statement** categorization game in Banco
+- **Seek**: index completed to all 28 brands; typing shows an autocomplete dropdown (apps, Beacon news, Plaza topics), Enter opens a plain Google-like results list with no categories, and clicking lands straight in the app — news/forum results open the exact article/topic via a `postRequest` deep link (`BrandSiteModal` → `WebAppView` → `BeaconApp`/`PlazaApp` initial ids)
+- **Daily Leak**: Beacon gets article photos, list thumbs and author avatars; Plaza gets author avatars, OP badges, reply votes, a New topic composer and the player's name on guest replies; Reporta detail gets a place photo and reporter avatar, and its form is now the game's **ELECTRONIC POLICE REPORT** — every line a 100% autocomplete datalist field (Reporter, Subject, CASE SUMMARY, Reasons, Responsible, Date, Place, Method, Accomplice, False clue, Current location, Decisive proof) with the line count following the difficulty ladder (2/5/9/14 blanks, seeded from the story difficulty in-game, chips override in preview)
+- **Iron Vault**: Banco statement gains account filter tabs (All/Checking/Savings), grouping by day, per-channel icons and the holder avatar; Swipex card uses the real 1.586:1 credit-card ratio
+- **Graveyard Shift**: FinalFare rebuilt around an upfront-fare simulator (traffic, luggage, tip), choosable driver offers, cancel/complete/rate and a LastRide meter comparison; both ride apps share `RidePrefs` (pickup incl. custom address, payment method, custom destination) replacing the fixed “Current location / Swipex •••• 4821” text; DeadFood orders track automatically with a courier card + route map, the cart survives leaving a menu, and switching restaurants with items asks first
+- **Files & media**: Skybox and Filer previews open in a modal (transparent-black backdrop) with real procedural images; Wayfinder places get thumbs and a selected-place photo; Picta gets a 9:16 full-cover story viewer (progress bars, 5 s timer, tap zones, no arrows, no scroll jump), a post-photo composer and avatar comments with spacing; Worknet gets monopoly-logo company tiles, a full-bleed profile cover and explicit Connect/Pending/Withdraw/Connected/Message states; Mailo gets sender avatars, attachment previews with download, reply (to Sent), archive, mark-unread and report-spam; GhostFace profile name sits below the banner
+- Registered `AccountAvatar`/`RidePrefs` in `apps/shared/`, `entryForApp` in `monopolyApps.ts`; documented in `docs/ARCHITECTURE.md` (brand apps, work games, procedural images bullets); rebuilt `dist/`
+
+---
+
 ## [12/20/2026] - Feature: Iron Vault and Daily Leak Web Apps
 
 ### Implemented
