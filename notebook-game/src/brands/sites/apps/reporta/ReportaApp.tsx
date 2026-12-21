@@ -328,7 +328,7 @@ export function ReportaApp({ mobile, onOpenSite, palette }: ReportaAppProps) {
 
               <h3 className="bs-rep-doc-title">ELECTRONIC POLICE REPORT</h3>
 
-              <DocLine label="Reporter" value={reporter} onChange={setReporter} options={[playerDisplayName(), 'Anonymous', reporter]} />
+              <DocLine label="Reporter" value={reporter} onChange={setReporter} options={[...new Set([playerDisplayName(), 'Anonymous', reporter])]} />
               <DocLine label="Subject" value={subject} onChange={setSubject} options={REPORT_AUTOCOMPLETE.subjects} placeholder="Disappearance of ..." />
               <DocLine label="Type" value={type} onChange={setType} options={levelInfo.types} required placeholder="Theft, Fraud..." />
 

@@ -116,8 +116,9 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
               </span>
             </div>
           )}
+          {restaurants.length === 0 && <p className="bs-gh-empty bs-gh-card">No restaurants match “{query}”.</p>}
           <div className="bs-df-restaurants">
-            {restaurants.length === 0 ? <p className="bs-gh-empty bs-gh-card">No restaurants match “{query}”.</p> : restaurants.map((r) => (
+            {restaurants.map((r) => (
               <button key={r.id} type="button" className="bs-df-restaurant bs-gh-card" onClick={() => openRestaurant(r.id)}>
                 <div className="bs-df-cover" aria-hidden="true">
                   <ProcImage kind="place" seed={`restaurant:${r.id}`} alt="" />
@@ -186,6 +187,7 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
               );
             })}
           </div>
+          {active.dishes.every((d) => term && !`${d.name} ${d.desc}`.toLowerCase().includes(term)) && <p className="bs-gh-empty bs-gh-card">No dishes match “{query}”.</p>}
           {cartEntries.length > 0 && (
             <div className="bs-df-cart bs-gh-card">
               <div className="bs-df-cart-top">
@@ -235,6 +237,7 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
                 <span className="bs-df-orderthumb" aria-hidden>
                   <ProcImage kind="place" seed={`restaurant:${o.restaurant}`} alt="" />
                 </span>
+                <div className="bs-ride-trip-main">
                 <div className="bs-ride-trip-top">
                   <span className="bs-ride-trip-route"><strong>{o.restaurant}</strong><span>{o.items}</span></span>
                   <strong className="bs-ride-trip-fare">{o.total}</strong>
@@ -245,6 +248,7 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
                     <span className={`bs-ff-status is-${o.status.toLowerCase().replace(/\s+/g, '-')}`}>{o.status}</span>
                     {o.status !== 'Delivered' && <span className="bs-gh-muted">updates on its own…</span>}
                   </span>
+                </div>
                 </div>
               </article>
             ))}

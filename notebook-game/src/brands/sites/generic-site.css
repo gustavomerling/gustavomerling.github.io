@@ -1866,3 +1866,8 @@
 .bs-gh:not(.bs-gh--mobile) .bs-df-restaurants { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .bs-gh:not(.bs-gh--mobile) .bs-df-restaurants .bs-df-cover > img { height: 120px; }
 .bs-gh:not(.bs-gh--mobile) .bs-df-cover-name { font-size: 17px; }
+
+/* Phone width (360): tighter side padding for every app shell, in the browser, the modal and installed phone apps. */
+@container (max-width: 480px) {
+  .bs-gh, .bs-native, .bs-mail { padding: 14px 14px 36px; }
+}

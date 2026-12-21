@@ -49,7 +49,6 @@
 .os-work .os-wallpaper, .m-os { background-color: #1e3a8a; }
 .os-work .os-wallpaper { background-image: var(--lg-wall-grain), var(--lg-wall-work); background-size: auto; }
 .os-case .os-wallpaper { background-image: var(--lg-wall-grain), var(--lg-wall-case); background-size: auto; }
-.os-wallpaper::before, .os-wallpaper::after { display: none; }
 .m-os { --m-wall: var(--lg-wall-work); }
 .m-os.dark { --m-wall: var(--lg-wall-work); }
 .m-os::before { background: var(--lg-wall-grain); opacity: 0.6; }

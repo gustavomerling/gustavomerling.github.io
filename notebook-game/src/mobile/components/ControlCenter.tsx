@@ -1,12 +1,5 @@
 import { Bluetooth, Moon, Sun, Volume2, Wifi } from 'lucide-react';
-
-interface ControlSettings {
-  wifi: boolean;
-  bluetooth: boolean;
-  dark: boolean;
-  brightness: number;
-  volume: number;
-}
+import type { MobileSettings as ControlSettings } from '../mobileSettings';
 
 interface ControlCenterProps {
   settings: ControlSettings;

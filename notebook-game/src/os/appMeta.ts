@@ -19,7 +19,7 @@ export interface AppMeta {
   brandId?: string;
   // Unified system squircle icon id (matches brand plate geometry).
   systemIcon?: SystemIconId;
-  // Initial window size inside 1024 x 576.
+  // Window size when not maximized (fits inside 1024 x 576 above the taskbar).
   w: number;
   h: number;
   // Open maximized by default on 1024 x 576.
@@ -31,11 +31,11 @@ export const APP_META: Record<AppId, AppMeta> = {
   files: { title: 'Files', icon: Files, brandId: 'files', w: 810, h: 512 },
   notes: { title: 'Notes', icon: StickyNote, brandId: 'notes', w: 726, h: 490 },
   terminal: { title: 'Terminal', icon: SquareTerminal, brandId: 'terminal', w: 810, h: 480 },
-  mailgame: { title: 'Email game', icon: MailCheck, brandId: 'email', w: 896, h: 640, startMaximized: true },
+  mailgame: { title: 'Email game', icon: MailCheck, brandId: 'email', w: 760, h: 470, startMaximized: true },
   settings: { title: 'Settings', icon: Settings, systemIcon: 'settings', w: 726, h: 504 },
-  sheet: { title: 'Sheets', icon: FileSpreadsheet, brandId: 'spreadsheet', w: 938, h: 555, startMaximized: true },
-  browser: { title: 'Legacy Browser', icon: Globe, brandId: 'browser', w: 1067, h: 629, startMaximized: true },
-  designsystem: { title: 'Design System', icon: SwatchBook, systemIcon: 'design', w: 1024, h: 619, startMaximized: true },
+  sheet: { title: 'Sheets', icon: FileSpreadsheet, brandId: 'spreadsheet', w: 800, h: 470, startMaximized: true },
+  browser: { title: 'Legacy Browser', icon: Globe, brandId: 'browser', w: 860, h: 500, startMaximized: true },
+  designsystem: { title: 'Design System', icon: SwatchBook, systemIcon: 'design', w: 860, h: 500, startMaximized: true },
 };
 
 // Order of shortcuts on the desktop and in the Start menu.

@@ -144,6 +144,7 @@ export function BancoHome({ mobile, palette, holder }: BancoHomeProps) {
               inputMode="decimal"
               value={amountDraft}
               onChange={(e) => setAmountDraft(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && move('deposit')}
               placeholder="Amount, e.g. 150.00"
               aria-label="Amount in reais"
             />

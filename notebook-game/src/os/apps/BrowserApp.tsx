@@ -9,6 +9,7 @@ import { BROWSER_FAVORITES, SITE_BY_ID } from '../data/sites';
 // Legacy Browser on the desktop: window chrome around the shared browser body.
 export function BrowserApp() {
   const profile = useGame((s) => s.osProfile);
+  const online = useGame((s) => s.osTray.wifi);
   const b = useBrowser();
   const { current, index, stack } = b;
   const glide = getBrandInfo('browser');
@@ -66,13 +67,9 @@ export function BrowserApp() {
         })}
       </div>
 
-      <BrowserBody b={b} mobile={false} />
+      <BrowserBody b={b} mobile={false} offline={!online} />
 
       <div className="browser-statusbar">
-        <button type="button" className={current.mode === 'home' ? 'active' : ''} onClick={b.goHome}>
-          <Home size={10} />
-          Home
-        </button>
         <button type="button" className={current.mode === 'favorites' ? 'active' : ''} onClick={b.goFavorites}>
           <Star size={10} />
           Favorites
@@ -81,7 +78,7 @@ export function BrowserApp() {
           <Clock size={10} />
           History
         </button>
-        <span className="browser-statusbar-brand">Legacy Browser · {site ? site.domain : 'New tab'}</span>
+        <span className="browser-statusbar-brand">{online ? `Legacy Browser · ${site ? site.domain : 'New tab'}` : 'Offline'}</span>
       </div>
     </div>
   );

@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import type { MonopolyId } from '../brands/languages';
+import { entryForBrand } from '../brands/sites/apps/monopolyApps';
+import type { BrowserSessions } from '../browser/useBrowser';
 import { StatusBar } from './components/StatusBar';
 import { LockScreen } from './components/LockScreen';
 import { HomeScreen } from './components/HomeScreen';
@@ -8,61 +11,16 @@ import { NotificationCenter } from './components/NotificationCenter';
 import { ControlCenter } from './components/ControlCenter';
 import { HomeIndicator } from './components/HomeIndicator';
 import { AppView } from './AppView';
-import { type MobileAppId } from './data/apps';
+import { INSTALLED_APPS, type MobileAppId } from './data/apps';
+import { INITIAL_SETTINGS } from './mobileSettings';
+import { INITIAL_NOTIFICATIONS, type MobileNotification } from './notifications';
+import { useNow } from './useNow';
+import type { BrowserTarget, WebAppHost } from './webAppHost';
 
-export interface MobileNotification {
-  id: string;
-  brandId: string;
-  app: string;
-  title: string;
-  body: string;
-  time: string;
-}
+// Apps kept alive in the background (the switcher shows them; the oldest is closed past this).
+const MAX_RECENT = 8;
 
-const INITIAL_NOTIFICATIONS: MobileNotification[] = [
-  {
-    id: 'n1',
-    brandId: 'messaging',
-    app: 'Chat',
-    title: 'Marina',
-    body: 'I cannot take it anymore. I found out who it is.',
-    time: '23:14',
-  },
-  {
-    id: 'n2',
-    brandId: 'bank',
-    app: 'Estate Bank',
-    title: 'Instant transfer sent',
-    body: 'R$ 15,400.00 to Henrique Salles.',
-    time: '18:07',
-  },
-  {
-    id: 'n3',
-    brandId: 'ride-hailing',
-    app: 'Last Ride',
-    title: 'Trip completed',
-    body: 'Airport → Departure Terminal · R$ 47.20.',
-    time: 'yesterday',
-  },
-  {
-    id: 'n4',
-    brandId: 'food-delivery',
-    app: 'Takeout',
-    title: 'Order delivered',
-    body: 'Left at reception. Probably still lukewarm.',
-    time: 'yesterday',
-  },
-];
-
-const INITIAL_SETTINGS = {
-  wifi: true,
-  bluetooth: false,
-  dark: false,
-  brightness: 88,
-  volume: 55,
-};
-
-// Legacy Mobile mobile operating system (by Legacy).
+// Legacy Mobile operating system (by Legacy).
 export function MobileOs() {
   const [locked, setLocked] = useState(true);
   const [current, setCurrent] = useState<MobileAppId | null>(null);
@@ -72,17 +30,45 @@ export function MobileOs() {
   const [control, setControl] = useState(false);
   const [notifList, setNotifList] = useState<MobileNotification[]>(INITIAL_NOTIFICATIONS);
   const [settings, setSettings] = useState(INITIAL_SETTINGS);
+  const [sessions, setSessions] = useState<BrowserSessions>({});
+  const [postRequests, setPostRequests] = useState<WebAppHost['postRequests']>({});
+  const [browserTarget, setBrowserTarget] = useState<BrowserTarget | null>(null);
+  const { time, date } = useNow();
 
-  const now = new Date();
-  const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const date = now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
-
-  const openApp = (id: MobileAppId) => {
+  const openApp = (id: MobileAppId, itemId?: string) => {
+    if (itemId && id.startsWith('web:')) {
+      const appId = id.slice(4);
+      setPostRequests((p) => ({ ...p, [appId]: { appId, itemId, nonce: Date.now() } }));
+    }
     setCurrent(id);
-    setRecent((prev) => [id, ...prev.filter((x) => x !== id)].slice(0, 8));
+    setRecent((prev) => [id, ...prev.filter((x) => x !== id)].slice(0, MAX_RECENT));
+    setLocked(false);
     setSwitcher(false);
     setNotifications(false);
     setControl(false);
+  };
+
+  const host: WebAppHost = {
+    sessions,
+    setSession: (monopolyId: MonopolyId, email: string | null) =>
+      setSessions((p) => {
+        const n = { ...p };
+        if (email) n[monopolyId] = email;
+        else delete n[monopolyId];
+        return n;
+      }),
+    openApp,
+    openBrand: (brandId) => {
+      const entry = entryForBrand(brandId);
+      if (entry && INSTALLED_APPS.has(entry.appId)) openApp(`web:${entry.appId}`);
+      else host.openInBrowser('brand', brandId);
+    },
+    openInBrowser: (kind, id) => {
+      setBrowserTarget({ kind, id, nonce: Date.now() });
+      openApp('browser');
+    },
+    postRequests,
+    browserTarget,
   };
 
   const goHome = () => {
@@ -98,11 +84,10 @@ export function MobileOs() {
   };
 
   const dimOpacity = Math.max(0, (100 - settings.brightness) / 140);
+  const inApp = !locked && current !== null && !switcher;
 
   return (
-    <div
-      className={`m-os ${settings.dark ? 'dark ob-dark' : ''} ${!locked && current !== null && !switcher ? 'in-app' : ''}`}
-    >
+    <div className={`m-os ${settings.dark ? 'dark ob-dark' : ''} ${inApp ? 'in-app' : ''}`}>
       <StatusBar
         time={time}
         wifi={settings.wifi}
@@ -111,25 +96,17 @@ export function MobileOs() {
       />
 
       {locked ? (
-        <LockScreen time={time} date={date} notifications={notifList} onUnlock={() => setLocked(false)} />
+        <LockScreen time={time} date={date} notifications={notifList} onUnlock={() => setLocked(false)} onOpen={(n) => openApp(n.open)} />
       ) : (
         <>
-          {current === null && !switcher && (
-            <HomeScreen time={time} date={date} wifi={settings.wifi} onOpen={openApp} />
-          )}
-          {current !== null && (
-            <AppFrame>
-              <AppView app={current} settings={settings} onSettingsChange={setSettings} onOpenApp={openApp} />
+          {current === null && !switcher && <HomeScreen time={time} date={date} wifi={settings.wifi} onOpen={openApp} />}
+          {recent.map((id) => (
+            <AppFrame key={id} hidden={id !== current}>
+              <AppView app={id} settings={settings} onSettingsChange={setSettings} host={host} />
             </AppFrame>
-          )}
+          ))}
           {switcher && (
-            <AppSwitcher
-              recent={recent}
-              current={current}
-              onOpen={openApp}
-              onCloseApp={closeApp}
-              onDone={() => setSwitcher(false)}
-            />
+            <AppSwitcher recent={recent} current={current} onOpen={openApp} onCloseApp={closeApp} onDone={() => setSwitcher(false)} />
           )}
         </>
       )}
@@ -137,6 +114,7 @@ export function MobileOs() {
       {notifications && (
         <NotificationCenter
           list={notifList}
+          onOpen={(n) => openApp(n.open)}
           onClear={() => setNotifList([])}
           onClose={() => setNotifications(false)}
         />

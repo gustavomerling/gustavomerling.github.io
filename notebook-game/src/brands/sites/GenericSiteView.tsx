@@ -40,8 +40,15 @@ export function GenericSiteView({ spec, onNavigateSubject, onOpenApp, onOpenAppE
     if (!root) return;
     const fix = () => fixOrphanLines(root);
     fix();
-    window.addEventListener('resize', fix);
-    return () => window.removeEventListener('resize', fix);
+    // The frame (desktop window, phone, modal preview) can resize without the window resizing.
+    let width = root.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (root.clientWidth === width) return;
+      width = root.clientWidth;
+      fix();
+    });
+    observer.observe(root);
+    return () => observer.disconnect();
   }, [spec]);
 
   const { subject } = spec;

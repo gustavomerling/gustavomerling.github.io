@@ -26,6 +26,14 @@ export function FinalFareApp({ mobile, onOpenSite, palette }: FinalFareAppProps)
   const [prefs, setPrefs] = useState<RidePrefsValue>({ pickup: 'Current location', customPickup: '', payment: 'Debit •••• 4821' });
   const [customDest, setCustomDest] = useState('');
   const [draftDest, setDraftDest] = useState('');
+  // Same rule as Last Ride: a new address only resets the request once the last trip is done.
+  const applyDraft = () => {
+    if (!draftDest.trim()) return;
+    setCustomDest(draftDest.trim());
+    setDraftDest('');
+    setShowDraftDest(false);
+    if (stage === 'done') setStage('pick');
+  };
   const [showDraftDest, setShowDraftDest] = useState(false);
   const [history, setHistory] = useState<FinalFareEntry[]>(FINAL_FARE_HISTORY);
   const [tripRating, setTripRating] = useState(0);
@@ -227,12 +235,13 @@ export function FinalFareApp({ mobile, onOpenSite, palette }: FinalFareAppProps)
                     placeholder="Street and number"
                     aria-label="Custom destination address"
                     autoFocus
+                    onKeyDown={(e) => e.key === 'Enter' && applyDraft()}
                   />
                   <button
                     type="button"
                     className="bs-gh-action"
                     disabled={!draftDest.trim()}
-                    onClick={() => { setCustomDest(draftDest.trim()); setDraftDest(''); setShowDraftDest(false); setStage('pick'); }}
+                    onClick={applyDraft}
                   >
                     Use address
                   </button>

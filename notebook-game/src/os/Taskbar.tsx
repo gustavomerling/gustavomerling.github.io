@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { BatteryFull, ChevronUp, Search, SunMedium, Volume1, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react';
 import { useGame } from '../game/store';
-import { formatClock } from '../game/routine';
 import { TrayPanel } from './TrayPanel';
-import { TRAY_DEFAULTS } from './trayState';
 import { AppIcon } from './AppIcon';
 import { APP_META } from './appMeta';
+import { useOsClock } from './useOsClock';
 
-// Bottom taskbar: monochrome Legacy OS Start button, active window pills, and system tray.
+// Bottom taskbar: Start button, search, one pill per window, and the system tray.
 export function Taskbar({ realClock = false }: { realClock?: boolean }) {
   const windows = useGame((s) => s.osWindows);
   const active = useGame((s) => s.osActive);
@@ -15,17 +14,10 @@ export function Taskbar({ realClock = false }: { realClock?: boolean }) {
   const toggleStart = useGame((s) => s.toggleStart);
   const focusWindow = useGame((s) => s.focusWindow);
   const minimizeWindow = useGame((s) => s.minimizeWindow);
-  const day = useGame((s) => s.day);
-  const minutes = useGame((s) => s.minutes);
-
-  const [tray, setTray] = useState(TRAY_DEFAULTS);
+  const tray = useGame((s) => s.osTray);
+  const clock = useOsClock(realClock);
   const [panel, setPanel] = useState(false);
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    if (!realClock) return;
-    const id = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(id);
-  }, [realClock]);
+
   useEffect(() => {
     if (!panel) return;
     const close = (e: PointerEvent) => {
@@ -34,9 +26,16 @@ export function Taskbar({ realClock = false }: { realClock?: boolean }) {
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
   }, [panel]);
+
+  // The search pill opens Start with the cursor already in its search field.
+  const openSearch = (e: MouseEvent<HTMLButtonElement>) => {
+    const screen = e.currentTarget.closest('.os-screen');
+    toggleStart(true);
+    requestAnimationFrame(() => screen?.querySelector<HTMLInputElement>('.os-start-search input')?.focus());
+  };
+
   const VolIcon = tray.volume === 0 ? VolumeX : tray.volume < 50 ? Volume1 : Volume2;
-  const clock = realClock ? now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : formatClock(minutes);
-  const dayLabel = realClock ? now.toLocaleDateString('en-US', { day: '2-digit', month: 'short' }) : `Day ${day}`;
+  const allMinimized = windows.every((w) => w.minimized);
 
   return (
     <footer className="os-taskbar">
@@ -51,7 +50,7 @@ export function Taskbar({ realClock = false }: { realClock?: boolean }) {
         <span>Legacy OS</span>
       </button>
 
-      <button type="button" className="os-search-pill" onClick={() => toggleStart(true)} aria-label="Search apps">
+      <button type="button" className="os-search-pill" onClick={openSearch} aria-label="Search apps">
         <Search size={11} />
         <span>Search</span>
       </button>
@@ -76,7 +75,7 @@ export function Taskbar({ realClock = false }: { realClock?: boolean }) {
       </div>
 
       <div className="os-tray">
-        <button type="button" className={`os-tray-icons ${panel ? 'open' : ''}`} onClick={() => setPanel((v) => !v)} aria-label="Quick settings">
+        <button type="button" className={`os-tray-icons ${panel ? 'open' : ''}`} onClick={() => setPanel((v) => !v)} aria-label="Quick settings" title="Quick settings">
           <ChevronUp size={11} />
           {tray.wifi ? <Wifi size={11} /> : <WifiOff size={11} />}
           <VolIcon size={11} />
@@ -84,13 +83,19 @@ export function Taskbar({ realClock = false }: { realClock?: boolean }) {
         </button>
         <div className="os-tray-sep" aria-hidden />
         <div className="os-tray-clock">
-          <time>{clock}</time>
-          <span className="os-day">{dayLabel}</span>
+          <time>{clock.time}</time>
+          <span className="os-day">{clock.short}</span>
         </div>
-        <button type="button" className="os-show-desktop" title="Show desktop" aria-label="Show desktop" onClick={() => windows.forEach((w) => !w.minimized && minimizeWindow(w.id))} />
+        <button
+          type="button"
+          className="os-show-desktop"
+          title="Show desktop"
+          aria-label="Show desktop"
+          disabled={windows.length === 0 || allMinimized}
+          onClick={() => windows.forEach((w) => !w.minimized && minimizeWindow(w.id))}
+        />
       </div>
-      {panel && <TrayPanel settings={tray} onChange={setTray} />}
-      {tray.night && <div className="os-night" aria-hidden />}
+      {panel && <TrayPanel />}
     </footer>
   );
 }

@@ -154,7 +154,7 @@ export function ChattoApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
   );
 
   return (
-    <div className={`bs-gh${mobile ? ' bs-gh--mobile-solo' : ''}`}>
+    <div className={`bs-gh${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head">
         <span className="bs-gh-logo">
           <LogotypeView id="messaging" kind="brand" name="Chat" palette={palette} />

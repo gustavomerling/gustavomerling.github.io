@@ -186,7 +186,7 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
                 </div>
               ) : showDraftDest ? (
                 <span className="bs-ff-draftdest">
-                  <input type="text" value={draftDest} onChange={(e) => setDraftDest(e.target.value)} placeholder="Street and number" aria-label="Custom destination address" autoFocus />
+                  <input type="text" value={draftDest} onChange={(e) => setDraftDest(e.target.value)} placeholder="Street and number" aria-label="Custom destination address" autoFocus onKeyDown={(e) => { if (e.key === 'Enter' && draftDest.trim()) { setCustomDest(draftDest.trim()); setDraftDest(''); setShowDraftDest(false); if (stage === 'done') setStage('pick'); } }} />
                   <button type="button" className="bs-gh-action" disabled={!draftDest.trim()} onClick={() => { setCustomDest(draftDest.trim()); setDraftDest(''); setShowDraftDest(false); if (stage === 'done') setStage('pick'); }}>Use address</button>
                 </span>
               ) : (

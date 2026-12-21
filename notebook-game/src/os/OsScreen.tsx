@@ -8,6 +8,7 @@ import { WindowLayer } from './WindowLayer';
 // The whole desktop, drawn exactly at 1024 x 576.
 export function OsScreen({ realClock = false }: { realClock?: boolean }) {
   const profile = useGame((s) => s.osProfile);
+  const night = useGame((s) => s.osTray.night);
   const toggleStart = useGame((s) => s.toggleStart);
 
   return (
@@ -19,13 +20,13 @@ export function OsScreen({ realClock = false }: { realClock?: boolean }) {
           if (e.target === e.currentTarget) toggleStart(false);
         }}
       >
-        <DesktopWidget />
+        <DesktopWidget realClock={realClock} />
         <DesktopIcons />
         <WindowLayer />
         <StartMenu />
       </div>
       <Taskbar realClock={realClock} />
+      {night && <div className="os-night" aria-hidden />}
     </div>
   );
 }
-

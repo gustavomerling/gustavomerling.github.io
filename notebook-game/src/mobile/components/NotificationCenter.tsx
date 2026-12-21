@@ -1,15 +1,16 @@
 import { BrandLogo } from '../../brands/BrandLogo';
 import { getBrandPalette } from '../../brands/brandLookup';
-import type { MobileNotification } from '../MobileOs';
+import type { MobileNotification } from '../notifications';
 
 interface NotificationCenterProps {
   list: MobileNotification[];
+  onOpen: (n: MobileNotification) => void;
   onClear: () => void;
   onClose: () => void;
 }
 
-// Notification center closed by the handle or a click outside.
-export function NotificationCenter({ list, onClear, onClose }: NotificationCenterProps) {
+// Notification center: a click on a notification opens its app; closed by the handle or a click outside.
+export function NotificationCenter({ list, onOpen, onClear, onClose }: NotificationCenterProps) {
   return (
     <div className="m-overlay m-notif" onClick={onClose}>
       <div
@@ -32,7 +33,7 @@ export function NotificationCenter({ list, onClear, onClose }: NotificationCente
         <div className="m-notif-list">
           {list.length === 0 && <div className="m-empty">No notifications</div>}
           {list.map((n) => (
-            <div key={n.id} className="m-notif-item">
+            <button key={n.id} type="button" className="m-notif-item" onClick={() => onOpen(n)}>
               <BrandLogo brandId={n.brandId} size={24} palette={getBrandPalette(n.brandId)} />
               <div className="m-notif-content">
                 <div className="m-notif-head">
@@ -42,7 +43,7 @@ export function NotificationCenter({ list, onClear, onClose }: NotificationCente
                 <div className="m-notif-title">{n.title}</div>
                 <div className="m-notif-body">{n.body}</div>
               </div>
-            </div>
+            </button>
           ))}
         </div>
         <button type="button" className="m-sheet-handle" onClick={onClose} aria-label="Close" />

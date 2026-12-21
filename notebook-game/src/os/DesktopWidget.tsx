@@ -1,30 +1,23 @@
-import { useEffect, useState } from 'react';
-import { CalendarDays, ShieldCheck, Wifi } from 'lucide-react';
+import { CalendarDays, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
 import { useGame } from '../game/store';
+import { useOsClock } from './useOsClock';
 
-// Clock and status card pinned to the top right of the desktop.
-export function DesktopWidget() {
+// Clock and status card pinned to the top right of the desktop (same clock as the taskbar).
+export function DesktopWidget({ realClock }: { realClock: boolean }) {
   const profile = useGame((s) => s.osProfile);
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 15000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const date = now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+  const wifi = useGame((s) => s.osTray.wifi);
+  const clock = useOsClock(realClock);
 
   return (
     <div className="os-widget" aria-hidden>
-      <strong className="os-widget-time">{time}</strong>
+      <strong className="os-widget-time">{clock.time}</strong>
       <span className="os-widget-date">
         <CalendarDays size={11} />
-        {date}
+        {clock.long}
       </span>
       <div className="os-widget-row">
         <span>
-          <Wifi size={10} /> Online
+          {wifi ? <Wifi size={10} /> : <WifiOff size={10} />} {wifi ? 'Online' : 'Offline'}
         </span>
         <span>
           <ShieldCheck size={10} /> {profile === 'work' ? 'Work profile' : 'Inherited profile'}

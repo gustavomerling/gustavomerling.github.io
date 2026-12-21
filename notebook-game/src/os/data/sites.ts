@@ -548,3 +548,9 @@ export function searchSites(query: string): Site[] {
     return terms.some((t) => hay.includes(t));
   });
 }
+
+/** Site of a brand or monopoly (hand-written sites keep their own ids, e.g. LeMail = 'gmail'). */
+export function siteIdFor(kind: 'brand' | 'monopoly', id: string): string | null {
+  const hit = SITES.find((s) => (kind === 'monopoly' ? s.monopolyId === id : !s.monopolyId && s.brandId === id));
+  return hit?.id ?? null;
+}

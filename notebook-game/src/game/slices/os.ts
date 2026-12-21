@@ -1,6 +1,7 @@
 import type { Slice } from './types';
 import { APP_META, type AppId } from '../../os/appMeta';
 import { OS } from '../../os/layout';
+import { TRAY_DEFAULTS, type TraySettings } from '../../os/trayState';
 
 export type OsProfile = 'work' | 'case';
 
@@ -36,6 +37,10 @@ export interface OsSlice {
   minimizeWindow: (id: number) => void;
   toggleMaximize: (id: number) => void;
   moveWindow: (id: number, x: number, y: number) => void;
+  resizeWindow: (id: number, w: number, h: number) => void;
+  // Quick settings shared by the tray, the desktop widget, Settings and the browser.
+  osTray: TraySettings;
+  setOsTray: (patch: Partial<TraySettings>) => void;
   setOsProfile: (profile: OsProfile) => void;
   toggleStart: (open?: boolean) => void;
 }
@@ -44,6 +49,10 @@ function initialProfile(): OsProfile {
   if (typeof window === 'undefined') return 'work';
   return new URLSearchParams(window.location.search).get('profile') === 'case' ? 'case' : 'work';
 }
+
+// Smallest window a resize can reach.
+const MIN_W = 240;
+const MIN_H = 160;
 
 function topWindow(windows: OsWindow[]) {
   const visible = windows.filter((w) => !w.minimized);
@@ -146,6 +155,19 @@ export const createOsSlice: Slice<OsSlice> = (set, get) => ({
         return { ...w, x: nx, y: ny };
       }),
     })),
+
+  resizeWindow: (id, w, h) =>
+    set((s) => ({
+      osWindows: s.osWindows.map((win) => {
+        if (win.id !== id || win.maximized) return win;
+        const nw = Math.max(MIN_W, Math.min(w, OS.w - win.x));
+        const nh = Math.max(MIN_H, Math.min(h, OS.h - OS.taskbar - win.y));
+        return { ...win, w: nw, h: nh };
+      }),
+    })),
+
+  osTray: TRAY_DEFAULTS,
+  setOsTray: (patch) => set((s) => ({ osTray: { ...s.osTray, ...patch } })),
 
   setOsProfile: (osProfile) =>
     set({ osProfile, osWindows: [], osActive: null, osStartOpen: false }),

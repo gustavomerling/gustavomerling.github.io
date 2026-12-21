@@ -13,7 +13,7 @@ export function MobilePage() {
     const prev = document.title;
     const onResize = () => setScale(fitMobile());
     window.addEventListener('resize', onResize);
-    document.title = 'Legacy Mobile — 360 x 640';
+    document.title = 'Legacy Mobile — 360 × 640';
     return () => {
       window.removeEventListener('resize', onResize);
       document.title = prev;

@@ -26,8 +26,16 @@ function subjectForSite(site: Site): SiteSubject | null {
   return site.monopolyId ? monopolySiteSubjectById(site.monopolyId) : brandSiteSubjectById(site.brandId);
 }
 
+export type BrowserSessions = Partial<Record<MonopolyId, string>>;
+
+export interface BrowserOptions {
+  /** Monopoly sessions owned by the host (the phone shares them with its native apps). */
+  sessions?: BrowserSessions;
+  onSession?: (monopolyId: MonopolyId, email: string | null) => void;
+}
+
 /** Navigation state shared by the desktop and mobile Legacy Browser. */
-export function useBrowser() {
+export function useBrowser(opts: BrowserOptions = {}) {
   const [stack, setStack] = useState<NavEntry[]>([HOME_ENTRY]);
   const [index, setIndex] = useState(0);
   const [address, setAddress] = useState('');
@@ -37,7 +45,17 @@ export function useBrowser() {
   const [openAppId, setOpenAppId] = useState<string | null>(null);
   const [startInGame] = useState(false);
   const [postRequest, setPostRequest] = useState<{ appId: string; itemId: string; nonce: number } | null>(null);
-  const [sessions, setSessions] = useState<Partial<Record<MonopolyId, string>>>({});
+  const [ownSessions, setOwnSessions] = useState<BrowserSessions>({});
+  const sessions = opts.sessions ?? ownSessions;
+  const setSession = (monopolyId: MonopolyId, email: string | null) => {
+    if (opts.onSession) return opts.onSession(monopolyId, email);
+    setOwnSessions((p) => {
+      const n = { ...p };
+      if (email) n[monopolyId] = email;
+      else delete n[monopolyId];
+      return n;
+    });
+  };
 
   const current = stack[index] ?? HOME_ENTRY;
 
@@ -154,21 +172,22 @@ export function useBrowser() {
   };
 
   const signIn = (email: string) => {
-    if (activeSubject) setSessions((p) => ({ ...p, [activeSubject.monopolyId]: email }));
+    if (activeSubject) setSession(activeSubject.monopolyId, email);
   };
   const signOut = () => {
-    if (!activeSubject) return;
-    setSessions((p) => {
-      const n = { ...p };
-      delete n[activeSubject.monopolyId];
-      return n;
-    });
+    if (activeSubject) setSession(activeSubject.monopolyId, null);
+  };
+
+  /** Opens a site on its institutional page (not its app): used when another app links out to the web. */
+  const visitSite = (id: string) => {
+    visit(id);
+    setOpenAppId(null);
   };
 
   return {
     stack, index, current, address, setAddress, queryInput, setQueryInput, history,
     activeSubject, spec, hasAppEntry, openAppId, setOpenAppId, startInGame, postRequest, sessions, searchResults,
-    syncInputs, goHome, goFavorites, goHistory, goBack, goForward, visit, doSearch, submitAddress,
+    syncInputs, goHome, goFavorites, goHistory, goBack, goForward, visit, visitSite, doSearch, submitAddress,
     openApp, openBrand, navigateSubject, openAppEntry, openSeekTarget, openMonopolySite, signIn, signOut,
   };
 }

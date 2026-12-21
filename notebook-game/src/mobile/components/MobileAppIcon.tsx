@@ -1,7 +1,7 @@
 import { BrandLogo } from '../../brands/BrandLogo';
 import { getBrandPalette } from '../../brands/brandLookup';
 import { SystemIcon } from '../../designSystem/SystemIcon';
-import { MOBILE_APPS, type MobileAppId } from '../data/apps';
+import { mobileAppMeta, type MobileAppId } from '../data/apps';
 
 interface MobileAppIconProps {
   app: MobileAppId;
@@ -10,7 +10,7 @@ interface MobileAppIconProps {
 
 // Unified icon container: every app (brand or system) uses the exact same 64x64 squircle geometry.
 export function MobileAppIcon({ app, size }: MobileAppIconProps) {
-  const meta = MOBILE_APPS[app];
+  const meta = mobileAppMeta(app);
   return (
     <span className="m-app-tile" style={{ width: size, height: size }}>
       {meta.brandId ? (

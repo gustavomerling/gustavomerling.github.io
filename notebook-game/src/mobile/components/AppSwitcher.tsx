@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { MOBILE_APPS, type MobileAppId } from '../data/apps';
+import { mobileAppMeta, type MobileAppId } from '../data/apps';
 import { MobileAppIcon } from './MobileAppIcon';
 
 interface AppSwitcherProps {
@@ -26,7 +26,7 @@ export function AppSwitcher({ recent, current, onOpen, onCloseApp, onDone }: App
           />
         ))}
       </div>
-      <div className="m-switcher-hint">Click a card to open · X to close · click outside to exit</div>
+      <div className="m-switcher-hint">Open a card · X closes the app · click outside to go back</div>
     </div>
   );
 }
@@ -42,7 +42,7 @@ function SwitcherCard({
   onOpen: () => void;
   onClose: () => void;
 }) {
-  const meta = MOBILE_APPS[id];
+  const meta = mobileAppMeta(id);
   return (
     <div
       className={`m-card ${active ? 'active' : ''}`}

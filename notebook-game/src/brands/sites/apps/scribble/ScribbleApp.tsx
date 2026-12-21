@@ -55,7 +55,7 @@ export function ScribbleApp({ mobile, palette }: ScribbleAppProps) {
               onClick={() => setSelectedId(note.id)}
               aria-current={note.id === selected.id ? 'true' : undefined}
             >
-              {note.title}
+              {note.title.trim() || 'Untitled'}
             </button>
           ))}
         </nav>

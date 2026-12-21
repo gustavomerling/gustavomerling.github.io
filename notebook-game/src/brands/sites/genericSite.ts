@@ -294,7 +294,7 @@ export function buildGenericSite(subject: SiteSubject): GenericSiteSpec {
       },
     ],
     footer: {
-      note: `© 2026 ${name}${isMonopoly ? '' : ` — a ${monopolyName} company`}. Generic template layout (step 1).`,
+      note: `© 2026 ${name}${isMonopoly ? '' : ` — a ${monopolyName} company`}.`,
     },
   };
 }

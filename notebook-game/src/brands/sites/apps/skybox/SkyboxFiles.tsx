@@ -239,6 +239,7 @@ export function SkyboxFiles({ mobile, palette }: SkyboxFilesProps) {
                       type="password"
                       value={unlockDraft}
                       onChange={(e) => setUnlockDraft(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && tryUnlock()}
                       placeholder="File password"
                       aria-label="File password"
                     />

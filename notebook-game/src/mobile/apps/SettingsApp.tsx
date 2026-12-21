@@ -1,14 +1,7 @@
 import { SwatchBook } from 'lucide-react';
 import { BrandLogo } from '../../brands/BrandLogo';
 import { getBrandPalette } from '../../brands/brandLookup';
-
-interface ControlSettings {
-  wifi: boolean;
-  bluetooth: boolean;
-  dark: boolean;
-  brightness: number;
-  volume: number;
-}
+import type { MobileSettings as ControlSettings } from '../mobileSettings';
 
 interface SettingsAppProps {
   settings: ControlSettings;
@@ -40,7 +33,7 @@ export function SettingsApp({ settings, onChange, onOpenDesign }: SettingsAppPro
           <button type="button" className={`ds-switch ${settings.dark ? 'on' : ''}`} onClick={() => toggle('dark')} aria-label="Toggle Dark mode" />
         </div>
         <label className="m-settings-row">
-          <span>Brightness</span>
+          <span>Brightness <small>{settings.brightness}%</small></span>
           <input
             type="range"
             min={15}
@@ -53,7 +46,7 @@ export function SettingsApp({ settings, onChange, onOpenDesign }: SettingsAppPro
       <div className="m-settings-section">
         <h4>Sound</h4>
         <label className="m-settings-row">
-          <span>Volume</span>
+          <span>Volume <small>{settings.volume}%</small></span>
           <input
             type="range"
             min={0}
@@ -71,7 +64,7 @@ export function SettingsApp({ settings, onChange, onOpenDesign }: SettingsAppPro
         </div>
         <button type="button" className="ds-btn secondary" onClick={onOpenDesign}>
           <SwatchBook size={12} />
-          DS
+          Design System
         </button>
       </div>
     </div>

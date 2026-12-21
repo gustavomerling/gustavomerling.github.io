@@ -72,6 +72,7 @@ export function SeekApp({ mobile, onOpenBrand, onOpenSeekTarget, onOpenSite, pal
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!query.trim()) return;
     setSubmitted(query.trim());
     setDropOpen(false);
   };
@@ -109,8 +110,13 @@ export function SeekApp({ mobile, onOpenBrand, onOpenSeekTarget, onOpenSite, pal
               setDropOpen(true);
             }}
             onFocus={() => setDropOpen(true)}
+            // Delay so a click on a suggestion lands before the list closes.
+            onBlur={() => window.setTimeout(() => setDropOpen(false), 150)}
             onKeyDown={(e) => {
-              if (e.key === 'Escape') setDropOpen(false);
+              if (e.key === 'Escape' && dropOpen) {
+                e.stopPropagation();
+                setDropOpen(false);
+              }
             }}
             placeholder="Search the network… (Enter for results)"
             aria-label="Search the network"
