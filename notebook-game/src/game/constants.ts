@@ -11,8 +11,8 @@ export type Floor = keyof typeof FLOOR_Y;
 export const CAR = { x0: 12, x1: 14, z0: 0, z1: 2, doorZ0: 0.3, doorZ1: 1.7 } as const;
 
 export const PLAYER = {
-  radius: 0.3,
-  halfHeight: 0.55, // capsule: 2 x 0.55 + 2 x 0.3 = 1.7 m
+  radius: 0.24, // 20% thinner than 0.3: fits through doors without snagging
+  halfHeight: 0.61, // capsule: 2 x 0.61 + 2 x 0.24 = 1.7 m
   eye: 1.6, // eyes above feet
   walk: 1.7,
   run: 3.4,

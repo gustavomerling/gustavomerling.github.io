@@ -11,7 +11,7 @@
 | ' | open the command console (Esc closes, Enter runs) |
 | Click (seated) | click with the notebook screen cursor: shortcuts, buttons, windows (drag by the title bar), text fields; hover and mouse wheel (scroll) work under the cursor |
 
-- Player: 1.7 m capsule (`PLAYER` in `game/constants.ts`), eyes at 1.6 m, Rapier's `KinematicCharacterController` with auto step and ground snap. Manual gravity.
+- Player: 1.7 m capsule, radius 0.24 (slim enough for the doors) (`PLAYER` in `game/constants.ts`), eyes at 1.6 m, Rapier's `KinematicCharacterController` with auto step and ground snap. Manual gravity.
 - Console: `noclip` toggles the no-gravity, no-collision mode; `noroutine` unlocks the notebooks outside the routine (use at any time). In noclip, W/S flies in the look direction, A/D strafes, Space goes up, Ctrl goes down and Shift speeds up (`PLAYER.fly` / `PLAYER.flyRun`). Opening the console frees the mouse; on close, click to lock and return to the game.
 - Light camera bob while walking and tremor in the elevator (`player/Player.tsx`).
 - Keys read by `event.code`: works on any keyboard layout.

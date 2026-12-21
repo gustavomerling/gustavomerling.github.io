@@ -5,6 +5,7 @@ import { PLAYER } from '../game/constants';
 import { useGame } from '../game/store';
 import { decide, firstHit, type Action } from './decide';
 import { isTyping } from './typing';
+import { playerBridge } from '../player/playerBridge';
 
 const CENTER = new Vector2(0, 0);
 
@@ -36,7 +37,10 @@ export function Interactor() {
       if (s.consoleOpen) return;
       if (s.modal === 'note') s.closeNote();
       else if (s.modal === 'phone') s.orderFood();
-      else action.current?.run();
+      else if (action.current) {
+        action.current.run();
+        playerBridge.interacts++;
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
