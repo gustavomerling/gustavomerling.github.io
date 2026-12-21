@@ -1050,6 +1050,22 @@
 .bs-mailgame-result p { color: var(--bs-muted); margin: 0 0 20px; }
 .bs-mailgame-result .bs-mail-signin { max-width: 280px; }
 
+/* ---- Filer sort game ---- */
+.bs-filergame-folders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+.bs-filergame-folder {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  width: 100%; min-height: 120px; padding: 16px; text-align: left;
+  border: 1.5px solid var(--bs-border); border-radius: var(--bs-r-card); background: var(--bs-tint);
+  color: var(--bs-ink); font: inherit; cursor: pointer;
+}
+.bs-filergame-folder:hover { border-color: var(--bs-light); }
+.bs-filergame-folder.is-over { border-color: var(--bs-core); box-shadow: 0 0 0 2px var(--bs-light); background: #fff; }
+.bs-filergame-placed { display: flex; flex-direction: column; gap: 2px; width: 100%; margin-top: 4px; color: var(--bs-muted); font-size: 11px; overflow-wrap: anywhere; }
+.bs-sky-file.is-dragging { opacity: 0.45; }
+.bs-sky-file[draggable='true'] { cursor: grab; }
+.bs-sky-file[draggable='true']:active { cursor: grabbing; }
+.bs-native--mobile .bs-filergame-folders { grid-template-columns: minmax(0, 1fr); }
+
 .bs-native--mobile .bs-num-key { height: 52px; }
 
 /* ---- Filer system chrome ---- */
@@ -1548,15 +1564,6 @@
 .bs-ff-draftdest { display: flex; gap: 8px; align-items: center; }
 .bs-ff-draftdest input { flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1.5px solid var(--bs-light); border-radius: var(--bs-r-control); font: inherit; font-size: 14px; }
 .bs-bank-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-.bs-bank-sortgame { margin-top: 18px; }
-.bs-bank-sortprompt { font-size: 15px; margin: 6px 0 12px; }
-.bs-bank-sortbtns { display: flex; gap: 8px; flex-wrap: wrap; }
-.bs-bank-sortbtns .bs-gh-pillbtn.is-wrong { border-color: #dc2626; color: #b91c1c; background: #fee2e2; }
-.bs-spot-row { width: 100%; border: none; border-bottom: 1px solid var(--bs-border); background: #fff; font: inherit; color: inherit; cursor: pointer; text-align: left; }
-.bs-spot-row:hover:not(:disabled) { background: var(--bs-tint); }
-.bs-spot-row.is-correct-row { background: #dcfce7; }
-.bs-spot-row.is-wrong-row { background: #fee2e2; }
-.bs-spot-row.is-dim-row { opacity: 0.55; }
 .bs-mail-playgame { flex-shrink: 0; }
 .bs-bank-group { list-style: none; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bs-muted); margin: 6px 2px 0; }
 .bs-bank-holderavatar.bs-gh-avatar { width: 24px; height: 24px; }

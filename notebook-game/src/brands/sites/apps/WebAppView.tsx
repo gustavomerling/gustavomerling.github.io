@@ -240,7 +240,7 @@ export function WebAppView({
       ) : appId === 'num' ? (
         <NumApp mobile={mobile} palette={subject.palette} />
       ) : appId === 'filer' ? (
-        <FilerApp mobile={mobile} palette={subject.palette} />
+        <FilerApp mobile={mobile} startInGame={startInGame} palette={subject.palette} />
       ) : appId === 'scribble' ? (
         <ScribbleApp mobile={mobile} palette={subject.palette} />
       ) : appId === 'console' ? (

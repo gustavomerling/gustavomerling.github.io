@@ -2,10 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, ChevronLeft, ChevronRight, FileText, Folder, Image as ImageIcon, LayoutGrid, List, Search, X } from 'lucide-react';
 import { AppBrandRow } from '../AppBrandRow';
 import { dateValue, itemsInFolder, sizeValue, type FilerItem } from './filerData';
+import { FilerGame } from './FilerGame';
 import { ProcImage } from '../../../../photos/ProcImage';
 
 interface FilerAppProps {
   mobile: boolean;
+  /** Landed here from the /brands card Game button. */
+  startInGame?: boolean;
   palette: string[];
 }
 
@@ -20,7 +23,8 @@ const KIND_ICON = {
 } as const;
 
 /** Filer preview: navigation bar, breadcrumbs, sorting, grid/list, subfolders. */
-export function FilerApp({ mobile, palette }: FilerAppProps) {
+export function FilerApp({ mobile, startInGame, palette }: FilerAppProps) {
+  const [playing, setPlaying] = useState(Boolean(startInGame));
   const [path, setPath] = useState('');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortMode>('name');
@@ -66,6 +70,10 @@ export function FilerApp({ mobile, palette }: FilerAppProps) {
       setSelectedId(item.id);
     }
   };
+
+  if (playing) {
+    return <FilerGame mobile={mobile} palette={palette} onExitGame={() => setPlaying(false)} />;
+  }
 
   return (
     <div className={`bs-native${mobile ? ' bs-native--mobile' : ''}`}>

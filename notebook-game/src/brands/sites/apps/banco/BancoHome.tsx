@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from 'react';
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CreditCard, Gamepad2, Landmark, PiggyBank, Receipt, Search, Zap } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CreditCard, Landmark, PiggyBank, Receipt, Search, Zap } from 'lucide-react';
 import { AccountAvatar } from '../shared/AccountAvatar';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import {
@@ -14,19 +14,6 @@ import {
   type BankMovement,
   type BancoAccount,
 } from './bancoData';
-
-/** Work game: sort each statement movement into its category. */
-const SORT_CATEGORIES = ['Income', 'Bills', 'Card & stay', 'Transfer'] as const;
-type SortCategory = (typeof SORT_CATEGORIES)[number];
-const SORT_ANSWERS: Record<string, SortCategory> = {
-  m1: 'Transfer',
-  m2: 'Card & stay',
-  m3: 'Income',
-  m4: 'Transfer',
-  m6: 'Bills',
-  m7: 'Income',
-};
-const SORT_ORDER = ['m3', 'm6', 'm2', 'm4', 'm7', 'm1'];
 
 const CHANNEL_ICON = {
   Instant: Zap,
@@ -53,26 +40,6 @@ export function BancoHome({ mobile, palette, holder }: BancoHomeProps) {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [accountFilter, setAccountFilter] = useState<'all' | BancoAccount>('all');
-  const [sortIndex, setSortIndex] = useState(0);
-  const [sortPick, setSortPick] = useState<SortCategory | null>(null);
-  const [sortScore, setSortScore] = useState(0);
-
-  const sortMovement = BANCO_MOVEMENTS.find((m) => m.id === SORT_ORDER[sortIndex]) ?? null;
-  const sortDone = sortIndex >= SORT_ORDER.length;
-  const pickSort = (category: SortCategory) => {
-    if (sortPick || !sortMovement) return;
-    setSortPick(category);
-    if (category === SORT_ANSWERS[sortMovement.id]) setSortScore((s) => s + 1);
-  };
-  const nextSort = () => {
-    setSortIndex((i) => i + 1);
-    setSortPick(null);
-  };
-  const restartSort = () => {
-    setSortIndex(0);
-    setSortPick(null);
-    setSortScore(0);
-  };
 
   const term = query.trim().toLowerCase();
   const visible = useMemo(
@@ -251,55 +218,6 @@ export function BancoHome({ mobile, palette, holder }: BancoHomeProps) {
             })}
           </ul>
         )}
-      </section>
-
-      <section className="bs-gh-card bs-bank-sortgame" aria-label="Sort the statement game">
-        <h3 className="bs-gh-h"><Gamepad2 size={16} aria-hidden /> Sort the statement</h3>
-        {sortDone ? (
-          <>
-            <p role="status">
-              {sortScore} of {SORT_ORDER.length} sorted right. {sortScore === SORT_ORDER.length ? 'The ledger approves.' : 'The ledger keeps every name — now it keeps yours too.'}
-            </p>
-            <button type="button" className="bs-gh-action" onClick={restartSort}>Play again</button>
-          </>
-        ) : sortMovement ? (
-          <>
-            <p className="bs-gh-muted">Movement {sortIndex + 1} of {SORT_ORDER.length} · score {sortScore}</p>
-            <p className="bs-bank-sortprompt">
-              <strong>{sortMovement.title}</strong> · {sortMovement.party} · {formatBRL(sortMovement.amount)}
-            </p>
-            <div className="bs-bank-sortbtns" role="group" aria-label="Choose a category">
-              {SORT_CATEGORIES.map((category) => {
-                const isAnswer = category === SORT_ANSWERS[sortMovement.id];
-                const isPick = sortPick === category;
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    className={`bs-gh-pillbtn${sortPick && isAnswer ? ' is-on' : ''}${isPick && !isAnswer ? ' is-wrong' : ''}`}
-                    onClick={() => pickSort(category)}
-                    disabled={sortPick !== null}
-                    aria-pressed={isPick}
-                  >
-                    {category}
-                  </button>
-                );
-              })}
-            </div>
-            {sortPick && (
-              <>
-                <p role="status">
-                  {sortPick === SORT_ANSWERS[sortMovement.id]
-                    ? `Right — that one is ${SORT_ANSWERS[sortMovement.id]}.`
-                    : `Not quite — that one is ${SORT_ANSWERS[sortMovement.id]}.`}
-                </p>
-                <button type="button" className="bs-gh-action" onClick={nextSort}>
-                  {sortIndex + 1 >= SORT_ORDER.length ? 'See result' : 'Next movement'}
-                </button>
-              </>
-            )}
-          </>
-        ) : null}
       </section>
     </div>
   );

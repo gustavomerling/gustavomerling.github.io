@@ -246,7 +246,7 @@ export function BrandsPage() {
                       >
                         Visit site
                       </button>
-                      {appEntry && (b.brandId === 'spreadsheet' || b.brandId === 'email') && (
+                      {appEntry && (b.brandId === 'spreadsheet' || b.brandId === 'email' || b.brandId === 'files') && (
                         <button
                           type="button"
                           className="brand-card-game"

@@ -1,5 +1,14 @@
 # Changelog — Discovery Chain
 
+## [12/21/2026] - Feature: Filer Sort Game (Drag and Drop) + Remove Broken Mini-Games
+
+### Implemented
+- **Filer sort game** (`src/brands/sites/apps/filer/FilerGame.tsx`, `filerGameData.ts`): procedural mini-game with Filer skin, separate from the Filer app. Each round draws 3 folder themes and 9 loose files (3 per folder) from a seeded generator (`mulberry32`) across 9 disjoint themes (Photos/Documents/Music/Videos/Sheets/Archives/Code/Books/Design); drag a file onto the right folder (or click file then folder). Wrong drop counts a mistake and leaves the file loose; all 9 filed shows the result and "New files".
+- **Game entry point**: "Game" button added to the Filer card in `/brands` (`BrandsPage.tsx`); `startInGame` wired through `BrandSiteModal` → `WebAppView` → `FilerApp`.
+- **Removed broken games**: removed Grid "Spot the error" (`GridSpotGame.tsx`, button/branch in `GridApp.tsx`) and Banco "Sort the statement" (state/logic/section in `BancoHome.tsx`), plus orphan `.bs-spot-row*`/`.bs-bank-sort*` CSS.
+
+---
+
 ## [12/21/2026] - Feature: Brand Apps Polish Round (Photos, Logins, Work Games, Seek Deep Links)
 
 ### Implemented
