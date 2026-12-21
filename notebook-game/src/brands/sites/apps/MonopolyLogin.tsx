@@ -9,7 +9,7 @@ interface MonopolyLoginProps {
   title: string;
   subtitle: string;
   learnMoreText: string;
-  /** Email field placeholder; defaults to the Oblivion account domain. */
+  /** Email field placeholder; defaults to the Legacy account domain. */
   emailPlaceholder?: string;
   /** Pre-filled email; defaults to the remembered account for the monopoly domain. */
   initialEmail?: string;
@@ -22,7 +22,7 @@ interface MonopolyLoginProps {
 /**
  * Shared sign-in gate for web apps. Signing in creates the monopoly
  * session (see BrandSiteModal): one login per monopoly unlocks its apps.
- * Visuals reuse the Mailo login card styles (.bs-mail-login*).
+ * Visuals reuse the LeMail login card styles (.bs-mail-login*).
  */
 export function MonopolyLogin({
   brandId,
@@ -30,13 +30,13 @@ export function MonopolyLogin({
   title,
   subtitle,
   learnMoreText,
-  emailPlaceholder = 'you@oblivion.mail',
+  emailPlaceholder = 'you@legacy.mail',
   initialEmail,
   palette,
   onSignIn,
   onOpenSite,
 }: MonopolyLoginProps) {
-  const domain = emailPlaceholder.split('@')[1] ?? 'oblivion.mail';
+  const domain = emailPlaceholder.split('@')[1] ?? 'legacy.mail';
   const [email, setEmail] = useState(() => initialEmail ?? rememberedAccountEmail(domain));
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);

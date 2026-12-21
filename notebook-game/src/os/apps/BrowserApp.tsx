@@ -30,7 +30,7 @@ interface NavEntry {
 
 const HOME_ENTRY: NavEntry = { mode: 'home', siteId: null, query: '' };
 
-// Fictional browser (Glide, by Oblivion) in the operating system.
+// Fictional browser (Legacy Browser, by Legacy) in the operating system.
 export function BrowserApp() {
   const profile = useGame((s) => s.osProfile);
   const [stack, setStack] = useState<NavEntry[]>([HOME_ENTRY]);
@@ -65,9 +65,9 @@ export function BrowserApp() {
       setAddress(entry.query);
       setQueryInput(entry.query);
     } else if (entry.mode === 'favorites') {
-      setAddress('glide://favorites');
+      setAddress('legacy://favorites');
     } else if (entry.mode === 'history') {
-      setAddress('glide://history');
+      setAddress('legacy://history');
     } else {
       setAddress('');
       setQueryInput('');
@@ -145,10 +145,10 @@ export function BrowserApp() {
   const submitAddress = (value: string) => {
     const v = value.trim();
     if (!v) return goHome();
-    if (v === 'glide://favorites') {
+    if (v === 'legacy://favorites') {
       setActiveSubject(null); setOpenAppId(null); return pushEntry({ mode: 'favorites', siteId: null, query: '' });
     }
-    if (v === 'glide://history') {
+    if (v === 'legacy://history') {
       setActiveSubject(null); setOpenAppId(null); return pushEntry({ mode: 'history', siteId: null, query: '' });
     }
     const found = siteByAddress(v);
@@ -272,7 +272,7 @@ export function BrowserApp() {
           <input
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            placeholder="Seek or enter a domain"
+            placeholder="Search or enter a domain"
             aria-label="Address"
           />
         </form>
@@ -434,7 +434,7 @@ export function BrowserApp() {
           History
         </button>
         <span className="browser-statusbar-brand">
-          Glide �� {site ? site.domain : 'New tab'}
+          Legacy Browser �� {site ? site.domain : 'New tab'}
         </span>
       </div>
     </div>

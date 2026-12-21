@@ -6,7 +6,7 @@ export interface RidePrefsValue {
 
 export const RIDE_PICKUPS = ['Current location', 'Home — Palm Street, 120', 'Work — Central Office', 'Other address…'] as const;
 
-export const RIDE_PAYMENTS = ['Swipex •••• 4821', 'Banco checking', 'Cash to the driver'] as const;
+export const RIDE_PAYMENTS = ['Debit •••• 4821', 'Estate Bank checking', 'Cash to the driver'] as const;
 
 export function ridePickupLabel(value: RidePrefsValue): string {
   return value.pickup === 'Other address…' ? value.customPickup.trim() || 'Other address' : value.pickup;

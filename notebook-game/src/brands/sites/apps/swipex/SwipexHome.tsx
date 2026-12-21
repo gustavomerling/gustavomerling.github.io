@@ -15,7 +15,7 @@ interface SwipexHomeProps {
   holder: string;
 }
 
-/** Swipex home: the card, the open invoice with limit, purchases and past invoices. */
+/** Debit home: the card, the open invoice with limit, purchases and past invoices. */
 export function SwipexHome({ mobile, palette, holder }: SwipexHomeProps) {
   const [query, setQuery] = useState('');
   const [paid, setPaid] = useState(false);
@@ -40,7 +40,7 @@ export function SwipexHome({ mobile, palette, holder }: SwipexHomeProps) {
     <div className={`bs-gh bs-swx${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head">
         <span className="bs-gh-logo">
-          <LogotypeView id="card-network" kind="brand" name="Swipex" palette={palette} />
+          <LogotypeView id="card-network" kind="brand" name="Debit" palette={palette} />
         </span>
         <span className="bs-mail-search">
           <Search size={16} aria-hidden />

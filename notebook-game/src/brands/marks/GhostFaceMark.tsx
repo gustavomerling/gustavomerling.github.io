@@ -6,10 +6,10 @@ function safeId(raw: string) {
 }
 
 /**
- * GhostFace brand mark (general-social — Facebook analogue).
+ * Friends brand mark (general-social — Facebook analogue).
  * Palette: ['#E0E7FF', '#818CF8', '#4F46E5', '#1E40AF', '#38BDF8']
  */
-export function GhostFaceMark({ size = 68, bare = false, palette, label = 'GhostFace' }: BespokeMarkProps) {
+export function GhostFaceMark({ size = 68, bare = false, palette, label = 'Friends' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const light = palette?.[1] ?? '#818CF8';
   const core = palette?.[2] ?? '#4F46E5';

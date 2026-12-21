@@ -6,8 +6,8 @@ function safeId(raw: string) {
   return raw.replace(/[^a-zA-Z0-9_-]/g, '');
 }
 
-/** Wayfinder brand mark (maps): circular compass dial with dual-tone north needle. */
-export function WayfinderMark({ size = 68, bare = false, palette, label = 'Wayfinder' }: BespokeMarkProps) {
+/** Legacy Maps brand mark (maps): circular compass dial with dual-tone north needle. */
+export function WayfinderMark({ size = 68, bare = false, palette, label = 'Legacy Maps' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const tint = palette?.[0] ?? '#E0F2FE';
   const core = palette?.[2] ?? '#0EA5E9';

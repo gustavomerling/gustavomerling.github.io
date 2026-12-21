@@ -4,7 +4,7 @@ import { formatClock } from '../game/routine';
 import { AppIcon } from './AppIcon';
 import { APP_META } from './appMeta';
 
-// Bottom taskbar: monochrome Lumos Start button, active window pills, and system tray.
+// Bottom taskbar: monochrome Legacy OS Start button, active window pills, and system tray.
 export function Taskbar() {
   const windows = useGame((s) => s.osWindows);
   const active = useGame((s) => s.osActive);
@@ -25,7 +25,7 @@ export function Taskbar() {
         aria-label="Open Start menu"
       >
         <SunMedium size={14} strokeWidth={2.2} />
-        <span>Lumos</span>
+        <span>Legacy OS</span>
       </button>
 
       <div className="os-tasks-sep" aria-hidden />

@@ -1,5 +1,5 @@
 /**
- * DeadFood content: restaurants, menus and order history.
+ * Takeout content: restaurants, menus and order history.
  */
 
 export type DeadFoodStatus = 'Preparing' | 'On the way' | 'Delivered';

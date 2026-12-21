@@ -11,14 +11,14 @@ const SHOTS = [
   { id: '4816', label: 'Keys', date: '03/09', kind: 'photo' },
 ] as const;
 
-// LastPic gallery app (Oblivion): thumbnail grid with metadata tags.
+// Gallery gallery app (Legacy): thumbnail grid with metadata tags.
 export function PhotosApp() {
   return (
     <div className="m-photos">
       <div className="m-photos-head">
         <BrandLogo brandId="photos" size={20} palette={getBrandPalette('photos')} />
         <div>
-          <strong>LastPic</strong>
+          <strong>Gallery</strong>
           <small>6 items · Recent album</small>
         </div>
       </div>

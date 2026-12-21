@@ -1,5 +1,5 @@
 /**
- * Plaza (Daily Leak) forum content: topics, replies and the monthly press
+ * Forum (Daily Leak) forum content: topics, replies and the monthly press
  * code that opens the locked posts.
  */
 
@@ -7,7 +7,7 @@ export type PlazaCategory = 'News' | 'Crime' | 'City' | 'Tips' | 'Off-topic';
 
 export const PLAZA_CATEGORIES: PlazaCategory[] = ['News', 'Crime', 'City', 'Tips', 'Off-topic'];
 
-/** This month's press code — printed on today's Beacon front page as a date. */
+/** This month's press code — printed on today's Headlines front page as a date. */
 export const PLAZA_PRESS_CODE = '0314';
 
 export interface PlazaReply {
@@ -39,19 +39,19 @@ export const PLAZA_TOPICS: PlazaTopic[] = [
     id: 't-press',
     category: 'News',
     title: 'Press credentials — this month’s code',
-    author: 'mod_plaza',
+    author: 'mod_forum',
     time: '03/01',
     views: 4201,
     pinned: true,
     teaser: 'Locked desks open with the monthly press code.',
     body: [
-      'Plaza opens its locked desks with a monthly press code. This month’s code is the edition date on today’s Beacon front page — digits only, no slashes: 0314.',
+      'Forum opens its locked desks with a monthly press code. This month’s code is the edition date on today’s Headlines front page — digits only, no slashes: 0314.',
       'Do not paste the code into replies. The mods close those threads.',
     ],
     thread: [
       {
         id: 'r1',
-        author: 'mod_plaza',
+        author: 'mod_forum',
         time: '03/01',
         body: 'Locked desks this month: Crime, Tips and the desk corrections. Everything else is open to the square.',
       },
@@ -82,13 +82,13 @@ export const PLAZA_TOPICS: PlazaTopic[] = [
         id: 'r3',
         author: 'night_watch',
         time: '03/14',
-        body: 'The plate starts with GHS and ends in 4R20. Check LastRide history before the app clears it.',
+        body: 'The plate starts with GHS and ends in 4R20. Check Last Ride history before the app clears it.',
       },
       {
         id: 'r4',
         author: 'palm_reader',
         time: '03/14',
-        body: 'The hotel receipt from 03/12 was paid on a Swipex card ending 4821. Same night.',
+        body: 'The hotel receipt from 03/12 was paid on a Debit card ending 4821. Same night.',
       },
       {
         id: 'r5',
@@ -122,7 +122,7 @@ export const PLAZA_TOPICS: PlazaTopic[] = [
         id: 'r7',
         author: 'old_ink',
         time: '03/12',
-        body: 'Banks say statements testify. Bring the statement to Reporta and file it.',
+        body: 'Banks say statements testify. Bring the statement to Report and file it.',
       },
     ],
   },
@@ -130,7 +130,7 @@ export const PLAZA_TOPICS: PlazaTopic[] = [
     id: 't-correction',
     category: 'News',
     title: 'Correction: what the 03/13 edition left out',
-    author: 'beacon_desk',
+    author: 'headlines_desk',
     time: '03/13',
     views: 512,
     locked: true,
@@ -142,9 +142,9 @@ export const PLAZA_TOPICS: PlazaTopic[] = [
     thread: [
       {
         id: 'r8',
-        author: 'beacon_desk',
+        author: 'headlines_desk',
         time: '03/13',
-        body: 'The record number is BO-2026-0412. Check Reporta before quoting us.',
+        body: 'The record number is BO-2026-0412. Check Report before quoting us.',
       },
     ],
   },
@@ -165,7 +165,7 @@ export const PLAZA_TOPICS: PlazaTopic[] = [
         id: 'r9',
         author: 'late_shift',
         time: '03/13',
-        body: 'LastRide after 23h costs more than the bus ever did.',
+        body: 'Last Ride after 23h costs more than the bus ever did.',
       },
       {
         id: 'r10',
@@ -178,7 +178,7 @@ export const PLAZA_TOPICS: PlazaTopic[] = [
   {
     id: 't-frontpage',
     category: 'News',
-    title: 'Beacon front page, 03/14',
+    title: 'Headlines front page, 03/14',
     author: 'paperboy',
     time: '03/14',
     views: 760,

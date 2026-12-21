@@ -1,5 +1,5 @@
 /**
- * Swipex (Iron Vault) demo data: one credit card, the open invoice and
+ * Debit (Estate) demo data: one credit card, the open invoice and
  * the purchases that build it.
  */
 
@@ -25,10 +25,10 @@ export const SWIPEX_CARD = {
 };
 
 export const SWIPEX_PURCHASES: SwipexPurchase[] = [
-  { id: 'p1', merchant: 'LastRide', date: '03/14', category: 'Transport', amount: 47.2 },
+  { id: 'p1', merchant: 'Last Ride', date: '03/14', category: 'Transport', amount: 47.2 },
   { id: 'p2', merchant: 'Baixa Hotel', date: '03/12', category: 'Travel', amount: 420 },
-  { id: 'p3', merchant: 'DeadFood', date: '03/11', category: 'Food', amount: 68.9 },
-  { id: 'p4', merchant: 'Swipex Market', date: '03/09', category: 'Groceries', amount: 214.35 },
+  { id: 'p3', merchant: 'Takeout', date: '03/11', category: 'Food', amount: 68.9 },
+  { id: 'p4', merchant: 'Debit Market', date: '03/09', category: 'Groceries', amount: 214.35 },
   { id: 'p5', merchant: 'Dutra Pharmacy', date: '03/07', category: 'Health', amount: 32.9 },
 ];
 

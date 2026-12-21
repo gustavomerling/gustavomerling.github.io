@@ -52,7 +52,7 @@ function readPostedToday(account: string | null): boolean {
   }
 }
 
-/** GhostFace web app: profile graph + feed behind the Glasshouse SSO. */
+/** Friends web app: profile graph + feed behind the Glasshouse SSO. */
 export function GhostFaceApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette }: GhostFaceAppProps) {
   const [account, setAccount] = useState<string | null>(sessionAccount);
   const [posts, setPosts] = useState<GhostFacePost[]>(GHOSTFACE_POSTS);
@@ -145,10 +145,10 @@ export function GhostFaceApp({ mobile, sessionAccount, onSignIn, onOpenSite, pal
     return (
       <MonopolyLogin
         brandId="general-social"
-        name="GhostFace"
-        title="Sign in to GhostFace"
+        name="Friends"
+        title="Sign in to Friends"
         subtitle="Your profile lives in your Glasshouse account. Everyone you know is already here."
-        learnMoreText="Learn more about GhostFace — everyone you know, slowly disappearing."
+        learnMoreText="Learn more about Friends — everyone you know. Knew."
         emailPlaceholder="you@glasshouse.social"
         palette={palette}
         onOpenSite={onOpenSite}
@@ -211,7 +211,7 @@ export function GhostFaceApp({ mobile, sessionAccount, onSignIn, onOpenSite, pal
     <div className={`bs-gh${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head">
         <span className="bs-gh-logo">
-          <LogotypeView id="general-social" kind="brand" name="GhostFace" palette={palette} />
+          <LogotypeView id="general-social" kind="brand" name="Friends" palette={palette} />
         </span>
         <span className="bs-mail-search">
           <Search size={16} aria-hidden />
@@ -332,7 +332,7 @@ export function GhostFaceApp({ mobile, sessionAccount, onSignIn, onOpenSite, pal
               </button>
               {postedToday && (
                 <p className="bs-gf-limit">
-                  One post per day on GhostFace — yours is already public. Tomorrow, again, for everyone.
+                  One post per day on Friends — yours is already public. Tomorrow, again, for everyone.
                 </p>
               )}
             </form>
@@ -347,7 +347,7 @@ export function GhostFaceApp({ mobile, sessionAccount, onSignIn, onOpenSite, pal
       </div>
 
       <button type="button" className="bs-mail-learnmore" onClick={onOpenSite}>
-        Learn more about GhostFace — everyone you know, slowly disappearing.
+        Learn more about Friends — everyone you know. Knew.
       </button>
     </div>
   );

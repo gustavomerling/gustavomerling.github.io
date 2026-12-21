@@ -1,6 +1,6 @@
 /**
- * Picta feed content for the Glasshouse web app demo. Photos are gradient
- * panels (no image assets in the brands layer, same as LastPic thumbs);
+ * Exposure feed content for the Glasshouse web app demo. Photos are gradient
+ * panels (no image assets in the brands layer, same as Gallery thumbs);
  * the two-stop gradient per post stands in for the picture.
  */
 

@@ -44,7 +44,7 @@ const KEYWORDS: [string, CarModelName][] = [
   ['sedna', 'sedan'],
 ];
 
-/** A car name inside the seed ("Oblivion Wagon") picks the model; otherwise random. */
+/** A car name inside the seed ("Legacy Wagon") picks the model; otherwise random. */
 export function modelForSeed(seed: string, rng: Rng): CarModel {
   const s = seed.toLowerCase();
   for (const [word, model] of KEYWORDS) if (s.includes(word)) return CAR_MODELS[model];

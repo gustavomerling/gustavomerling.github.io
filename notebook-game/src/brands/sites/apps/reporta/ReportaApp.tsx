@@ -70,7 +70,7 @@ function DocLine({ label, value, onChange, options, placeholder, required }: Doc
   );
 }
 
-/** Reporta web app: public police records + the ELECTRONIC POLICE REPORT autocomplete form. */
+/** Report web app: public police records + the ELECTRONIC POLICE REPORT autocomplete form. */
 export function ReportaApp({ mobile, onOpenSite, palette }: ReportaAppProps) {
   const [records, setRecords] = useState<ReportRecord[]>(REPORTA_RECORDS);
   const [tab, setTab] = useState<Tab>('records');
@@ -194,7 +194,7 @@ export function ReportaApp({ mobile, onOpenSite, palette }: ReportaAppProps) {
     <div className={`bs-gh bs-rep${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head">
         <span className="bs-gh-logo">
-          <LogotypeView id="police-report" kind="brand" name="Reporta" palette={palette} />
+          <LogotypeView id="police-report" kind="brand" name="Report" palette={palette} />
         </span>
         <span className="bs-mail-search">
           <Search size={16} aria-hidden />
@@ -266,7 +266,7 @@ export function ReportaApp({ mobile, onOpenSite, palette }: ReportaAppProps) {
         </div>
       ) : (
         <>
-          <div className="bs-rep-tabs" role="tablist" aria-label="Reporta">
+          <div className="bs-rep-tabs" role="tablist" aria-label="Report">
             <button
               type="button"
               role="tab"
@@ -386,7 +386,7 @@ export function ReportaApp({ mobile, onOpenSite, palette }: ReportaAppProps) {
       )}
 
       <button type="button" className="bs-mail-learnmore" onClick={onOpenSite}>
-        Learn more about Reporta — cases. Closed.
+        Learn more about Report — file it. Forget it.
       </button>
     </div>
   );

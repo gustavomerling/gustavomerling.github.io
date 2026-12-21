@@ -14,7 +14,7 @@ interface HomeScreenProps {
 
 const TOTAL_PAGES = 2;
 
-// Pockit home screen with live horizontal swipe between pages, unified squircle icons, and glass dock.
+// Legacy Mobile home screen with live horizontal swipe between pages, unified squircle icons, and glass dock.
 export function HomeScreen({ time, date, wifi, onOpen }: HomeScreenProps) {
   const [page, setPage] = useState(0);
   const [dragX, setDragX] = useState(0);
@@ -82,7 +82,7 @@ export function HomeScreen({ time, date, wifi, onOpen }: HomeScreenProps) {
               </div>
               <div className="m-home-os-pill">
                 <BrandLogo brandId="mobile-os" size={16} palette={getBrandPalette('mobile-os')} />
-                <span>Pockit</span>
+                <span>Legacy Mobile</span>
               </div>
             </div>
 
@@ -99,14 +99,14 @@ export function HomeScreen({ time, date, wifi, onOpen }: HomeScreenProps) {
             </div>
           </section>
 
-          {/* Page 2: System overview & Oblivion Design System */}
+          {/* Page 2: System overview & Legacy Design System */}
           <section className="m-page">
             <div className="m-home-widget m-home-status-card">
               <div className="m-status-card-head">
                 <BrandLogo brandId="mobile-os" size={20} palette={getBrandPalette('mobile-os')} />
                 <div>
-                  <strong>Pockit OS 1.0</strong>
-                  <small>by Oblivion · Swipe left for apps</small>
+                  <strong>Legacy Mobile OS 1.0</strong>
+                  <small>by Legacy · Swipe left for apps</small>
                 </div>
               </div>
               <div className="m-status-card-stats">

@@ -7,10 +7,10 @@ function safeId(raw: string) {
 }
 
 /**
- * Glide brand mark (browser).
+ * Legacy Browser brand mark (browser).
  * Smooth, balanced layered horizontal wing sweeping gracefully forward.
  */
-export function GlideMark({ size = 68, bare = false, palette, label = 'Glide' }: BespokeMarkProps) {
+export function GlideMark({ size = 68, bare = false, palette, label = 'Legacy Browser' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const light = palette?.[1] ?? '#93C5FD';
   const core = palette?.[2] ?? '#3B82F6';

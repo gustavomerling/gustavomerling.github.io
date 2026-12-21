@@ -54,7 +54,7 @@ export function GridGame({ palette, onExitGame }: GridGameProps) {
 
   return (
     <div className="bs-native bs-gridgame">
-      <AppBrandRow brandId="spreadsheet" name="Grid" palette={palette}>
+      <AppBrandRow brandId="spreadsheet" name="Sheets" palette={palette}>
         <button type="button" className="bs-mail-backlink" onClick={onExitGame}>
           <ArrowLeft size={13} aria-hidden /> Back to sheet
         </button>

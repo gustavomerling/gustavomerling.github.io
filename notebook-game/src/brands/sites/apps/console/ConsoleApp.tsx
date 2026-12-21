@@ -12,14 +12,14 @@ interface Line {
 }
 
 const BANNER: Line[] = [
-  { text: 'Oblivion Console — type "help" to begin.' },
+  { text: 'Legacy Terminal — type "help" to begin.' },
   { echo: true, text: 'help' },
   { text: '  ls        list files        whoami     current account' },
   { text: '  date      today           echo ...   repeat text' },
   { text: '  clear     clear screen    exit       (ignored, like all good advice)' },
 ];
 
-/** Console terminal preview with a tiny command set. */
+/** Terminal terminal preview with a tiny command set. */
 export function ConsoleApp({ mobile, palette }: ConsoleAppProps) {
   const [lines, setLines] = useState<Line[]>(BANNER);
   const [draft, setDraft] = useState('');
@@ -39,7 +39,7 @@ export function ConsoleApp({ mobile, palette }: ConsoleAppProps) {
         out.push({ text: 'Documents  Pictures  Downloads  key-notes.txt' });
         break;
       case 'whoami':
-        out.push({ text: 'signed-in (Oblivion account)' });
+        out.push({ text: 'signed-in (Legacy account)' });
         break;
       case 'date':
         out.push({ text: new Date().toString() });
@@ -63,7 +63,7 @@ export function ConsoleApp({ mobile, palette }: ConsoleAppProps) {
 
   return (
     <div className={`bs-native${mobile ? ' bs-native--mobile' : ''}`}>
-      <AppBrandRow brandId="terminal" name="Console" palette={palette} />
+      <AppBrandRow brandId="terminal" name="Terminal" palette={palette} />
       <div
         className="bs-console"
         onClick={() => inputRef.current?.focus()}

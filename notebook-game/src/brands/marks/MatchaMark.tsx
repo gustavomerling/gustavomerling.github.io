@@ -6,10 +6,10 @@ function safeId(raw: string) {
 }
 
 /**
- * Matcha brand mark (dating — generic dating app analogue).
+ * Singles brand mark (dating — generic dating app analogue).
  * Palette: ['#FCE7F3', '#F9A8D4', '#EC4899', '#9D174D', '#84CC16']
  */
-export function MatchaMark({ size = 68, bare = false, palette, label = 'Matcha' }: BespokeMarkProps) {
+export function MatchaMark({ size = 68, bare = false, palette, label = 'Singles' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const light = palette?.[1] ?? '#F9A8D4';
   const core = palette?.[2] ?? '#EC4899';
@@ -40,7 +40,7 @@ export function MatchaMark({ size = 68, bare = false, palette, label = 'Matcha' 
 
       {/* Full bbox y=12.2..49.4 (center 30.8) -> shift +0.6px down for clean optical center */}
       <g transform={bare ? 'translate(32 32) scale(1.16) translate(-32 -30.8)' : 'translate(0 0.6)'}>
-        {/* Matcha leaf sprouting playfully from the top cleft */}
+        {/* Singles leaf sprouting playfully from the top cleft */}
         <path d="M 32.8 22.8 C 33.4 15 39.2 11.4 45.2 12.2 C 45 18.2 40.4 23 32.8 22.8 Z" fill={leaf} />
         {/* Plump heart */}
         <path

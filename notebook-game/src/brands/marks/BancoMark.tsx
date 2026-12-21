@@ -6,12 +6,12 @@ function safeId(raw: string) {
 }
 
 /**
- * Banco brand mark (bank — Bank of Brazil analogue).
+ * Estate Bank brand mark (bank — Bank of Brazil analogue).
  * Palette: ['#F5E6C8', '#C9A227', '#8B5E34', '#1E3A8A', '#16213E']
  * Monolithic neoclassical bank facade with 4 fluted-style solid pillars,
  * recessed colonnade shadow, coin-ring tympanum, and stepped marble plinth.
  */
-export function BancoMark({ size = 68, bare = false, palette, label = 'Banco' }: BespokeMarkProps) {
+export function BancoMark({ size = 68, bare = false, palette, label = 'Estate Bank' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const tint = palette?.[0] ?? '#F5E6C8';
   const gold = palette?.[1] ?? '#C9A227';

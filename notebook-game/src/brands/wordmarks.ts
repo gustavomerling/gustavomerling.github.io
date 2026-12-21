@@ -30,7 +30,7 @@ function w(
 }
 
 export const BRAND_WORDMARKS: Record<string, Wordmark> = {
-  // Oblivion (tech): clean system lettering, each app picks a different cut.
+  // Legacy (tech): clean system lettering, each app picks a different cut.
   'computer-os': w('Corbel', `Corbel, 'Segoe UI', ${SANS}`, 600, '-0.01em'),
   'mobile-os': w('Century Gothic', `'Century Gothic', Futura, 'Segoe UI', ${SANS}`, 500, '0.02em'),
   browser: w('Helvetica Neue', `'Helvetica Neue', Arial, ${SANS}`, 500, '-0.02em'),
@@ -54,12 +54,12 @@ export const BRAND_WORDMARKS: Record<string, Wordmark> = {
   professional: w('Segoe UI Semibold', `'Segoe UI', 'Helvetica Neue', ${SANS}`, 600, '0.01em'),
   dating: w('Comic Sans MS', `'Comic Sans MS', 'Segoe Print', cursive`, 400, '0.01em'),
 
-  // Graveyard Shift (transport): heavy, moving lettering.
+  // Last Mile (transport): heavy, moving lettering.
   'ride-hailing': w('Bahnschrift', `Bahnschrift, 'DIN Alternate', ${SANS}`, 600, '0.06em', 'uppercase'),
   'ride-hailing-alt': w('Trebuchet MS', `'Trebuchet MS', 'Segoe UI', ${SANS}`, 700, '0.01em', 'none', 'italic'),
   'food-delivery': w('Arial Rounded', `'Arial Rounded MT Bold', 'Trebuchet MS', ${SANS}`, 800, '0.02em'),
 
-  // Iron Vault (finance): old, formal lettering.
+  // Estate (finance): old, formal lettering.
   bank: w('Book Antiqua', `'Book Antiqua', 'Palatino Linotype', ${SERIF}`, 600, '0.02em'),
   'card-network': w('Arial', `Arial, 'Helvetica Neue', ${SANS}`, 500, '0.18em', 'uppercase'),
 

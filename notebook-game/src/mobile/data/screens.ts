@@ -34,51 +34,51 @@ export const MOBILE_APPS: Record<MobileAppId, MobileAppMeta> = {
     description: 'Calls and quick contacts',
   },
   messages: {
-    title: 'Chatto',
+    title: 'Chat',
     description: 'Messages and conversations',
   },
   mail: {
-    title: 'Mailo',
+    title: 'LeMail',
     description: 'Inbox',
   },
   browser: {
-    title: 'Glide',
-    description: 'Sites and Seek search',
+    title: 'Legacy Browser',
+    description: 'Sites and Search Party search',
   },
   maps: {
-    title: 'Wayfinder',
+    title: 'Legacy Maps',
     description: 'Locations and routes',
   },
   photos: {
-    title: 'LastPic',
+    title: 'Gallery',
     description: 'Gallery',
   },
   calendar: {
-    title: 'Sched',
+    title: 'Deadlines',
     description: 'Events and appointments',
   },
   bank: {
-    title: 'Banco',
+    title: 'Estate Bank',
     description: 'Account and transfers',
   },
   rides: {
-    title: 'LastRide',
+    title: 'Last Ride',
     description: 'Trip history',
   },
   instagram: {
-    title: 'Picta',
+    title: 'Exposure',
     description: 'Profile and posts',
   },
   facebook: {
-    title: 'GhostFace',
+    title: 'Friends',
     description: 'Profile and updates',
   },
   x: {
-    title: 'Chirp',
+    title: 'Posts',
     description: 'Posts and headlines',
   },
   bo: {
-    title: 'Reporta',
+    title: 'Report',
     description: 'Occurrence record',
   },
   settings: {

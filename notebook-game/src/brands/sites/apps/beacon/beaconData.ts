@@ -1,6 +1,6 @@
 /**
- * Beacon (Daily Leak) news portal content: today's edition, sections and
- * articles. The edition date (03/14) is also the Plaza press code hint.
+ * Headlines (Daily Leak) news portal content: today's edition, sections and
+ * articles. The edition date (03/14) is also the Forum press code hint.
  */
 
 export type BeaconSection = 'City' | 'Crime' | 'Obituaries' | 'Business';
@@ -42,7 +42,7 @@ export const BEACON_ARTICLES: BeaconArticle[] = [
     byline: 'Rui Tavares',
     time: '08:05',
     body: [
-      'A resident of Palm Street did not return home after 22:00 on 03/14. Neighbours told the Beacon that a car stopped in front of number 120 at 23:40 with its lights off and left again after two minutes.',
+      'A resident of Palm Street did not return home after 22:00 on 03/14. Neighbours told the Headlines that a car stopped in front of number 120 at 23:40 with its lights off and left again after two minutes.',
       'One neighbour wrote down part of the plate and handed the note to the responding officer. The report was filed as a noise complaint; the missing person record, BO-2026-0412, is listed as under review.',
       'Police asked anyone with photos or ride receipts from that night to bring them to Precinct 4 — and to keep a copy.',
     ],
@@ -57,7 +57,7 @@ export const BEACON_ARTICLES: BeaconArticle[] = [
     body: [
       'BO-2026-0412 — Missing person, Palm Street, 120. Under review. A vehicle seen at 23:40 on 03/14; plate note attached to the file.',
       'BO-2026-0407 — Theft, Central Office, 5th floor. Filed. Laptop and paper files taken after hours; no forced entry.',
-      'BO-2026-0398 — Fraud, Iron Vault branch, main hall. Awaiting records. An instant transfer of R$ 15,400.00 is disputed and the statement has been requested.',
+      'BO-2026-0398 — Fraud, Estate branch, main hall. Awaiting records. An instant transfer of R$ 15,400.00 is disputed and the statement has been requested.',
     ],
   },
   {
@@ -88,12 +88,12 @@ export const BEACON_ARTICLES: BeaconArticle[] = [
   {
     id: 'a-vault',
     section: 'Business',
-    title: 'Iron Vault reports flat quarter, raises custody fees',
-    dek: 'Banco sends the statements, Swipex authorizes the swipes, and the ledger keeps both.',
+    title: 'Estate reports flat quarter, raises custody fees',
+    dek: 'Estate Bank sends the statements, Debit authorizes the swipes, and the ledger keeps both.',
     byline: 'Financial desk',
     time: '10:00',
     body: [
-      'Iron Vault reported a flat quarter for its Banco and Swipex operations. Deposits rose slightly; withdrawals, the group says, “are processed in ledger order.”',
+      'Estate reported a flat quarter for its Estate Bank and Debit operations. Deposits rose slightly; withdrawals, the group says, “are processed in ledger order.”',
       'The group raised monthly custody fees on savings accounts above R$ 10,000.00 and said the ledger “does not summarize money; it testifies about it.”',
       'Every statement lists who sent and who received each amount — a policy the group has asked customers to read closely.',
     ],

@@ -6,11 +6,11 @@ function safeId(raw: string) {
 }
 
 /**
- * FinalFare brand mark (ride-hailing-alt — 99 analogue).
+ * Last Cab brand mark (ride-hailing-alt — 99 analogue).
  * Palette: ['#FFF4D6', '#F6C445', '#E09A12', '#6B3A12', '#1F6F8A']
  * Unmistakable ride-hailing destination pin carrying a slashed zero fare ("Pay up. It is your last.").
  */
-export function FinalFareMark({ size = 68, bare = false, palette, label = 'FinalFare' }: BespokeMarkProps) {
+export function FinalFareMark({ size = 68, bare = false, palette, label = 'Last Cab' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const cream = palette?.[0] ?? '#FFF4D6';
   const yellow = palette?.[1] ?? '#F6C445';

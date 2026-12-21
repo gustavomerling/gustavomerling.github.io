@@ -1,5 +1,5 @@
 /**
- * Banco (Iron Vault) demo data: checking and savings balances, and the
+ * Estate Bank (Estate) demo data: checking and savings balances, and the
  * statement that shows the author of every movement.
  */
 
@@ -36,7 +36,7 @@ export const BANCO_MOVEMENTS: BankMovement[] = [
   {
     id: 'm2',
     title: 'Baixa Hotel',
-    party: 'Swipex debit',
+    party: 'Debit debit',
     date: '03/12',
     channel: 'Card purchase',
     amount: -420,
@@ -81,7 +81,7 @@ export const BANCO_MOVEMENTS: BankMovement[] = [
   {
     id: 'm7',
     title: 'Savings yield',
-    party: 'Iron Vault',
+    party: 'Estate',
     date: '03/01',
     channel: 'Yield',
     amount: 62.1,

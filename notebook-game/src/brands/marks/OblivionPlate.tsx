@@ -13,7 +13,7 @@ interface OblivionPlateProps {
   children: ReactNode;
 }
 
-/** Shared clean white-to-tint squircle tile for Oblivion apps (no corner notification badge). */
+/** Shared clean white-to-tint squircle tile for Legacy apps (no corner notification badge). */
 export function OblivionPlate({ tint, size, bare, label, children }: OblivionPlateProps) {
   const uid = safeId(useId());
   return (

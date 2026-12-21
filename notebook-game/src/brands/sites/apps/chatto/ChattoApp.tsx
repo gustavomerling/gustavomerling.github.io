@@ -14,7 +14,7 @@ interface ChattoAppProps {
   palette: string[];
 }
 
-/** Chatto web app: conversation list + chat pane behind the Glasshouse SSO. */
+/** Chat web app: conversation list + chat pane behind the Glasshouse SSO. */
 export function ChattoApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette }: ChattoAppProps) {
   const [account, setAccount] = useState<string | null>(sessionAccount);
   const [conversations, setConversations] = useState<Conversation[]>(CHATTO_CONVERSATIONS);
@@ -54,10 +54,10 @@ export function ChattoApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
     return (
       <MonopolyLogin
         brandId="messaging"
-        name="Chatto"
-        title="Sign in to Chatto"
+        name="Chat"
+        title="Sign in to Chat"
         subtitle="Your conversations live in your Glasshouse account. Seen by everyone."
-        learnMoreText="Learn more about Chatto — chatting. To nobody."
+        learnMoreText="Learn more about Chat — last seen: recently."
         emailPlaceholder="you@glasshouse.social"
         palette={palette}
         onOpenSite={onOpenSite}
@@ -157,7 +157,7 @@ export function ChattoApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
     <div className={`bs-gh${mobile ? ' bs-gh--mobile-solo' : ''}`}>
       <header className="bs-gh-head">
         <span className="bs-gh-logo">
-          <LogotypeView id="messaging" kind="brand" name="Chatto" palette={palette} />
+          <LogotypeView id="messaging" kind="brand" name="Chat" palette={palette} />
         </span>
         <span className="bs-mail-search">
           <Search size={16} aria-hidden />
@@ -181,7 +181,7 @@ export function ChattoApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
       )}
 
       <button type="button" className="bs-mail-learnmore" onClick={onOpenSite}>
-        Learn more about Chatto — chatting. To nobody.
+        Learn more about Chat — last seen: recently.
       </button>
     </div>
   );

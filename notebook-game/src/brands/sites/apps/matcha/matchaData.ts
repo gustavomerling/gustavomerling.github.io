@@ -1,5 +1,5 @@
 /**
- * Matcha candidates for the Glasshouse web app demo. `likesYou` decides
+ * Singles candidates for the Glasshouse web app demo. `likesYou` decides
  * whether liking the card becomes a match (the mutual-like rule).
  */
 

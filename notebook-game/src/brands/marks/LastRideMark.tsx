@@ -6,11 +6,11 @@ function safeId(raw: string) {
 }
 
 /**
- * LastRide brand mark (ride-hailing — Uber analogue).
+ * Last Ride brand mark (ride-hailing — Uber analogue).
  * Palette: ['#F8E7C4', '#F5B942', '#E36A2C', '#2A241E', '#D7263D']
  * Classic hearse silhouette with roof cross, landau rear window cutout, headlight beam, and red taillight.
  */
-export function LastRideMark({ size = 68, bare = false, palette, label = 'LastRide' }: BespokeMarkProps) {
+export function LastRideMark({ size = 68, bare = false, palette, label = 'Last Ride' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const cream = palette?.[0] ?? '#F8E7C4';
   const amber = palette?.[1] ?? '#F5B942';

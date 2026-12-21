@@ -1,6 +1,6 @@
 /**
- * Sched events and month-grid logic. Events mirror the calendar already
- * used by the Glide browser site (src/os/data/sites.ts); the demo
+ * Deadlines events and month-grid logic. Events mirror the calendar already
+ * used by the Legacy Browser browser site (src/os/data/sites.ts); the demo
  * "today" is 2026-03-14, the day of the important meeting.
  */
 

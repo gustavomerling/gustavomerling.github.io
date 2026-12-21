@@ -1,5 +1,5 @@
 /**
- * Chatto demo conversations for the Glasshouse web app. Names echo the
+ * Chat demo conversations for the Glasshouse web app. Names echo the
  * inherited-profile cast (Marina, Henrique Salles, Odete) so the modal
  * layer stays in the same fiction as the OS, without importing from os/.
  */

@@ -1,8 +1,8 @@
 import { OblivionPlate } from './OblivionPlate';
 import type { BespokeMarkProps } from './types';
 
-/** Scribble brand mark (notes): cream notepad page with loose organic ink squiggles. */
-export function ScribbleMark({ size = 68, bare = false, palette, label = 'Scribble' }: BespokeMarkProps) {
+/** Notes brand mark (notes): cream notepad page with loose organic ink squiggles. */
+export function ScribbleMark({ size = 68, bare = false, palette, label = 'Notes' }: BespokeMarkProps) {
   const tint = palette?.[0] ?? '#FEF3C7';
   const light = palette?.[1] ?? '#FCD34D';
   const core = palette?.[2] ?? '#D97706';

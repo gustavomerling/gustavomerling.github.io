@@ -8,7 +8,7 @@ interface BrowserSiteViewProps {
   onVisit: (siteId: string) => void;
 }
 
-// Branded view of an open site inside the Glide browser.
+// Branded view of an open site inside the Legacy Browser browser.
 export function BrowserSiteView({ site, onVisit }: BrowserSiteViewProps) {
   const brand = getBrandInfo(site.brandId);
   return (

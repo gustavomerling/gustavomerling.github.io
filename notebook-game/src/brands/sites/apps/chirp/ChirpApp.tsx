@@ -25,7 +25,7 @@ function handleFor(account: string): string {
   return `@${account.split('@')[0].trim().toLowerCase() || 'you'}`;
 }
 
-/** Chirp web app: public timeline + composer behind the Glasshouse SSO. */
+/** Posts web app: public timeline + composer behind the Glasshouse SSO. */
 export function ChirpApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette }: ChirpAppProps) {
   const [account, setAccount] = useState<string | null>(sessionAccount);
   const [posts, setPosts] = useState<ChirpPost[]>(CHIRP_POSTS);
@@ -72,10 +72,10 @@ export function ChirpApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
     return (
       <MonopolyLogin
         brandId="microblog"
-        name="Chirp"
-        title="Sign in to Chirp"
+        name="Posts"
+        title="Sign in to Posts"
         subtitle="Your half-second thoughts live in your Glasshouse account. Heard by the whole house."
-        learnMoreText="Learn more about Chirp — short. Pointless."
+        learnMoreText="Learn more about Posts — short. Public. Permanent."
         emailPlaceholder="you@glasshouse.social"
         palette={palette}
         onOpenSite={onOpenSite}
@@ -91,7 +91,7 @@ export function ChirpApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
     <div className={`bs-gh${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head">
         <span className="bs-gh-logo">
-          <LogotypeView id="microblog" kind="brand" name="Chirp" palette={palette} />
+          <LogotypeView id="microblog" kind="brand" name="Posts" palette={palette} />
         </span>
         <span className="bs-mail-search">
           <Search size={16} aria-hidden />
@@ -99,8 +99,8 @@ export function ChirpApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search Chirp"
-            aria-label="Search Chirp"
+            placeholder="Search Posts"
+            aria-label="Search Posts"
           />
         </span>
       </header>
@@ -118,19 +118,19 @@ export function ChirpApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
             onChange={(e) => setDraft(e.target.value)}
             rows={3}
             maxLength={CHIRP_LIMIT + 20}
-            placeholder="Chirp something to the whole house…"
-            aria-label="Chirp something to the whole house"
+            placeholder="Post something to the whole house…"
+            aria-label="Post something to the whole house"
           />
           <div className="bs-chirp-composerow">
             <span className={`bs-chirp-count${remaining < 0 ? ' is-over' : ''}`}>{remaining}</span>
             <button type="submit" className="bs-gh-action" disabled={!draft.trim() || remaining < 0}>
-              Chirp
+              Post
             </button>
           </div>
         </form>
 
         {visible.length === 0 ? (
-          <p className="bs-gh-empty bs-gh-card">No chirps match “{query}”. Silence, briefly.</p>
+          <p className="bs-gh-empty bs-gh-card">No posts match “{query}”. Silence, briefly.</p>
         ) : (
           visible.map((post) => {
             const isLiked = liked.has(post.id);
@@ -152,7 +152,7 @@ export function ChirpApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
                       className={`bs-gh-pillbtn${isRechirped ? ' is-on' : ''}`}
                       onClick={() => toggle(rechirped, post.id, setRechirped)}
                       aria-pressed={isRechirped}
-                      aria-label={isRechirped ? `Undo rechirp by ${post.author}` : `Rechirp ${post.author}`}
+                      aria-label={isRechirped ? `Undo repost by ${post.author}` : `Repost ${post.author}`}
                     >
                       <Repeat2 size={15} aria-hidden /> {post.rechirps + (isRechirped ? 1 : 0)}
                     </button>
@@ -161,7 +161,7 @@ export function ChirpApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
                       className={`bs-gh-pillbtn bs-chirp-like${isLiked ? ' is-liked' : ''}`}
                       onClick={() => toggle(liked, post.id, setLiked)}
                       aria-pressed={isLiked}
-                      aria-label={isLiked ? `Unlike chirp by ${post.author}` : `Like chirp by ${post.author}`}
+                      aria-label={isLiked ? `Unlike post by ${post.author}` : `Like post by ${post.author}`}
                     >
                       <Heart size={14} aria-hidden /> {post.likes + (isLiked ? 1 : 0)}
                     </button>
@@ -174,7 +174,7 @@ export function ChirpApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
       </div>
 
       <button type="button" className="bs-mail-learnmore" onClick={onOpenSite}>
-        Learn more about Chirp — short. Pointless.
+        Learn more about Posts — short. Public. Permanent.
       </button>
     </div>
   );

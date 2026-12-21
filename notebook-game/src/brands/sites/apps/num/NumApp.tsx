@@ -8,7 +8,7 @@ interface NumAppProps {
 
 type Op = '+' | '-' | '×' | '÷';
 
-/** Num calculator preview: immediate-execution arithmetic. */
+/** Calculator calculator preview: immediate-execution arithmetic. */
 export function NumApp({ mobile, palette }: NumAppProps) {
   const [entry, setEntry] = useState('0');
   const [acc, setAcc] = useState<number | null>(null);
@@ -77,7 +77,7 @@ export function NumApp({ mobile, palette }: NumAppProps) {
 
   return (
     <div className={`bs-native${mobile ? ' bs-native--mobile' : ''}`}>
-      <AppBrandRow brandId="calculator" name="Num" palette={palette} />
+      <AppBrandRow brandId="calculator" name="Calculator" palette={palette} />
       <div className="bs-num">
         <div className="bs-num-display" aria-live="polite">
           <span className="bs-num-tape">{tape}</span>
@@ -97,7 +97,7 @@ export function NumApp({ mobile, palette }: NumAppProps) {
           ))}
         </div>
       </div>
-      <p className="bs-native-note">Numbers. Mostly wrong — this one adds up.</p>
+      <p className="bs-native-note">The numbers never lie — this one adds up.</p>
     </div>
   );
 }

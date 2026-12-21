@@ -27,7 +27,7 @@ function companyMonopoly(company: string): MonopolyId {
   return 'tech';
 }
 
-/** Worknet web app: profile, people and jobs behind the Glasshouse SSO. */
+/** Careers web app: profile, people and jobs behind the Glasshouse SSO. */
 export function WorknetApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette }: WorknetAppProps) {
   const [account, setAccount] = useState<string | null>(sessionAccount);
   const [query, setQuery] = useState('');
@@ -61,10 +61,10 @@ export function WorknetApp({ mobile, sessionAccount, onSignIn, onOpenSite, palet
     return (
       <MonopolyLogin
         brandId="professional"
-        name="Worknet"
-        title="Sign in to Worknet"
+        name="Careers"
+        title="Sign in to Careers"
         subtitle="Your professional face lives in your Glasshouse account. The résumé room."
-        learnMoreText="Learn more about Worknet — networking. For the jobless."
+        learnMoreText="Learn more about Careers — every career ends."
         emailPlaceholder="you@glasshouse.social"
         palette={palette}
         onOpenSite={onOpenSite}
@@ -82,7 +82,7 @@ export function WorknetApp({ mobile, sessionAccount, onSignIn, onOpenSite, palet
     <div className={`bs-gh${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head">
         <span className="bs-gh-logo">
-          <LogotypeView id="professional" kind="brand" name="Worknet" palette={palette} />
+          <LogotypeView id="professional" kind="brand" name="Careers" palette={palette} />
         </span>
         <span className="bs-mail-search">
           <Search size={16} aria-hidden />
@@ -98,7 +98,7 @@ export function WorknetApp({ mobile, sessionAccount, onSignIn, onOpenSite, palet
 
       <div className="bs-gh-body-grid">
         <aside className="bs-gh-side">
-          <section className="bs-gh-card bs-gf-profile bs-wn-profile" aria-label="Your Worknet profile">
+          <section className="bs-gh-card bs-gf-profile bs-wn-profile" aria-label="Your Careers profile">
             <div className="bs-wn-cover">
               <ProcImage kind="place" seed={`cover:${accountName}`} alt="" />
             </div>
@@ -232,7 +232,7 @@ export function WorknetApp({ mobile, sessionAccount, onSignIn, onOpenSite, palet
       </div>
 
       <button type="button" className="bs-mail-learnmore" onClick={onOpenSite}>
-        Learn more about Worknet — networking. For the jobless.
+        Learn more about Careers — every career ends.
       </button>
     </div>
   );

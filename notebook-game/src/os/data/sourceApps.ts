@@ -1,6 +1,6 @@
 import { getBrandInfo } from '../../brands/brandLookup';
 
-// Sample data for source apps on the notebook (Wayfinder, LastPic, Banco, LastRide).
+// Sample data for source apps on the notebook (Legacy Maps, Gallery, Estate Bank, Last Ride).
 
 export interface SourceItem {
   title: string;
@@ -23,7 +23,7 @@ function accentOf(brandId: string, fallback: string) {
 export const SOURCE_APPS: Record<string, SourceAppData> = {
   maps: {
     brandId: 'maps',
-    title: 'Wayfinder',
+    title: 'Legacy Maps',
     accent: accentOf('maps', '#0ea5e9'),
     intro: 'Places and timeline.',
     sections: [
@@ -56,7 +56,7 @@ export const SOURCE_APPS: Record<string, SourceAppData> = {
   },
   photos: {
     brandId: 'photos',
-    title: 'LastPic',
+    title: 'Gallery',
     accent: accentOf('photos', '#e11d48'),
     intro: 'Device gallery.',
     sections: [
@@ -71,15 +71,15 @@ export const SOURCE_APPS: Record<string, SourceAppData> = {
       {
         title: 'Album: Screenshots',
         items: [
-          { title: 'Screenshot_0314.png', meta: '03/14', lines: ['Chatto conversation open'] },
-          { title: 'Screenshot_0313.png', meta: '03/13', lines: ['Banco email open'] },
+          { title: 'Screenshot_0314.png', meta: '03/14', lines: ['Chat conversation open'] },
+          { title: 'Screenshot_0313.png', meta: '03/13', lines: ['Estate Bank email open'] },
         ],
       },
     ],
   },
   bank: {
     brandId: 'bank',
-    title: 'Banco',
+    title: 'Estate Bank',
     accent: accentOf('bank', '#1e3a8a'),
     intro: 'Account and statement.',
     sections: [
@@ -102,7 +102,7 @@ export const SOURCE_APPS: Record<string, SourceAppData> = {
   },
   rides: {
     brandId: 'ride-hailing',
-    title: 'LastRide',
+    title: 'Last Ride',
     accent: accentOf('ride-hailing', '#e36a2c'),
     intro: 'Trip history.',
     sections: [
@@ -115,7 +115,7 @@ export const SOURCE_APPS: Record<string, SourceAppData> = {
       },
       {
         title: 'Payment',
-        items: [{ title: 'Card ending 4821', meta: 'Swipex' }],
+        items: [{ title: 'Card ending 4821', meta: 'Debit' }],
       },
       {
         title: 'Final destination',

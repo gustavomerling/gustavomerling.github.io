@@ -7,10 +7,10 @@ function safeId(raw: string) {
 }
 
 /**
- * Skybox brand mark (cloud).
+ * Legacy Cloud brand mark (cloud).
  * Perfectly symmetric plump cloud centered on x=32, cradling an isometric cube centered optically on (32, 32).
  */
-export function SkyboxMark({ size = 68, bare = false, palette, label = 'Skybox' }: BespokeMarkProps) {
+export function SkyboxMark({ size = 68, bare = false, palette, label = 'Legacy Cloud' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const tint = palette?.[0] ?? '#F0F9FF';
   const light = palette?.[1] ?? '#BAE6FD';

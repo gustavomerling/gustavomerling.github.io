@@ -1,5 +1,5 @@
 /**
- * FinalFare content: upfront-priced routes, driver offers and fare history.
+ * Last Cab content: upfront-priced routes, driver offers and fare history.
  */
 
 export interface FinalFareRoute {
@@ -71,10 +71,10 @@ export const FINAL_FARE_ROUTES: FinalFareRoute[] = [
 ];
 
 export const FINAL_FARE_DRIVERS: FinalFareDriver[] = [
-  { name: 'Joana', rating: 4.7, car: 'Oblivion Kei', plate: 'FF-0R99', etaMin: 3 },
-  { name: 'Rui', rating: 4.9, car: 'Oblivion Sedna', plate: 'GYS-2K10', etaMin: 5 },
-  { name: 'Theo', rating: 4.6, car: 'Oblivion Urban', plate: 'FF-7T21', etaMin: 2 },
-  { name: 'Lina', rating: 4.8, car: 'Oblivion Wagon', plate: 'GYS-9L03', etaMin: 7 },
+  { name: 'Joana', rating: 4.7, car: 'Legacy Kei', plate: 'FF-0R99', etaMin: 3 },
+  { name: 'Rui', rating: 4.9, car: 'Legacy Sedna', plate: 'GYS-2K10', etaMin: 5 },
+  { name: 'Theo', rating: 4.6, car: 'Legacy Urban', plate: 'FF-7T21', etaMin: 2 },
+  { name: 'Lina', rating: 4.8, car: 'Legacy Wagon', plate: 'GYS-9L03', etaMin: 7 },
 ];
 
 export const FINAL_FARE_HISTORY: FinalFareEntry[] = [

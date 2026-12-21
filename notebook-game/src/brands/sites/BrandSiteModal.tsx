@@ -28,10 +28,10 @@ export function BrandSiteModal({ subject, onClose, onNavigate, appRequest }: Bra
   const [openAppId, setOpenAppId] = useState<string | null>(null);
   const [startInGame, setStartInGame] = useState(false);
   const [mobileFrame, setMobileFrame] = useState(false);
-  /** Deep link from Seek results: open this app straight on this post/topic. */
+  /** Deep link from Search Party results: open this app straight on this post/topic. */
   const [postRequest, setPostRequest] = useState<{ appId: string; itemId: string; nonce: number } | null>(null);
   // One login per monopoly (SSO demo): signing in to any of a monopoly's
-  // web apps unlocks the others for this page session. Seek stays public.
+  // web apps unlocks the others for this page session. Search Party stays public.
   const [sessions, setSessions] = useState<Partial<Record<MonopolyId, string>>>({});
   const spec = useMemo(() => {
     if (!subject) return null;
@@ -85,7 +85,7 @@ export function BrandSiteModal({ subject, onClose, onNavigate, appRequest }: Bra
     [onNavigate],
   );
 
-  /** Seek result click: land straight in the target app (and post), not on its home page. */
+  /** Search Party result click: land straight in the target app (and post), not on its home page. */
   const openSeekTarget = useCallback(
     (appId: string, itemId?: string) => {
       if (itemId) setPostRequest({ appId, itemId, nonce: Date.now() });

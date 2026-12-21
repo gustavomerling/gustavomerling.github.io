@@ -35,7 +35,7 @@ const KIND_ICON: Record<FilerGameIcon, typeof Folder> = {
 };
 
 /**
- * Filer sort game: drag (or click-and-click) each of the 9 loose files
+ * Files sort game: drag (or click-and-click) each of the 9 loose files
  * into the folder it belongs to. Wrong folder costs a mistake, the file
  * stays loose. All 9 filed ends the round.
  */
@@ -82,7 +82,7 @@ export function FilerGame({ mobile, palette, onExitGame }: FilerGameProps) {
 
   return (
     <div className={`bs-native bs-filergame${mobile ? ' bs-native--mobile' : ''}`}>
-      <AppBrandRow brandId="files" name="Filer" palette={palette}>
+      <AppBrandRow brandId="files" name="Files" palette={palette}>
         <button type="button" className="bs-mail-backlink" onClick={onExitGame}>
           <ArrowLeft size={13} aria-hidden /> Back to files
         </button>
@@ -187,7 +187,7 @@ export function FilerGame({ mobile, palette, onExitGame }: FilerGameProps) {
       {finished && (
         <>
           <p className="bs-gridgame-result is-win" role="status">
-            Every file in its folder. Filer approves.
+            Every file in its folder. Files approves.
           </p>
           <div className="bs-gridgame-actions">
             <button type="button" className="bs-mail-signin" onClick={restart}>

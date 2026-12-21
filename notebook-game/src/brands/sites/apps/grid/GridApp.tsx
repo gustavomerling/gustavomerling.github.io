@@ -16,7 +16,7 @@ const INITIAL = [
   ['3', '12', '7'],
 ];
 
-/** Grid spreadsheet preview: editable cells with live row sums and total. */
+/** Sheets spreadsheet preview: editable cells with live row sums and total. */
 export function GridApp({ mobile, startInGame, palette }: GridAppProps) {
   const [cells, setCells] = useState<string[][]>(INITIAL);
   const [view, setView] = useState<'sheet' | 'game'>(startInGame ? 'game' : 'sheet');
@@ -36,7 +36,7 @@ export function GridApp({ mobile, startInGame, palette }: GridAppProps) {
   }
   return (
     <div className={`bs-native${mobile ? ' bs-native--mobile' : ''}`}>
-      <AppBrandRow brandId="spreadsheet" name="Grid" palette={palette}>
+      <AppBrandRow brandId="spreadsheet" name="Sheets" palette={palette}>
         <button type="button" className="bs-native-reset" onClick={() => setCells(INITIAL)}>
           New sheet
         </button>
@@ -68,7 +68,7 @@ export function GridApp({ mobile, startInGame, palette }: GridAppProps) {
           <strong>{total}</strong>
         </div>
       </div>
-      <p className="bs-native-note">Rows and columns. And regret — totals update live.</p>
+      <p className="bs-native-note">White sheets. Something underneath — totals update live.</p>
     </div>
   );
 }

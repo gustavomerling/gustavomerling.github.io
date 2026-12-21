@@ -60,7 +60,7 @@ export function StartMenu() {
         <span className="os-avatar">{profile === 'work' ? 'W' : 'M'}</span>
         <div className="os-start-user">
           <strong>{profile === 'work' ? 'Work notebook' : "Marina's notebook"}</strong>
-          <small>Lumos · Oblivion</small>
+          <small>Legacy OS · Legacy</small>
         </div>
         <div className="os-start-quick">
           <button

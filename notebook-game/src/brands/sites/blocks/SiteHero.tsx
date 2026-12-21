@@ -9,7 +9,7 @@ interface SiteHeroProps {
 
 /**
  * Splits a hero title into plain and emphasized segments. Builders mark
- * emphasis with asterisks (`*Oblivion.* Your data outlives you.`); the
+ * emphasis with asterisks (`*Legacy.* Your data outlives you.`); the
  * emphasized parts render heavy while the rest stays at the base weight,
  * so every hero carries two font weights.
  */

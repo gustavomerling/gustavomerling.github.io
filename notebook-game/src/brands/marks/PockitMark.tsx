@@ -6,8 +6,8 @@ function safeId(raw: string) {
   return raw.replace(/[^a-zA-Z0-9_-]/g, '');
 }
 
-/** Pockit brand mark (mobile-os): soft pocket handset with sky screen and pink dot. */
-export function PockitMark({ size = 68, bare = false, palette, label = 'Pockit' }: BespokeMarkProps) {
+/** Legacy Mobile brand mark (mobile-os): soft pocket handset with sky screen and pink dot. */
+export function PockitMark({ size = 68, bare = false, palette, label = 'Legacy Mobile' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const tint = palette?.[0] ?? '#E0F2FE';
   const light = palette?.[1] ?? '#7DD3FC';

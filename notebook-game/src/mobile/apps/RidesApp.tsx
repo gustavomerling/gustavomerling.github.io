@@ -3,7 +3,7 @@ import { CreditCard, MapPin, Navigation } from 'lucide-react';
 import { BrandLogo } from '../../brands/BrandLogo';
 import { getBrandPalette } from '../../brands/brandLookup';
 
-// LastRide app (Graveyard Shift): request a ride and trip history.
+// Last Ride app (Last Mile): request a ride and trip history.
 export function RidesApp() {
   const [requested, setRequested] = useState(false);
 
@@ -12,8 +12,8 @@ export function RidesApp() {
       <div className="m-rides-banner">
         <BrandLogo brandId="ride-hailing" size={28} palette={getBrandPalette('ride-hailing')} />
         <div>
-          <strong>LastRide</strong>
-          <small>Graveyard Shift · 24h dispatch</small>
+          <strong>Last Ride</strong>
+          <small>Last Mile · 24h dispatch</small>
         </div>
       </div>
 
@@ -30,7 +30,7 @@ export function RidesApp() {
         </div>
         <div className="m-rides-pay">
           <CreditCard size={12} />
-          <span>Swipex •••• 4821</span>
+          <span>Debit •••• 4821</span>
           <strong>R$ 47.20</strong>
         </div>
         <button
@@ -38,7 +38,7 @@ export function RidesApp() {
           className={`m-rides-btn ${requested ? 'done' : ''}`}
           onClick={() => setRequested((v) => !v)}
         >
-          {requested ? 'Driver assigned — 4 min away' : 'Request LastRide'}
+          {requested ? 'Driver assigned — 4 min away' : 'Request Last Ride'}
         </button>
       </div>
 

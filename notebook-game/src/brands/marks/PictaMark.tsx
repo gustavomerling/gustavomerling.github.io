@@ -6,10 +6,10 @@ function safeId(raw: string) {
 }
 
 /**
- * Picta brand mark (photo-social — Instagram analogue).
+ * Exposure brand mark (photo-social — Instagram analogue).
  * Palette: ['#FAE8FF', '#E879F9', '#D946EF', '#86198F', '#FBBF24']
  */
-export function PictaMark({ size = 68, bare = false, palette, label = 'Picta' }: BespokeMarkProps) {
+export function PictaMark({ size = 68, bare = false, palette, label = 'Exposure' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const light = palette?.[1] ?? '#E879F9';
   const core = palette?.[2] ?? '#D946EF';

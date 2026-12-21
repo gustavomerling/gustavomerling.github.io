@@ -11,17 +11,17 @@ interface SkyboxAppProps {
   palette: string[];
 }
 
-/** Skybox web app: sign-in first (unless the monopoly session exists), then files. */
+/** Legacy Cloud web app: sign-in first (unless the monopoly session exists), then files. */
 export function SkyboxApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette }: SkyboxAppProps) {
   const [account, setAccount] = useState<string | null>(sessionAccount);
   if (!account) {
     return (
       <MonopolyLogin
         brandId="cloud"
-        name="Skybox"
-        title="Sign in to Skybox"
-        subtitle="Your files, in the Oblivion account. In the sky. Or not."
-        learnMoreText="Learn more about Skybox — your files, in the sky. Or not."
+        name="Legacy Cloud"
+        title="Sign in to Legacy Cloud"
+        subtitle="Your files, in the Legacy account. In the sky. Or not."
+        learnMoreText="Learn more about Legacy Cloud — where files go when they die."
         palette={palette}
         onOpenSite={onOpenSite}
         onSignIn={(email) => {

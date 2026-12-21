@@ -23,7 +23,7 @@ const KIND_ICON = {
   image: ImageIcon,
 } as const;
 
-/** Skybox file browser: folders, file cards, preview and locked files. */
+/** Legacy Cloud file browser: folders, file cards, preview and locked files. */
 export function SkyboxFiles({ mobile, palette }: SkyboxFilesProps) {
   const [view, setView] = useState<View>({ kind: 'path', path: '' });
   const [query, setQuery] = useState('');
@@ -110,7 +110,7 @@ export function SkyboxFiles({ mobile, palette }: SkyboxFilesProps) {
       <header className="bs-sky-head">
         <span className="bs-sky-brand">
           <span className="bs-sky-logo">
-            <LogotypeView id="cloud" kind="brand" name="Skybox" palette={palette} />
+            <LogotypeView id="cloud" kind="brand" name="Legacy Cloud" palette={palette} />
           </span>
         </span>
         <span className="bs-mail-search">
@@ -143,7 +143,7 @@ export function SkyboxFiles({ mobile, palette }: SkyboxFilesProps) {
       </header>
 
       <div className="bs-sky-body">
-        <nav className="bs-sky-nav" aria-label="Skybox views">
+        <nav className="bs-sky-nav" aria-label="Legacy Cloud views">
           {navButton('Files', view.kind === 'path' && view.path === '', () => {
             setView({ kind: 'path', path: '' });
             setSelectedId(null);

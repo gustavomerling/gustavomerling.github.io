@@ -14,7 +14,7 @@ interface FinalFareAppProps {
 
 type Stage = 'pick' | 'enroute' | 'done';
 
-/** FinalFare web app: upfront fare simulator, driver offers, route map and history. */
+/** Last Cab web app: upfront fare simulator, driver offers, route map and history. */
 export function FinalFareApp({ mobile, onOpenSite, palette }: FinalFareAppProps) {
   const [query, setQuery] = useState('');
   const [routeId, setRouteId] = useState(FINAL_FARE_ROUTES[0].id);
@@ -23,7 +23,7 @@ export function FinalFareApp({ mobile, onOpenSite, palette }: FinalFareAppProps)
   const [traffic, setTraffic] = useState<'Light' | 'Heavy'>('Light');
   const [luggage, setLuggage] = useState(false);
   const [tip, setTip] = useState(0);
-  const [prefs, setPrefs] = useState<RidePrefsValue>({ pickup: 'Current location', customPickup: '', payment: 'Swipex •••• 4821' });
+  const [prefs, setPrefs] = useState<RidePrefsValue>({ pickup: 'Current location', customPickup: '', payment: 'Debit •••• 4821' });
   const [customDest, setCustomDest] = useState('');
   const [draftDest, setDraftDest] = useState('');
   const [showDraftDest, setShowDraftDest] = useState(false);
@@ -100,7 +100,7 @@ export function FinalFareApp({ mobile, onOpenSite, palette }: FinalFareAppProps)
     <div className={`bs-gh${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head">
         <span className="bs-gh-logo">
-          <LogotypeView id="ride-hailing-alt" kind="brand" name="FinalFare" palette={palette} />
+          <LogotypeView id="ride-hailing-alt" kind="brand" name="Last Cab" palette={palette} />
         </span>
         <span className="bs-mail-search">
           <Search size={16} aria-hidden />
@@ -275,7 +275,7 @@ export function FinalFareApp({ mobile, onOpenSite, palette }: FinalFareAppProps)
               {luggage && <p className="bs-gs-row"><span>Luggage</span><span>{formatFare(8)}</span></p>}
               {tip > 0 && <p className="bs-gs-row"><span>Tip to {driver.name}</span><span>{formatFare(tip)}</span></p>}
               <p className="bs-gs-row bs-ff-total"><span>Total (locked)</span><strong>{formatFare(total)}</strong></p>
-              <p className="bs-gs-row bs-gh-muted"><span>LastRide meter estimate</span><span>{formatFare(meterEstimate)}</span></p>
+              <p className="bs-gs-row bs-gh-muted"><span>Last Ride meter estimate</span><span>{formatFare(meterEstimate)}</span></p>
             </div>
             <button type="button" className="bs-gh-action bs-ride-cta" onClick={() => setStage('enroute')} disabled={stage !== 'pick'}>
               {stage === 'enroute' ? `Driver on the way · ${driver.name}` : stage === 'done' ? 'Ride completed' : `Confirm fare ${formatFare(total)}`}
@@ -313,7 +313,7 @@ export function FinalFareApp({ mobile, onOpenSite, palette }: FinalFareAppProps)
       </section>
 
       <button type="button" className="bs-mail-learnmore" onClick={onOpenSite}>
-        Learn more about FinalFare — fares. Pay up.
+        Learn more about Last Cab — fares. Pay up.
       </button>
     </div>
   );

@@ -1,8 +1,8 @@
 import { OblivionPlate } from './OblivionPlate';
 import type { BespokeMarkProps } from './types';
 
-/** Console brand mark (terminal): dark slate screen with emerald prompt and block cursor. */
-export function ConsoleMark({ size = 68, bare = false, palette, label = 'Console' }: BespokeMarkProps) {
+/** Terminal brand mark (terminal): dark slate screen with emerald prompt and block cursor. */
+export function ConsoleMark({ size = 68, bare = false, palette, label = 'Terminal' }: BespokeMarkProps) {
   const tint = palette?.[0] ?? '#F1F5F9';
   const light = palette?.[1] ?? '#94A3B8';
   const core = palette?.[2] ?? '#475569';

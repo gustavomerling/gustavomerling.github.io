@@ -6,12 +6,12 @@ function safeId(raw: string) {
 }
 
 /**
- * Plaza brand mark (forum — ForumBR analogue).
+ * Forum brand mark (forum — ForumBR analogue).
  * Palette: ['#F5F0E6', '#C4B5FD', '#6D28D9', '#3B0764', '#A16207']
  * Open town-square courtyard frame enclosing a silent ring of purple dots
  * around one active ochre poster dot.
  */
-export function PlazaMark({ size = 68, bare = false, palette, label = 'Plaza' }: BespokeMarkProps) {
+export function PlazaMark({ size = 68, bare = false, palette, label = 'Forum' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const paper = palette?.[0] ?? '#F5F0E6';
   const soft = palette?.[1] ?? '#C4B5FD';

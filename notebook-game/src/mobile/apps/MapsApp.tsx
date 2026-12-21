@@ -2,7 +2,7 @@ import { MapPin } from 'lucide-react';
 import { BrandLogo } from '../../brands/BrandLogo';
 import { getBrandPalette } from '../../brands/brandLookup';
 
-// Wayfinder maps app (Oblivion): mock map with road grid, pin, and timeline places.
+// Legacy Maps maps app (Legacy): mock map with road grid, pin, and timeline places.
 export function MapsApp() {
   return (
     <div className="m-maps">
@@ -10,7 +10,7 @@ export function MapsApp() {
         <div className="m-maps-grid" aria-hidden />
         <div className="m-maps-badge">
           <BrandLogo brandId="maps" size={16} palette={getBrandPalette('maps')} />
-          <span>Wayfinder</span>
+          <span>Legacy Maps</span>
         </div>
         <span className="m-maps-pin">
           <MapPin size={14} color="#0284c7" />

@@ -1,5 +1,5 @@
 /**
- * Chirp timeline content for the Glasshouse web app demo: short public
+ * Posts timeline content for the Glasshouse web app demo: short public
  * posts from the same small cast every Glasshouse service shares.
  */
 

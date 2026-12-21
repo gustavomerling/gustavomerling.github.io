@@ -6,8 +6,8 @@ function safeId(raw: string) {
   return raw.replace(/[^a-zA-Z0-9_-]/g, '');
 }
 
-/** Mailo brand mark (email): rounded envelope with curved flap and amber badge. */
-export function MailoMark({ size = 68, bare = false, palette, label = 'Mailo' }: BespokeMarkProps) {
+/** LeMail brand mark (email): rounded envelope with curved flap and amber badge. */
+export function MailoMark({ size = 68, bare = false, palette, label = 'LeMail' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const tint = palette?.[0] ?? '#FEE2E2';
   const light = palette?.[1] ?? '#FCA5A5';

@@ -22,7 +22,7 @@ interface NavEntry {
 
 const HOME_ENTRY: NavEntry = { mode: 'home', siteId: null, query: '' };
 
-/** Glide browser on mobile (Pockit). Shows the same brand sites/apps from /brands. */
+/** Legacy Browser browser on mobile (Legacy Mobile). Shows the same brand sites/apps from /brands. */
 export function BrowserApp() {
   const [stack, setStack] = useState<NavEntry[]>([HOME_ENTRY]);
   const [index, setIndex] = useState(0);
@@ -50,8 +50,8 @@ export function BrowserApp() {
   const syncInputs = (entry: NavEntry) => {
     if (entry.mode === 'site' && entry.siteId) setAddress(SITE_BY_ID[entry.siteId]?.domain ?? '');
     else if (entry.mode === 'search') { setAddress(entry.query); setQueryInput(entry.query); }
-    else if (entry.mode === 'favorites') setAddress('glide://favorites');
-    else if (entry.mode === 'history') setAddress('glide://history');
+    else if (entry.mode === 'favorites') setAddress('legacy://favorites');
+    else if (entry.mode === 'history') setAddress('legacy://history');
     else { setAddress(''); setQueryInput(''); }
   };
 
@@ -103,8 +103,8 @@ export function BrowserApp() {
   const submitAddress = (value: string) => {
     const v = value.trim();
     if (!v) return goHome();
-    if (v === 'glide://favorites') { setActiveSubject(null); setOpenAppId(null); return pushEntry({ mode: 'favorites', siteId: null, query: '' }); }
-    if (v === 'glide://history') { setActiveSubject(null); setOpenAppId(null); return pushEntry({ mode: 'history', siteId: null, query: '' }); }
+    if (v === 'legacy://favorites') { setActiveSubject(null); setOpenAppId(null); return pushEntry({ mode: 'favorites', siteId: null, query: '' }); }
+    if (v === 'legacy://history') { setActiveSubject(null); setOpenAppId(null); return pushEntry({ mode: 'history', siteId: null, query: '' }); }
     const found = siteByAddress(v);
     if (found) return visit(found.id);
     pushEntry({ mode: 'search', siteId: null, query: v });
@@ -152,7 +152,7 @@ export function BrowserApp() {
         <button type="button" className="mb-icon-btn" onClick={goBack} aria-label="Back"><ChevronLeft size={16} /></button>
         <form className="mb-address" onSubmit={(e) => { e.preventDefault(); submitAddress(address); }}>
           <Lock size={10} className="mb-lock" />
-          <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Seek or type a domain" aria-label="Address" />
+          <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Search or type a domain" aria-label="Address" />
         </form>
         <button type="button" className="mb-icon-btn" onClick={() => syncInputs(current)} aria-label="Reload"><RotateCw size={14} /></button>
       </div>
@@ -162,8 +162,8 @@ export function BrowserApp() {
           <div className="mb-home">
             <div className="mb-hero">
               <BrandLogo brandId="search" size={28} palette={glide?.palette} />
-              <strong>Seek</strong>
-              <span>by Oblivion �� Glide browser</span>
+              <strong>Search Party</strong>
+              <span>by Legacy �� Legacy Browser browser</span>
             </div>
             <form className="mb-search" onSubmit={(e) => { e.preventDefault(); doSearch(queryInput); }}>
               <Search size={13} />

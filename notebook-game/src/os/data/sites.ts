@@ -1,6 +1,6 @@
 import { getBrandInfo } from '../../brands/brandLookup';
 
-// Fictional sites used by the notebook (Glide) and phone browser.
+// Fictional sites used by the notebook (Legacy Browser) and phone browser.
 // Identities come directly from src/brands (SELECTED_BRANDS).
 
 export type SiteCategory =
@@ -50,8 +50,8 @@ export const SITES: Site[] = [
   {
     id: 'search',
     brandId: 'search',
-    name: 'Seek',
-    domain: 'seek.obv',
+    name: 'Search Party',
+    domain: 'searchparty.lgcy',
     category: 'search',
     accent: accentOf('search', '#2563eb'),
     summary: 'Search engine across the network.',
@@ -71,8 +71,8 @@ export const SITES: Site[] = [
   {
     id: 'gmail',
     brandId: 'email',
-    name: 'Mailo',
-    domain: 'mailo.obv',
+    name: 'LeMail',
+    domain: 'lemail.lgcy',
     category: 'email',
     accent: accentOf('email', '#ef4444'),
     summary: 'Email inbox of the inherited profile.',
@@ -83,7 +83,7 @@ export const SITES: Site[] = [
         lines: [
           'Marina — If something happens to me — 23:41 — "If you are reading this, do not trust anyone."',
           'Henrique Salles — Pending matter — 18:07 — "We need to talk about what was agreed."',
-          'Banco — Movement alert — yesterday — "Instant of R$ 15,400.00 completed."',
+          'Estate Bank — Movement alert — yesterday — "Instant of R$ 15,400.00 completed."',
           'Odete — Key in the drawer — 03/12 — "Drop by when you can."',
         ],
       },
@@ -96,8 +96,8 @@ export const SITES: Site[] = [
   {
     id: 'whatsapp',
     brandId: 'messaging',
-    name: 'Chatto',
-    domain: 'web.chatto.app',
+    name: 'Chat',
+    domain: 'web.chat.social',
     category: 'message',
     accent: accentOf('messaging', '#22c55e'),
     summary: 'Conversations and phone contacts.',
@@ -121,8 +121,8 @@ export const SITES: Site[] = [
   {
     id: 'instagram',
     brandId: 'photo-social',
-    name: 'Picta',
-    domain: 'picta.social',
+    name: 'Exposure',
+    domain: 'exposure.social',
     category: 'social',
     accent: accentOf('photo-social', '#d946ef'),
     summary: 'Photos, profiles and private messages.',
@@ -152,8 +152,8 @@ export const SITES: Site[] = [
   {
     id: 'facebook',
     brandId: 'general-social',
-    name: 'GhostFace',
-    domain: 'ghostface.social',
+    name: 'Friends',
+    domain: 'friends.social',
     category: 'social',
     accent: accentOf('general-social', '#4f46e5'),
     summary: 'Public and private profiles.',
@@ -172,12 +172,12 @@ export const SITES: Site[] = [
   {
     id: 'x',
     brandId: 'microblog',
-    name: 'Chirp',
-    domain: 'chirp.social',
+    name: 'Posts',
+    domain: 'posts.social',
     category: 'social',
     accent: accentOf('microblog', '#0ea5e9'),
     summary: 'Public and anonymous posts.',
-    keywords: ['chirp', 'post', 'social network', 'feed'],
+    keywords: ['posts', 'post', 'social network', 'feed'],
     sections: [
       {
         title: 'Recent posts',
@@ -192,8 +192,8 @@ export const SITES: Site[] = [
   {
     id: 'linkedin',
     brandId: 'professional',
-    name: 'Worknet',
-    domain: 'worknet.social',
+    name: 'Careers',
+    domain: 'careers.social',
     category: 'social',
     accent: accentOf('professional', '#1d4ed8'),
     summary: 'Professional profiles and contacts.',
@@ -215,8 +215,8 @@ export const SITES: Site[] = [
   {
     id: 'maps',
     brandId: 'maps',
-    name: 'Wayfinder',
-    domain: 'wayfinder.obv',
+    name: 'Legacy Maps',
+    domain: 'legacymaps.lgcy',
     category: 'maps',
     accent: accentOf('maps', '#0ea5e9'),
     summary: 'Timeline and saved places.',
@@ -243,8 +243,8 @@ export const SITES: Site[] = [
   {
     id: 'calendar',
     brandId: 'calendar',
-    name: 'Sched',
-    domain: 'sched.obv',
+    name: 'Deadlines',
+    domain: 'deadlines.lgcy',
     category: 'calendar',
     accent: accentOf('calendar', '#8b5cf6'),
     summary: 'Appointments and events.',
@@ -267,15 +267,15 @@ export const SITES: Site[] = [
   {
     id: 'drive',
     brandId: 'cloud',
-    name: 'Skybox',
-    domain: 'skybox.obv',
+    name: 'Legacy Cloud',
+    domain: 'legacycloud.lgcy',
     category: 'cloud',
     accent: accentOf('cloud', '#38BDF8'),
     summary: 'Files and backups in the cloud.',
     keywords: ['cloud', 'file', 'files', 'backup', 'skybox'],
     sections: [
       {
-        title: 'My Skybox',
+        title: 'My Legacy Cloud',
         lines: [
           'Private/.backup/new_address.txt — modified 03/14',
           'Private/contracts/signed_contract.pdf — 03/12',
@@ -291,8 +291,8 @@ export const SITES: Site[] = [
   {
     id: 'forumbr',
     brandId: 'forum',
-    name: 'Plaza',
-    domain: 'plaza.leak',
+    name: 'Forum',
+    domain: 'forum.leak',
     category: 'forum',
     accent: accentOf('forum', '#6d28d9'),
     summary: 'Forum with topics and discussions.',
@@ -315,8 +315,8 @@ export const SITES: Site[] = [
   {
     id: 'g1',
     brandId: 'news-portal',
-    name: 'Beacon',
-    domain: 'beacon.leak',
+    name: 'Headlines',
+    domain: 'headlines.leak',
     category: 'news',
     accent: accentOf('news-portal', '#8c1d18'),
     summary: 'Daily headlines and breaking news.',
@@ -339,8 +339,8 @@ export const SITES: Site[] = [
   {
     id: 'uber',
     brandId: 'ride-hailing',
-    name: 'LastRide',
-    domain: 'lastride.shift',
+    name: 'Last Ride',
+    domain: 'lastride.mile',
     category: 'transport',
     accent: accentOf('ride-hailing', '#e36a2c'),
     summary: 'Trip history and receipts.',
@@ -356,15 +356,15 @@ export const SITES: Site[] = [
       },
       {
         title: 'Payment',
-        lines: ['Swipex card ending 4821'],
+        lines: ['Debit card ending 4821'],
       },
     ],
   },
   {
     id: 'bank',
     brandId: 'bank',
-    name: 'Banco',
-    domain: 'banco.vault',
+    name: 'Estate Bank',
+    domain: 'estatebank.estate',
     category: 'bank',
     accent: accentOf('bank', '#1e3a8a'),
     summary: 'Statement and transfers.',
@@ -388,8 +388,8 @@ export const SITES: Site[] = [
   {
     id: 'bo',
     brandId: 'police-report',
-    name: 'Reporta',
-    domain: 'reporta.gov',
+    name: 'Report',
+    domain: 'report.gov',
     category: 'government',
     accent: accentOf('police-report', '#1e40af'),
     summary: 'Official police report portal.',
@@ -412,8 +412,8 @@ export const SITES: Site[] = [
   {
     id: 'dating',
     brandId: 'dating',
-    name: 'Matcha',
-    domain: 'matcha.social',
+    name: 'Singles',
+    domain: 'singles.social',
     category: 'utility',
     accent: accentOf('dating', '#ec4899'),
     summary: 'Dating site with restricted area.',
@@ -455,11 +455,11 @@ export const BROWSER_FAVORITES = [
 
 // Sample browsing history (besides what the player visits).
 export const BROWSER_HISTORY_SEED: { time: string; title: string; siteId: string }[] = [
-  { time: '22:45', title: 'Worknet — Henrique Salles', siteId: 'linkedin' },
-  { time: '22:47', title: 'Seek — "reliable consultant"', siteId: 'search' },
-  { time: '22:51', title: 'Plaza — Unsolved case', siteId: 'forumbr' },
-  { time: '23:02', title: 'Wayfinder — Palm Street, 120', siteId: 'maps' },
-  { time: '23:10', title: 'Mailo — If something happens to me', siteId: 'gmail' },
+  { time: '22:45', title: 'Careers — Henrique Salles', siteId: 'linkedin' },
+  { time: '22:47', title: 'Search Party — "reliable consultant"', siteId: 'search' },
+  { time: '22:51', title: 'Forum — Unsolved case', siteId: 'forumbr' },
+  { time: '23:02', title: 'Legacy Maps — Palm Street, 120', siteId: 'maps' },
+  { time: '23:10', title: 'LeMail — If something happens to me', siteId: 'gmail' },
 ];
 
 function norm(text: string) {

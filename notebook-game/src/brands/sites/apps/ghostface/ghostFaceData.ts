@@ -1,5 +1,5 @@
 /**
- * GhostFace feed content for the Glasshouse web app demo: the general
+ * Friends feed content for the Glasshouse web app demo: the general
  * social graph (profiles, posts) every other Glasshouse service reads.
  */
 
@@ -123,9 +123,9 @@ export const GHOSTFACE_POSTS: GhostFacePost[] = [
   {
     id: 'g3',
     author: 'Clara',
-    meta: 'Shared a Picta photo',
+    meta: 'Shared a Exposure photo',
     time: 'Yesterday',
-    text: 'New series up on Picta. Shot through glass, lit like a house at noon. Filters hiding the truth, as always.',
+    text: 'New series up on Exposure. Shot through glass, lit like a house at noon. Filters hiding the truth, as always.',
     likes: 187,
     comments: [],
   },

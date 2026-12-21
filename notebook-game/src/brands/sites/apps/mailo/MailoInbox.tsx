@@ -13,7 +13,7 @@ interface MailoInboxProps {
   account?: string | null;
 }
 
-/** Mailo inbox: folders, searchable message list, reading pane with attachment preview, reply/archive actions. */
+/** LeMail inbox: folders, searchable message list, reading pane with attachment preview, reply/archive actions. */
 export function MailoInbox({ mobile, palette, account }: MailoInboxProps) {
   const [messages, setMessages] = useState<MailMessage[]>(MAIL_MESSAGES);
   const [folderId, setFolderId] = useState<MailFolderId>('inbox');
@@ -91,7 +91,7 @@ export function MailoInbox({ mobile, palette, account }: MailoInboxProps) {
     <div className={`bs-mail${mobile ? ' bs-mail--mobile' : ''}`}>
       <header className="bs-mail-head">
         <span className="bs-mail-logo">
-          <LogotypeView id="email" kind="brand" name="Mailo" palette={palette} />
+          <LogotypeView id="email" kind="brand" name="LeMail" palette={palette} />
         </span>
         <span className="bs-mail-search">
           <Search size={16} aria-hidden />

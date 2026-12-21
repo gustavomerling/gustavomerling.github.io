@@ -40,9 +40,9 @@ interface WebAppViewProps {
   onSignOut: () => void;
   onOpenSite: () => void;
   onOpenBrand: (brandId: string) => void;
-  /** Seek results: open an app directly, optionally on a specific post/topic. */
+  /** Search Party results: open an app directly, optionally on a specific post/topic. */
   onOpenSeekTarget?: (appId: string, itemId?: string) => void;
-  /** Deep-linked post from Seek (app + item + nonce to retrigger). */
+  /** Deep-linked post from Search Party (app + item + nonce to retrigger). */
   postRequest?: { appId: string; itemId: string; nonce: number } | null;
   /** Shared nav (web apps only): straight into another web app. */
   onOpenMonopolySite: () => void;

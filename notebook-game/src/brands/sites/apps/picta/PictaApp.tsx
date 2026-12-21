@@ -16,7 +16,7 @@ interface PictaAppProps {
   palette: string[];
 }
 
-/** Picta web app: stories row + photo feed with like/save behind the Glasshouse SSO. */
+/** Exposure web app: stories row + photo feed with like/save behind the Glasshouse SSO. */
 export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette }: PictaAppProps) {
   const [account, setAccount] = useState<string | null>(sessionAccount);
   const [query, setQuery] = useState('');
@@ -96,10 +96,10 @@ export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
     return (
       <MonopolyLogin
         brandId="photo-social"
-        name="Picta"
-        title="Sign in to Picta"
+        name="Exposure"
+        title="Sign in to Exposure"
         subtitle="Your photographs live in your Glasshouse account. Public, like the house."
-        learnMoreText="Learn more about Picta — filters. Hiding the truth."
+        learnMoreText="Learn more about Exposure — everyone wants it. Until it happens."
         emailPlaceholder="you@glasshouse.social"
         palette={palette}
         onOpenSite={onOpenSite}
@@ -115,7 +115,7 @@ export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
     <div className={`bs-gh${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head">
         <span className="bs-gh-logo">
-          <LogotypeView id="photo-social" kind="brand" name="Picta" palette={palette} />
+          <LogotypeView id="photo-social" kind="brand" name="Exposure" palette={palette} />
         </span>
         <span className="bs-mail-search">
           <Search size={16} aria-hidden />
@@ -274,7 +274,7 @@ export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
       )}
 
       <button type="button" className="bs-mail-learnmore" onClick={onOpenSite}>
-        Learn more about Picta — filters. Hiding the truth.
+        Learn more about Exposure — everyone wants it. Until it happens.
       </button>
     </div>
   );

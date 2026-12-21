@@ -19,7 +19,7 @@ const TABS: { id: DsTab; label: string }[] = [
   { id: 'icons', label: 'Icons' },
 ];
 
-// Pockit Design System reference app (shares Oblivion tokens with Lumos desktop).
+// Legacy Mobile Design System reference app (shares Legacy tokens with Legacy OS desktop).
 export function DesignSystemApp() {
   const [tab, setTab] = useState<DsTab>('overview');
   const [sw1, setSw1] = useState(true);
@@ -48,13 +48,13 @@ export function DesignSystemApp() {
             <div className="m-ds-hero">
               <SystemIcon id="design" size={32} />
               <div>
-                <strong>Oblivion OS DS</strong>
-                <small>Shared with Lumos desktop</small>
+                <strong>Legacy OS DS</strong>
+                <small>Shared with Legacy OS desktop</small>
               </div>
             </div>
             <div className="m-ds-chips">
-              <span className="ds-pill">Pockit 360×640</span>
-              <span className="ds-pill neutral">Lumos 640×360</span>
+              <span className="ds-pill">Legacy Mobile 360×640</span>
+              <span className="ds-pill neutral">Legacy OS 640×360</span>
               <span className="ds-pill ok">rx=12 squircle</span>
             </div>
           </div>
@@ -127,7 +127,7 @@ export function DesignSystemApp() {
           </div>
           <div className="ds-card">
             <div className="m-section-label" style={{ marginBottom: 6 }}>Input</div>
-            <input className="ds-input" defaultValue="Search Chatto..." aria-label="Sample input" />
+            <input className="ds-input" defaultValue="Search Chat..." aria-label="Sample input" />
           </div>
           <div className="ds-card">
             <div className="m-section-label" style={{ marginBottom: 6 }}>Switches & badges</div>

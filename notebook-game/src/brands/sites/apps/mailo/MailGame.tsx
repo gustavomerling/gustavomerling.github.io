@@ -39,7 +39,7 @@ export function MailGame({ palette, onExitGame }: MailGameProps) {
 
   return (
     <div className="bs-mail bs-mailgame">
-      <AppBrandRow brandId="email" name="Mailo" palette={palette}>
+      <AppBrandRow brandId="email" name="LeMail" palette={palette}>
         <button type="button" className="bs-mail-backlink" onClick={onExitGame}>
           <ArrowLeft size={13} aria-hidden /> Back to inbox
         </button>

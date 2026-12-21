@@ -15,12 +15,12 @@ interface BeaconAppProps {
   mobile: boolean;
   onOpenSite: () => void;
   palette: string[];
-  /** Deep link from Seek: open this article on mount / when the nonce changes. */
+  /** Deep link from Search Party: open this article on mount / when the nonce changes. */
   initialArticleId?: string | null;
   initialPostNonce?: number | null;
 }
 
-/** Beacon web app: Daily Leak's front page, sections, search and article reader. No login. */
+/** Headlines web app: Daily Leak's front page, sections, search and article reader. No login. */
 export function BeaconApp({ mobile, onOpenSite, palette, initialArticleId, initialPostNonce }: BeaconAppProps) {
   const [section, setSection] = useState<'Front page' | BeaconSection>('Front page');
   const [query, setQuery] = useState('');
@@ -60,7 +60,7 @@ export function BeaconApp({ mobile, onOpenSite, palette, initialArticleId, initi
     <div className={`bs-gh bs-bcn${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head">
         <span className="bs-gh-logo">
-          <LogotypeView id="news-portal" kind="brand" name="Beacon" palette={palette} />
+          <LogotypeView id="news-portal" kind="brand" name="Headlines" palette={palette} />
         </span>
         <span className="bs-mail-search">
           <Search size={16} aria-hidden />
@@ -88,7 +88,7 @@ export function BeaconApp({ mobile, onOpenSite, palette, initialArticleId, initi
           <span className="bs-bcn-photo">
             <ProcImage kind="photo" seed={active.id} alt={`Photo for “${active.title}”`} />
           </span>
-          <span className="bs-bcn-caption">Photo by the Beacon desk · {active.section} desk, {BEACON_EDITION}</span>
+          <span className="bs-bcn-caption">Photo by the Headlines desk · {active.section} desk, {BEACON_EDITION}</span>
           {byline(active)}
           <div className="bs-bcn-body">
             {active.body.map((paragraph, i) => (
@@ -176,7 +176,7 @@ export function BeaconApp({ mobile, onOpenSite, palette, initialArticleId, initi
       )}
 
       <button type="button" className="bs-mail-learnmore" onClick={onOpenSite}>
-        Learn more about Beacon — headlines. Mostly bad.
+        Learn more about Headlines — bad news travels fast.
       </button>
     </div>
   );

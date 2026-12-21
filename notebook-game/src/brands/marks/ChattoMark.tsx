@@ -6,10 +6,10 @@ function safeId(raw: string) {
 }
 
 /**
- * Chatto brand mark (messaging — WhatsApp analogue).
+ * Chat brand mark (messaging — WhatsApp analogue).
  * Palette: ['#DCFCE7', '#4ADE80', '#22C55E', '#15803D', '#A3E635']
  */
-export function ChattoMark({ size = 68, bare = false, palette, label = 'Chatto' }: BespokeMarkProps) {
+export function ChattoMark({ size = 68, bare = false, palette, label = 'Chat' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const light = palette?.[1] ?? '#4ADE80';
   const core = palette?.[2] ?? '#22C55E';

@@ -10,7 +10,7 @@ const PROFILES: { id: OsProfile; name: string; hint: string }[] = [
   { id: 'case', name: 'Inherited', hint: 'Messy, with loose folders' },
 ];
 
-// System settings: switches notebook profile, shows Lumos specs, and links to Design System.
+// System settings: switches notebook profile, shows Legacy OS specs, and links to Design System.
 export function SettingsApp() {
   const profile = useGame((s) => s.osProfile);
   const setOsProfile = useGame((s) => s.setOsProfile);
@@ -42,9 +42,9 @@ export function SettingsApp() {
       <div className="settings-section settings-about">
         <BrandLogo brandId="computer-os" size={28} palette={getBrandPalette('computer-os')} />
         <div className="settings-about-meta">
-          <strong>Lumos OS</strong>
+          <strong>Legacy OS OS</strong>
           <small>
-            <Monitor size={10} /> by Oblivion · {OS.w} × {OS.h}
+            <Monitor size={10} /> by Legacy · {OS.w} × {OS.h}
           </small>
         </div>
         <button type="button" className="ds-btn secondary" onClick={() => openApp('designsystem')}>

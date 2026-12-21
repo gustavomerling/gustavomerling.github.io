@@ -22,7 +22,7 @@ interface LastRideAppProps {
 
 type Stage = 'pick' | 'assigned' | 'done';
 
-/** LastRide web app: map, ride options, driver assignment and trip history. */
+/** Last Ride web app: map, ride options, driver assignment and trip history. */
 export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
   const [query, setQuery] = useState('');
   const [stopId, setStopId] = useState(LAST_RIDE_STOPS[0].id);
@@ -89,7 +89,7 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
     <div className={`bs-gh${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head">
         <span className="bs-gh-logo">
-          <LogotypeView id="ride-hailing" kind="brand" name="LastRide" palette={palette} />
+          <LogotypeView id="ride-hailing" kind="brand" name="Last Ride" palette={palette} />
         </span>
         <span className="bs-mail-search">
           <Search size={16} aria-hidden />
@@ -248,7 +248,7 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
       </section>
 
       <button type="button" className="bs-mail-learnmore" onClick={onOpenSite}>
-        Learn more about LastRide — trips. Your final trip.
+        Learn more about Last Ride — trips. Your final trip.
       </button>
     </div>
   );

@@ -18,7 +18,7 @@ interface WayfinderAppProps {
 
 type Mode = 'map' | 'login' | 'history';
 
-/** Wayfinder web app: procedural map up front; history behind sign-in. */
+/** Legacy Maps web app: procedural map up front; history behind sign-in. */
 export function WayfinderApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette }: WayfinderAppProps) {
   const [mode, setMode] = useState<Mode>('map');
   const [account, setAccount] = useState(sessionAccount ?? '');
@@ -69,7 +69,7 @@ export function WayfinderApp({ mobile, sessionAccount, onSignIn, onOpenSite, pal
       <header className="bs-wf-head">
         <span className="bs-wf-brand">
           <span className="bs-wf-logo">
-            <LogotypeView id="maps" kind="brand" name="Wayfinder" palette={palette} />
+            <LogotypeView id="maps" kind="brand" name="Legacy Maps" palette={palette} />
           </span>
         </span>
         <span className="bs-wf-search">

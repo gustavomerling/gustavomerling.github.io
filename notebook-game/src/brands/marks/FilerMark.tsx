@@ -6,8 +6,8 @@ function safeId(raw: string) {
   return raw.replace(/[^a-zA-Z0-9_-]/g, '');
 }
 
-/** Filer brand mark (files): warm yellow folder with a peeking sky-blue document sheet. */
-export function FilerMark({ size = 68, bare = false, palette, label = 'Filer' }: BespokeMarkProps) {
+/** Files brand mark (files): warm yellow folder with a peeking sky-blue document sheet. */
+export function FilerMark({ size = 68, bare = false, palette, label = 'Files' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const tint = palette?.[0] ?? '#FEF9C3';
   const light = palette?.[1] ?? '#FDE047';

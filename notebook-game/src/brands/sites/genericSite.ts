@@ -55,12 +55,12 @@ export function slugify(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'site';
 }
 
-/** Domain suffix per monopoly, matching the in-game sites (seek.obv, banco.vault…). */
+/** Domain suffix per monopoly, matching the in-game sites (searchparty.lgcy, estatebank.estate…). */
 const MONOPOLY_TLD: Record<MonopolyId, string> = {
-  tech: 'obv',
+  tech: 'lgcy',
   social: 'social',
-  transport: 'shift',
-  finance: 'vault',
+  transport: 'mile',
+  finance: 'estate',
   media: 'leak',
 };
 

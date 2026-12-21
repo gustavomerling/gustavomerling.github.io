@@ -17,7 +17,7 @@ const CHATS: Chat[] = [
   { id: 'familia', name: 'Family group', preview: 'Does anyone know where Marina is?', time: '2d', color: '#6d28d9' },
 ];
 
-// Chatto messaging app (Glasshouse): conversation list and interactive local chat.
+// Chat messaging app (Glasshouse): conversation list and interactive local chat.
 export function MessagesApp() {
   const [open, setOpen] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -63,7 +63,7 @@ export function MessagesApp() {
             sendMessage();
           }}
         >
-          <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Message on Chatto..." />
+          <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Message on Chat..." />
           <button type="submit" aria-label="Send">
             <Send size={14} />
           </button>

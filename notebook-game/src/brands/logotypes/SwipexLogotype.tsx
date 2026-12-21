@@ -6,7 +6,7 @@ function safeId(raw: string) {
 }
 
 /**
- * Swipex brand logotype (card-network).
+ * Debit brand logotype (card-network).
  * Palette: ['#E0E7FF', '#A5B4FC', '#4F46E5', '#312E81', '#C9A227']
  * Kinetic italic payment-network wordmark with a tapered swipe blade underline
  * — no symbol, no colored box.
@@ -18,13 +18,10 @@ export function SwipexLogotype({ palette }: BespokeLogotypeProps) {
   const gold = palette?.[4] ?? '#C9A227';
 
   return (
-    <div className="logotype logotype--swipex" aria-label="Swipex logo">
+    <div className="logotype logotype--swipex" aria-label="Debit logo">
       <div className="logotype-sx-row">
         <span className="logotype-sx-swipe" style={{ color: deep }}>
-          SWIPE
-        </span>
-        <span className="logotype-sx-x" style={{ color: core }}>
-          X
+          DEBIT
         </span>
       </div>
       <svg

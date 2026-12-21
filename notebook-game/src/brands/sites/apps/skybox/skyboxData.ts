@@ -1,5 +1,5 @@
 /**
- * Skybox cloud contents for the web app demo, mirroring the Glide browser
+ * Legacy Cloud cloud contents for the web app demo, mirroring the Legacy Browser browser
  * site (src/os/data/sites.ts): a backup folder, signed contract, a backup
  * shared by Marina, and files that require a password to open.
  */
@@ -10,7 +10,7 @@ export interface SkyItem {
   id: string;
   name: string;
   kind: SkyKind;
-  /** Parent folder path ('' = My Skybox root). */
+  /** Parent folder path ('' = My Legacy Cloud root). */
   path: string;
   size: string;
   modified: string;

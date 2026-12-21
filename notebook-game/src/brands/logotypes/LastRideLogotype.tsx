@@ -1,7 +1,7 @@
 import type { BespokeLogotypeProps } from './types';
 
 /**
- * LastRide brand logotype (ride-hailing).
+ * Last Ride brand logotype (ride-hailing).
  * Palette: ['#F8E7C4', '#F5B942', '#E36A2C', '#2A241E', '#D7263D']
  * Stark uppercase transit wordmark with an orange-to-stop-red brake bar — no symbol, no colored box.
  */
@@ -11,7 +11,7 @@ export function LastRideLogotype({ palette }: BespokeLogotypeProps) {
   const red = palette?.[4] ?? '#D7263D';
 
   return (
-    <div className="logotype logotype--last-ride" aria-label="LastRide logo">
+    <div className="logotype logotype--last-ride" aria-label="Last Ride logo">
       <div className="logotype-lr-row">
         <span className="logotype-lr-last" style={{ color: asphalt }}>
           LAST

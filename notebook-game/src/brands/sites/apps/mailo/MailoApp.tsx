@@ -14,7 +14,7 @@ interface MailoAppProps {
   palette: string[];
 }
 
-/** Mailo web app: sign-in first (unless the monopoly session already exists), then the inbox. */
+/** LeMail web app: sign-in first (unless the monopoly session already exists), then the inbox. */
 export function MailoApp({ mobile, sessionAccount, startInGame, onSignIn, onOpenSite, palette }: MailoAppProps) {
   const [signedIn, setSignedIn] = useState(sessionAccount !== null);
   const [account, setAccount] = useState<string | null>(sessionAccount);

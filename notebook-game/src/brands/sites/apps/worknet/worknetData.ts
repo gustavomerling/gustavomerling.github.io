@@ -1,5 +1,5 @@
 /**
- * Worknet content for the Glasshouse web app demo: the professional room
+ * Careers content for the Glasshouse web app demo: the professional room
  * of the house — profile, suggested people and open roles.
  */
 

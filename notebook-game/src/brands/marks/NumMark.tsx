@@ -1,8 +1,8 @@
 import { OblivionPlate } from './OblivionPlate';
 import type { BespokeMarkProps } from './types';
 
-/** Num brand mark (calculator): slate keypad body displaying a stylized amber-slashed 7. */
-export function NumMark({ size = 68, bare = false, palette, label = 'Num' }: BespokeMarkProps) {
+/** Calculator brand mark (calculator): slate keypad body displaying a stylized amber-slashed 7. */
+export function NumMark({ size = 68, bare = false, palette, label = 'Calculator' }: BespokeMarkProps) {
   const tint = palette?.[0] ?? '#F1F5F9';
   const light = palette?.[1] ?? '#CBD5E1';
   const core = palette?.[2] ?? '#64748B';

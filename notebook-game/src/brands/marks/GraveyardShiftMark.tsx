@@ -6,11 +6,11 @@ function safeId(raw: string) {
 }
 
 /**
- * Graveyard Shift monopoly emblem (transport).
+ * Last Mile monopoly emblem (transport).
  * House palette: ['#F4E2C4', '#E7A04A', '#D4652C', '#241C16', '#E23B32']
  * Night-asphalt slab with hazard stripes, crescent headlight moon, and staggered speed trails.
  */
-export function GraveyardShiftMark({ size = 72, bare = false, palette, label = 'Graveyard Shift' }: BespokeMarkProps) {
+export function GraveyardShiftMark({ size = 72, bare = false, palette, label = 'Last Mile' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const cream = palette?.[0] ?? '#F4E2C4';
   const amber = palette?.[1] ?? '#E7A04A';

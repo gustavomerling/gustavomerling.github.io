@@ -1,5 +1,5 @@
 /**
- * Wayfinder places and history, mirroring the Glide browser site and the
+ * Legacy Maps places and history, mirroring the Legacy Browser browser site and the
  * notebook source app (timeline / saved places / recent searches).
  * Coordinates are in the procedural map's world space (640 x 480).
  */

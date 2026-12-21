@@ -6,12 +6,12 @@ function safeId(raw: string) {
 }
 
 /**
- * Swipex brand mark (card-network — Visa / Mastercard analogue).
+ * Debit brand mark (card-network — Visa / Mastercard analogue).
  * Palette: ['#E0E7FF', '#A5B4FC', '#4F46E5', '#312E81', '#C9A227']
  * Layered payment card stack sliced cleanly by a kinetic swipe chevron arrow,
  * with a brushed gold EMV contact chip and magnetic stripe.
  */
-export function SwipexMark({ size = 68, bare = false, palette, label = 'Swipex' }: BespokeMarkProps) {
+export function SwipexMark({ size = 68, bare = false, palette, label = 'Debit' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const tint = palette?.[0] ?? '#E0E7FF';
   const soft = palette?.[1] ?? '#A5B4FC';
@@ -71,7 +71,7 @@ export function SwipexMark({ size = 68, bare = false, palette, label = 'Swipex' 
 
       {!bare && (
         <g>
-          {/* Iron Vault family chamfered dark plate */}
+          {/* Estate family chamfered dark plate */}
           <rect x="1" y="1" width="62" height="62" rx="12" fill={`url(#sx-plate-${uid})`} />
           <rect
             x="1.75"
@@ -95,7 +95,7 @@ export function SwipexMark({ size = 68, bare = false, palette, label = 'Swipex' 
             strokeOpacity="0.22"
             strokeWidth="1"
           />
-          {/* Subtle corner registration dots matching Iron Vault family */}
+          {/* Subtle corner registration dots matching Estate family */}
           {[
             [10.2, 10.2],
             [53.8, 10.2],

@@ -6,8 +6,8 @@ function safeId(raw: string) {
   return raw.replace(/[^a-zA-Z0-9_-]/g, '');
 }
 
-/** LastPic brand mark (photos): crimson landscape photo with jagged torn corner. */
-export function LastPicMark({ size = 68, bare = false, palette, label = 'LastPic' }: BespokeMarkProps) {
+/** Gallery brand mark (photos): crimson landscape photo with jagged torn corner. */
+export function LastPicMark({ size = 68, bare = false, palette, label = 'Gallery' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const tint = palette?.[0] ?? '#FFE4E6';
   const light = palette?.[1] ?? '#FB7185';

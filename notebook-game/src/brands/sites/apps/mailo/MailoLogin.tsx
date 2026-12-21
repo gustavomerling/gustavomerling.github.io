@@ -6,16 +6,16 @@ interface MailoLoginProps {
   onOpenSite: () => void;
 }
 
-/** Mailo sign-in page shown before the inbox (shared monopoly login). */
+/** LeMail sign-in page shown before the inbox (shared monopoly login). */
 export function MailoLogin({ palette, onSignIn, onOpenSite }: MailoLoginProps) {
   return (
     <MonopolyLogin
       brandId="email"
-      name="Mailo"
-      title="Sign in to Mailo"
-      subtitle="One account for every Oblivion service."
-      learnMoreText="Learn more about Mailo — mail that outlives the mailbox."
-      emailPlaceholder="you@oblivion.mail"
+      name="LeMail"
+      title="Sign in to LeMail"
+      subtitle="One account for every Legacy service."
+      learnMoreText="Learn more about LeMail — mail that outlives the mailbox."
+      emailPlaceholder="you@legacy.mail"
       palette={palette}
       onSignIn={onSignIn}
       onOpenSite={onOpenSite}

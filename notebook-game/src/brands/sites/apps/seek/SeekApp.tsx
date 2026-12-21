@@ -36,7 +36,7 @@ function hits(text: string, terms: string[]): boolean {
   return terms.some((t) => hay.includes(t));
 }
 
-/** Seek web app: autocomplete dropdown while typing; Enter opens a Google-like results page (apps + news + forum). */
+/** Search Party web app: autocomplete dropdown while typing; Enter opens a Google-like results page (apps + news + forum). */
 export function SeekApp({ mobile, onOpenBrand, onOpenSeekTarget, onOpenSite, palette }: SeekAppProps) {
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState<string | null>(null);
@@ -61,8 +61,8 @@ export function SeekApp({ mobile, onOpenBrand, onOpenSeekTarget, onOpenSite, pal
 
   const suggestions: Suggestion[] = [
     ...appResults.slice(0, 4).map((e) => ({ kind: 'App' as const, label: e.name, sub: e.domain, brandId: e.brandId, appId: entryForBrand(e.brandId)?.appId })),
-    ...newsResults.slice(0, 2).map((a) => ({ kind: 'News' as const, label: a.title, sub: `Beacon · ${a.section}`, brandId: 'news-portal', appId: 'beacon', itemId: a.id })),
-    ...forumResults.slice(0, 2).map((t) => ({ kind: 'Forum' as const, label: t.title, sub: `Plaza · ${t.category}`, brandId: 'forum', appId: 'plaza', itemId: t.id })),
+    ...newsResults.slice(0, 2).map((a) => ({ kind: 'News' as const, label: a.title, sub: `Headlines · ${a.section}`, brandId: 'news-portal', appId: 'beacon', itemId: a.id })),
+    ...forumResults.slice(0, 2).map((t) => ({ kind: 'Forum' as const, label: t.title, sub: `Forum · ${t.category}`, brandId: 'forum', appId: 'plaza', itemId: t.id })),
   ];
 
   const submittedTerms = termsOf(submitted ?? '');
@@ -91,7 +91,7 @@ export function SeekApp({ mobile, onOpenBrand, onOpenSeekTarget, onOpenSite, pal
   return (
     <div className={`bs-seek${mobile ? ' bs-seek--mobile' : ''}`}>
       <div className="bs-seek-logo">
-        <LogotypeView id="search" kind="brand" name="Seek" palette={palette} />
+        <LogotypeView id="search" kind="brand" name="Search Party" palette={palette} />
       </div>
 
       <div className="bs-seek-wrap">
@@ -148,7 +148,7 @@ export function SeekApp({ mobile, onOpenBrand, onOpenSeekTarget, onOpenSite, pal
           </p>
 
           {submittedApps.length === 0 && submittedNews.length === 0 && submittedForum.length === 0 ? (
-            <p className="bs-seek-empty">Nothing found for “{submitted}”. Seek is looking, or is not saying.</p>
+            <p className="bs-seek-empty">Nothing found for “{submitted}”. Search Party is looking, or is not saying.</p>
           ) : (
             <ul className="bs-seek-results bs-seek-results--list">
               {submittedApps.map((entry) => (
@@ -169,7 +169,7 @@ export function SeekApp({ mobile, onOpenBrand, onOpenSeekTarget, onOpenSite, pal
                     <BrandLogo brandId="news-portal" size={28} palette={paletteFor('news-portal')} />
                     <span className="bs-seek-result-text">
                       <strong>{a.title}</strong>
-                      <span className="bs-seek-result-domain">beacon.leak · {a.section} · {a.byline}</span>
+                      <span className="bs-seek-result-domain">headlines.leak · {a.section} · {a.byline}</span>
                       <span className="bs-seek-result-summary">{a.dek}</span>
                     </span>
                   </button>
@@ -181,7 +181,7 @@ export function SeekApp({ mobile, onOpenBrand, onOpenSeekTarget, onOpenSite, pal
                     <BrandLogo brandId="forum" size={28} palette={paletteFor('forum')} />
                     <span className="bs-seek-result-text">
                       <strong>{t.title}</strong>
-                      <span className="bs-seek-result-domain">plaza.leak · {t.category} · by {t.author}</span>
+                      <span className="bs-seek-result-domain">forum.leak · {t.category} · by {t.author}</span>
                       <span className="bs-seek-result-summary">{t.teaser}</span>
                     </span>
                   </button>
@@ -212,7 +212,7 @@ export function SeekApp({ mobile, onOpenBrand, onOpenSeekTarget, onOpenSite, pal
             ))}
           </div>
           <button type="button" className="bs-seek-hint" onClick={onOpenSite}>
-            <Newspaper size={13} aria-hidden /> Learn more about Seek — and every Oblivion service it connects.
+            <Newspaper size={13} aria-hidden /> Learn more about Search Party — and every Legacy service it connects.
           </button>
         </div>
       ) : (

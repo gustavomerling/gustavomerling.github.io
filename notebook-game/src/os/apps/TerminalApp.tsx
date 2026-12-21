@@ -126,7 +126,7 @@ export function TerminalApp() {
         break;
       case 'neofetch':
         push(
-          { text: '  Lumos 1.0 (Oblivion)' },
+          { text: '  Legacy OS 1.0' },
           { text: `  profile: ${profile === 'work' ? 'Work' : 'Inherited'}` },
           { text: '  display: 640 × 360' },
           { text: `  open windows: ${useGame.getState().osWindows.length}` },

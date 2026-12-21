@@ -30,7 +30,7 @@ interface BancoHomeProps {
   holder: string;
 }
 
-/** Banco home: checking and savings, a savings transfer form and the statement. */
+/** Estate Bank home: checking and savings, a savings transfer form and the statement. */
 export function BancoHome({ mobile, palette, holder }: BancoHomeProps) {
   const [checking, setChecking] = useState(BANCO_CHECKING_START);
   const [savings, setSavings] = useState(BANCO_SAVINGS_START);
@@ -99,7 +99,7 @@ export function BancoHome({ mobile, palette, holder }: BancoHomeProps) {
     <div className={`bs-gh bs-bank${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head">
         <span className="bs-gh-logo">
-          <LogotypeView id="bank" kind="brand" name="Banco" palette={palette} />
+          <LogotypeView id="bank" kind="brand" name="Estate Bank" palette={palette} />
         </span>
         <span className="bs-mail-search">
           <Search size={16} aria-hidden />

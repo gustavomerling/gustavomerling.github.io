@@ -6,11 +6,11 @@ function safeId(raw: string) {
 }
 
 /**
- * Reporta brand mark (police-report — B.O. App analogue).
+ * Report brand mark (police-report — B.O. App analogue).
  * Palette: ['#F5F0E6', '#BFDBFE', '#1E40AF', '#172554', '#B45309']
  * Official dossier clipboard with ochre clasp, report bars, and stamped closed checkmark badge.
  */
-export function ReportaMark({ size = 68, bare = false, palette, label = 'Reporta' }: BespokeMarkProps) {
+export function ReportaMark({ size = 68, bare = false, palette, label = 'Report' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const paper = palette?.[0] ?? '#F5F0E6';
   const light = palette?.[1] ?? '#BFDBFE';

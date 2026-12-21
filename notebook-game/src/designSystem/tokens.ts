@@ -1,4 +1,4 @@
-// Shared Oblivion OS Design System tokens referenced by both Lumos (desktop) and Pockit (mobile).
+// Shared Legacy OS Design System tokens referenced by both Legacy OS (desktop) and Legacy Mobile (mobile).
 
 export interface ColorToken {
   name: string;
@@ -35,9 +35,9 @@ export const COLOR_TOKENS: ColorToken[] = [
 ];
 
 export const TYPE_TOKENS: TypeToken[] = [
-  { label: 'Display', sample: 'Oblivion OS', spec: '20px · 700', size: 20, weight: 700 },
+  { label: 'Display', sample: 'Legacy OS', spec: '20px · 700', size: 20, weight: 700 },
   { label: 'Title', sample: 'System Preferences', spec: '13px · 600', size: 13, weight: 600 },
-  { label: 'Body', sample: 'Unified chrome across Lumos & Pockit.', spec: '11px · 400', size: 11, weight: 400 },
+  { label: 'Body', sample: 'Unified chrome across Legacy OS & Legacy Mobile.', spec: '11px · 400', size: 11, weight: 400 },
   { label: 'Caption', sample: 'Updated · 640 × 360 / 360 × 640', spec: '9.5px · 500', size: 9.5, weight: 500 },
   { label: 'Mono', sample: '--ob-radius-icon: 22%', spec: '10px · 500', size: 10, weight: 500, mono: true },
 ];
@@ -55,14 +55,14 @@ export const SYSTEM_ICON_IDS = ['phone', 'camera', 'settings', 'mailgame', 'desi
 export type SystemIconId = (typeof SYSTEM_ICON_IDS)[number];
 
 export const BRAND_ICON_SAMPLE = [
-  { brandId: 'browser', label: 'Glide' },
-  { brandId: 'email', label: 'Mailo' },
-  { brandId: 'messaging', label: 'Chatto' },
-  { brandId: 'maps', label: 'Wayfinder' },
-  { brandId: 'photos', label: 'LastPic' },
-  { brandId: 'bank', label: 'Banco' },
-  { brandId: 'ride-hailing', label: 'LastRide' },
-  { brandId: 'spreadsheet', label: 'Grid' },
+  { brandId: 'browser', label: 'Legacy Browser' },
+  { brandId: 'email', label: 'LeMail' },
+  { brandId: 'messaging', label: 'Chat' },
+  { brandId: 'maps', label: 'Legacy Maps' },
+  { brandId: 'photos', label: 'Gallery' },
+  { brandId: 'bank', label: 'Estate Bank' },
+  { brandId: 'ride-hailing', label: 'Last Ride' },
+  { brandId: 'spreadsheet', label: 'Sheets' },
 ];
 
 export const DS_TABS = ['overview', 'colors', 'type', 'controls', 'icons'] as const;

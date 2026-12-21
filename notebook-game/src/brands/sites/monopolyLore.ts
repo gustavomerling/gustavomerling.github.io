@@ -37,7 +37,7 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
   tech: {
     kicker: 'Technology group · One account since the first screen',
     heroSubtitle:
-      'Oblivion makes the screens — and everything that lives on them. The computer, the phone in your pocket and the tools between them all sign in with the same account, because your data should outlive every device you ever kept it on.',
+      'Legacy makes the screens — and everything that lives on them. The computer, the phone in your pocket and the tools between them all sign in with the same account, because your data should outlive every device you ever kept it on.',
     productStatLabel: 'products, one sign-in',
     stats: [
       { value: '2 screens', label: 'Desk and pocket, in sync' },
@@ -46,13 +46,13 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
     ],
     doctrine: {
       heading: 'The house doctrine',
-      intro: 'Four rules, kept since the first Lumos shipped. Everything Oblivion makes is measured against them.',
+      intro: 'Four rules, kept since the first Legacy OS shipped. Everything Legacy makes is measured against them.',
       cards: [
         {
           icon: 'layers',
           title: 'One account, every product',
-          body: 'Start something on Lumos, finish it on Pockit. Sign-in, settings and support follow the account — the family never asks who you are twice.',
-          badge: 'Oblivion',
+          body: 'Start something on Legacy OS, finish it on Legacy Mobile. Sign-in, settings and support follow the account — the family never asks who you are twice.',
+          badge: 'Legacy',
         },
         {
           icon: 'shield',
@@ -67,36 +67,36 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
         {
           icon: 'sparkles',
           title: 'Default, not chosen',
-          body: 'Lumos ships on the notebook. Glide is the browser. Oblivion products arrive first because they were already there — most days, that is enough.',
+          body: 'Legacy OS ships on the notebook. Legacy Browser is the browser. Legacy products arrive first because they were already there — most days, that is enough.',
         },
       ],
     },
     story: {
       title: 'How the screens learned to share one name',
       paragraphs: [
-        'Oblivion did not begin as a family of products. It began as one operating system on one notebook, and an observation nobody in the industry wanted to hear: people do not buy computers, phones and mailboxes — they keep a life in them, and carry that life from screen to screen. The company grew by absorbing the tools around that life one by one — the browser that opened it, the mailbox that held it, the calendar that scheduled it — until leaving Oblivion meant leaving all of them at once.',
-        'That arrangement is not hidden; it is the pitch. Every Oblivion product expects the others. Glide knows your Mailo account, Lumos backs up to Skybox before you ask, and Wayfinder remembers where every other product last saw you. Choose Oblivion once and the choice is made for every screen you will own. "Your data outlives you. Probably" is only the slogan. The keeping is policy.',
+        'Legacy did not begin as a family of products. It began as one operating system on one notebook, and an observation nobody in the industry wanted to hear: people do not buy computers, phones and mailboxes — they keep a life in them, and carry that life from screen to screen. The company grew by absorbing the tools around that life one by one — the browser that opened it, the mailbox that held it, the calendar that scheduled it — until leaving Legacy meant leaving all of them at once.',
+        'That arrangement is not hidden; it is the pitch. Every Legacy product expects the others. Legacy Browser knows your LeMail account, Legacy OS backs up to Legacy Cloud before you ask, and Legacy Maps remembers where every other product last saw you. Choose Legacy once and the choice is made for every screen you will own. "Your data outlives you. Probably" is only the slogan. The keeping is policy.',
       ],
     },
     quote: {
-      text: 'I stopped choosing software years ago. Oblivion had already chosen, and honestly it chooses fine.',
+      text: 'I stopped choosing software years ago. Legacy had already chosen, and honestly it chooses fine.',
       attribution: 'A customer since the first account — which is to say, since account one',
     },
     faq: [
       {
-        question: 'Is Oblivion one product, or many?',
+        question: 'Is Legacy one product, or many?',
         answer:
           'Many products, one account. The operating systems, browser, mail, maps, calendar, cloud and the small tools between them are separate programs with a single sign-in — which is precisely why driving away from the family is a bigger decision than it looks.',
       },
       {
         question: 'What happens to my files if I stop using a device?',
         answer:
-          'Nothing. Your files live in the account, not on the hardware. Skybox keeps its copy no matter what happens to the notebook or the phone, and the next Oblivion screen you sign into already has everything.',
+          'Nothing. Your files live in the account, not on the hardware. Legacy Cloud keeps its copy no matter what happens to the notebook or the phone, and the next Legacy screen you sign into already has everything.',
       },
       {
         question: 'Can I use another company’s browser or mail?',
         answer:
-          'Of course. Lumos will not stop you. It will simply ask, once, politely, whether you are sure — and remember your answer the way Oblivion remembers everything else.',
+          'Of course. Legacy OS will not stop you. It will simply ask, once, politely, whether you are sure — and remember your answer the way Legacy remembers everything else.',
       },
     ],
     cta: {
@@ -128,7 +128,7 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
         {
           icon: 'users',
           title: 'Everyone you know, one tap away',
-          body: 'GhostFace holds the graph of your friendships so the other services do not have to guess. Your people are already here. They usually arrive before you do.',
+          body: 'Friends holds the graph of your friendships so the other services do not have to guess. Your people are already here. They usually arrive before you do.',
         },
         {
           icon: 'lock',
@@ -138,7 +138,7 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
         {
           icon: 'sparkles',
           title: 'A face for every room',
-          body: 'Picta for the photographs, Chirp for the half-second thoughts, Worknet for the serious face. Same person, better lighting in each room.',
+          body: 'Exposure for the photographs, Posts for the half-second thoughts, Careers for the serious face. Same person, better lighting in each room.',
         },
       ],
     },
@@ -146,7 +146,7 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
       title: 'Built from glass, on purpose',
       paragraphs: [
         'Glasshouse began with a photograph-sharing app and a marketing idea its rivals called reckless: promise nothing private. Every post would be public, every wall transparent, every life lived at the front of the house. Users came anyway — people have always preferred an audience to a locked room — and the company grew window by window into the group it is today.',
-        'Each service is another room in the same house. Chatto carries the conversations through the glass; Picta shows the pictures; GhostFace keeps everyone you know in one long corridor; Chirp lets the whole house hear a thought before it is finished; Worknet displays the career; Matcha handles the romance. Nobody can see out, as the slogan says. But take a moment in any room, and everyone inside can see in.',
+        'Each service is another room in the same house. Chat carries the conversations through the glass; Exposure shows the pictures; Friends keeps everyone you know in one long corridor; Posts lets the whole house hear a thought before it is finished; Careers displays the career; Singles handles the romance. Nobody can see out, as the slogan says. But take a moment in any room, and everyone inside can see in.',
       ],
     },
     quote: {
@@ -179,7 +179,7 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
   transport: {
     kicker: 'Transport & delivery group · The night shift',
     heroSubtitle:
-      'Graveyard Shift moves people and dinners through the hours nobody else wants to work. Rides, fares and food arrive while the city sleeps — usually.',
+      'Last Mile moves people and dinners through the hours nobody else wants to work. Rides, fares and food arrive while the city sleeps — usually.',
     productStatLabel: 'services on shift',
     stats: [
       { value: '24/7', label: 'Rides at 3 a.m. count too' },
@@ -188,7 +188,7 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
     ],
     doctrine: {
       heading: 'Working the night shift',
-      intro: 'Daytime transport is a commodity. Graveyard Shift built its name on the hours between midnight and dawn — and never quite clocked out.',
+      intro: 'Daytime transport is a commodity. Last Mile built its name on the hours between midnight and dawn — and never quite clocked out.',
       cards: [
         {
           icon: 'moon',
@@ -216,8 +216,8 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
     story: {
       title: 'The company that works while the city sleeps',
       paragraphs: [
-        'Graveyard Shift began as a night-taxi cooperative: a handful of drivers, one dispatch radio, and the airport runs nobody else would take. The name was a joke at first. Then came the second car, the third, the food couriers who borrowed the same radio — and the joke became the largest night operation in the city, because the night, it turned out, had been underserved all along.',
-        'Today the group moves more people after midnight than most fleets move all day. LastRide takes them where they are going, FinalFare prices the trip before it starts, and DeadFood brings dinner to whoever is still awake to eat it. The headlights are still on. Delivering while you sleep — or do not.',
+        'Last Mile began as a night-taxi cooperative: a handful of drivers, one dispatch radio, and the airport runs nobody else would take. The name was a joke at first. Then came the second car, the third, the food couriers who borrowed the same radio — and the joke became the largest night operation in the city, because the night, it turned out, had been underserved all along.',
+        'Today the group moves more people after midnight than most fleets move all day. Last Ride takes them where they are going, Last Cab prices the trip before it starts, and Takeout brings dinner to whoever is still awake to eat it. The headlights are still on. Delivering while you sleep — or do not.',
       ],
     },
     quote: {
@@ -228,17 +228,17 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
       {
         question: 'Why is my food cold?',
         answer:
-          'DeadFood couriers ride with the order from the moment the kitchen seals it; traffic, distance and the city’s own pace do the rest. Cold is a journey, and every journey on the shift is tracked to the minute.',
+          'Takeout couriers ride with the order from the moment the kitchen seals it; traffic, distance and the city’s own pace do the rest. Cold is a journey, and every journey on the shift is tracked to the minute.',
       },
       {
         question: 'Why did my trip end at the departure terminal?',
         answer:
-          'Because that is where the trip ended. LastRide records origin, route and final destination for every ride — receipts included — so the answer is always in your history, even when the answer is the airport.',
+          'Because that is where the trip ended. Last Ride records origin, route and final destination for every ride — receipts included — so the answer is always in your history, even when the answer is the airport.',
       },
       {
         question: 'Who is actually driving?',
         answer:
-          'Vetted contractors of the shift, metered and tracked from pickup to drop-off. FinalFare prices the ride up front, and the meter — crossed out at zero in our logo — is a promise, not a suggestion.',
+          'Vetted contractors of the shift, metered and tracked from pickup to drop-off. Last Cab prices the ride up front, and the meter — crossed out at zero in our logo — is a promise, not a suggestion.',
       },
     ],
     cta: {
@@ -250,7 +250,7 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
   finance: {
     kicker: 'Financial group · Brass, navy and the ledger',
     heroSubtitle:
-      'Iron Vault is the bank and the rails it runs on. Banco holds the money and Swipex moves it; between the two, every transaction is weighed, stamped and kept.',
+      'Estate is the bank and the rails it runs on. Estate Bank holds the money and Debit moves it; between the two, every transaction is weighed, stamped and kept.',
     productStatLabel: 'services, one ledger',
     stats: [
       { value: '1 ledger', label: 'Every movement written down' },
@@ -259,7 +259,7 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
     ],
     doctrine: {
       heading: 'Kept, not lost',
-      intro: 'Other banks talk about growth. Iron Vault talks about custody. The difference is the whole company.',
+      intro: 'Other banks talk about growth. Estate talks about custody. The difference is the whole company.',
       cards: [
         {
           icon: 'landmark',
@@ -275,25 +275,25 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
         {
           icon: 'eye',
           title: 'Every expense has an author',
-          body: 'A statement that only shows amounts is half a story. Banco shows who sent, who received and when — because money that moved is money that meant something.',
+          body: 'A statement that only shows amounts is half a story. Estate Bank shows who sent, who received and when — because money that moved is money that meant something.',
         },
         {
           icon: 'check',
           title: 'Stamped twice, swiped once',
-          body: 'Swipex authorizes, Banco settles, and the two stamps agree before the card leaves the reader. Declined is a word we use rarely and precisely.',
+          body: 'Debit authorizes, Estate Bank settles, and the two stamps agree before the card leaves the reader. Declined is a word we use rarely and precisely.',
         },
       ],
     },
     story: {
       title: 'A bank built like a vault, run like a ledger',
       paragraphs: [
-        'Iron Vault began as exactly what the name promises: a vault, with a bank attached for decoration that slowly became the business. The brass plate and the double frame were never just a logo — they were the operating principle, and they still are. Money rests inside the frame. What leaves, leaves in writing.',
-        'Swipex grew out of the same building: the card network that moves Iron Vault money between Banco accounts and every counter that accepts the swipe. Inside the group, a payment is a short walk down a corridor — instant, named, and remembered on both ends. Money in. Money stays in. The rest is bookkeeping, and bookkeeping is forever.',
+        'Estate began as a place to keep what people leave behind: a vault for wills and inheritances, with a bank attached for decoration that slowly became the business. The brass plate and the double frame were never just a logo — they were the operating principle, and they still are. Money rests inside the frame. What leaves, leaves in writing.',
+        'Debit grew out of the same building: the card network that moves Estate money between Estate Bank accounts and every counter that accepts the swipe. Inside the group, a payment is a short walk down a corridor — instant, named, and remembered on both ends. Money in. Money stays in. The rest is bookkeeping, and bookkeeping is forever.',
       ],
     },
     quote: {
       text: 'We do not lose money. We keep it. That is the entire service.',
-      attribution: 'Iron Vault, annual statement, page one',
+      attribution: 'Estate, annual statement, page one',
     },
     faq: [
       {
@@ -304,12 +304,12 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
       {
         question: 'Why does my statement show the sender’s name?',
         answer:
-          'Because a transfer without a name is a rumor. Banco records the author of every movement so the ledger can be read later by the only people who matter: you, and anyone entitled to ask.',
+          'Because a transfer without a name is a rumor. Estate Bank records the author of every movement so the ledger can be read later by the only people who matter: you, and anyone entitled to ask.',
       },
       {
         question: 'Where is my card accepted?',
         answer:
-          'Everywhere Swipex is accepted — which, inside the group’s rails, is everywhere money already goes. One swipe authorizes, Banco settles, and both sides of the corridor keep their copy.',
+          'Everywhere Debit is accepted — which, inside the group’s rails, is everywhere money already goes. One swipe authorizes, Estate Bank settles, and both sides of the corridor keep their copy.',
       },
     ],
     cta: {
@@ -335,30 +335,30 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
         {
           icon: 'newspaper',
           title: 'Publish first, verify in print',
-          body: 'Beacon leads with what is known at deadline and corrects in tomorrow’s edition, in the same size type. Speed is a policy; the correction is a tradition.',
+          body: 'Headlines leads with what is known at deadline and corrects in tomorrow’s edition, in the same size type. Speed is a policy; the correction is a tradition.',
           badge: 'Daily',
         },
         {
           icon: 'users',
           title: 'The square belongs to readers',
-          body: 'Plaza is the letters page that ate the newspaper: open topics, anonymous corners, and arguments that run long past the closing of the presses.',
+          body: 'Forum is the letters page that ate the newspaper: open topics, anonymous corners, and arguments that run long past the closing of the presses.',
         },
         {
           icon: 'shield',
           title: 'Records stay public',
-          body: 'Reporta keeps the official paper — reports, registries, stamps — filed where anyone entitled can find it. A record that disappears was never a record.',
+          body: 'Report keeps the official paper — reports, registries, stamps — filed where anyone entitled can find it. A record that disappears was never a record.',
         },
         {
           icon: 'eye',
           title: 'If it bleeds, it leads',
-          body: 'Morbid, yes. Honest, also yes. Beacon’s front page has carried the city’s worst mornings for decades, because those are the ones somebody must write down.',
+          body: 'Morbid, yes. Honest, also yes. Headlines’ front page has carried the city’s worst mornings for decades, because those are the ones somebody must write down.',
         },
       ],
     },
     story: {
       title: 'Truth is dead. We buried it — professionally.',
       paragraphs: [
-        'Daily Leak began with the two sections a city actually reads: the obituaries and the police blotter, printed side by side in ink that never quite dried. The paper grew the way papers do — a front page (Beacon), a letters column that outgrew the page (Plaza), and finally the records desk, digitized into Reporta, where the blotter became a filing system.',
+        'Daily Leak began with the two sections a city actually reads: the obituaries and the police blotter, printed side by side in ink that never quite dried. The paper grew the way papers do — a front page (Headlines), a letters column that outgrew the page (Forum), and finally the records desk, digitized into Report, where the blotter became a filing system.',
         'The group’s position is simple and printed on the masthead: we do not decide what is true. We decide what is written down, loudly, before breakfast, in copies that cannot be quietly edited afterwards. Truth is dead, the slogan says. We buried it — professionally, with witnesses, and kept the certificate.',
       ],
     },
@@ -370,7 +370,7 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
       {
         question: 'How do I send a tip?',
         answer:
-          'Through Plaza, where topics open anonymously and run until the city stops arguing. Beacon’s desk reads the square every morning; the same tip, printed twice, is just called reporting.',
+          'Through Forum, where topics open anonymously and run until the city stops arguing. Headlines’ desk reads the square every morning; the same tip, printed twice, is just called reporting.',
       },
       {
         question: 'Do you correct errors?',
@@ -380,7 +380,7 @@ export const MONOPOLY_LORE: Record<MonopolyId, MonopolyLore> = {
       {
         question: 'Why is a police-report service part of a media group?',
         answer:
-          'Because a public record belongs in public. Reporta files the official paper the way Beacon files the news: stamped, dated, and kept where witnesses can find it years later.',
+          'Because a public record belongs in public. Report files the official paper the way Headlines files the news: stamped, dated, and kept where witnesses can find it years later.',
       },
     ],
     cta: {

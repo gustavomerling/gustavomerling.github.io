@@ -6,8 +6,8 @@ function safeId(raw: string) {
   return raw.replace(/[^a-zA-Z0-9_-]/g, '');
 }
 
-/** Lumos brand mark (computer-os): warm sunburst lifting over a deep-navy taskbar bar. */
-export function LumosMark({ size = 68, bare = false, palette, label = 'Lumos' }: BespokeMarkProps) {
+/** Legacy OS brand mark (computer-os): warm sunburst lifting over a deep-navy taskbar bar. */
+export function LumosMark({ size = 68, bare = false, palette, label = 'Legacy OS' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const tint = palette?.[0] ?? '#FEF3C7';
   const light = palette?.[1] ?? '#FBBF24';

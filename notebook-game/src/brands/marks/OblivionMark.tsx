@@ -7,11 +7,11 @@ function safeId(raw: string) {
 }
 
 /**
- * Oblivion monopoly emblem (tech).
+ * Legacy monopoly emblem (tech).
  * Centered eclipse sphere sliced cleanly by an offset crescent ring,
  * anchored by a single warm amber spark leaking from the dark horizon.
  */
-export function OblivionMark({ size = 72, bare = false, palette, label = 'Oblivion' }: BespokeMarkProps) {
+export function OblivionMark({ size = 72, bare = false, palette, label = 'Legacy' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const tint = palette?.[0] ?? '#E6EDF7';
   const light = palette?.[1] ?? '#B7C6DE';

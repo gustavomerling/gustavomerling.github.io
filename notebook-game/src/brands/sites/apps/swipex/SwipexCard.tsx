@@ -4,13 +4,13 @@ interface SwipexCardProps {
   holder: string;
 }
 
-/** The Swipex credit card visual (virtual card ending 4821). */
+/** The Debit credit card visual (virtual card ending 4821). */
 export function SwipexCard({ holder }: SwipexCardProps) {
   return (
     <div
       className="bs-swx-card"
       role="img"
-      aria-label={`Swipex credit card ending ${SWIPEX_CARD.last4}`}
+      aria-label={`Debit credit card ending ${SWIPEX_CARD.last4}`}
     >
       <div className="bs-swx-card-top">
         <span className="bs-swx-card-brand">SWIPEX</span>

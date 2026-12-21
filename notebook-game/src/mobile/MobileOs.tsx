@@ -23,7 +23,7 @@ const INITIAL_NOTIFICATIONS: MobileNotification[] = [
   {
     id: 'n1',
     brandId: 'messaging',
-    app: 'Chatto',
+    app: 'Chat',
     title: 'Marina',
     body: 'I cannot take it anymore. I found out who it is.',
     time: '23:14',
@@ -31,7 +31,7 @@ const INITIAL_NOTIFICATIONS: MobileNotification[] = [
   {
     id: 'n2',
     brandId: 'bank',
-    app: 'Banco',
+    app: 'Estate Bank',
     title: 'Instant transfer sent',
     body: 'R$ 15,400.00 to Henrique Salles.',
     time: '18:07',
@@ -39,7 +39,7 @@ const INITIAL_NOTIFICATIONS: MobileNotification[] = [
   {
     id: 'n3',
     brandId: 'ride-hailing',
-    app: 'LastRide',
+    app: 'Last Ride',
     title: 'Trip completed',
     body: 'Airport → Departure Terminal · R$ 47.20.',
     time: 'yesterday',
@@ -47,7 +47,7 @@ const INITIAL_NOTIFICATIONS: MobileNotification[] = [
   {
     id: 'n4',
     brandId: 'food-delivery',
-    app: 'DeadFood',
+    app: 'Takeout',
     title: 'Order delivered',
     body: 'Left at reception. Probably still lukewarm.',
     time: 'yesterday',
@@ -62,7 +62,7 @@ const INITIAL_SETTINGS = {
   volume: 55,
 };
 
-// Pockit mobile operating system (by Oblivion).
+// Legacy Mobile mobile operating system (by Legacy).
 export function MobileOs() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [locked, setLocked] = useState(true);

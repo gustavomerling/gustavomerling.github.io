@@ -16,12 +16,12 @@ interface PlazaAppProps {
   mobile: boolean;
   onOpenSite: () => void;
   palette: string[];
-  /** Deep link from Seek: open this topic on mount / when the nonce changes. */
+  /** Deep link from Search Party: open this topic on mount / when the nonce changes. */
   initialTopicId?: string | null;
   initialPostNonce?: number | null;
 }
 
-/** Plaza web app: Daily Leak's public forum. No login; locked posts open with the press code. */
+/** Forum web app: Daily Leak's public forum. No login; locked posts open with the press code. */
 export function PlazaApp({ mobile, onOpenSite, palette, initialTopicId, initialPostNonce }: PlazaAppProps) {
   const [topics, setTopics] = useState<PlazaTopic[]>(PLAZA_TOPICS);
   const [unlocked, setUnlocked] = useState<ReadonlySet<string>>(new Set());
@@ -68,7 +68,7 @@ export function PlazaApp({ mobile, onOpenSite, palette, initialTopicId, initialP
   const guestName = (() => {
     try {
       const name = localStorage.getItem('notebook-game-player-name');
-      return name ? accountDisplayName(rememberedAccountEmail('plaza.leak')) : 'guest';
+      return name ? accountDisplayName(rememberedAccountEmail('forum.leak')) : 'guest';
     } catch {
       return 'guest';
     }
@@ -115,7 +115,7 @@ export function PlazaApp({ mobile, onOpenSite, palette, initialTopicId, initialP
     <div className={`bs-gh bs-plaza${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head">
         <span className="bs-gh-logo">
-          <LogotypeView id="forum" kind="brand" name="Plaza" palette={palette} />
+          <LogotypeView id="forum" kind="brand" name="Forum" palette={palette} />
         </span>
         <span className="bs-mail-search">
           <Search size={16} aria-hidden />
@@ -139,7 +139,7 @@ export function PlazaApp({ mobile, onOpenSite, palette, initialTopicId, initialP
         />
       ) : (
         <>
-          <p className="bs-plaza-tagline">The square belongs to readers. Posts. Ignored.</p>
+          <p className="bs-plaza-tagline">The square belongs to readers. Anonymous. Supposedly.</p>
 
           <div className="bs-plaza-newrow">
             <button type="button" className="bs-gh-action" onClick={() => setComposing((v) => !v)}>
@@ -235,7 +235,7 @@ export function PlazaApp({ mobile, onOpenSite, palette, initialTopicId, initialP
       )}
 
       <button type="button" className="bs-mail-learnmore" onClick={onOpenSite}>
-        Learn more about Plaza — posts. Ignored.
+        Learn more about Forum — anonymous. Supposedly.
       </button>
     </div>
   );

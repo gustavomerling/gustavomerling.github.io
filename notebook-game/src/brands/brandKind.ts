@@ -15,7 +15,7 @@ export type BrandKind =
   | 'News site';
 
 export const BRAND_KIND: Record<string, BrandKind> = {
-  // Oblivion
+  // Legacy
   'computer-os': 'OS',
   'mobile-os': 'OS',
   browser: 'Browser',
@@ -37,11 +37,11 @@ export const BRAND_KIND: Record<string, BrandKind> = {
   microblog: 'Web app',
   professional: 'Web app',
   dating: 'Web app',
-  // Graveyard Shift (web apps built; the mobile OS keeps the phone versions)
+  // Last Mile (web apps built; the mobile OS keeps the phone versions)
   'ride-hailing': 'Web app',
   'ride-hailing-alt': 'Web app',
   'food-delivery': 'Web app',
-  // Iron Vault
+  // Estate
   bank: 'Web app',
   'card-network': 'Web app',
   // Daily Leak

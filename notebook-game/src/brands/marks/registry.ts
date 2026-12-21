@@ -35,7 +35,7 @@ import { WorknetMark } from './WorknetMark';
 import type { BespokeMarkProps } from './types';
 
 export const BESPOKE_BRAND_MARKS: Record<string, ComponentType<BespokeMarkProps>> = {
-  // Oblivion (tech)
+  // Legacy (tech)
   'computer-os': LumosMark,
   'mobile-os': PockitMark,
   browser: GlideMark,
@@ -57,11 +57,11 @@ export const BESPOKE_BRAND_MARKS: Record<string, ComponentType<BespokeMarkProps>
   microblog: ChirpMark,
   professional: WorknetMark,
   dating: MatchaMark,
-  // Graveyard Shift (transport)
+  // Last Mile (transport)
   'ride-hailing': LastRideMark,
   'ride-hailing-alt': FinalFareMark,
   'food-delivery': DeadFoodMark,
-  // Iron Vault (finance)
+  // Estate (finance)
   bank: BancoMark,
   'card-network': SwipexMark,
   // Daily Leak (media)

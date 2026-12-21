@@ -16,7 +16,7 @@ interface SchedAppProps {
 const MONTH_FMT = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
 const DAY_FMT = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
-/** Sched web app: month grid with events, day panel below. */
+/** Deadlines web app: month grid with events, day panel below. */
 export function SchedApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette }: SchedAppProps) {
   const [account, setAccount] = useState<string | null>(sessionAccount);
   const [year, setYear] = useState(2026);
@@ -41,10 +41,10 @@ export function SchedApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
     return (
       <MonopolyLogin
         brandId="calendar"
-        name="Sched"
-        title="Sign in to Sched"
-        subtitle="Your calendar lives in your Oblivion account."
-        learnMoreText="Learn more about Sched — schedules. Rarely on time."
+        name="Deadlines"
+        title="Sign in to Deadlines"
+        subtitle="Your calendar lives in your Legacy account."
+        learnMoreText="Learn more about Deadlines — every line ends somewhere."
         palette={palette}
         onOpenSite={onOpenSite}
         onSignIn={(email) => {
@@ -60,7 +60,7 @@ export function SchedApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
       <header className="bs-sched-head">
         <span className="bs-sched-brand">
           <span className="bs-sched-logo">
-            <LogotypeView id="calendar" kind="brand" name="Sched" palette={palette} />
+            <LogotypeView id="calendar" kind="brand" name="Deadlines" palette={palette} />
           </span>
         </span>
         <span className="bs-sched-monthnav">
@@ -126,7 +126,7 @@ export function SchedApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
       </section>
 
       <button type="button" className="bs-sched-learnmore" onClick={onOpenSite}>
-        Learn more about Sched — schedules. Rarely on time.
+        Learn more about Deadlines — every line ends somewhere.
       </button>
     </div>
   );

@@ -1,8 +1,8 @@
 import { OblivionPlate } from './OblivionPlate';
 import type { BespokeMarkProps } from './types';
 
-/** Seek brand mark (search): magnifying glass with red zero-results cross inside the lens. */
-export function SeekMark({ size = 68, bare = false, palette, label = 'Seek' }: BespokeMarkProps) {
+/** Search Party brand mark (search): magnifying glass with red zero-results cross inside the lens. */
+export function SeekMark({ size = 68, bare = false, palette, label = 'Search Party' }: BespokeMarkProps) {
   const tint = palette?.[0] ?? '#DBEAFE';
   const light = palette?.[1] ?? '#60A5FA';
   const core = palette?.[2] ?? '#2563EB';

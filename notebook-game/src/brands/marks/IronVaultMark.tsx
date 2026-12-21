@@ -6,12 +6,12 @@ function safeId(raw: string) {
 }
 
 /**
- * Iron Vault monopoly emblem (finance).
+ * Estate monopoly emblem (finance).
  * House palette: ['#F6EBD3', '#E2C58A', '#B8893E', '#17233F', '#1E6B4A']
  * Armored vault door with a 3-spoke brass wheel, forged left hinges,
  * central keyhole boss, and a recessed ledger-green status jewel.
  */
-export function IronVaultMark({ size = 72, bare = false, palette, label = 'Iron Vault' }: BespokeMarkProps) {
+export function IronVaultMark({ size = 72, bare = false, palette, label = 'Estate' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const tint = palette?.[0] ?? '#F6EBD3';
   const light = palette?.[1] ?? '#E2C58A';

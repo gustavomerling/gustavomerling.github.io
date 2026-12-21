@@ -1,8 +1,8 @@
 import { OblivionPlate } from './OblivionPlate';
 import type { BespokeMarkProps } from './types';
 
-/** Sched brand mark (calendar): purple calendar tile carrying a minimal clock dial. */
-export function SchedMark({ size = 68, bare = false, palette, label = 'Sched' }: BespokeMarkProps) {
+/** Deadlines brand mark (calendar): purple calendar tile carrying a minimal clock dial. */
+export function SchedMark({ size = 68, bare = false, palette, label = 'Deadlines' }: BespokeMarkProps) {
   const tint = palette?.[0] ?? '#EDE9FE';
   const light = palette?.[1] ?? '#C4B5FD';
   const core = palette?.[2] ?? '#8B5CF6';

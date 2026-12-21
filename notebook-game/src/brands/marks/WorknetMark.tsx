@@ -6,10 +6,10 @@ function safeId(raw: string) {
 }
 
 /**
- * Worknet brand mark (professional — LinkedIn analogue).
+ * Careers brand mark (professional — LinkedIn analogue).
  * Palette: ['#DBEAFE', '#60A5FA', '#1D4ED8', '#1E3A8A', '#14B8A6']
  */
-export function WorknetMark({ size = 68, bare = false, palette, label = 'Worknet' }: BespokeMarkProps) {
+export function WorknetMark({ size = 68, bare = false, palette, label = 'Careers' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const light = palette?.[1] ?? '#60A5FA';
   const core = palette?.[2] ?? '#1D4ED8';

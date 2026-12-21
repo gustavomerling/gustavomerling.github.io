@@ -6,12 +6,12 @@ function safeId(raw: string) {
 }
 
 /**
- * Chirp brand mark (microblog).
+ * Posts brand mark (microblog).
  * Palette: ['#E0F2FE', '#38BDF8', '#0EA5E9', '#075985', '#F97316']
  * Original side-profile chirping bird head with crest tuft, open orange beak,
  * hollow round eye, and crisp soundwave arcs — no full-bird silhouette.
  */
-export function ChirpMark({ size = 68, bare = false, palette, label = 'Chirp' }: BespokeMarkProps) {
+export function ChirpMark({ size = 68, bare = false, palette, label = 'Posts' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const light = palette?.[1] ?? '#38BDF8';
   const core = palette?.[2] ?? '#0EA5E9';

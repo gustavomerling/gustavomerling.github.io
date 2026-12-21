@@ -22,7 +22,7 @@ const KIND_ICON = {
   archive: Archive,
 } as const;
 
-/** Filer preview: navigation bar, breadcrumbs, sorting, grid/list, subfolders. */
+/** Files preview: navigation bar, breadcrumbs, sorting, grid/list, subfolders. */
 export function FilerApp({ mobile, startInGame, palette }: FilerAppProps) {
   const [playing, setPlaying] = useState(Boolean(startInGame));
   const [path, setPath] = useState('');
@@ -77,7 +77,7 @@ export function FilerApp({ mobile, startInGame, palette }: FilerAppProps) {
 
   return (
     <div className={`bs-native${mobile ? ' bs-native--mobile' : ''}`}>
-      <AppBrandRow brandId="files" name="Filer" palette={palette} />
+      <AppBrandRow brandId="files" name="Files" palette={palette} />
 
       <div className="bs-filer-nav">
         <button

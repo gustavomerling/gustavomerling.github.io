@@ -1,7 +1,7 @@
 import type { BespokeLogotypeProps } from './types';
 
 /**
- * Plaza brand logotype (forum).
+ * Forum brand logotype (forum).
  * Palette: ['#F5F0E6', '#C4B5FD', '#6D28D9', '#3B0764', '#A16207']
  * Clean lowercase community wordmark with purple square stop and dotted ochre rule — no symbol, no colored box.
  */
@@ -11,10 +11,10 @@ export function PlazaLogotype({ palette }: BespokeLogotypeProps) {
   const ochre = palette?.[4] ?? '#A16207';
 
   return (
-    <div className="logotype logotype--plaza" aria-label="Plaza logo">
+    <div className="logotype logotype--plaza" aria-label="Forum logo">
       <div className="logotype-pz-row">
         <span className="logotype-pz-name" style={{ color: deep }}>
-          plaza
+          forum
         </span>
         <span className="logotype-pz-stop" style={{ background: purple }} aria-hidden="true" />
       </div>

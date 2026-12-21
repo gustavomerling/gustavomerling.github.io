@@ -1,6 +1,6 @@
 /**
- * Mailo inbox content for the web app demo. Mirrors the inherited-profile
- * mailbox already used by the Glide browser site (src/os/data/sites.ts),
+ * LeMail inbox content for the web app demo. Mirrors the inherited-profile
+ * mailbox already used by the Legacy Browser browser site (src/os/data/sites.ts),
  * kept here so the brands layer stays self-contained.
  */
 
@@ -60,14 +60,14 @@ export const MAIL_MESSAGES: MailMessage[] = [
   {
     id: 'm3',
     folder: 'inbox',
-    from: 'Banco',
+    from: 'Estate Bank',
     subject: 'Movement alert',
     time: 'Yesterday',
     unread: true,
     attachment: 'statement_0314.pdf',
     body: [
       'An instant transfer of R$ 15,400.00 was completed from your checking account.',
-      'If you did not recognize this movement, sign in to Banco and review the statement. Iron Vault keeps every movement in writing.',
+      'If you did not recognize this movement, sign in to Estate Bank and review the statement. Estate keeps every movement in writing.',
     ],
   },
   {
@@ -95,7 +95,7 @@ export const MAIL_MESSAGES: MailMessage[] = [
     from: 'You',
     subject: 'Address confirmation',
     time: '03/09',
-    body: ['Confirming the new address for delivery. Palm Street is no longer correct; use the address in Skybox.'],
+    body: ['Confirming the new address for delivery. Palm Street is no longer correct; use the address in Legacy Cloud.'],
   },
   {
     id: 'm7',

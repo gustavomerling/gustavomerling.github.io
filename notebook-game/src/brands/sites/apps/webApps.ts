@@ -4,16 +4,16 @@
  * the app inside the modal instead of scrolling. Built one by one —
  * brand sites not listed yet keep the generic "Get started" scroll CTA.
  *
- * Planned order (the 14 web apps): search (Seek, built), email (Mailo,
- * built, behind a login page), maps (Wayfinder, built, with a login-gated
- * history), calendar (Sched, built), cloud (Skybox, built), messaging (Chatto,
- * built), photo-social (Picta, built), general-social (GhostFace, built),
- * microblog (Chirp, built), professional (Worknet, built), dating (Matcha,
+ * Planned order (the 14 web apps): search (Search Party, built), email (LeMail,
+ * built, behind a login page), maps (Legacy Maps, built, with a login-gated
+ * history), calendar (Deadlines, built), cloud (Legacy Cloud, built), messaging (Chat,
+ * built), photo-social (Exposure, built), general-social (Friends, built),
+ * microblog (Posts, built), professional (Careers, built), dating (Singles,
  * built).
- * Graveyard Shift's three (LastRide, FinalFare, DeadFood) are built too;
- * they open directly, without a login gate. Iron Vault's Banco and Swipex
- * share one login (finance session); Daily Leak's Beacon (news portal),
- * Plaza (forum, with locked posts) and Reporta are public (no login).
+ * Last Mile's three (Last Ride, Last Cab, Takeout) are built too;
+ * they open directly, without a login gate. Estate's Estate Bank and Debit
+ * share one login (finance session); Daily Leak's Headlines (news portal),
+ * Forum (forum, with locked posts) and Report are public (no login).
  */
 
 export interface WebAppDef {
@@ -30,21 +30,21 @@ export const WEB_APPS: Record<string, WebAppDef> = {
   email: { id: 'mailo', brandId: 'email', ctaLabel: 'Sign in' },
   maps: { id: 'wayfinder', brandId: 'maps', ctaLabel: 'Open maps' },
   calendar: { id: 'sched', brandId: 'calendar', ctaLabel: 'Open calendar' },
-  cloud: { id: 'skybox', brandId: 'cloud', ctaLabel: 'Open Skybox' },
+  cloud: { id: 'skybox', brandId: 'cloud', ctaLabel: 'Open Legacy Cloud' },
   messaging: { id: 'chatto', brandId: 'messaging', ctaLabel: 'Start chatting' },
-  'photo-social': { id: 'picta', brandId: 'photo-social', ctaLabel: 'Open Picta' },
-  'general-social': { id: 'ghostface', brandId: 'general-social', ctaLabel: 'Open GhostFace' },
-  microblog: { id: 'chirp', brandId: 'microblog', ctaLabel: 'Start chirping' },
-  professional: { id: 'worknet', brandId: 'professional', ctaLabel: 'Open Worknet' },
+  'photo-social': { id: 'picta', brandId: 'photo-social', ctaLabel: 'Open Exposure' },
+  'general-social': { id: 'ghostface', brandId: 'general-social', ctaLabel: 'Open Friends' },
+  microblog: { id: 'chirp', brandId: 'microblog', ctaLabel: 'Start posting' },
+  professional: { id: 'worknet', brandId: 'professional', ctaLabel: 'Open Careers' },
   dating: { id: 'matcha', brandId: 'dating', ctaLabel: 'Find a match' },
-  'ride-hailing': { id: 'lastride', brandId: 'ride-hailing', ctaLabel: 'Open LastRide' },
-  'ride-hailing-alt': { id: 'finalfare', brandId: 'ride-hailing-alt', ctaLabel: 'Open FinalFare' },
-  'food-delivery': { id: 'deadfood', brandId: 'food-delivery', ctaLabel: 'Open DeadFood' },
-  bank: { id: 'banco', brandId: 'bank', ctaLabel: 'Open Banco' },
-  'card-network': { id: 'swipex', brandId: 'card-network', ctaLabel: 'Open Swipex' },
-  'news-portal': { id: 'beacon', brandId: 'news-portal', ctaLabel: 'Read Beacon' },
-  forum: { id: 'plaza', brandId: 'forum', ctaLabel: 'Open Plaza' },
-  'police-report': { id: 'reporta', brandId: 'police-report', ctaLabel: 'Open Reporta' },
+  'ride-hailing': { id: 'lastride', brandId: 'ride-hailing', ctaLabel: 'Open Last Ride' },
+  'ride-hailing-alt': { id: 'finalfare', brandId: 'ride-hailing-alt', ctaLabel: 'Open Last Cab' },
+  'food-delivery': { id: 'deadfood', brandId: 'food-delivery', ctaLabel: 'Open Takeout' },
+  bank: { id: 'banco', brandId: 'bank', ctaLabel: 'Open Estate Bank' },
+  'card-network': { id: 'swipex', brandId: 'card-network', ctaLabel: 'Open Debit' },
+  'news-portal': { id: 'beacon', brandId: 'news-portal', ctaLabel: 'Read Headlines' },
+  forum: { id: 'plaza', brandId: 'forum', ctaLabel: 'Open Forum' },
+  'police-report': { id: 'reporta', brandId: 'police-report', ctaLabel: 'Open Report' },
 };
 
 export function webAppForBrand(brandId: string): WebAppDef | undefined {

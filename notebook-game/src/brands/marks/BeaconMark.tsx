@@ -6,11 +6,11 @@ function safeId(raw: string) {
 }
 
 /**
- * Beacon brand mark (news-portal — G1 / Globo analogue).
+ * Headlines brand mark (news-portal — G1 / Globo analogue).
  * Palette: ['#F5F0E6', '#D6C8AE', '#8C1D18', '#4A0E0E', '#B45309']
  * Brutalist broadcast signal tower topped with a crisp 2-color watching eye between the radio waves.
  */
-export function BeaconMark({ size = 68, bare = false, palette, label = 'Beacon' }: BespokeMarkProps) {
+export function BeaconMark({ size = 68, bare = false, palette, label = 'Headlines' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const paper = palette?.[0] ?? '#F5F0E6';
   const warm = palette?.[1] ?? '#D6C8AE';

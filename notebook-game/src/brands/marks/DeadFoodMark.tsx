@@ -6,11 +6,11 @@ function safeId(raw: string) {
 }
 
 /**
- * DeadFood brand mark (food-delivery — iFood analogue).
+ * Takeout brand mark (food-delivery — iFood analogue).
  * Palette: ['#FDE8C8', '#F0A05A', '#C5362B', '#6E1414', '#E2C56A']
  * Chunky fast-food burger with sesame bun, melted cheese edge, and a grinning skull carved into the patty.
  */
-export function DeadFoodMark({ size = 68, bare = false, palette, label = 'DeadFood' }: BespokeMarkProps) {
+export function DeadFoodMark({ size = 68, bare = false, palette, label = 'Takeout' }: BespokeMarkProps) {
   const uid = safeId(useId());
   const cream = palette?.[0] ?? '#FDE8C8';
   const bun = palette?.[1] ?? '#F0A05A';

@@ -11,7 +11,7 @@ interface LockScreenProps {
   onUnlock: () => void;
 }
 
-// Pockit lock screen with live swipe-up drag to unlock (plus click fallback).
+// Legacy Mobile lock screen with live swipe-up drag to unlock (plus click fallback).
 export function LockScreen({ time, date, notifications, onUnlock }: LockScreenProps) {
   const startY = useRef<number | null>(null);
   const moved = useRef(false);
@@ -61,7 +61,7 @@ export function LockScreen({ time, date, notifications, onUnlock }: LockScreenPr
     >
       <div className="m-lock-top">
         <Lock size={11} />
-        <span>Pockit</span>
+        <span>Legacy Mobile</span>
       </div>
       <div className="m-lock-time">{time}</div>
       <div className="m-lock-date">{date}</div>

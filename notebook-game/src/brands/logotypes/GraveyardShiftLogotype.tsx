@@ -1,7 +1,7 @@
 import type { BespokeLogotypeProps } from './types';
 
 /**
- * Graveyard Shift monopoly logotype (transport).
+ * Last Mile monopoly logotype (transport).
  * House palette: ['#F4E2C4', '#E7A04A', '#D4652C', '#241C16', '#E23B32']
  * Heavy industrial condensed wordmark over a dashed highway centerline — no symbol, no colored box.
  */
@@ -12,13 +12,13 @@ export function GraveyardShiftLogotype({ palette }: BespokeLogotypeProps) {
   const red = palette?.[4] ?? '#E23B32';
 
   return (
-    <div className="logotype logotype--graveyard-shift" aria-label="Graveyard Shift logo">
+    <div className="logotype logotype--graveyard-shift" aria-label="Last Mile logo">
       <div className="logotype-gs-row">
         <span className="logotype-gs-main" style={{ color: asphalt }}>
-          GRAVEYARD
+          LAST
         </span>
         <span className="logotype-gs-accent" style={{ color: rust }}>
-          SHIFT
+          MILE
         </span>
       </div>
       <div className="logotype-gs-road" aria-hidden="true">

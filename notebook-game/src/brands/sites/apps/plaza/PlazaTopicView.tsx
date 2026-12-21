@@ -12,7 +12,7 @@ interface PlazaTopicViewProps {
   onBack: () => void;
 }
 
-/** One Plaza topic: the opening post, its replies, the lock gate and the reply box. */
+/** One Forum topic: the opening post, its replies, the lock gate and the reply box. */
 export function PlazaTopicView({ topic, unlocked, onUnlock, onReply, onBack }: PlazaTopicViewProps) {
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState<string | null>(null);
@@ -27,7 +27,7 @@ export function PlazaTopicView({ topic, unlocked, onUnlock, onReply, onBack }: P
       setCode('');
       setCodeError(null);
     } else {
-      setCodeError('Wrong code. Check the pinned notice at the top of Plaza.');
+      setCodeError('Wrong code. Check the pinned notice at the top of Forum.');
     }
   };
 
@@ -63,7 +63,7 @@ export function PlazaTopicView({ topic, unlocked, onUnlock, onReply, onBack }: P
   return (
     <div className="bs-plaza-topicview">
       <button type="button" className="bs-plaza-back" onClick={onBack}>
-        <ArrowLeft size={14} aria-hidden /> Plaza
+        <ArrowLeft size={14} aria-hidden /> Forum
       </button>
 
       <div className="bs-plaza-badges">
@@ -88,7 +88,7 @@ export function PlazaTopicView({ topic, unlocked, onUnlock, onReply, onBack }: P
           <div className="bs-plaza-gate">
             <p>{topic.teaser}</p>
             <p>
-              <Lock size={13} aria-hidden /> This post is locked. Plaza’s press desks open with the monthly press
+              <Lock size={13} aria-hidden /> This post is locked. Forum’s press desks open with the monthly press
               code.
             </p>
             <form className="bs-plaza-gate-row" onSubmit={submitCode}>
@@ -111,7 +111,7 @@ export function PlazaTopicView({ topic, unlocked, onUnlock, onReply, onBack }: P
               </p>
             )}
             <p className="bs-plaza-gate-hint">
-              Hint: the pinned notice at the top of Plaza has this month’s code.
+              Hint: the pinned notice at the top of Forum has this month’s code.
             </p>
           </div>
         ) : (

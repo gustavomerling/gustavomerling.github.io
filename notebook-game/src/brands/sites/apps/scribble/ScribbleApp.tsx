@@ -19,7 +19,7 @@ const INITIAL_NOTES: Note[] = [
   { id: 'n3', title: 'Groceries', body: 'Coffee (the good one).\nCarrot cake things for Sunday.' },
 ];
 
-/** Scribble notes preview: list + editable note body. */
+/** Notes notes preview: list + editable note body. */
 export function ScribbleApp({ mobile, palette }: ScribbleAppProps) {
   const [notes, setNotes] = useState<Note[]>(INITIAL_NOTES);
   const [selectedId, setSelectedId] = useState<string>(INITIAL_NOTES[0].id);
@@ -40,7 +40,7 @@ export function ScribbleApp({ mobile, palette }: ScribbleAppProps) {
 
   return (
     <div className={`bs-native${mobile ? ' bs-native--mobile' : ''}`}>
-      <AppBrandRow brandId="notes" name="Scribble" palette={palette}>
+      <AppBrandRow brandId="notes" name="Notes" palette={palette}>
         <button type="button" className="bs-native-reset" onClick={addNote}>
           <Plus size={14} aria-hidden /> New note
         </button>
@@ -77,7 +77,7 @@ export function ScribbleApp({ mobile, palette }: ScribbleAppProps) {
           />
         </span>
       </div>
-      <p className="bs-native-note">Messy. Like your life — synced everywhere, anyway.</p>
+      <p className="bs-native-note">Someone always leaves one — synced everywhere, anyway.</p>
     </div>
   );
 }

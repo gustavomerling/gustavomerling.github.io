@@ -1,5 +1,5 @@
 /**
- * Filer sort game (work minigame): procedural rounds drawn from a seed.
+ * Files sort game (work minigame): procedural rounds drawn from a seed.
  * Each round picks 3 folder themes and deals 3 files into each theme's
  * folder. Extension pools are disjoint across themes, so a file's correct
  * folder is never ambiguous. Mirrors the OS marching order of the other

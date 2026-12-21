@@ -1,5 +1,5 @@
 /**
- * Reporta (Daily Leak) demo data: public police occurrence records.
+ * Report (Daily Leak) demo data: public police occurrence records.
  */
 
 export type ReportStatus = 'Filed' | 'Under review' | 'Awaiting records' | 'Closed';
@@ -149,11 +149,11 @@ export const REPORTA_RECORDS: ReportRecord[] = [
     date: '03/09',
     time: '14:20',
     precinct: 'Precinct 1 — Central',
-    location: 'Iron Vault branch, main hall',
+    location: 'Estate branch, main hall',
     reporter: 'Confidential',
     narrative: [
       'An instant transfer of R$ 15,400.00 is disputed by the account holder. The sender’s name appears on the statement but the recipient denies any agreement.',
-      'The bank was asked for the full statement and the Swipex authorisation of the same date. The records desk has not received them yet.',
+      'The bank was asked for the full statement and the Debit authorisation of the same date. The records desk has not received them yet.',
     ],
   },
   {

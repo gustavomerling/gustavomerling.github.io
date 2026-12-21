@@ -14,7 +14,7 @@ interface MatchaAppProps {
   palette: string[];
 }
 
-/** Matcha web app: discover deck + matches behind the Glasshouse SSO. */
+/** Singles web app: discover deck + matches behind the Glasshouse SSO. */
 export function MatchaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette }: MatchaAppProps) {
   const [account, setAccount] = useState<string | null>(sessionAccount);
   const [index, setIndex] = useState(0);
@@ -44,10 +44,10 @@ export function MatchaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
     return (
       <MonopolyLogin
         brandId="dating"
-        name="Matcha"
-        title="Sign in to Matcha"
+        name="Singles"
+        title="Sign in to Singles"
         subtitle="Your match profile lives in your Glasshouse account. The most public room of all."
-        learnMoreText="Learn more about Matcha — matches. Rarely."
+        learnMoreText="Learn more about Singles — stay that way."
         emailPlaceholder="you@glasshouse.social"
         palette={palette}
         onOpenSite={onOpenSite}
@@ -63,7 +63,7 @@ export function MatchaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
     <div className={`bs-gh${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head bs-gh-head--center">
         <span className="bs-gh-logo">
-          <LogotypeView id="dating" kind="brand" name="Matcha" palette={palette} />
+          <LogotypeView id="dating" kind="brand" name="Singles" palette={palette} />
         </span>
       </header>
 
@@ -71,7 +71,7 @@ export function MatchaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
         <div className="bs-gh-feed">
           {lastMatch && (
             <p className="bs-matcha-banner" role="status">
-              <Sparkles size={15} aria-hidden /> It is a match with {lastMatch}. Say hello in Chatto — everyone can watch.
+              <Sparkles size={15} aria-hidden /> It is a match with {lastMatch}. Say hello in Chat — everyone can watch.
             </p>
           )}
 
@@ -152,7 +152,7 @@ export function MatchaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
       </div>
 
       <button type="button" className="bs-mail-learnmore" onClick={onOpenSite}>
-        Learn more about Matcha — matches. Rarely.
+        Learn more about Singles — stay that way.
       </button>
     </div>
   );

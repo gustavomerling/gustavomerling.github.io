@@ -7,7 +7,7 @@ interface SourceAppProps {
   kind: string;
 }
 
-// Simple viewer for branded source apps (Wayfinder, LastPic, Banco, LastRide).
+// Simple viewer for branded source apps (Legacy Maps, Gallery, Estate Bank, Last Ride).
 export function SourceApp({ kind }: SourceAppProps) {
   const profile = useGame((s) => s.osProfile);
   const data = SOURCE_APPS[kind];

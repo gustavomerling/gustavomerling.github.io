@@ -3,7 +3,7 @@
 // 1 pale tint, 2 light tone, 3 brand color, 4 deep shade, 5 accent (a different hue).
 
 export const BRAND_PALETTES: Record<string, string[]> = {
-  // Oblivion: cool, flat, one warm or cyan accent.
+  // Legacy: cool, flat, one warm or cyan accent.
   'computer-os': ['#FEF3C7', '#FBBF24', '#F59E0B', '#B45309', '#1E3A8A'],
   'mobile-os': ['#E0F2FE', '#7DD3FC', '#0EA5E9', '#075985', '#F472B6'],
   browser: ['#DBEAFE', '#93C5FD', '#3B82F6', '#1E40AF', '#22D3EE'],
@@ -27,12 +27,12 @@ export const BRAND_PALETTES: Record<string, string[]> = {
   professional: ['#DBEAFE', '#60A5FA', '#1D4ED8', '#1E3A8A', '#14B8A6'],
   dating: ['#FCE7F3', '#F9A8D4', '#EC4899', '#9D174D', '#84CC16'],
 
-  // Graveyard Shift: headlight, hazard paint, night asphalt.
+  // Last Mile: headlight, hazard paint, night asphalt.
   'ride-hailing': ['#F8E7C4', '#F5B942', '#E36A2C', '#2A241E', '#D7263D'],
   'ride-hailing-alt': ['#FFF4D6', '#F6C445', '#E09A12', '#6B3A12', '#1F6F8A'],
   'food-delivery': ['#FDE8C8', '#F0A05A', '#C5362B', '#6E1414', '#E2C56A'],
 
-  // Iron Vault: steel, navy, gold.
+  // Estate: steel, navy, gold.
   bank: ['#F5E6C8', '#C9A227', '#8B5E34', '#1E3A8A', '#16213E'],
   'card-network': ['#E0E7FF', '#A5B4FC', '#4F46E5', '#312E81', '#C9A227'],
 

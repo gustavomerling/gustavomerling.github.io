@@ -1,5 +1,5 @@
 /**
- * LastRide content: stops, ride options, drivers and past trips.
+ * Last Ride content: stops, ride options, drivers and past trips.
  */
 
 export interface LastRideStop {
@@ -85,14 +85,14 @@ export const LAST_RIDE_STOPS: LastRideStop[] = [
 ];
 
 export const RIDE_OPTIONS: RideOption[] = [
-  { id: 'standard', name: 'LastRide', desc: 'Affordable, everyday rides', seats: 4, multiplier: 1, etaMin: 4 },
+  { id: 'standard', name: 'Last Ride', desc: 'Affordable, everyday rides', seats: 4, multiplier: 1, etaMin: 4 },
   { id: 'comfort', name: 'Comfort', desc: 'Newer cars, extra legroom', seats: 4, multiplier: 1.35, etaMin: 6 },
-  { id: 'xl', name: 'LastRide XL', desc: 'Room for up to 6', seats: 6, multiplier: 1.7, etaMin: 8 },
+  { id: 'xl', name: 'Last Ride XL', desc: 'Room for up to 6', seats: 6, multiplier: 1.7, etaMin: 8 },
 ];
 
 export const LAST_RIDE_DRIVERS: LastRideDriver[] = [
-  { name: 'Mauro', rating: 4.9, trips: 2841, car: 'Oblivion Sedna', plate: 'GHS-4R20', color: 'Dark gray' },
-  { name: 'Selma', rating: 4.8, trips: 1203, car: 'Oblivion Urban', plate: 'LST-1D09', color: 'Black' },
+  { name: 'Mauro', rating: 4.9, trips: 2841, car: 'Legacy Sedna', plate: 'GHS-4R20', color: 'Dark gray' },
+  { name: 'Selma', rating: 4.8, trips: 1203, car: 'Legacy Urban', plate: 'LST-1D09', color: 'Black' },
 ];
 
 export const LAST_RIDE_TRIPS: LastRideTrip[] = [

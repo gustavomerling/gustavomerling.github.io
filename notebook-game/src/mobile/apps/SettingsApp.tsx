@@ -16,7 +16,7 @@ interface SettingsAppProps {
   onOpenDesign: () => void;
 }
 
-// Settings app: unified Oblivion switches, sliders, and Pockit OS card.
+// Settings app: unified Legacy switches, sliders, and Legacy Mobile OS card.
 export function SettingsApp({ settings, onChange, onOpenDesign }: SettingsAppProps) {
   const toggle = (key: 'wifi' | 'bluetooth' | 'dark') =>
     onChange({ ...settings, [key]: !settings[key] });
@@ -66,8 +66,8 @@ export function SettingsApp({ settings, onChange, onOpenDesign }: SettingsAppPro
       <div className="m-settings-about">
         <BrandLogo brandId="mobile-os" size={28} palette={getBrandPalette('mobile-os')} />
         <div>
-          <strong>Pockit OS</strong>
-          <small>by Oblivion · 360 × 640</small>
+          <strong>Legacy Mobile OS</strong>
+          <small>by Legacy · 360 × 640</small>
         </div>
         <button type="button" className="ds-btn secondary" onClick={onOpenDesign}>
           <SwatchBook size={12} />

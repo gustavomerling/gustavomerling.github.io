@@ -10,7 +10,7 @@ export function emailSlug(name: string): string {
 }
 
 /** Remembered login email for a monopoly domain, from the player's name (falls back to "you"). */
-export function rememberedAccountEmail(domain = 'oblivion.mail'): string {
+export function rememberedAccountEmail(domain = 'legacy.mail'): string {
   let name: string | null = null;
   try {
     name = localStorage.getItem('notebook-game-player-name');

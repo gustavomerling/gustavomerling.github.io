@@ -20,7 +20,7 @@ const NAV: { id: DsTab; label: string; icon: typeof Layers }[] = [
   { id: 'icons', label: 'Icons', icon: Shapes },
 ];
 
-// Lumos Design System reference app (shared Oblivion tokens with Pockit mobile).
+// Legacy OS Design System reference app (shared Legacy tokens with Legacy Mobile mobile).
 export function DesignSystemApp() {
   const [tab, setTab] = useState<DsTab>('overview');
   const [darkPreview, setDarkPreview] = useState(false);
@@ -33,7 +33,7 @@ export function DesignSystemApp() {
         <div className="app-ds-brand">
           <SystemIcon id="design" size={20} />
           <div>
-            <strong>Oblivion DS</strong>
+            <strong>Legacy DS</strong>
             <small>v1.0 · Unified</small>
           </div>
         </div>
@@ -64,12 +64,12 @@ export function DesignSystemApp() {
           <div className="app-ds-stack">
             <div className="ds-card app-ds-hero">
               <div>
-                <strong>Oblivion OS Design System</strong>
-                <p>Shared tokens, squircle icon grid (64×64, rx=12), and chrome language for Lumos (desktop) and Pockit (mobile).</p>
+                <strong>Legacy OS Design System</strong>
+                <p>Shared tokens, squircle icon grid (64×64, rx=12), and chrome language for Legacy OS (desktop) and Legacy Mobile (mobile).</p>
               </div>
               <div className="app-ds-badges">
-                <span className="ds-pill">Lumos 640×360</span>
-                <span className="ds-pill neutral">Pockit 360×640</span>
+                <span className="ds-pill">Legacy OS 640×360</span>
+                <span className="ds-pill neutral">Legacy Mobile 360×640</span>
               </div>
             </div>
             <div className="app-ds-two-col">
@@ -163,7 +163,7 @@ export function DesignSystemApp() {
             <div className="app-ds-two-col">
               <div className="ds-card">
                 <h4 className="app-ds-h">Input field</h4>
-                <input className="ds-input" defaultValue="wayfinder.obv" aria-label="Sample input" />
+                <input className="ds-input" defaultValue="legacymaps.lgcy" aria-label="Sample input" />
               </div>
               <div className="ds-card">
                 <h4 className="app-ds-h">Switches</h4>

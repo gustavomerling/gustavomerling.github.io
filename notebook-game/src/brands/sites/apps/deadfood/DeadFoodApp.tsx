@@ -12,7 +12,7 @@ interface DeadFoodAppProps {
   palette: string[];
 }
 
-/** DeadFood web app: restaurants, dish menus, cart and order tracking. */
+/** Takeout web app: restaurants, dish menus, cart and order tracking. */
 export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
   const [query, setQuery] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -90,7 +90,7 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
     <div className={`bs-gh${mobile ? ' bs-gh--mobile' : ''}`}>
       <header className="bs-gh-head">
         <span className="bs-gh-logo">
-          <LogotypeView id="food-delivery" kind="brand" name="DeadFood" palette={palette} />
+          <LogotypeView id="food-delivery" kind="brand" name="Takeout" palette={palette} />
         </span>
         <span className="bs-mail-search">
           <Search size={16} aria-hidden />
@@ -100,7 +100,7 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
 
       {!active ? (
         <>
-          <p className="bs-df-hero">Delivered cold. <span>Like the grave.</span></p>
+          <p className="bs-df-hero">We'll take you out. <span>Of hunger.</span></p>
           {pendingRestaurantId && (
             <div className="bs-gh-card bs-df-switchbar" role="alert">
               <span>Switching restaurant discards {cartCount} item{cartCount > 1 ? 's' : ''} from your cart.</span>
@@ -253,7 +253,7 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
       </section>
 
       <button type="button" className="bs-mail-learnmore" onClick={onOpenSite}>
-        Learn more about DeadFood — orders. Delivered cold. Like the grave.
+        Learn more about Takeout — we'll take you out. Of hunger.
       </button>
     </div>
   );

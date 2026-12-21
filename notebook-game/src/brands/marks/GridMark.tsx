@@ -1,8 +1,8 @@
 import { OblivionPlate } from './OblivionPlate';
 import type { BespokeMarkProps } from './types';
 
-/** Grid brand mark (spreadsheet): clean 2x2 rounded cells with dark active selection. */
-export function GridMark({ size = 68, bare = false, palette, label = 'Grid' }: BespokeMarkProps) {
+/** Sheets brand mark (spreadsheet): clean 2x2 rounded cells with dark active selection. */
+export function GridMark({ size = 68, bare = false, palette, label = 'Sheets' }: BespokeMarkProps) {
   const tint = palette?.[0] ?? '#DCFCE7';
   const light = palette?.[1] ?? '#4ADE80';
   const core = palette?.[2] ?? '#22C55E';

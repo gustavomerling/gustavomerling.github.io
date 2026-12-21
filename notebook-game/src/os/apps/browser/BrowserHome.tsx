@@ -12,7 +12,7 @@ interface BrowserHomeProps {
   onVisit: (siteId: string) => void;
 }
 
-// Upgraded Glide new-tab screen powered by Seek and fictional brands from /brands.
+// Upgraded Legacy Browser new-tab screen powered by Search Party and fictional brands from /brands.
 export function BrowserHome({ query, history, onQueryChange, onSearch, onVisit }: BrowserHomeProps) {
   const seek = getBrandInfo('search');
   const recent = history.slice(0, 3);
@@ -33,7 +33,7 @@ export function BrowserHome({ query, history, onQueryChange, onSearch, onVisit }
             )}
           </div>
         </div>
-        <span className="browser-hero-tag">by Oblivion · Glide browser</span>
+        <span className="browser-hero-tag">by Legacy · Legacy Browser browser</span>
       </div>
 
       <form
@@ -47,7 +47,7 @@ export function BrowserHome({ query, history, onQueryChange, onSearch, onVisit }
         <input
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
-          placeholder="Search Seek or type a domain (e.g. banco.vault)"
+          placeholder="Search or type a domain (e.g. estatebank.estate)"
           aria-label="Search"
         />
         <button type="submit" className="browser-search-submit">
