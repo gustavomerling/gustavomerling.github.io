@@ -1,7 +1,8 @@
-import {
+﻿import {
   Banknote,
   Camera,
   Car,
+  Globe,
   Image as ImageIcon,
   Map as MapIcon,
   MessageCircle,
@@ -21,6 +22,7 @@ export type MobileAppId =
   | 'maps'
   | 'rides'
   | 'bank'
+  | 'browser'
   | 'settings'
   | 'designsystem';
 
@@ -47,14 +49,15 @@ export const MOBILE_APPS: Record<MobileAppId, MobileAppMeta> = {
   maps: { title: 'Wayfinder', icon: MapIcon, brandId: 'maps', color: brandColor('maps', '#0ea5e9') },
   rides: { title: 'LastRide', icon: Car, brandId: 'ride-hailing', color: brandColor('ride-hailing', '#e36a2c') },
   bank: { title: 'Banco', icon: Banknote, brandId: 'bank', color: brandColor('bank', '#1e3a8a') },
+  browser: { title: 'Glide', icon: Globe, brandId: 'browser', color: brandColor('browser', '#2563eb') },
   settings: { title: 'Settings', icon: Settings, systemIcon: 'settings', color: '#64748b' },
   designsystem: { title: 'Design', icon: SwatchBook, systemIcon: 'design', color: '#7c3aed' },
 };
 
 // Home screen page 1 (main apps) and page 2 (system & reference).
 export const MOBILE_HOME_PAGES: MobileAppId[][] = [
-  ['messages', 'photos', 'maps', 'rides', 'bank', 'phone', 'camera', 'settings', 'designsystem'],
+  ['messages', 'browser', 'photos', 'maps', 'rides', 'bank', 'phone', 'camera', 'settings', 'designsystem'],
 ];
 
 // Apps that stay in the dock (bottom).
-export const MOBILE_DOCK: MobileAppId[] = ['phone', 'messages', 'camera', 'photos'];
+export const MOBILE_DOCK: MobileAppId[] = ['phone', 'messages', 'browser', 'photos'];

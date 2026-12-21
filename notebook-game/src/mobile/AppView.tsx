@@ -1,4 +1,4 @@
-import { type MobileAppId } from './data/apps';
+﻿import { type MobileAppId } from './data/apps';
 import { PhoneApp } from './apps/PhoneApp';
 import { MessagesApp } from './apps/MessagesApp';
 import { CameraApp } from './apps/CameraApp';
@@ -8,6 +8,7 @@ import { RidesApp } from './apps/RidesApp';
 import { BankApp } from './apps/BankApp';
 import { SettingsApp } from './apps/SettingsApp';
 import { DesignSystemApp } from './apps/DesignSystemApp';
+import { BrowserApp } from './apps/BrowserApp';
 
 interface MobileSettings {
   wifi: boolean;
@@ -41,6 +42,8 @@ export function AppView({ app, settings, onSettingsChange, onOpenApp }: AppViewP
       return <RidesApp />;
     case 'bank':
       return <BankApp />;
+    case 'browser':
+      return <BrowserApp />;
     case 'settings':
       return <SettingsApp settings={settings} onChange={onSettingsChange} onOpenDesign={() => onOpenApp('designsystem')} />;
     case 'designsystem':

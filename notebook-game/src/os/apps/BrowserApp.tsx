@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Clock, Home, Lock, RotateCw, Star } from 'lucide-react';
 import { BrandLogo } from '../../brands/BrandLogo';
 import { getBrandInfo } from '../../brands/brandLookup';
@@ -11,7 +11,14 @@ import {
   siteByAddress,
 } from '../data/sites';
 import { BrowserHome } from './browser/BrowserHome';
-import { BrowserSiteView } from './browser/BrowserSiteView';
+import { brandSiteSubjectById, buildGenericSite, monopolySiteSubjectById } from '../../brands/sites/genericSite';
+import { buildMonopolySite } from '../../brands/sites/monopolySite';
+import { entryForApp, entryForBrand, type MonopolyAppEntry } from '../../brands/sites/apps/monopolyApps';
+import { GenericSiteView } from '../../brands/sites/GenericSiteView';
+import { WebAppView } from '../../brands/sites/apps/WebAppView';
+import type { SiteSubject } from '../../brands/sites/siteTypes';
+import type { MonopolyId } from '../../brands/languages';
+import '../../brands/sites/generic-site.css';
 
 type Mode = 'home' | 'site' | 'search' | 'favorites' | 'history';
 
@@ -34,8 +41,22 @@ export function BrowserApp() {
     ...BROWSER_HISTORY_SEED,
   ]);
 
+  // Rich brand site/app state (from /brands).
+  const [activeSubject, setActiveSubject] = useState<SiteSubject | null>(null);
+  const [openAppId, setOpenAppId] = useState<string | null>(null);
+  const [startInGame, setStartInGame] = useState(false);
+  const [postRequest, setPostRequest] = useState<{ appId: string; itemId: string; nonce: number } | null>(null);
+  const [sessions, setSessions] = useState<Partial<Record<MonopolyId, string>>>({});
+
   const current = stack[index] ?? HOME_ENTRY;
   const glide = getBrandInfo('browser');
+
+  const spec = useMemo(() => {
+    if (!activeSubject) return null;
+    return activeSubject.kind === 'monopoly' ? buildMonopolySite(activeSubject) : buildGenericSite(activeSubject);
+  }, [activeSubject]);
+
+  const hasAppEntry = activeSubject?.kind === 'brand' ? entryForBrand(activeSubject.id) : undefined;
 
   const syncInputs = (entry: NavEntry) => {
     if (entry.mode === 'site' && entry.siteId) {
@@ -65,6 +86,14 @@ export function BrowserApp() {
     const next = index - 1;
     setIndex(next);
     syncInputs(stack[next]);
+    const entry = stack[next];
+    if (entry.mode === 'site' && entry.siteId) {
+      const s = SITE_BY_ID[entry.siteId];
+      setActiveSubject(s ? brandSiteSubjectById(s.brandId) : null);
+    } else {
+      setActiveSubject(null);
+    }
+    setOpenAppId(null);
   };
 
   const goForward = () => {
@@ -72,6 +101,14 @@ export function BrowserApp() {
     const next = index + 1;
     setIndex(next);
     syncInputs(stack[next]);
+    const entry = stack[next];
+    if (entry.mode === 'site' && entry.siteId) {
+      const s = SITE_BY_ID[entry.siteId];
+      setActiveSubject(s ? brandSiteSubjectById(s.brandId) : null);
+    } else {
+      setActiveSubject(null);
+    }
+    setOpenAppId(null);
   };
 
   const visit = (id: string) => {
@@ -80,10 +117,15 @@ export function BrowserApp() {
     const now = new Date();
     const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     setHistory((h) => [{ time, title: site.name, siteId: id }, ...h.slice(0, 24)]);
+    setActiveSubject(brandSiteSubjectById(site.brandId));
+    setOpenAppId(null);
+    setStartInGame(false);
     pushEntry({ mode: 'site', siteId: id, query: '' });
   };
 
   const goHome = () => {
+    setActiveSubject(null);
+    setOpenAppId(null);
     pushEntry(HOME_ENTRY);
   };
 
@@ -96,16 +138,93 @@ export function BrowserApp() {
       return;
     }
     pushEntry({ mode: 'search', siteId: null, query: v });
+    setActiveSubject(null);
+    setOpenAppId(null);
   };
 
   const submitAddress = (value: string) => {
     const v = value.trim();
     if (!v) return goHome();
-    if (v === 'glide://favorites') return pushEntry({ mode: 'favorites', siteId: null, query: '' });
-    if (v === 'glide://history') return pushEntry({ mode: 'history', siteId: null, query: '' });
+    if (v === 'glide://favorites') {
+      setActiveSubject(null); setOpenAppId(null); return pushEntry({ mode: 'favorites', siteId: null, query: '' });
+    }
+    if (v === 'glide://history') {
+      setActiveSubject(null); setOpenAppId(null); return pushEntry({ mode: 'history', siteId: null, query: '' });
+    }
     const found = siteByAddress(v);
     if (found) return visit(found.id);
     pushEntry({ mode: 'search', siteId: null, query: v });
+    setActiveSubject(null);
+    setOpenAppId(null);
+  };
+
+  const openApp = (appId: string) => {
+    setOpenAppId(appId);
+    setStartInGame(false);
+  };
+
+  const openBrand = (brandId: string) => {
+    const next = brandSiteSubjectById(brandId);
+    if (next) {
+      setActiveSubject(next);
+      setOpenAppId(null);
+      // sync address/siteId if known
+      const site = Object.values(SITE_BY_ID).find((s) => s.brandId === brandId);
+      if (site) {
+        setAddress(site.domain);
+      } else {
+        setAddress(next.domain);
+      }
+    }
+  };
+
+  const openAppEntry = (entry: MonopolyAppEntry) => {
+    const next = brandSiteSubjectById(entry.brandId);
+    if (next) {
+      setActiveSubject(next);
+      setOpenAppId(entry.appId);
+      const site = Object.values(SITE_BY_ID).find((s) => s.brandId === entry.brandId);
+      setAddress(site?.domain ?? next.domain);
+    }
+  };
+
+  const signIn = (email: string) => {
+    if (!activeSubject) return;
+    setSessions((prev) => ({ ...prev, [activeSubject.monopolyId]: email }));
+  };
+
+  const signOut = () => {
+    if (!activeSubject) return;
+    setSessions((prev) => {
+      const next = { ...prev };
+      delete next[activeSubject.monopolyId];
+      return next;
+    });
+  };
+
+  const openSeekTarget = (appId: string, itemId?: string) => {
+    if (itemId) setPostRequest({ appId, itemId, nonce: Date.now() });
+    setStartInGame(false);
+    const entry = entryForApp(appId);
+    const next = entry ? brandSiteSubjectById(entry.brandId) : undefined;
+    if (next) {
+      setActiveSubject(next);
+      setOpenAppId(appId);
+      const site = Object.values(SITE_BY_ID).find((s) => s.brandId === entry?.brandId);
+      setAddress(site?.domain ?? next.domain);
+    } else {
+      setOpenAppId(appId);
+    }
+  };
+
+  const openMonopolySite = () => {
+    if (!activeSubject) return;
+    const next = monopolySiteSubjectById(activeSubject.monopolyId);
+    if (next) {
+      setActiveSubject(next);
+      setOpenAppId(null);
+      setAddress(next.domain);
+    }
   };
 
   const site = current.siteId ? SITE_BY_ID[current.siteId] : null;
@@ -213,7 +332,44 @@ export function BrowserApp() {
           </div>
         )}
 
-        {current.mode === 'site' && site && <BrowserSiteView site={site} onVisit={visit} />}
+        {current.mode === 'site' && activeSubject && spec && (
+          openAppId ? (
+            <WebAppView
+              appId={openAppId}
+              subject={activeSubject}
+              mobile={false}
+              sessionAccount={sessions[activeSubject.monopolyId] ?? null}
+              startInGame={startInGame}
+              onSignIn={signIn}
+              onSignOut={signOut}
+              onOpenSite={() => setOpenAppId(null)}
+              onOpenBrand={openBrand}
+              onOpenSeekTarget={openSeekTarget}
+              postRequest={postRequest}
+              onOpenMonopolySite={openMonopolySite}
+              onOpenAppEntry={openAppEntry}
+            />
+          ) : (
+            <GenericSiteView
+              key={`${activeSubject.kind}:${activeSubject.id}`}
+              spec={spec}
+              onNavigateSubject={(subject) => {
+                setActiveSubject(subject);
+                setOpenAppId(null);
+                const s = Object.values(SITE_BY_ID).find((x) => x.brandId === subject.id);
+                setAddress(s?.domain ?? subject.domain);
+              }}
+              onOpenApp={hasAppEntry ? openApp : undefined}
+              onOpenAppEntry={openAppEntry}
+            />
+          )
+        )}
+
+        {current.mode === 'site' && (!activeSubject || !spec) && site && (
+          <div className="browser-search-results">
+            <p className="app-empty">Site not available.</p>
+          </div>
+        )}
 
         {current.mode === 'favorites' && (
           <div className="browser-favorites">
@@ -264,7 +420,7 @@ export function BrowserApp() {
         <button
           type="button"
           className={current.mode === 'favorites' ? 'active' : ''}
-          onClick={() => pushEntry({ mode: 'favorites', siteId: null, query: '' })}
+          onClick={() => { setActiveSubject(null); setOpenAppId(null); pushEntry({ mode: 'favorites', siteId: null, query: '' }); }}
         >
           <Star size={10} />
           Favorites
@@ -272,13 +428,13 @@ export function BrowserApp() {
         <button
           type="button"
           className={current.mode === 'history' ? 'active' : ''}
-          onClick={() => pushEntry({ mode: 'history', siteId: null, query: '' })}
+          onClick={() => { setActiveSubject(null); setOpenAppId(null); pushEntry({ mode: 'history', siteId: null, query: '' }); }}
         >
           <Clock size={10} />
           History
         </button>
         <span className="browser-statusbar-brand">
-          Glide · {site ? site.domain : 'New tab'}
+          Glide �� {site ? site.domain : 'New tab'}
         </span>
       </div>
     </div>

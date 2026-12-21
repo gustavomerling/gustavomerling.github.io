@@ -3,8 +3,8 @@
 First-person investigation game. React + Vite + TypeScript + React Three Fiber + Rapier + Zustand.
 Now: apartment, corridor and reception in 3D (WASD + mouse + Shift, E to interact, C phone) and the full daily loop:
 box and note (day 1) → coffee → work on the notebook → iFood → investigation → sleep → next day.
-The notebooks run an operating system at 640 × 360 (route `/os` for preview): Spreadsheet (work minigame), Files, Notes, Terminal, E-mail and Settings; work profile (clean) and inherited profile (messy, unlocked by the note password).
-Route `/3d` opens the 3D asset viewer (furniture and items, one at a time, with mouse orbit). Route `/mobile` opens the mobile operating system (preview 360 × 640). Route `/photos` previews the procedural pixel images generated from a seed: avatar, photo, car, food and place. On GitHub Pages the app lives at `/notebook-game/dist/`, and every preview route also opens as a hash route (`#/photos`, `#/brands`, `#/os`, …) via `routePath()` and the repo-root `404.html`.
+The notebooks run an operating system at 640 × 360 (route `/os` for preview): Spreadsheet (work minigame), Files, Notes, Terminal, E-mail, Browser (Glide, renders the brand sites/apps from `/brands`) and Settings; work profile (clean) and inherited profile (messy, unlocked by the note password).
+Route `/3d` opens the 3D asset viewer (furniture and items, one at a time, with mouse orbit). Route `/mobile` opens the mobile operating system (preview 360 × 640) with a Glide browser that opens the brand sites/apps from `/brands`. Route `/photos` previews the procedural pixel images generated from a seed: avatar, photo, car, food and place. On GitHub Pages the app lives at `/notebook-game/dist/`, and every preview route also opens as a hash route (`#/photos`, `#/brands`, `#/os`, …) via `routePath()` and the repo-root `404.html`.
 Main menu with name capture, difficulty selection (Easy, Normal, Hard, Master) and procedural story generation: villain, profession, motives, method, accomplice, false clue, location and decisive proof. The player name personalizes the note and the work emails.
 
 ## Where to go (read only what the task asks for)
