@@ -38,7 +38,7 @@ export const TYPE_TOKENS: TypeToken[] = [
   { label: 'Display', sample: 'Legacy OS', spec: '20px · 700', size: 20, weight: 700 },
   { label: 'Title', sample: 'System Preferences', spec: '13px · 600', size: 13, weight: 600 },
   { label: 'Body', sample: 'Unified chrome across Legacy OS & Legacy Mobile.', spec: '11px · 400', size: 11, weight: 400 },
-  { label: 'Caption', sample: 'Updated · 1366 × 768 / 360 × 640', spec: '9.5px · 500', size: 9.5, weight: 500 },
+  { label: 'Caption', sample: 'Updated · 1024 × 576 / 360 × 640', spec: '9.5px · 500', size: 9.5, weight: 500 },
   { label: 'Mono', sample: '--ob-radius-icon: 22%', spec: '10px · 500', size: 10, weight: 500, mono: true },
 ];
 

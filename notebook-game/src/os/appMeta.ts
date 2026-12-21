@@ -24,10 +24,10 @@ export interface AppMeta {
   brandId?: string;
   // Unified system squircle icon id (matches brand plate geometry).
   systemIcon?: SystemIconId;
-  // Initial window size inside 1366 x 768.
+  // Initial window size inside 1024 x 576.
   w: number;
   h: number;
-  // Open maximized by default on 1366 x 768.
+  // Open maximized by default on 1024 x 576.
   startMaximized?: boolean;
 }
 

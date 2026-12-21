@@ -80,8 +80,10 @@ export const createOsSlice: Slice<OsSlice> = (set, get) => ({
     }
     const meta = APP_META[app];
     const cascade = s.osWindows.length;
-    const maxX = OS.w - meta.w;
-    const maxY = OS.h - OS.taskbar - meta.h;
+    const ww = Math.min(meta.w, OS.w);
+    const wh = Math.min(meta.h, OS.h - OS.taskbar);
+    const maxX = OS.w - ww;
+    const maxY = OS.h - OS.taskbar - wh;
     const x = Math.max(0, Math.min(24 + cascade * 18, maxX));
     const y = Math.max(0, Math.min(18 + cascade * 16, maxY));
     const id = s.osSeq + 1;
@@ -91,8 +93,8 @@ export const createOsSlice: Slice<OsSlice> = (set, get) => ({
       title: meta.title,
       x,
       y,
-      w: meta.w,
-      h: meta.h,
+      w: ww,
+      h: wh,
       minimized: false,
       maximized: Boolean(meta.startMaximized),
       z,

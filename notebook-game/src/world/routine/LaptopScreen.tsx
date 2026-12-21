@@ -7,7 +7,7 @@ import { useFitScale } from '../../os/useFitScale';
 import { ScreenCursor } from './ScreenCursor';
 import { PasswordField } from './PasswordField';
 
-// Crisp 2D notebook screen overlay (1366 x 768 scaled like /os) aligned over the 3D laptop bezel while seated.
+// Crisp 2D notebook screen overlay (1024 x 576 scaled like /os) aligned over the 3D laptop bezel while seated.
 export function LaptopScreen() {
   const seat = useGame((s) => s.seat);
   const unlocked = useGame((s) => s.caseUnlocked);

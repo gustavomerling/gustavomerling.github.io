@@ -1,8 +1,8 @@
 /* Generic brand/monopoly site (step 1 template).
-   Fixed design width: the modal is 640px wide (same logical width as the
-   OS screen) and the site content lives in a 600px central column
+   Fixed design width: the modal is 1024px wide (same logical width as the
+   OS screen, 1024 x 576) and the site content lives in a 976px central column
    (--bs-column, set on .bs-site below); full-bleed bands may span the
-   whole 640px. Colors, fonts and corner radii come from the subject
+   whole 1024px. Colors, fonts and corner radii come from the subject
    identity as --bs-* variables set by GenericSiteView.tsx (palette from
    palettes.ts; fonts and radii per monopoly shape from siteIdentity.ts,
    brand display font from wordmarks.ts): tint, light, core, deep, accent
@@ -22,8 +22,8 @@
   animation: bs-fade 0.18s ease-out;
 }
 .bs-modal {
-  width: min(640px, 100%);
-  height: min(880px, calc(100vh - 48px));
+  width: min(1024px, 100%);
+  height: min(628px, calc(100vh - 48px));
   background: #fff;
   border-radius: 14px;
   overflow: hidden;
@@ -77,12 +77,12 @@
 }
 .bs-modal-close:hover { background: #e2e8f0; color: #1e293b; }
 /* Container for the @container queries below: layout follows the modal
-   frame width (640 desktop / 360 mobile toggle), not the browser window. */
+   frame width (1024 desktop / 360 mobile toggle), not the browser window. */
 .bs-modal-body { flex: 1; overflow-y: auto; container-type: inline-size; }
 
 /* ---- site frame ---- */
 .bs-site {
-  --bs-column: 600px;
+  --bs-column: 976px;
   font-family: var(--bs-font-body, system-ui, -apple-system, 'Segoe UI', sans-serif);
   color: var(--bs-ink);
   background: #fff;
@@ -373,7 +373,7 @@
 
 
 /* ---- Seek app ---- */
-.bs-seek { max-width: 600px; margin: 0 auto; padding: 44px 20px 56px; }
+.bs-seek { max-width: 800px; margin: 0 auto; padding: 44px 20px 56px; }
 .bs-seek-logo { display: flex; justify-content: center; margin-bottom: 26px; }
 .bs-seek-logo .logotype { zoom: 1.15; }
 .bs-seek-form {
@@ -494,7 +494,7 @@
 }
 .bs-mail-learnmore:hover { color: var(--bs-core); }
 
-.bs-mail { max-width: 600px; margin: 0 auto; padding: 20px 20px 48px; }
+.bs-mail { max-width: var(--bs-app-w, 976px); margin: 0 auto; padding: 20px 24px 48px; }
 .bs-mail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 0; flex-shrink: 0; }
 /* Logo only (no icon, no account) + search on the same line. */
 .bs-mail-logo { display: inline-flex; align-items: center; line-height: 1; flex-shrink: 0; height: 44px; }
@@ -570,7 +570,7 @@
 .bs-mail--mobile .bs-mail-row { padding: 14px 14px; }
 
 /* ---- Wayfinder app: procedural map + gated history ---- */
-.bs-wf { max-width: 600px; margin: 0 auto; padding: 20px 20px 44px; }
+.bs-wf { max-width: var(--bs-app-w, 976px); margin: 0 auto; padding: 20px 24px 44px; }
 .bs-wf-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .bs-wf-brand { display: inline-flex; align-items: center; gap: 9px; flex-shrink: 0; }
 .bs-wf-logo { display: inline-flex; align-items: center; line-height: 1; flex-shrink: 0; height: 42px; }
@@ -629,7 +629,7 @@
 .bs-wf--mobile .bs-wf-head { flex-wrap: wrap; }
 .bs-wf--mobile .bs-wf-search { order: 3; flex-basis: 100%; }
 
-.bs-wf-history { max-width: 600px; margin: 0 auto; padding: 24px 20px 48px; }
+.bs-wf-history { max-width: var(--bs-app-w, 976px); margin: 0 auto; padding: 24px 24px 48px; }
 .bs-wf-history h2 { font-family: var(--bs-font-display); font-size: 26px; letter-spacing: -0.01em; margin: 14px 0 6px; }
 .bs-wf-history-sub { color: var(--bs-muted); font-size: 14px; margin: 0 0 26px; }
 .bs-wf-history h3 { font-size: 12px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--bs-muted); margin: 26px 0 12px; }
@@ -658,7 +658,7 @@
 .bs-wf-searches li { display: flex; align-items: center; gap: 8px; }
 
 /* ---- Sched app: month calendar ---- */
-.bs-sched { max-width: 600px; margin: 0 auto; padding: 20px 20px 44px; }
+.bs-sched { max-width: var(--bs-app-w, 976px); margin: 0 auto; padding: 20px 24px 44px; }
 .bs-sched-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
 .bs-sched-brand { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
 .bs-sched-logo { zoom: 0.62; display: inline-flex; line-height: 1; }
@@ -716,7 +716,7 @@
 .bs-sched--mobile .bs-sched-monthnav strong { min-width: 0; }
 
 /* ---- Skybox app: cloud files ---- */
-.bs-sky { max-width: 600px; margin: 0 auto; padding: 20px 20px 44px; }
+.bs-sky { max-width: var(--bs-app-w, 976px); margin: 0 auto; padding: 20px 24px 44px; }
 .bs-sky-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .bs-sky-brand { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
 .bs-sky-logo { display: inline-flex; align-items: center; line-height: 1; flex-shrink: 0; height: 44px; }
@@ -901,7 +901,7 @@
 .bs-monopoly-drawer-app.is-active { border-color: var(--bs-core); box-shadow: inset 0 0 0 1px var(--bs-core); background: var(--bs-tint); }
 
 /* ---- native app previews (standard header + containers) ---- */
-.bs-native { max-width: 600px; margin: 0 auto; padding: 20px 20px 44px; }
+.bs-native { max-width: var(--bs-app-w, 976px); margin: 0 auto; padding: 20px 24px 44px; }
 .bs-app-brandrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; min-width: 0; }
 .bs-app-brandrow-id { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
 .bs-app-brandlogo { zoom: 0.62; display: inline-flex; line-height: 1; }
@@ -1150,7 +1150,7 @@
    Shared chrome (.bs-gh-*) follows the same patterns as the Oblivion apps:
    logotype-only head with search on the logo line, cards/buttons from the
    --bs-* tokens (Glasshouse identity makes controls pills and cards round). */
-.bs-gh { max-width: 600px; margin: 0 auto; padding: 20px 20px 44px; }
+.bs-gh { max-width: var(--bs-app-w, 976px); margin: 0 auto; padding: 20px 24px 44px; }
 .bs-gh-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .bs-gh-head--center { justify-content: center; }
 .bs-gh-logo { display: inline-flex; align-items: center; line-height: 1; flex-shrink: 0; }
@@ -1447,10 +1447,10 @@
 .bs-matcha-empty .bs-gh-action { margin-top: 10px; }
 
 /* ---- responsive: container queries on the modal body ----
-   Base layout assumes the 640px desktop frame (600px column, 2x2 cards,
+   Base layout assumes the 1024px desktop frame (976px column, wide cards,
    stacked split). Narrower frames — the 360px mobile toggle or a small
    browser window shrinking the modal — collapse from here. */
-@container (max-width: 620px) {
+@container (max-width: 800px) {
   .bs-cards--3 { grid-template-columns: repeat(2, 1fr); }
   .bs-stats { grid-template-columns: repeat(2, 1fr); }
   .bs-stat:nth-child(2) { border-right: none; }
@@ -1635,7 +1635,7 @@
 .bs-gh--mobile .bs-gs-map { height:210px; }
 .bs-gh--mobile .bs-df-restaurants, .bs-gh--mobile .bs-df-dishes { grid-template-columns: minmax(0, 1fr); }
 .bs-gh--mobile .bs-df-hero { font-size:24px; }
-@container (max-width: 620px) {
+@container (max-width: 800px) {
   .bs-ride-layout { grid-template-columns: minmax(0, 1fr); }
   .bs-df-restaurants, .bs-df-dishes { grid-template-columns: minmax(0, 1fr); }
   .bs-gs-map { height:220px; }
@@ -1824,3 +1824,31 @@
 .bs-bcn-note { margin: 4px 0 0; padding-top: 10px; border-top: 1px solid var(--bs-border); font-size: 12px; font-style: italic; color: var(--bs-muted); }
 .bs-gh--mobile .bs-bcn-lead h3 { font-size: 22px; }
 .bs-gh--mobile .bs-bcn-headline { font-size: 24px; }
+
+/* ---- 1024 x 576 desktop pass: wider layouts for the 976px column ---- */
+/* Maps: map on the left, places + photo in a side column. */
+.bs-wf:not(.bs-wf--mobile) .bs-wf-body {
+  display: grid; grid-template-columns: minmax(0, 1fr) 270px; grid-template-rows: auto 1fr; gap: 14px; align-items: start;
+}
+.bs-wf:not(.bs-wf--mobile) .bs-wf-body > :first-child { grid-column: 1; grid-row: 1 / span 2; }
+.bs-wf:not(.bs-wf--mobile) .bs-wf-places { grid-column: 2; grid-row: 1; flex-direction: column; flex-wrap: nowrap; }
+.bs-wf:not(.bs-wf--mobile) .bs-wf-detailphoto { grid-column: 2; grid-row: 2; margin: 0; }
+.bs-wf:not(.bs-wf--mobile) .bs-wf-map { aspect-ratio: 4 / 3; max-height: 440px; }
+/* Photo feeds: cap photo height so a post fits the 576px screen. */
+.bs-picta-photo > img { max-height: 360px; object-fit: cover; }
+/* Headlines: lead story as a wide banner, the rest in two columns. */
+.bs-gh:not(.bs-gh--mobile) .bs-bcn-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.bs-gh:not(.bs-gh--mobile) .bs-bcn-lead {
+  grid-column: 1 / -1; display: grid; grid-template-columns: 1.25fr 1fr; column-gap: 20px; row-gap: 8px; align-content: start;
+}
+.bs-gh:not(.bs-gh--mobile) .bs-bcn-lead .bs-bcn-photo { grid-column: 1; grid-row: 1 / span 4; align-self: start; }
+.bs-gh:not(.bs-gh--mobile) .bs-bcn-lead > :not(.bs-bcn-photo) { grid-column: 2; }
+.bs-gh:not(.bs-gh--mobile) .bs-bcn-photo img { max-height: 260px; object-fit: cover; }
+/* Takeout: three columns, shorter covers and dish photos. */
+.bs-gh:not(.bs-gh--mobile) .bs-df-restaurants,
+.bs-gh:not(.bs-gh--mobile) .bs-df-dishes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bs-gh:not(.bs-gh--mobile) .bs-df-cover > img,
+.bs-gh:not(.bs-gh--mobile) .bs-df-dish-photo > img { height: 150px; object-fit: cover; }
+.bs-gh:not(.bs-gh--mobile) .bs-df-restaurants { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bs-gh:not(.bs-gh--mobile) .bs-df-restaurants .bs-df-cover > img { height: 120px; }
+.bs-gh:not(.bs-gh--mobile) .bs-df-cover-name { font-size: 17px; }
