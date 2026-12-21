@@ -1,8 +1,18 @@
 interface HomeIndicatorProps {
   onHome: () => void;
+  onSwitcher: () => void;
 }
 
-// Bottom bar: click goes home.
-export function HomeIndicator({ onHome }: HomeIndicatorProps) {
-  return <button type="button" className="m-home-indicator" onClick={onHome} aria-label="Home" />;
+// Bottom bar: tap goes home, double tap opens the app switcher.
+export function HomeIndicator({ onHome, onSwitcher }: HomeIndicatorProps) {
+  return (
+    <button
+      type="button"
+      className="m-home-indicator"
+      onClick={onHome}
+      onDoubleClick={onSwitcher}
+      aria-label="Home (double tap: switch apps)"
+      title="Tap: home · Double tap: switch apps"
+    />
+  );
 }

@@ -27,7 +27,7 @@ function brandColor(brandId: string, fallback: string) {
 export const MOBILE_APPS: Record<MobileAppId, MobileAppMeta> = {
   phone: { title: 'Phone', icon: Phone, systemIcon: 'phone', color: '#16a34a' },
   camera: { title: 'Camera', icon: Camera, systemIcon: 'camera', color: '#475569' },
-  browser: { title: 'Legacy Browser', icon: Globe, brandId: 'browser', color: brandColor('browser', '#2563eb') },
+  browser: { title: 'Browser', icon: Globe, brandId: 'browser', color: brandColor('browser', '#2563eb') },
   settings: { title: 'Settings', icon: Settings, systemIcon: 'settings', color: '#64748b' },
   designsystem: { title: 'Design', icon: SwatchBook, systemIcon: 'design', color: '#7c3aed' },
 };

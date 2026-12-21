@@ -1,4 +1,4 @@
-import { ChevronUp, Lock } from 'lucide-react';
+import { ChevronUp } from 'lucide-react';
 import { BrandLogo } from '../../brands/BrandLogo';
 import { getBrandPalette } from '../../brands/brandLookup';
 import type { MobileNotification } from '../MobileOs';
@@ -15,10 +15,6 @@ export function LockScreen({ time, date, notifications, onUnlock }: LockScreenPr
   return (
     <div className="m-lock" onClick={onUnlock} role="button" tabIndex={0} aria-label="Click to unlock"
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onUnlock()}>
-      <div className="m-lock-top">
-        <Lock size={11} />
-        <span>Legacy Mobile</span>
-      </div>
       <div className="m-lock-time">{time}</div>
       <div className="m-lock-date">{date}</div>
 

@@ -28,10 +28,6 @@ export function HomeScreen({ time, date, wifi, onOpen }: HomeScreenProps) {
                 <strong>{time}</strong>
                 <span>{date}</span>
               </div>
-              <div className="m-home-os-pill">
-                <BrandLogo brandId="mobile-os" size={16} palette={getBrandPalette('mobile-os')} />
-                <span>Legacy Mobile</span>
-              </div>
             </div>
 
             <div className="m-grid">

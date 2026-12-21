@@ -17,7 +17,7 @@ export function OsPage() {
     <div className="os-page">
       <div className="os-shell" style={{ width: OS.w * scale, height: OS.h * scale }}>
         <div className="os-scale" style={{ transform: `scale(${scale})` }}>
-          <OsScreen />
+          <OsScreen realClock />
         </div>
       </div>
     </div>

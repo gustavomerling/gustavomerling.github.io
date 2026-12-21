@@ -7,6 +7,7 @@ import './brands/brands.css';
 import './styles/oblivionOs.css';
 import './os/os.css';
 import './mobile/mobile.css';
+import './styles/legacyShell.css';
 import './photos/photos.css';
 
 createRoot(document.getElementById('root')!).render(

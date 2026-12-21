@@ -101,7 +101,7 @@ export function MobileOs() {
 
   return (
     <div
-      className={`m-os ${settings.dark ? 'dark ob-dark' : ''}`}
+      className={`m-os ${settings.dark ? 'dark ob-dark' : ''} ${!locked && current !== null && !switcher ? 'in-app' : ''}`}
     >
       <StatusBar
         time={time}
@@ -118,7 +118,7 @@ export function MobileOs() {
             <HomeScreen time={time} date={date} wifi={settings.wifi} onOpen={openApp} />
           )}
           {current !== null && (
-            <AppFrame app={current} onClose={goHome} onSwitcher={() => setSwitcher(true)}>
+            <AppFrame>
               <AppView app={current} settings={settings} onSettingsChange={setSettings} onOpenApp={openApp} />
             </AppFrame>
           )}
@@ -143,7 +143,7 @@ export function MobileOs() {
       )}
       {control && <ControlCenter settings={settings} onChange={setSettings} onClose={() => setControl(false)} />}
 
-      {!locked && <HomeIndicator onHome={goHome} />}
+      {!locked && <HomeIndicator onHome={goHome} onSwitcher={() => setSwitcher(true)} />}
       {dimOpacity > 0.01 && <div className="m-brightness-mask" style={{ opacity: dimOpacity }} aria-hidden />}
     </div>
   );

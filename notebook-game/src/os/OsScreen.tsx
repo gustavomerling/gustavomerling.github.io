@@ -1,11 +1,12 @@
 import { useGame } from '../game/store';
 import { DesktopIcons } from './DesktopIcons';
+import { DesktopWidget } from './DesktopWidget';
 import { StartMenu } from './StartMenu';
 import { Taskbar } from './Taskbar';
 import { WindowLayer } from './WindowLayer';
 
 // The whole desktop, drawn exactly at 1024 x 576.
-export function OsScreen() {
+export function OsScreen({ realClock = false }: { realClock?: boolean }) {
   const profile = useGame((s) => s.osProfile);
   const toggleStart = useGame((s) => s.toggleStart);
 
@@ -18,11 +19,12 @@ export function OsScreen() {
           if (e.target === e.currentTarget) toggleStart(false);
         }}
       >
+        <DesktopWidget />
         <DesktopIcons />
         <WindowLayer />
         <StartMenu />
       </div>
-      <Taskbar />
+      <Taskbar realClock={realClock} />
     </div>
   );
 }
