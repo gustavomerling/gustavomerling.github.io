@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { scrollInContainer } from '../../scrollWithinSite';
 import { Archive, ChevronRight, FileText, FileType2, Folder, Image as ImageIcon, Lock, Search, Users, X } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { itemsIn, SKY_ITEMS, type SkyItem } from './skyboxData';
@@ -35,7 +36,7 @@ export function SkyboxFiles({ mobile, palette }: SkyboxFilesProps) {
 
   // Bring the modal panel to the top of the view when a file opens.
   useEffect(() => {
-    if (selectedId) panelRef.current?.scrollIntoView({ block: 'start' });
+    if (selectedId) if (panelRef.current) scrollInContainer(panelRef.current, { block: 'start' });
   }, [selectedId]);
 
   const items = useMemo(() => {

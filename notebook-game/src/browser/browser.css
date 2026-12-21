@@ -1,0 +1,65 @@
+/* Legacy Browser body, shared by /os and /mobile. Chrome (toolbar, tabs) stays in each shell. */
+.lb-body { flex: 1; min-height: 0; overflow-y: auto; background: var(--ob-bg); container-type: inline-size; }
+.lb-pad { padding: 12px; }
+.lb-list { display: flex; flex-direction: column; gap: 6px; }
+.lb-sub { margin: 0 0 2px; font-size: 11px; color: var(--ob-muted); }
+.lb-empty { margin: 0; padding: 16px 8px; font-size: 12px; color: var(--ob-muted); text-align: center; }
+
+.lb-home { display: flex; flex-direction: column; gap: 12px; }
+.lb-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 0; }
+.lb-hero-lockup { display: flex; align-items: center; justify-content: center; transform: scale(0.8); height: 26px; }
+.lb-hero-lockup .brand-lockup { min-height: 0; padding: 0; }
+.lb-hero-tag { font-size: 9px; color: var(--ob-muted); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+
+.lb-search {
+  display: flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; height: 36px; color: var(--ob-muted);
+  background: var(--ob-surface); border: 1px solid var(--ob-border); border-radius: 99px;
+  max-width: 560px; width: 100%; align-self: center;
+}
+.lb-search:focus-within { border-color: var(--ob-accent); }
+.lb-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ob-text); font: 500 12px var(--ob-font-sans); outline: none; }
+.lb-search button {
+  border: 0; border-radius: 99px; height: 28px; padding: 0 14px; background: var(--ob-accent); color: #fff;
+  font: 600 11px var(--ob-font-sans); cursor: pointer;
+}
+
+.lb-recent { display: flex; align-items: center; gap: 5px; overflow-x: auto; }
+.lb-recent::-webkit-scrollbar { height: 0; }
+.lb-recent-label { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; color: var(--ob-muted); text-transform: uppercase; letter-spacing: 0.06em; flex: 0 0 auto; }
+.lb-chip {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 4px; border-radius: 99px;
+  border: 1px solid var(--ob-border); background: var(--ob-surface); color: var(--ob-text); font: 500 10.5px var(--ob-font-sans); cursor: pointer;
+}
+
+.lb-directory { display: flex; flex-direction: column; gap: 14px; }
+.lb-section-head {
+  display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ob-muted);
+}
+.lb-section-head small { font-weight: 500; text-transform: none; letter-spacing: 0; }
+.lb-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 4px; }
+.lb-tile {
+  border: 0; background: transparent; padding: 5px 2px; border-radius: 10px; display: flex; flex-direction: column;
+  align-items: center; gap: 5px; cursor: pointer; color: var(--ob-text); font: 600 10px var(--ob-font-sans);
+}
+.lb-tile:hover { background: var(--ob-surface-2); }
+.lb-tile span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (min-width: 520px) { .lb-tiles { grid-template-columns: repeat(8, 1fr); } }
+
+.lb-result {
+  display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 10px; text-align: left;
+  background: var(--ob-surface); border: 1px solid var(--ob-border); cursor: pointer; color: var(--ob-text);
+}
+.lb-result:hover { border-color: var(--ob-accent); }
+.lb-result div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.lb-result strong { font-size: 12px; }
+.lb-result small { font-size: 10px; color: var(--ob-muted); }
+.lb-result p { margin: 0; font-size: 10.5px; color: var(--ob-muted); }
+
+.lb-history-row {
+  display: flex; align-items: center; gap: 8px; padding: 8px 6px; width: 100%; border: 0;
+  border-bottom: 1px solid var(--ob-border); background: transparent; color: var(--ob-text); cursor: pointer; text-align: left; font-size: 11px;
+}
+.lb-time { font-size: 10px; color: var(--ob-muted); width: 34px; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.lb-hname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-history-row small { font-size: 9px; color: var(--ob-muted); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

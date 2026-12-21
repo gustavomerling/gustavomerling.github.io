@@ -1,4 +1,3 @@
-import { useRef, useState } from 'react';
 import { Bluetooth, Moon, Sun, Volume2, Wifi } from 'lucide-react';
 
 interface ControlSettings {
@@ -15,34 +14,14 @@ interface ControlCenterProps {
   onClose: () => void;
 }
 
-// Control center with icon toggles, sliders, and swipe-up grab handle to dismiss.
+// Control center with icon toggles, sliders, closed by the handle or a click outside.
 export function ControlCenter({ settings, onChange, onClose }: ControlCenterProps) {
-  const startY = useRef<number | null>(null);
-  const [dragY, setDragY] = useState(0);
-
-  const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    startY.current = e.clientY;
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (startY.current === null) return;
-    setDragY(Math.min(0, e.clientY - startY.current));
-  };
-  const onUp = () => {
-    if (startY.current === null) return;
-    const dismiss = dragY < -55;
-    startY.current = null;
-    setDragY(0);
-    if (dismiss) onClose();
-  };
-
   const toggle = (key: 'wifi' | 'bluetooth' | 'dark') =>
     onChange({ ...settings, [key]: !settings[key] });
   return (
     <div className="m-overlay m-control" onClick={onClose}>
       <div
         className="m-overlay-panel"
-        style={dragY < 0 ? { transform: `translateY(${dragY}px)` } : undefined}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="m-overlay-head">
@@ -97,14 +76,7 @@ export function ControlCenter({ settings, onChange, onClose }: ControlCenterProp
             onChange={(e) => onChange({ ...settings, volume: Number(e.target.value) })}
           />
         </label>
-        <div
-          className="m-sheet-handle"
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-          aria-hidden
-        />
+        <button type="button" className="m-sheet-handle" onClick={onClose} aria-label="Close" />
       </div>
     </div>
   );

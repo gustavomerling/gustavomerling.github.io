@@ -43,13 +43,10 @@
   font: 500 10px/1.15 system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
 }
 .os-desktop-icon:hover { background: rgba(255, 255, 255, 0.18); }
-.os-icon-tile {
-  width: 30px; height: 30px; border-radius: var(--ob-radius-icon); display: grid; place-items: center;
-  background: rgba(255, 255, 255, 0.9); color: #2f4d7a; box-shadow: var(--ob-shadow-icon);
-}
-.os-icon-tile.is-brand {
-  background: transparent; box-shadow: var(--ob-shadow-icon); overflow: hidden;
-}
+.os-desktop-icon.selected { background: rgba(255, 255, 255, 0.28); outline: 1px solid rgba(255, 255, 255, 0.55); }
+/* The mark draws its own squircle: the tile is only a sizing box (no second container). */
+.os-icon-tile { width: 30px; height: 30px; display: grid; place-items: center; filter: drop-shadow(0 2px 3px rgba(8, 16, 32, 0.28)); }
+.os-icon-tile > svg, .os-icon-tile > span { flex: 0 0 auto; }
 .os-case .os-icon-tile:not(.is-brand) { color: #7b3f63; }
 
 /* Windows */
@@ -339,7 +336,7 @@
   font: 500 9.5px/1.15 var(--ob-font-sans); cursor: pointer; text-align: center;
 }
 .os-start-app:hover { background: var(--ob-accent-soft); color: var(--ob-accent-ink); }
-.os-start-app .os-icon-tile { width: 28px; height: 28px; border-radius: var(--ob-radius-icon); background: transparent; box-shadow: var(--ob-shadow-sm); }
+.os-start-app .os-icon-tile { width: 28px; height: 28px; filter: drop-shadow(0 1px 2px rgba(8, 16, 32, 0.22)); }
 .os-start-empty { grid-column: 1 / -1; padding: 14px 4px; text-align: center; font-size: 10px; color: var(--ob-muted); }
 .os-start-foot {
   flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 7px 9px;
@@ -389,114 +386,6 @@
 .app-browser-bookmarks button:hover { background: #e2e8f0; }
 .app-browser-bookmarks button.active { background: #dbeafe; color: #1d4ed8; font-weight: 600; }
 
-.app-browser-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 14px; }
-
-.browser-home {
-  min-height: 100%; display: flex; flex-direction: column; gap: 10px;
-  background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.09), transparent 58%);
-}
-.browser-hero {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 4px;
-}
-.browser-hero-brand { display: flex; align-items: center; gap: 8px; }
-.browser-hero-lockup { transform: scale(0.76); transform-origin: left center; height: 24px; display: flex; align-items: center; }
-.browser-hero-lockup .brand-lockup { min-height: 0; padding: 0; }
-.browser-hero-tag { font-size: 8.5px; color: #64748b; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
-
-.browser-search-form {
-  display: flex; align-items: center; gap: 6px; max-width: 440px; width: 100%; margin: 0 auto;
-  padding: 3px 4px 3px 10px; border: 1px solid #cbd5e1; border-radius: 99px; background: #fff;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-}
-.browser-search-form:focus-within { border-color: #2563eb; box-shadow: 0 4px 16px rgba(37, 99, 235, 0.14); }
-.browser-search-icon { color: #64748b; flex: 0 0 auto; }
-.browser-search-form input {
-  flex: 1; min-width: 0; height: 20px; border: 0; padding: 0; background: transparent;
-  font: 500 10.5px system-ui, sans-serif; color: #0f172a; outline: none;
-}
-.browser-search-submit {
-  flex: 0 0 auto; border: 0; border-radius: 99px; padding: 4px 11px;
-  background: #2563eb; color: #fff; font: 600 9.5px system-ui, sans-serif; cursor: pointer;
-}
-.browser-search-submit:hover { background: #1d4ed8; }
-
-.browser-section-head {
-  display: flex; align-items: baseline; justify-content: space-between;
-  font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #64748b;
-  margin-top: 2px;
-}
-.browser-section-head small { font-weight: 500; text-transform: none; letter-spacing: 0; color: #94a3b8; }
-
-.browser-tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.browser-tile {
-  border: 1px solid #e2e8f0; border-radius: 9px; background: #fff; padding: 7px 4px 5px;
-  display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; color: #1e293b;
-  font: 600 9px system-ui, sans-serif; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-  transition: transform 0.12s, border-color 0.12s, background 0.12s;
-}
-.browser-tile:hover { border-color: #93c5fd; background: #eff6ff; transform: translateY(-1px); }
-.tile-name { font-size: 8.5px; color: #475569; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.browser-recent { display: flex; align-items: center; gap: 8px; padding-top: 2px; }
-.browser-recent-label {
-  display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 600;
-  color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; flex: 0 0 auto;
-}
-.browser-recent-list { display: flex; align-items: center; gap: 5px; overflow-x: auto; flex: 1; min-width: 0; }
-.browser-recent-chip {
-  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px;
-  border: 1px solid #e2e8f0; border-radius: 99px; background: #fff; color: #334155;
-  font: 500 9px system-ui, sans-serif; cursor: pointer;
-}
-.browser-recent-chip:hover { border-color: #93c5fd; background: #eff6ff; }
-
-.browser-sub { margin: 0 0 8px; font-size: 10px; color: #64748b; }
-.browser-search-results, .browser-favorites, .browser-history { display: flex; flex-direction: column; gap: 3px; }
-.browser-result {
-  width: 100%; display: flex; align-items: flex-start; gap: 8px; padding: 7px 8px;
-  border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; text-align: left;
-  cursor: pointer; color: #0f172a;
-}
-.browser-result:hover { border-color: #93c5fd; background: #eff6ff; }
-.browser-result strong { font-size: 11px; display: block; }
-.browser-result small { font-size: 9px; color: #64748b; display: block; }
-.browser-result p { margin: 2px 0 0; font-size: 9.5px; color: #475569; }
-
-.browser-site { display: flex; flex-direction: column; gap: 8px; }
-.browser-site-head {
-  display: flex; align-items: center; gap: 10px; padding: 9px 11px;
-  background: #fff; border: 1px solid #e2e8f0; border-left: 3px solid #3b82f6; border-radius: 9px;
-}
-.browser-site-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.browser-site-lockup { transform: scale(0.62); transform-origin: left center; height: 19px; display: flex; align-items: center; }
-.browser-site-lockup .brand-lockup { min-height: 0; padding: 0; }
-.browser-site-head small { font-size: 9px; color: #64748b; display: block; }
-.browser-site-badge {
-  flex: 0 0 auto; padding: 2px 7px; border-radius: 99px; background: #f1f5f9; color: #475569;
-  font: 700 8.5px system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.05em;
-}
-.browser-site-section {
-  padding: 8px 11px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
-}
-.browser-site-section h4 { margin: 0 0 4px; font-size: 10.5px; color: #1e293b; }
-.browser-site-section p { margin: 2px 0; font-size: 10.5px; color: #334155; line-height: 1.4; }
-.browser-site-links { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-.browser-site-links button {
-  border: 0; background: #dbeafe; color: #1d4ed8; border-radius: 4px; padding: 3px 8px;
-  font: 600 9.5px system-ui, sans-serif; cursor: pointer;
-}
-.browser-site-links button:hover { background: #bfdbfe; }
-
-.browser-history .history-row {
-  width: 100%; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 7px;
-  padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 7px; background: #fff;
-  text-align: left; font-size: 10px; color: #1e293b; cursor: pointer;
-}
-.browser-history .history-row:hover { border-color: #93c5fd; background: #eff6ff; }
-.history-time { font-size: 9px; color: #64748b; font-variant-numeric: tabular-nums; }
-.history-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-.browser-history .history-row small { font-size: 9px; color: #94a3b8; }
-
 .browser-statusbar {
   display: flex; align-items: center; gap: 4px; flex: 0 0 auto; padding: 3px 7px;
   border-top: 1px solid #e2e8f0; background: #eff4f9; font-size: 9.5px; color: #64748b;
@@ -510,16 +399,6 @@
 .browser-statusbar-brand { margin-left: auto; font-size: 9px; color: #64748b; font-weight: 500; }
 
 /* Apps de fonte */
-.app-source { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; }
-.app-source-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px; }
-.app-source-intro { margin: 0 0 8px; font-size: 10px; color: #6b7b8f; }
-.app-source-section { padding: 6px 0; border-bottom: 1px solid #f0f3f8; }
-.app-source-section h4 { margin: 0 0 4px; font-size: 11px; color: #33455a; }
-.app-source-item { padding: 4px 0; }
-.app-source-item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
-.app-source-item-head strong { font-size: 11px; }
-.app-source-item-head small { font-size: 9px; color: #8b99a8; }
-.app-source-item p { margin: 2px 0 0; font-size: 10px; color: #64748a; }
 
 /* Design System app (Lumos) */
 .app-ds {

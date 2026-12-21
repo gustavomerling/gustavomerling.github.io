@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { scrollInContainer } from '../../scrollWithinSite';
 import { Bookmark, Heart, MapPin, Search, Send, X } from 'lucide-react';
 import { ProcImage } from '../../../../photos/ProcImage';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
@@ -31,7 +32,7 @@ export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
   // The backdrop covers the whole app column: align the panel to the top
   // of the view on open (stories sit at the top, so this barely scrolls).
   useEffect(() => {
-    if (viewingStory !== null) viewerRef.current?.scrollIntoView({ block: 'start' });
+    if (viewingStory !== null) if (viewerRef.current) scrollInContainer(viewerRef.current, { block: 'start' });
   }, [viewingStory]);
 
   // Story timer: auto-advance after 5s; the last story closes instead of looping.

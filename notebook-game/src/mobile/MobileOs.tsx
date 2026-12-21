@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { StatusBar } from './components/StatusBar';
 import { LockScreen } from './components/LockScreen';
 import { HomeScreen } from './components/HomeScreen';
@@ -57,14 +57,13 @@ const INITIAL_NOTIFICATIONS: MobileNotification[] = [
 const INITIAL_SETTINGS = {
   wifi: true,
   bluetooth: false,
-  dark: true,
+  dark: false,
   brightness: 88,
   volume: 55,
 };
 
 // Legacy Mobile mobile operating system (by Legacy).
 export function MobileOs() {
-  const rootRef = useRef<HTMLDivElement>(null);
   const [locked, setLocked] = useState(true);
   const [current, setCurrent] = useState<MobileAppId | null>(null);
   const [recent, setRecent] = useState<MobileAppId[]>([]);
@@ -74,20 +73,9 @@ export function MobileOs() {
   const [notifList, setNotifList] = useState<MobileNotification[]>(INITIAL_NOTIFICATIONS);
   const [settings, setSettings] = useState(INITIAL_SETTINGS);
 
-  const gesture = useRef<{ x: number; y: number; t: number } | null>(null);
-
   const now = new Date();
   const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const date = now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
-
-  const toLocal = (clientX: number, clientY: number) => {
-    const rect = rootRef.current?.getBoundingClientRect();
-    if (!rect || rect.width === 0 || rect.height === 0) return { x: clientX, y: clientY };
-    return {
-      x: ((clientX - rect.left) / rect.width) * 360,
-      y: ((clientY - rect.top) / rect.height) * 640,
-    };
-  };
 
   const openApp = (id: MobileAppId) => {
     setCurrent(id);
@@ -109,44 +97,11 @@ export function MobileOs() {
     if (current === id) setCurrent(null);
   };
 
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const p = toLocal(e.clientX, e.clientY);
-    gesture.current = { x: p.x, y: p.y, t: Date.now() };
-  };
-
-  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    const s = gesture.current;
-    gesture.current = null;
-    if (!s) return;
-    const end = toLocal(e.clientX, e.clientY);
-    const dy = end.y - s.y;
-    const dt = Date.now() - s.t;
-
-    if (locked) {
-      if (dy < -40) setLocked(false);
-      return;
-    }
-
-    if (s.y < 36 && dy > 45) {
-      if (s.x > 180) setControl(true);
-      else setNotifications(true);
-      return;
-    }
-
-    if (s.y > 604 && dy < -45) {
-      if (dt > 240) setSwitcher(true);
-      else goHome();
-    }
-  };
-
   const dimOpacity = Math.max(0, (100 - settings.brightness) / 140);
 
   return (
     <div
-      ref={rootRef}
       className={`m-os ${settings.dark ? 'dark ob-dark' : ''}`}
-      onPointerDown={onPointerDown}
-      onPointerUp={onPointerUp}
     >
       <StatusBar
         time={time}
@@ -188,7 +143,7 @@ export function MobileOs() {
       )}
       {control && <ControlCenter settings={settings} onChange={setSettings} onClose={() => setControl(false)} />}
 
-      {!locked && <HomeIndicator onHome={goHome} onSwitcher={() => setSwitcher(true)} />}
+      {!locked && <HomeIndicator onHome={goHome} />}
       {dimOpacity > 0.01 && <div className="m-brightness-mask" style={{ opacity: dimOpacity }} aria-hidden />}
     </div>
   );

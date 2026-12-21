@@ -1,0 +1,68 @@
+/* Brand skin for the OS apps that remain native: /brands tokens (--bs-*) over the OS app classes. */
+.os-skin {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff;
+  font-family: var(--bs-font-body, system-ui, sans-serif); color: var(--bs-ink);
+}
+.os-skin-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.os-skin .bs-app-brandrow {
+  flex: 0 0 auto; margin: 0; padding: 5px 10px; min-height: 30px;
+  background: var(--bs-tint); border-bottom: 1px solid var(--bs-border);
+}
+.os-skin .bs-app-brandlogo { zoom: 0.4; }
+
+.os-skin .app-toolbar, .os-skin .app-statusbar { background: #fff; border-color: var(--bs-border); color: var(--bs-muted); }
+.os-skin .app-toolbar { color: var(--bs-ink); font-weight: 600; }
+.os-skin .icon-btn:hover:not(:disabled) { background: var(--bs-tint); color: var(--bs-core); }
+.os-skin .text-btn { background: var(--bs-core); border-radius: var(--bs-r-control); font-family: var(--bs-font-display); }
+.os-skin .text-btn:hover:not(:disabled) { background: var(--bs-deep); }
+.os-skin .crumb { color: var(--bs-muted); font-family: inherit; font-weight: 700; }
+.os-skin .crumb:hover { background: var(--bs-tint); color: var(--bs-core); }
+.os-skin .notes-state, .os-skin .sheet-hint { color: var(--bs-muted); }
+
+/* Calculator (Calculator) */
+.os-skin .app-calculator { background: #fff; }
+.os-skin .calc-display { background: var(--bs-deep); font-family: var(--bs-font-display); border-bottom: 0; margin: 8px 8px 0; border-radius: var(--bs-r-card); }
+.os-skin .calc-tape { background: transparent; border: 0; color: var(--bs-muted); }
+.os-skin .calc-btn { background: #fff; border: 1px solid var(--bs-border); border-radius: var(--bs-r-control); color: var(--bs-ink); font-family: var(--bs-font-display); font-weight: 700; }
+.os-skin .calc-btn:hover { border-color: var(--bs-light); background: var(--bs-tint); }
+.os-skin .calc-btn-op { background: var(--bs-tint); color: var(--bs-core); }
+.os-skin .calc-btn-eq, .os-skin .calc-btn.eq { background: var(--bs-core); border-color: var(--bs-core); color: #fff; }
+
+/* Sheets */
+.os-skin .sheet-grid { color: var(--bs-ink); }
+.os-skin .sheet-grid th { background: var(--bs-tint); color: var(--bs-deep); border-color: var(--bs-border); font-family: var(--bs-font-display); }
+.os-skin .sheet-grid td { border-color: var(--bs-border); }
+.os-skin .sheet-grid tfoot td { background: var(--bs-tint); color: var(--bs-deep); font-family: var(--bs-font-display); }
+.os-skin .sheet-grid td.sheet-total { background: #fff; }
+.os-skin .sheet-input { border-radius: var(--bs-r-control); }
+.os-skin .sheet-input:focus { border-color: var(--bs-core); box-shadow: 0 0 0 2px color-mix(in srgb, var(--bs-core) 25%, transparent); }
+.os-skin .sheet-title { font-family: var(--bs-font-display); }
+
+/* Email game (LeMail) */
+.os-skin .mailgame-subject { font-family: var(--bs-font-display); color: var(--bs-ink); }
+.os-skin .mailgame-body { color: var(--bs-ink); }
+.os-skin .mailgame-meta, .os-skin .mailgame-divider, .os-skin .mailgame-progress, .os-skin .mailgame-result p { color: var(--bs-muted); }
+.os-skin .mailgame-divider { border-color: var(--bs-border); }
+.os-skin .mailgame-reply { border-color: var(--bs-border); background: #fff; color: var(--bs-ink); border-radius: var(--bs-r-card); }
+.os-skin .mailgame-reply:hover:not(:disabled) { border-color: var(--bs-core); background: var(--bs-tint); }
+.os-skin .mailgame-letter { background: var(--bs-tint); color: var(--bs-deep); }
+.os-skin .mailgame-reply.right { border-color: #2f9e62; background: #e9f8ef; color: #1c6b41; }
+.os-skin .mailgame-reply.wrong { border-color: #d9424f; background: #fdecee; color: #a32a36; }
+.os-skin .mailgame-result strong { font-family: var(--bs-font-display); }
+
+/* Files */
+.os-skin .file-row { color: var(--bs-ink); border-radius: var(--bs-r-control); font-family: inherit; }
+.os-skin .file-row svg { color: var(--bs-core); }
+.os-skin .file-row small { color: var(--bs-muted); }
+.os-skin .file-row:hover { background: var(--bs-tint); }
+.os-skin .file-row.selected { background: var(--bs-tint); outline: 1px solid var(--bs-light); }
+
+/* Notes */
+.os-skin .notes-area { color: var(--bs-ink); font-family: inherit; }
+.os-skin .notes-area:focus { background: color-mix(in srgb, var(--bs-tint) 35%, #fff); }
+
+/* Terminal */
+.os-skin .app-terminal { background: var(--bs-deep); color: var(--bs-tint); }
+.os-skin .terminal-log .dim { color: var(--bs-light); }
+.os-skin .terminal-prompt { color: var(--bs-accent); font-weight: 700; }
+.os-skin .terminal-form input { color: #fff; caret-color: var(--bs-accent); }

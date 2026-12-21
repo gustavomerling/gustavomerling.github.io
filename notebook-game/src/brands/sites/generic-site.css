@@ -118,6 +118,10 @@
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--bs-border);
 }
+.bs-nav-burger {
+  display: none; width: 34px; height: 34px; flex: 0 0 auto; align-items: center; justify-content: center;
+  border: 1px solid var(--bs-border); border-radius: 9px; background: transparent; color: var(--bs-ink); cursor: pointer;
+}
 .bs-nav-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--bs-ink); }
 /* Bespoke logotypes are drawn at display size; zoom the header one down. */
 .bs-nav-logo { zoom: 0.6; display: inline-flex; line-height: 1; }
@@ -1456,8 +1460,18 @@
   .bs-stat:nth-child(2) { border-right: none; }
 }
 @container (max-width: 520px) {
-  .bs-nav { padding: 10px 16px; gap: 12px; }
-  .bs-nav-links { display: none; }
+  .bs-nav { padding: 10px 16px; gap: 10px; }
+  .bs-nav-brand { margin-right: auto; }
+  .bs-nav-burger { display: inline-flex; }
+  .bs-nav-cta { padding: 8px 12px; font-size: 12.5px; }
+  .bs-nav-links {
+    display: none; position: absolute; top: 100%; left: 0; right: 0; margin: 0; padding: 6px 16px 12px;
+    flex-direction: column; gap: 0; background: color-mix(in srgb, #fff 97%, transparent);
+    border-bottom: 1px solid var(--bs-border); box-shadow: 0 10px 20px rgba(15, 23, 42, 0.1);
+  }
+  .bs-nav.is-open .bs-nav-links { display: flex; }
+  .bs-nav-links a { display: block; padding: 11px 2px; font-size: 14px; border-bottom: 1px solid var(--bs-border); }
+  .bs-nav-links li:last-child a { border-bottom: 0; }
   .bs-nav-logo { zoom: 0.5; }
   .bs-section { padding: 40px 18px; }
   .bs-hero { padding: 48px 18px 44px; }

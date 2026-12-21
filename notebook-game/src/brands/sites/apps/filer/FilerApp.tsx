@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { scrollInContainer } from '../../scrollWithinSite';
 import { Archive, ChevronLeft, ChevronRight, FileText, Folder, Image as ImageIcon, LayoutGrid, List, Search, X } from 'lucide-react';
 import { AppBrandRow } from '../AppBrandRow';
 import { dateValue, itemsInFolder, sizeValue, type FilerItem } from './filerData';
@@ -33,7 +34,7 @@ export function FilerApp({ mobile, startInGame, palette }: FilerAppProps) {
   const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (selectedId) panelRef.current?.scrollIntoView({ block: 'start' });
+    if (selectedId) if (panelRef.current) scrollInContainer(panelRef.current, { block: 'start' });
   }, [selectedId]);
 
   const segments = path === '' ? [] : path.split('/');

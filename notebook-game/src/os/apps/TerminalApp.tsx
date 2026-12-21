@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { scrollInContainer } from '../../brands/sites/scrollWithinSite';
 import { useGame } from '../../game/store';
 import { formatClock } from '../../game/routine';
 import { FILE_SYSTEMS, childByName, findNode, folderPath, type FsFolder } from '../data/files';
@@ -41,7 +42,7 @@ export function TerminalApp() {
   }, [root]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'end' });
+    if (endRef.current) scrollInContainer(endRef.current, { block: 'end' });
   }, [lines]);
 
   const trail = folderPath(root, cwdId) ?? [root];

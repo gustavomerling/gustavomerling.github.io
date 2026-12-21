@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Menu, X } from 'lucide-react';
 import { LogotypeView } from '../../logotypes/LogotypeView';
 import type { GenericSiteSpec } from '../siteTypes';
 import { scrollWithinSite } from '../scrollWithinSite';
@@ -10,13 +12,15 @@ interface SiteNavProps {
 
 /**
  * Sticky top menu: the full logotype on the left (the tile icon lives in
- * the breadcrumb below), anchor links center, CTA right. The bespoke
+ * the breadcrumb below), anchor links center, CTA right. On narrow frames the links
+ * collapse into a hamburger menu. The bespoke
  * logotypes are drawn at display size, so the wrapper zooms them down.
  */
 export function SiteNav({ spec, onOpenApp }: SiteNavProps) {
   const { subject } = spec;
+  const [open, setOpen] = useState(false);
   return (
-    <nav className="bs-nav">
+    <nav className={`bs-nav${open ? ' is-open' : ''}`}>
       <a
         className="bs-nav-brand"
         href="#overview"
@@ -42,6 +46,7 @@ export function SiteNav({ spec, onOpenApp }: SiteNavProps) {
               href={link.href}
               onClick={(e) => {
                 e.preventDefault();
+                setOpen(false);
                 scrollWithinSite(e.currentTarget, link.href);
               }}
             >
@@ -70,6 +75,15 @@ export function SiteNav({ spec, onOpenApp }: SiteNavProps) {
           {spec.navCta.label}
         </a>
       )}
+      <button
+        type="button"
+        className="bs-nav-burger"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-label={open ? 'Close menu' : 'Open menu'}
+      >
+        {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
+      </button>
     </nav>
   );
 }

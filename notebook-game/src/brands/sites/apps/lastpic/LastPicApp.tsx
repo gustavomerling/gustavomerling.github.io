@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { scrollInContainer } from '../../scrollWithinSite';
 import { ChevronLeft, ChevronRight, Image as ImageIcon, X } from 'lucide-react';
 import { ProcImage } from '../../../../photos/ProcImage';
 import { AppBrandRow } from '../AppBrandRow';
@@ -43,7 +44,7 @@ export function LastPicApp({ mobile, palette }: LastPicAppProps) {
   // than the modal viewport): bring the panel to the center of the modal
   // body whenever a photo opens, so it never lands off-screen.
   useEffect(() => {
-    if (modalId) panelRef.current?.scrollIntoView({ block: 'center' });
+    if (modalId) if (panelRef.current) scrollInContainer(panelRef.current, { block: 'center' });
   }, [modalId]);
 
   const visible = useMemo(

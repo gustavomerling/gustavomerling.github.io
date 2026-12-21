@@ -1,56 +1,60 @@
 import { useState } from 'react';
-import { Delete, Phone, PhoneOff } from 'lucide-react';
+import { Clock, Contact as ContactIcon, Grid3x3 } from 'lucide-react';
+import { CallScreen } from './phone/CallScreen';
+import { Contacts } from './phone/Contacts';
+import { Keypad } from './phone/Keypad';
+import { Recents } from './phone/Recents';
+import { INITIAL_CALLS, formatDuration, type CallRecord } from './phone/phoneData';
 
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
+type Tab = 'keypad' | 'recents' | 'contacts';
 
-/** Phone app: dialer and recent calls. */
+const TABS: { id: Tab; label: string; icon: typeof Clock }[] = [
+  { id: 'recents', label: 'Recents', icon: Clock },
+  { id: 'contacts', label: 'Contacts', icon: ContactIcon },
+  { id: 'keypad', label: 'Keypad', icon: Grid3x3 },
+];
+
+/** Phone app: keypad with contact lookup, recents that log real calls, contacts and a call screen. */
 export function PhoneApp() {
+  const [tab, setTab] = useState<Tab>('keypad');
   const [number, setNumber] = useState('');
-  const [calling, setCalling] = useState(false);
+  const [calls, setCalls] = useState<CallRecord[]>(INITIAL_CALLS);
+  const [active, setActive] = useState<{ name: string; number: string } | null>(null);
+
+  const endCall = (seconds: number, answered: boolean) => {
+    if (active) {
+      const record: CallRecord = {
+        id: `c${Date.now()}`,
+        name: active.name,
+        number: active.number,
+        kind: 'outgoing',
+        when: 'Just now',
+        duration: answered ? formatDuration(seconds) : 'not answered',
+      };
+      setCalls((prev) => [record, ...prev].slice(0, 30));
+    }
+    setActive(null);
+    setNumber('');
+  };
+
+  if (active) return <CallScreen name={active.name} number={active.number} onEnd={endCall} />;
+
+  const call = (name: string, num: string) => setActive({ name, number: num });
 
   return (
     <div className="m-phone">
-      <div className="m-phone-display">{number || 'Enter number'}</div>
-      {calling && <div className="m-phone-status">Calling…</div>}
-      <div className="m-keypad">
-        {KEYS.map((k) => (
-          <button key={k} type="button" onClick={() => setNumber((n) => (n.length < 15 ? n + k : n))}>
-            {k}
+      <div className="m-phone-body">
+        {tab === 'keypad' && <Keypad number={number} onChange={setNumber} onCall={call} />}
+        {tab === 'recents' && <Recents calls={calls} onCall={call} />}
+        {tab === 'contacts' && <Contacts onCall={call} />}
+      </div>
+      <div className="m-phone-tabs" role="tablist">
+        {TABS.map(({ id, label, icon: Icon }) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
+            <Icon size={16} />
+            <span>{label}</span>
           </button>
         ))}
-      </div>
-      <div className="m-phone-actions">
-        <button
-          type="button"
-          className={`m-phone-call ${calling ? 'end' : ''}`}
-          onClick={() => setCalling((v) => !v)}
-          aria-label={calling ? 'End call' : 'Call'}
-        >
-          {calling ? <PhoneOff size={20} /> : <Phone size={20} />}
-        </button>
-        <button
-          type="button"
-          className="m-phone-del"
-          onClick={() => setNumber((n) => n.slice(0, -1))}
-          aria-label="Delete"
-        >
-          <Delete size={18} />
-        </button>
-      </div>
-      <div className="m-phone-recents">
-        <div className="m-section-label">Recents</div>
-        <div className="m-phone-recent">
-          <strong>Marina</strong>
-          <small>yesterday · 4 min</small>
-        </div>
-        <div className="m-phone-recent">
-          <strong>Henrique Salles</strong>
-          <small>2 days ago · 12 min</small>
-        </div>
-        <div className="m-phone-recent">
-          <strong>Unknown</strong>
-          <small>3 days ago · missed</small>
-        </div>
       </div>
     </div>
   );

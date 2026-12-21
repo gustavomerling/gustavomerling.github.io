@@ -14,9 +14,22 @@ export function cursorScale() {
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 // Virtual cursor click: finds the element under the arrow tip and focuses/clicks it (the real mouse is locked).
+let lastClick: { el: Element; t: number } | null = null;
+const DOUBLE_MS = 350;
+
 export function clickAt(_cursor: HTMLElement, tipX: number, tipY: number) {
   const el = document.elementFromPoint(tipX, tipY);
   if (!el) return;
+  clickElement(el);
+  // The real mouse is locked, so the browser never produces dblclick: two quick clicks on the same target make one.
+  const now = performance.now();
+  if (lastClick && lastClick.el === el && now - lastClick.t < DOUBLE_MS) {
+    el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, detail: 2 }));
+    lastClick = null;
+  } else lastClick = { el, t: now };
+}
+
+function clickElement(el: Element) {
   if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
     el.focus();
     return;

@@ -1,4 +1,7 @@
 import { getBrandInfo } from '../../brands/brandLookup';
+import { SELECTED_BRANDS } from '../../brands/brandsSelection';
+import { domainFor } from '../../brands/sites/genericSite';
+import type { MonopolyId } from '../../brands/languages';
 
 // Fictional sites used by the notebook (Legacy Browser) and phone browser.
 // Identities come directly from src/brands (SELECTED_BRANDS).
@@ -32,6 +35,8 @@ export interface SiteSection {
 export interface Site {
   id: string;
   brandId: string;
+  /** Set when the site is a monopoly's institutional page (brandId is then the monopoly id). */
+  monopolyId?: MonopolyId;
   name: string;
   domain: string;
   category: SiteCategory;
@@ -435,7 +440,55 @@ export const SITES: Site[] = [
   },
 ];
 
+// Every brand and monopoly of /brands that has no hand-written entry above gets a generated one,
+// so the browsers reach 100% of the sites and apps.
+const GENERATED_SITES: Site[] = [];
+for (const m of SELECTED_BRANDS) {
+  const monopolyId = m.monopolyId as MonopolyId;
+  GENERATED_SITES.push({
+    id: `monopoly-${monopolyId}`,
+    brandId: monopolyId,
+    monopolyId,
+    name: m.monopolyName,
+    domain: domainFor(m.monopolyName, monopolyId),
+    category: 'utility',
+    accent: accentOf(m.brands[0]?.brandId ?? '', '#64748b'),
+    summary: m.monopolyRationale,
+    keywords: ['group', 'company', m.monopolyId],
+    sections: [{ lines: [m.monopolyRationale] }],
+  });
+  for (const b of m.brands) {
+    if (SITES.some((s) => s.brandId === b.brandId)) continue;
+    GENERATED_SITES.push({
+      id: b.brandId,
+      brandId: b.brandId,
+      name: b.chosen.name,
+      domain: domainFor(b.chosen.name, monopolyId),
+      category: 'utility',
+      accent: accentOf(b.brandId, '#64748b'),
+      summary: b.chosen.rationale,
+      keywords: [b.realName.toLowerCase(), m.monopolyName.toLowerCase()],
+      sections: [{ lines: [b.chosen.rationale] }],
+    });
+  }
+}
+SITES.push(...GENERATED_SITES);
+
 export const SITE_BY_ID: Record<string, Site> = Object.fromEntries(SITES.map((s) => [s.id, s]));
+
+export interface SiteGroup {
+  monopolyId: MonopolyId;
+  name: string;
+  sites: Site[];
+}
+
+/** All sites grouped by monopoly (the monopoly's own page first). */
+export const SITE_GROUPS: SiteGroup[] = SELECTED_BRANDS.map((m) => {
+  const monopolyId = m.monopolyId as MonopolyId;
+  const own = SITES.filter((s) => s.monopolyId === monopolyId);
+  const brands = SITES.filter((s) => !s.monopolyId && getBrandInfo(s.brandId)?.monopolyId === monopolyId);
+  return { monopolyId, name: m.monopolyName, sites: [...own, ...brands] };
+});
 
 /** Sites that appear in the browser's favorites bar and home shortcuts. */
 export const BROWSER_FAVORITES = [
