@@ -38,7 +38,8 @@ function drawBackdrop(ctx: Ctx, rng: Rng, kind: Backdrop, baseline: number): voi
     const road = pick(rng, ['#4a4a50', '#3f3f45']);
     rect(ctx, 0, baseline, W, H - baseline, road);
     rect(ctx, 0, baseline, W, 2, '#6a6a70');
-    for (let x = 6; x < W; x += 24) rect(ctx, x, baseline + 16, 12, 2, '#e6dfc4');
+    const dashY = baseline + Math.max(4, Math.floor((H - baseline) / 2));
+    for (let x = 6; x < W; x += 24) rect(ctx, x, dashY, 12, 2, '#e6dfc4');
     return;
   }
   // garage
@@ -48,23 +49,27 @@ function drawBackdrop(ctx: Ctx, rng: Rng, kind: Backdrop, baseline: number): voi
   const floor = pick(rng, ['#6a6a68', '#737370']);
   rect(ctx, 0, baseline, W, H - baseline, floor);
   rect(ctx, 0, baseline, W, 1, shade(floor, -0.3));
-  for (let x = 10; x < W; x += 30) rect(ctx, x, baseline + 10, 14, 1, shade(floor, -0.15));
+  for (let x = 10; x < W; x += 30) {
+    const ly = baseline + 6;
+    if (ly < H - 1) rect(ctx, x, ly, 14, 1, shade(floor, -0.15));
+  }
 }
 
 export function drawCar(ctx: Ctx, rng: Rng): void {
   const W = PHOTO_W;
   const H = PHOTO_H;
   const body = pick(rng, BODY_COLORS);
-  const baseline = int(rng, 64, 70);
-  const cx = 80;
   const wheelR = int(rng, 8, 9);
+  const roadLine = int(rng, 62, 68);
+  const baseline = int(rng, 82, 86);
+  const cx = 80;
   const waistY = baseline - int(rng, 23, 27);
   const roofY = waistY - int(rng, 13, 17);
 
-  drawBackdrop(ctx, rng, pick(rng, BACKDROPS), baseline);
+  drawBackdrop(ctx, rng, pick(rng, BACKDROPS), roadLine);
 
   // Ground shadow.
-  ellipse(ctx, cx, baseline - 1, 52, 5, 'rgba(0,0,0,0.35)');
+  ellipse(ctx, cx, Math.min(H - 2, baseline + 1), 52, 3, 'rgba(0,0,0,0.30)');
 
   // Cabin (trapezoid) with glass and center pillar.
   const baseBack = cx - int(rng, 31, 37);
@@ -87,8 +92,8 @@ export function drawCar(ctx: Ctx, rng: Rng): void {
   const midX = Math.round((roofBack + roofFront) / 2);
   rect(ctx, midX, roofY + 2, 2, waistY - roofY - 3, body);
 
-  // Lower body.
-  const bodyBottom = baseline - wheelR + 1;
+  // Lower body (sits low on the wheels so they don't look floaty).
+  const bodyBottom = baseline - Math.round(wheelR * 0.45);
   const bodyBack = cx - 48;
   const bodyFront = cx + 48;
   rrect(ctx, bodyBack, waistY, bodyFront - bodyBack, bodyBottom - waistY, 4, body);

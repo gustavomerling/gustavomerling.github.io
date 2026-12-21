@@ -32,24 +32,57 @@ function drawPlate(ctx: Ctx, cx: number, cy: number, rx: number, ry: number): vo
 }
 
 function drawBurger(ctx: Ctx, rng: Rng): void {
-  // Top bun with sesame.
-  ellipse(ctx, 80, 31, 31, 16, '#dfa95c');
-  ellipse(ctx, 77, 28, 24, 10, '#ecbd74');
+  type Layer = 'lettuce' | 'cheese' | 'patty' | 'tomato' | 'onion' | 'bacon';
+  const pool: Layer[] = ['lettuce', 'cheese', 'patty', 'tomato', 'onion', 'bacon'];
+  // Pick 3-5 fillings, always including at least one patty.
+  const count = int(rng, 3, 5);
+  const fillings: Layer[] = [];
+  for (let i = 0; i < count; i++) fillings.push(pick(rng, pool));
+  if (!fillings.includes('patty')) fillings[int(rng, 0, fillings.length - 1)] = 'patty';
+
+  const height: Record<Layer, number> = { lettuce: 4, cheese: 3, patty: 8, tomato: 4, onion: 3, bacon: 3 };
+  const topBunH = 16;
+  const bottomBunH = 8;
+  const fillingsH = fillings.reduce((s, l) => s + height[l], 0);
+  const startY = Math.max(0, 62 - bottomBunH - fillingsH - topBunH);
+
+  // Top bun.
+  ellipse(ctx, 80, startY + 10, 31, 14, '#dfa95c');
+  ellipse(ctx, 77, startY + 7, 24, 9, '#ecbd74');
   for (let i = 0; i < 9; i++) {
-    ellipse(ctx, int(rng, 56, 104), int(rng, 22, 36), 2, 1, '#f7ead0');
+    ellipse(ctx, int(rng, 56, 104), int(rng, startY + 2, startY + 14), 2, 1, '#f7ead0');
   }
-  // Lettuce.
-  const green = pick(rng, ['#6aa84f', '#7bb35a', '#5f9a48']);
-  for (let x = 50; x <= 110; x += 7) ellipse(ctx, x, 41, 5, 3, green);
-  // Cheese.
-  const cheese = '#f2c230';
-  rect(ctx, 51, 43, 58, 4, cheese);
-  for (let i = 0; i < 3; i++) rect(ctx, int(rng, 54, 102), 46, 4, 3, cheese);
-  // Patty.
-  rrect(ctx, 50, 46, 60, 9, 4, '#5a3a26');
-  for (let i = 0; i < 12; i++) rect(ctx, int(rng, 54, 104), int(rng, 48, 52), 3, 1, '#452b1b');
+
+  let y = startY + topBunH;
+  for (const layer of fillings) {
+    if (layer === 'lettuce') {
+      const green = pick(rng, ['#6aa84f', '#7bb35a', '#5f9a48']);
+      for (let x = 50; x <= 110; x += 7) ellipse(ctx, x, y + 2, 5, 3, green);
+    } else if (layer === 'cheese') {
+      const cheese = pick(rng, ['#f2c230', '#f7d44a', '#ffcc33']);
+      rect(ctx, 51, y, 58, 3, cheese);
+      for (let i = 0; i < 3; i++) rect(ctx, int(rng, 54, 102), y + 2, 4, 2, cheese);
+    } else if (layer === 'patty') {
+      rrect(ctx, 50, y, 60, 8, 3, '#5a3a26');
+      for (let i = 0; i < 10; i++) rect(ctx, int(rng, 54, 104), int(rng, y + 2, y + 5), 3, 1, '#452b1b');
+    } else if (layer === 'tomato') {
+      for (const tx of [62, 80, 98]) ellipse(ctx, tx, y + 2, 11, 3, pick(rng, ['#d94a3a', '#e05545', '#c83e30']));
+      for (const tx of [62, 80, 98]) ellipse(ctx, tx - 2, y + 1, 3, 1, '#f07a6a');
+    } else if (layer === 'onion') {
+      for (const ox of [64, 82, 100]) {
+        ellipse(ctx, ox, y + 1, 8, 2, '#d8c8e0');
+        ellipse(ctx, ox, y + 1, 5, 1, '#efe6f2');
+      }
+    } else if (layer === 'bacon') {
+      const bacon = pick(rng, ['#b84a3a', '#c45a40']);
+      rect(ctx, 52, y, 56, 2, bacon);
+      for (let bx = 54; bx < 106; bx += 6) rect(ctx, bx, y + (bx % 12 === 0 ? 1 : 0), 3, 2, shade(bacon, 0.2));
+    }
+    y += height[layer];
+  }
+
   // Bottom bun.
-  rrect(ctx, 52, 54, 56, 8, 4, '#d9a45a');
+  rrect(ctx, 52, y, 56, bottomBunH, 4, '#d9a45a');
 }
 
 function drawPizza(ctx: Ctx, rng: Rng): void {

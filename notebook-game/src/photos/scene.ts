@@ -133,7 +133,7 @@ function drawRoom(ctx: Ctx, rng: Rng): void {
   for (let i = 0; i < 8; i++) {
     rect(ctx, int(rng, 0, 159), int(rng, floorLine + 1, floorLine + 5), 1, 5, shade(floor, -0.18));
   }
-  // Window with sky and hills.
+  // Window with sky and outdoor scenery.
   const wx = int(rng, 10, 46);
   const wy = int(rng, 10, 18);
   const ww = int(rng, 34, 46);
@@ -143,7 +143,24 @@ function drawRoom(ctx: Ctx, rng: Rng): void {
   for (let y = 0; y < wh; y++) {
     rect(ctx, wx, wy + y, ww, 1, mix(sky.top, sky.bot, y / Math.max(1, wh - 1)));
   }
-  ellipse(ctx, wx + int(rng, 8, ww - 8), wy + wh - 4, int(rng, 14, 22), int(rng, 6, 10), '#4a7a5a');
+  // Scenery behind the glass: hills and an optional tree, kept inside the window.
+  const hillColor = pick(rng, ['#4a7a5a', '#3f6b4a', '#5a8a5a']);
+  const hillR = int(rng, 4, 6);
+  ellipse(ctx, wx + Math.floor(ww * 0.55), wy + wh - hillR, Math.floor(ww * 0.45), hillR, hillColor);
+  const hillR2 = int(rng, 3, 5);
+  ellipse(ctx, wx + Math.floor(ww * 0.35), wy + wh - hillR2, Math.floor(ww * 0.28), hillR2, shade(hillColor, -0.12));
+  if (chance(rng, 0.7)) {
+    const tx = wx + int(rng, 6, Math.max(6, ww - 8));
+    const th = int(rng, 5, 8);
+    const base = wy + wh - 1;
+    rect(ctx, tx, base - th, 2, th, '#5a4030');
+    ellipse(ctx, tx + 1, base - th - 1, 3, 3, shade(hillColor, 0.05));
+  }
+  // Frame edges and mullions over the scenery (keeps it behind the window).
+  rect(ctx, wx - 2, wy - 2, ww + 4, 2, '#f1e9d8');
+  rect(ctx, wx - 2, wy + wh, ww + 4, 2, '#f1e9d8');
+  rect(ctx, wx - 2, wy - 2, 2, wh + 4, '#f1e9d8');
+  rect(ctx, wx + ww, wy - 2, 2, wh + 4, '#f1e9d8');
   rect(ctx, wx + Math.floor(ww / 2), wy, 2, wh, '#f1e9d8');
   rect(ctx, wx, wy + Math.floor(wh / 2), ww, 2, '#f1e9d8');
   // Picture frame on the right wall.
