@@ -10,6 +10,8 @@ import { isNotesRoute } from './notes/route';
 import { NotesPage } from './notes/NotesPage';
 import { isBrandsRoute } from './brands/route';
 import { BrandsPage } from './brands/BrandsPage';
+import { isIconsRoute } from './icons/route';
+import { IconsPage } from './icons/IconsPage';
 import { ThreeDPage } from './world/ThreeDPage';
 import { isPhotosRoute } from './photos/route';
 import { PhotosPage } from './photos/PhotosPage';
@@ -21,6 +23,7 @@ export function App() {
   if (isMobileRoute(path)) return <MobilePage />;
   if (isNotesRoute(path)) return <NotesPage />;
   if (isBrandsRoute(path)) return <BrandsPage />;
+  if (isIconsRoute(path)) return <IconsPage />;
   if (is3dRoute(path)) return <ThreeDPage />;
   if (isPhotosRoute(path)) return <PhotosPage />;
   return (

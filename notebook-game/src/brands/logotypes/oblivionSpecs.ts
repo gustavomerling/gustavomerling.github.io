@@ -20,10 +20,10 @@ export const OBLIVION_BRAND_SPECS: Record<string, LogotypeSpec> = {
     size: 26,
     tracking: '-0.015em',
     segments: [
-      { text: 'Legacy\u00A0', color: '#1E3A8A', weight: 700 },
-      { text: 'OS', color: '#B45309', weight: 600 },
+      { text: 'Legacy', color: '#1E3A8A', weight: 700 },
+      { text: 'OS', color: '#B45309', weight: 600, underline: 'linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%)' },
     ],
-    rule: { kind: 'solid', background: 'linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%)', height: 3.5, width: '38%', align: 'right' },
+    rule: { kind: 'none' },
   },
   'mobile-os': {
     label: 'Legacy Mobile',
@@ -31,7 +31,7 @@ export const OBLIVION_BRAND_SPECS: Record<string, LogotypeSpec> = {
     size: 23,
     tracking: '0.02em',
     segments: [
-      { text: 'Legacy\u00A0', color: '#075985', weight: 700 },
+      { text: 'Legacy', color: '#075985', weight: 700 },
       { text: 'Mobile', color: '#0284C7', weight: 500 },
     ],
     rule: { kind: 'inline-dot', color: '#EC4899', size: 7 },
@@ -43,7 +43,7 @@ export const OBLIVION_BRAND_SPECS: Record<string, LogotypeSpec> = {
     tracking: '-0.02em',
     italic: true,
     segments: [
-      { text: 'Legacy\u00A0', color: '#1E40AF', weight: 800 },
+      { text: 'Legacy', color: '#1E40AF', weight: 800 },
       { text: 'Browser', color: '#3B82F6', weight: 500 },
     ],
     rule: { kind: 'split', left: '#3B82F6', right: '#22D3EE', leftFlex: 2, rightFlex: 1, height: 3.2, skew: true },
@@ -65,7 +65,7 @@ export const OBLIVION_BRAND_SPECS: Record<string, LogotypeSpec> = {
     size: 23,
     tracking: '0.01em',
     segments: [
-      { text: 'Legacy\u00A0', color: '#0C4A6E', weight: 700 },
+      { text: 'Legacy', color: '#0C4A6E', weight: 700 },
       { text: 'Maps', color: '#0284C7', weight: 400 },
     ],
     rule: { kind: 'dashed', color: '#0EA5E9', dot: '#22C55E' },
@@ -78,7 +78,7 @@ export const OBLIVION_BRAND_SPECS: Record<string, LogotypeSpec> = {
     uppercase: true,
     segments: [
       { text: 'Dead', color: '#5B21B6', weight: 700 },
-      { text: 'lines', color: '#8B5CF6', weight: 500 },
+      { text: 'lines', color: '#7C3AED', weight: 700 },
     ],
     rule: { kind: 'left-bar', top: '#8B5CF6', bottom: '#F59E0B' },
   },
@@ -88,7 +88,7 @@ export const OBLIVION_BRAND_SPECS: Record<string, LogotypeSpec> = {
     size: 23,
     tracking: '0.03em',
     segments: [
-      { text: 'Legacy\u00A0', color: '#0369A1', weight: 400 },
+      { text: 'Legacy', color: '#0369A1', weight: 400 },
       { text: 'Cloud', color: '#334155', weight: 700 },
     ],
     rule: { kind: 'brackets', color: '#38BDF8' },
@@ -99,7 +99,7 @@ export const OBLIVION_BRAND_SPECS: Record<string, LogotypeSpec> = {
     size: 24,
     tracking: '-0.03em',
     segments: [
-      { text: 'Search\u00A0', color: '#1E3A8A', weight: 800 },
+      { text: 'Search', color: '#1E3A8A', weight: 800 },
       { text: 'Party', color: '#3B5BDB', weight: 500 },
     ],
     rule: { kind: 'inline-dot', color: '#DC2626', size: 7.5 },
@@ -151,10 +151,7 @@ export const OBLIVION_BRAND_SPECS: Record<string, LogotypeSpec> = {
     size: 21,
     tracking: '0.16em',
     uppercase: true,
-    segments: [
-      { text: 'Gal', color: '#881337', weight: 300 },
-      { text: 'lery', color: '#BE123C', weight: 800 },
-    ],
+    segments: [{ text: 'Gallery', color: '#9F1239', weight: 600 }],
     rule: { kind: 'brackets', color: '#E11D48' },
   },
 };

@@ -10,7 +10,8 @@
 - `src/brands/languages.ts` (visual language summary of each monopoly)
 - `src/brands/palettes.ts` (5-color palette per brand and monopoly, `shade()`, `readable()`)
 - `src/brands/wordmarks.ts` (font specs exported in JSON)
-- `src/brands/marks/` (33 bespoke 64x64 SVG icon mark components + `OblivionPlate.tsx`, `types.ts`, `registry.ts`)
+- `src/brands/marks/` (registry of the chosen icons, `chosenMarks.ts` adapters, `OblivionPlate.tsx`, `PressTile.tsx`, `MarkLetter.tsx`, the original Estate/Estate Bank marks)
+- `src/icons/` (route `/icons`: icon picker, family tiles, new-concept and refined icons)
 - `src/brands/logotypes/` (pure typographic transparent logotypes: bespoke components for Estate, Daily Leak, and Last Mile; spec-driven `StyledLogotype.tsx` for Glasshouse and Legacy; `LogotypeView.tsx`, `registry.ts`)
 - `src/brands/BrandLogo.tsx` (delegates to `marks/registry.ts`)
 - `src/brands/MonopolyLogo.tsx` (delegates to `marks/registry.ts`)
@@ -58,18 +59,17 @@ Each monopoly owns a cohesive graphic language built from dedicated SVG icon com
 |---|---|---|
 | Legacy | Flat OS squircle | Clean white-to-tint squircle (`OblivionPlate`) with multi-tone flat vector mark (no corner notification badge) |
 | Glasshouse | Glossy glass disc | High-chroma glass orb with inner rim, top sheen, and optically centered frosted white mark with one bright accent pop |
-| Last Mile | Night shift asphalt | Clean dark asphalt slab (no diagonal stripes) with solid curb stripe and heavy headlight-cream / rust emblems |
+| Last Mile | Night shift asphalt | Clean dark asphalt slab (no stripes) with heavy headlight-cream / rust emblems |
 | Estate | Armored brass & navy | Deep chamfered plate, engraved double rim with corner hardware, layered metallic emblem, classical geometry |
-| Daily Leak | Newsprint & press ink | Aged paper plate, dashed registration frame and crop marks, layered ink emblem, broadsheet masthead type |
+| Daily Leak | Newsprint & press ink | Solid press-ink tile with a folded newsprint corner (`PressTile`), paper-colored emblem, broadsheet masthead type |
 
-### Bespoke SVG marks (`src/brands/marks/`)
+### Icons (picked on `/icons`, 12/21/2026)
 
-All 33 marks (5 monopolies + 28 brands) are hand-crafted 64x64 SVG components using multi-stop gradients, `evenodd` cutouts, and transparent `<mask>` apertures so icons scale crisply at any size. Highlights from the final polish pass:
-- **Estate**: armored vault door with 3-spoke wheel and ledger-green status jewel; **Estate Bank** neoclassical colonnade; **Debit** stacked cards sliced by a masked swipe arrow.
-- **Daily Leak**: crimson ink leak with carved redacted print lines; **Headlines** broadcast tower crowned with a 2-color watching eye; **Forum** courtyard dots; **Report** dossier clipboard with masked case-closed seal.
-- **Last Mile**: crescent moon with speed trails; **Last Ride** hearse silhouette with roof cross; **Last Cab** ride-hailing destination map pin with slashed zero; **Takeout** burger with skull carved in the patty.
-- **Glasshouse**: standalone centered glassy eye; **Chat**, **Exposure** (camera with gradient lens ring), **Friends**, **Posts** (original chirping bird head profile with open orange beak and soundwaves), **Careers**, **Singles**.
-- **Legacy**: centered eclipse sphere with dashed orbit and warm amber leak spark; **Legacy OS**, **Legacy Mobile**, **Legacy Browser** (layered curved horizontal wing), **LeMail**, **Legacy Maps**, **Deadlines**, **Legacy Cloud** (centered symmetric cloud and cube), **Search Party** (magnifying glass with red X), **Sheets**, **Calculator**, **Files**, **Notes**, **Terminal**, **Gallery**.
+The 33 brand/monopoly icons plus the 5 system apps were chosen on `/icons` (`src/icons/`): A current, B detailed initial on the family tile, C new concept; the icons kept as A then got a refined version (R). Final set:
+- **New concept (`src/icons/alt/`)**: Legacy (hourglass), Legacy Browser (browser window with compass), Legacy Maps (tri-fold map with route), Sheets (sheet with bar chart), Calculator (4 operator keys), Notes (pinned sticky note and pencil), Glasshouse (glass house), Chat, Exposure (aperture iris), Friends (two silhouettes, one fading), Posts (megaphone), Careers (briefcase with falling arrow), Debit (EMV chip with contactless waves), Daily Leak (eye through torn newspaper), and the system apps Phone, Camera, Settings, Email game, Design System (Legacy tile).
+- **Initial (option B)**: Headlines, a masthead serif "H" on the Daily Leak press tile.
+- **Refined originals (`src/icons/refined/`)**: Legacy OS, Legacy Mobile, LeMail, Deadlines, Legacy Cloud, Search Party, Files, Terminal, Gallery, Singles, Last Mile, Last Ride, Last Cab, Takeout, Estate and Estate Bank (original vault/colonnade plus a polish layer, `PolishFrame`), Forum, Report.
+- Wiring: `src/brands/marks/registry.ts` + adapters in `chosenMarks.ts`; family tiles in `src/icons/tiles/FamilyTile.tsx` (Legacy `OblivionPlate`, Glasshouse glass disc, Last Mile asphalt without curb stripe, Estate vault plate, Daily Leak `PressTile` ink square with folded corner).
 
 The legacy primitive-based `src/brands/glyphs.ts` renderer has been removed.
 

@@ -21,10 +21,7 @@ export const GLASSHOUSE_BRAND_SPECS: Record<string, LogotypeSpec> = {
     font: ROUNDED,
     size: 28,
     tracking: '-0.02em',
-    segments: [
-      { text: 'ch', color: '#15803D', weight: 800 },
-      { text: 'at', color: '#16A34A', weight: 500 },
-    ],
+    segments: [{ text: 'chat', color: '#15803D', weight: 800 }],
     rule: { kind: 'dots', colors: ['#15803D', '#22C55E', '#84CC16'] },
   },
   'photo-social': {
@@ -32,10 +29,7 @@ export const GLASSHOUSE_BRAND_SPECS: Record<string, LogotypeSpec> = {
     font: "'Bahnschrift', 'Segoe UI', sans-serif",
     size: 25,
     tracking: '0.01em',
-    segments: [
-      { text: 'Ex', color: '#86198F', weight: 800 },
-      { text: 'posure', color: '#C026D3', weight: 500 },
-    ],
+    segments: [{ text: 'Exposure', color: '#86198F', weight: 700 }],
     rule: { kind: 'inline-dot', color: '#F59E0B', size: 7 },
   },
   'general-social': {
@@ -43,10 +37,7 @@ export const GLASSHOUSE_BRAND_SPECS: Record<string, LogotypeSpec> = {
     font: SANS,
     size: 25,
     tracking: '-0.025em',
-    segments: [
-      { text: 'Fri', color: '#1E40AF', weight: 800 },
-      { text: 'ends', color: '#4F46E5', weight: 400, opacity: 0.62 },
-    ],
+    segments: [{ text: 'Friends', color: '#1E40AF', weight: 700 }],
     rule: { kind: 'none' },
   },
   microblog: {
@@ -63,10 +54,7 @@ export const GLASSHOUSE_BRAND_SPECS: Record<string, LogotypeSpec> = {
     font: SANS,
     size: 25,
     tracking: '-0.01em',
-    segments: [
-      { text: 'Care', color: '#1E3A8A', weight: 800 },
-      { text: 'ers', color: '#0F766E', weight: 500 },
-    ],
+    segments: [{ text: 'Careers', color: '#1E3A8A', weight: 700 }],
     rule: { kind: 'left-bar', top: '#1D4ED8', bottom: '#14B8A6' },
   },
   dating: {
@@ -74,10 +62,7 @@ export const GLASSHOUSE_BRAND_SPECS: Record<string, LogotypeSpec> = {
     font: ROUNDED,
     size: 27,
     tracking: '-0.01em',
-    segments: [
-      { text: 'sin', color: '#9D174D', weight: 800 },
-      { text: 'gles', color: '#DB2777', weight: 500 },
-    ],
+    segments: [{ text: 'singles', color: '#9D174D', weight: 800 }],
     rule: { kind: 'wave', color: '#65A30D' },
   },
 };

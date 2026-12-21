@@ -5,6 +5,8 @@ export interface LogotypeSegment {
   opacity?: number;
   italic?: boolean;
   spacing?: string;
+  /** Underline drawn under this segment only (color or gradient). */
+  underline?: string;
 }
 
 export type LogotypeRule =

@@ -1,0 +1,64 @@
+.icons-page {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 24px 20px 72px;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #1f2937;
+  background: #f6f7f9;
+  min-height: 100vh;
+}
+.icons-header {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 12px 0 14px; margin-bottom: 8px;
+  background: #f6f7f9; border-bottom: 1px solid #e5e7eb;
+}
+.icons-header h1 { margin: 0 0 4px; font-size: 22px; }
+.icons-header p { margin: 0; font-size: 12.5px; color: #64748b; max-width: 80ch; }
+.icons-actions { display: flex; align-items: center; gap: 8px; }
+.icons-count { font-size: 12px; color: #475569; font-weight: 600; margin-right: 4px; }
+.icons-actions button {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border: 1px solid #2563eb; background: #2563eb; color: #fff;
+  border-radius: 6px; cursor: pointer; font-size: 13px;
+}
+.icons-actions .icons-secondary { background: #fff; color: #2563eb; }
+
+.icons-group {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+  padding: 14px 16px 16px; margin-top: 16px;
+}
+.icons-group h2 { margin: 0 0 10px; font-size: 17px; }
+.icons-group-note { margin: -4px 0 10px; font-size: 12px; color: #64748b; }
+.icons-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+}
+.icons-row {
+  border: 1px solid #eef1f5; border-radius: 10px; padding: 10px; background: #fcfcfd;
+}
+.icons-row--done { border-color: #bbf7d0; background: #f7fdf9; }
+.icons-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.icons-row-head strong { font-size: 13px; }
+.icons-row-head code { font-size: 10px; color: #94a3b8; }
+.icons-row-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.icons-option {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 8px 4px 6px; border: 1.5px solid transparent; border-radius: 9px; cursor: pointer;
+}
+.icons-option:hover { background: #f1f5f9; }
+.icons-option--picked { border-color: #2563eb; background: #eff6ff; }
+.icons-option input { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none; }
+.icons-option-preview { display: flex; align-items: flex-end; gap: 6px; }
+.icons-option-label { font-size: 10.5px; color: #475569; font-weight: 600; }
+.icons-option--picked .icons-option-label { color: #1d4ed8; }
+.icons-option:focus-within { outline: 2px solid #93c5fd; outline-offset: 1px; }
+.icons-output {
+  width: 100%; box-sizing: border-box; font: 12px/1.5 Consolas, 'Cascadia Mono', monospace;
+  border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; color: #334155; background: #f8fafc;
+}
+.icons-missing { display: inline-flex; width: 64px; height: 64px; align-items: center; justify-content: center; font-size: 10px; color: #94a3b8; border: 1px dashed #cbd5e1; border-radius: 12px; }
+.icons-row--decided { background: #f8fafc; border-style: dashed; }
+.icons-row--decided .icons-row-options { grid-template-columns: 1fr; }
+.icons-option--static { cursor: default; }
+.icons-option--static:hover { background: transparent; }

@@ -60,6 +60,16 @@ export function StyledLogotype({ spec }: StyledLogotypeProps) {
                 opacity: seg.opacity,
                 fontStyle: seg.italic ? 'italic' : undefined,
                 letterSpacing: seg.spacing,
+                ...(seg.underline
+                  ? {
+                      backgroundImage: seg.underline,
+                      backgroundSize: '100% 3.5px',
+                      backgroundPosition: 'left bottom',
+                      backgroundRepeat: 'no-repeat',
+                      paddingBottom: '6px',
+                      borderRadius: '1px',
+                    }
+                  : null),
               }}
             >
               {seg.text}

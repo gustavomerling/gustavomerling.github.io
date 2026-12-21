@@ -290,7 +290,9 @@
 }
 .logotype-sx-blade {
   display: block;
-  width: calc(100% + 8px);
+  /* width 0 + min-width: the SVG follows the word instead of its 300px default */
+  width: 0;
+  min-width: calc(100% + 8px);
   height: 8px;
   margin-left: -2px;
 }
@@ -667,7 +669,9 @@
 }
 .logotype-rule-wave {
   display: block;
-  width: 100%;
+  /* width 0 + min-width: the SVG follows the word instead of its 300px default */
+  width: 0;
+  min-width: 100%;
   height: 7px;
 }
 .logotype-rule-solid {
