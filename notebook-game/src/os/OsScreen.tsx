@@ -4,7 +4,7 @@ import { StartMenu } from './StartMenu';
 import { Taskbar } from './Taskbar';
 import { WindowLayer } from './WindowLayer';
 
-// The whole desktop, drawn exactly at 640 x 360.
+// The whole desktop, drawn exactly at 1366 x 768.
 export function OsScreen() {
   const profile = useGame((s) => s.osProfile);
   const toggleStart = useGame((s) => s.toggleStart);

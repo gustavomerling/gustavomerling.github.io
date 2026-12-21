@@ -8,7 +8,7 @@ export function OsPage() {
   const scale = useFitScale();
   useEffect(() => {
     const prev = document.title;
-    document.title = 'BoxOS — 640 x 360';
+    document.title = 'BoxOS — 1366 x 768';
     return () => {
       document.title = prev;
     };

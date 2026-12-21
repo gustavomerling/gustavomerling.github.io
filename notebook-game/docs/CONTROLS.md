@@ -15,5 +15,5 @@
 - Console: `noclip` toggles the no-gravity, no-collision mode; `noroutine` unlocks the notebooks outside the routine (use at any time). In noclip, W/S flies in the look direction, A/D strafes, Space goes up, Ctrl goes down and Shift speeds up (`PLAYER.fly` / `PLAYER.flyRun`). Opening the console frees the mouse; on close, click to lock and return to the game.
 - Light camera bob while walking and tremor in the elevator (`player/Player.tsx`).
 - Keys read by `event.code`: works on any keyboard layout.
-- Seated at the notebook: camera locked, mouse moves the screen cursor (operating system at 640 × 360), aim and E hint disappear. With a text field focused (password, Terminal, Notes), keys go to it and E becomes text; click outside to stand up with E.
+- Seated at the notebook: camera locked, mouse moves the screen cursor (operating system at 1366 × 768), aim and E hint disappear. With a text field focused (password, Terminal, Notes), keys go to it and E becomes text; click outside to stand up with E.
 - Open note or phone locks walking.

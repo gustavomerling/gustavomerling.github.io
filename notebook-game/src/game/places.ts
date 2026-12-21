@@ -1,4 +1,5 @@
 import { FLOOR_Y } from './constants';
+import { OS } from '../os/layout';
 
 // Fixed routine points, in world coordinates (see docs/WORLD.md).
 export type Vec3 = [number, number, number];
@@ -24,8 +25,8 @@ export const LAPTOPS: Record<SeatId, Vec3> = {
 };
 export const LAPTOP_YAW = -Math.PI / 2;
 
-// Notebook screen: 16:9, in meters and in CSS pixels of the HTML.
-export const SCREEN = { w: 0.29, h: 0.163, px: 640 } as const;
+// Notebook screen: 16:9, in meters and in CSS pixels of the HTML (px = the OS canvas width).
+export const SCREEN = { w: 0.29, h: 0.163, px: OS.w } as const;
 // Part of the game view the screen occupies when seated.
 export const SCREEN_FILL = 0.8;
 // Center of the open screen and the direction it looks (the lid tilts 0.22 rad back).

@@ -1,2 +1,2 @@
-// Internal resolution of the notebooks' operating system (16:9).
-export const OS = { w: 640, h: 360, taskbar: 30 } as const;
+// Internal resolution of the notebooks' operating system: 1366 x 768 (16:9), the common laptop screen.
+export const OS = { w: 1366, h: 768, taskbar: 30 } as const;

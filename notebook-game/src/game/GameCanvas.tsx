@@ -4,6 +4,7 @@ import { PCFShadowMap } from 'three';
 import { PointerLockControls } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
 import { World } from '../world/World';
+import { SeatedPerf } from '../world/SeatedPerf';
 import { Player } from '../player/Player';
 import { Interactor } from '../interaction/Interactor';
 import { VhsEffects } from '../fx/VhsEffects';
@@ -27,6 +28,7 @@ export function GameCanvas() {
           <World />
           <Player />
         </Physics>
+        <SeatedPerf />
         <Interactor />
         <VhsEffects />
         <ReadyFlag />

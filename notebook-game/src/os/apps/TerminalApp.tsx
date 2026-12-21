@@ -128,7 +128,7 @@ export function TerminalApp() {
         push(
           { text: '  Legacy OS 1.0' },
           { text: `  profile: ${profile === 'work' ? 'Work' : 'Inherited'}` },
-          { text: '  display: 640 × 360' },
+          { text: '  display: 1366 × 768' },
           { text: `  open windows: ${useGame.getState().osWindows.length}` },
         );
         break;

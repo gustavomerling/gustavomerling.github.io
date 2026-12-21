@@ -54,7 +54,7 @@ export function DesignSystemApp() {
             </div>
             <div className="m-ds-chips">
               <span className="ds-pill">Legacy Mobile 360×640</span>
-              <span className="ds-pill neutral">Legacy OS 640×360</span>
+              <span className="ds-pill neutral">Legacy OS 1366×768</span>
               <span className="ds-pill ok">rx=12 squircle</span>
             </div>
           </div>

@@ -68,7 +68,7 @@ export function DesignSystemApp() {
                 <p>Shared tokens, squircle icon grid (64×64, rx=12), and chrome language for Legacy OS (desktop) and Legacy Mobile (mobile).</p>
               </div>
               <div className="app-ds-badges">
-                <span className="ds-pill">Legacy OS 640×360</span>
+                <span className="ds-pill">Legacy OS 1366×768</span>
                 <span className="ds-pill neutral">Legacy Mobile 360×640</span>
               </div>
             </div>
