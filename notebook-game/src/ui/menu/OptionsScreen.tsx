@@ -1,8 +1,9 @@
 import { useGame } from '../../game/store';
 import { GraphicsOptions } from '../kit/GraphicsOptions';
 import { Label } from '../kit/Label';
+import { SoundOptions } from '../kit/SoundOptions';
 
-export function GraphicsScreen() {
+export function OptionsScreen() {
   const setMenuScreen = useGame((s) => s.setMenuScreen);
   return (
     <Label
@@ -13,7 +14,8 @@ export function GraphicsScreen() {
         </button>
       }
     >
-      <h2 className="label-title is-small">Graphics</h2>
+      <h2 className="label-title is-small">Options</h2>
+      <SoundOptions />
       <GraphicsOptions />
     </Label>
   );

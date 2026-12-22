@@ -1,4 +1,4 @@
-import { CAR, FLOOR_Y, WALL_H, WALL_T } from '../../game/constants';
+import { CAR, FLOOR_Y, PORTAL_JAMB, WALL_H, WALL_T } from '../../game/constants';
 import type { PlanDef, Vec2, WallBand } from '../plan/types';
 
 const H = WALL_T / 2;
@@ -28,7 +28,7 @@ export const corridor: PlanDef = {
     { a: [0, 0], b: [12, 0], openings: [{ from: 1.5 - H, to: 7.5 + H, bottom: 0, top: WALL_H }] },
     { a: [0, 2], b: [12, 2] },
     { a: [0, 0], b: [0, 2], openings: [{ from: 0.5, to: 1.5, bottom: 1.1, top: 2.2, glass: true }] },
-    { a: [12, 0], b: [12, 2], openings: [{ from: CAR.doorZ0, to: CAR.doorZ1, bottom: 0, top: 2.1 }] },
+    { a: [12, 0], b: [12, 2], openings: [{ from: CAR.doorZ0, to: CAR.doorZ1, bottom: 0, top: 2.1, frame: PORTAL_JAMB / 2 }] },
   ],
   bands: [
     ...wainscot({ a: [H, 0], b: [12 - H, 0], side: 1, skip: NORTH_DOORS }),

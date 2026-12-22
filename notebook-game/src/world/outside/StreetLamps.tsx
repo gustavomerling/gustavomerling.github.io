@@ -20,9 +20,8 @@ function Lamp({ x, z, dir }: { x: number; z: number; dir: number }) {
   const light = useRef<PointLight>(null);
   useFrame(() => {
     const on = Math.max(0, 1 - skyNow.day * 1.6);
-    if (!light.current) return;
-    light.current.intensity = on * 14;
-    light.current.visible = on > 0.01;
+    // off by day, but never hidden: a new number of lights rebuilds every shader
+    if (light.current) light.current.intensity = on * 14;
   });
   return (
     <group position={[x, 0, z]} rotation={[0, dir < 0 ? Math.PI : 0, 0]}>

@@ -1,43 +1,45 @@
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Object3D, Vector3, type SpotLight } from 'three';
-import { PLAYER_LAYER } from '../../game/constants';
-import { useShadowQuality } from './useShadowQuality';
-import { playerBridge } from '../../player/playerBridge';
+import { useShadowLight } from '../light/useShadowLight';
+import type { Area } from '../visibility/areas';
+import { Zone } from '../visibility/Zone';
 
 interface Props {
-  position: [number, number, number]; // point on the ceiling
+  position: [number, number, number]; // point on the ceiling, in the world
+  area: Area;
   intensity?: number;
 }
 
-// How close the player must be for this light's shadow to be rebuilt.
-const SHADOW_RANGE = 8;
+const DOME = (
+  <>
+    <mesh position={[0, -0.035, 0]}>
+      <cylinderGeometry args={[0.2, 0.24, 0.07, 28]} />
+      <meshStandardMaterial color="#ffffff" emissive="#fff3df" emissiveIntensity={2.2} />
+    </mesh>
+    <mesh position={[0, -0.005, 0]}>
+      <cylinderGeometry args={[0.25, 0.25, 0.012, 28]} />
+      <meshStandardMaterial color="#d4d4d0" metalness={0.5} roughness={0.4} />
+    </mesh>
+  </>
+);
 
-// Ceiling lamp: lit dome + downward spot, with shadow (rebuilt only when the player is nearby).
-export function CeilingLight({ position, intensity = 5 }: Props) {
+// Ceiling lamp: lit dome + downward spot, with shadow. It goes off when its area is closed (see `powerLamps`).
+export function CeilingLight({ position, area, intensity = 5 }: Props) {
   const [x, y, z] = position;
   const light = useRef<SpotLight>(null);
   const target = useMemo(() => new Object3D(), []);
   const at = useMemo(() => new Vector3(x, y, z), [x, y, z]);
-  const near = useCallback(() => playerBridge.pos.distanceTo(at) < SHADOW_RANGE, [at]);
-  const shadows = useShadowQuality(light, 512, near);
+  const shadows = useShadowLight(light, area, 512, at, intensity);
 
   useLayoutEffect(() => {
-    const l = light.current;
-    if (!l) return;
-    l.target = target;
-    l.shadow.camera.layers.enable(PLAYER_LAYER);
+    if (light.current) light.current.target = target;
   }, [target]);
 
   return (
     <group position={[x, y, z]}>
-      <mesh position={[0, -0.035, 0]}>
-        <cylinderGeometry args={[0.2, 0.24, 0.07, 28]} />
-        <meshStandardMaterial color="#ffffff" emissive="#fff3df" emissiveIntensity={2.2} />
-      </mesh>
-      <mesh position={[0, -0.005, 0]}>
-        <cylinderGeometry args={[0.25, 0.25, 0.012, 28]} />
-        <meshStandardMaterial color="#d4d4d0" metalness={0.5} roughness={0.4} />
-      </mesh>
+      <Zone area={area} stamp={String(y)}>
+        {DOME}
+      </Zone>
       <spotLight
         ref={light}
         position={[0, -0.09, 0]}

@@ -3,7 +3,7 @@ import { MainMenu } from './MainMenu';
 import { DifficultyScreen } from './DifficultyScreen';
 import { StoryPreview } from './StoryPreview';
 import { NameEntry } from './NameEntry';
-import { GraphicsScreen } from './GraphicsScreen';
+import { OptionsScreen } from './OptionsScreen';
 import { EndingScreen } from './EndingScreen';
 import { Intro } from './Intro';
 import './menu.css';
@@ -27,7 +27,7 @@ export function Menu() {
       {!named || screen === 'name' ? <NameEntry /> : null}
       {named && screen === 'main' && <MainMenu />}
       {named && screen === 'difficulty' && <DifficultyScreen />}
-      {named && screen === 'graphics' && <GraphicsScreen />}
+      {named && screen === 'options' && <OptionsScreen />}
       {screen === 'ending' && <EndingScreen />}
     </div>
   );

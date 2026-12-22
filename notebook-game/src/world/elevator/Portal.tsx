@@ -1,8 +1,7 @@
-import { CAR, DOOR_H, FLOOR_Y, WALL_T, type Floor } from '../../game/constants';
+import { CAR, DOOR_H, FLOOR_Y, PORTAL_JAMB as JAMB, WALL_T, type Floor } from '../../game/constants';
 import { Part } from '../furniture/Part';
 import { FloorDisplay } from './FloorDisplay';
 
-const JAMB = 0.035;
 const DEPTH = 0.03;
 const STEEL = '#8c9295';
 const FACE = CAR.x0 - WALL_T / 2;

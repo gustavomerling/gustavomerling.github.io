@@ -1,4 +1,5 @@
 // Small synthesized sounds, at the volume of the notebook (Quick settings).
+import { startAudio } from '../audio/context';
 import { useGame } from '../game/store';
 
 export type Sound = 'type' | 'hit' | 'boom' | 'miss' | 'lose' | 'bonus' | 'bounce' | 'eat' | 'win' | 'over';
@@ -17,29 +18,22 @@ const TONES: Record<Sound, { wave: OscillatorType; notes: [number, number][]; le
   over: { wave: 'triangle', notes: [[392, 392], [330, 330], [262, 262]], length: 0.16, gain: 0.14 },
 };
 
-let audio: AudioContext | null = null;
-
 export function sfx(sound: Sound) {
   const volume = useGame.getState().osTray.volume / 100;
-  if (volume <= 0) return;
-  try {
-    audio ??= new AudioContext();
-    void audio.resume();
-    const { wave, notes, length, gain } = TONES[sound];
-    notes.forEach(([from, to], i) => {
-      const at = audio!.currentTime + i * length;
-      const osc = audio!.createOscillator();
-      const amp = audio!.createGain();
-      osc.type = wave;
-      osc.frequency.setValueAtTime(from, at);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(20, to), at + length);
-      amp.gain.setValueAtTime(gain * volume, at);
-      amp.gain.exponentialRampToValueAtTime(0.0001, at + length);
-      osc.connect(amp).connect(audio!.destination);
-      osc.start(at);
-      osc.stop(at + length + 0.02);
-    });
-  } catch {
-    // No audio device: the game goes on in silence.
-  }
+  const engine = volume > 0 ? startAudio() : null;
+  if (!engine) return;
+  const { ctx, ui } = engine;
+  const { wave, notes, length, gain } = TONES[sound];
+  notes.forEach(([from, to], i) => {
+    const at = ctx.currentTime + i * length;
+    const osc = new OscillatorNode(ctx, { type: wave });
+    const amp = new GainNode(ctx);
+    osc.frequency.setValueAtTime(from, at);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, to), at + length);
+    amp.gain.setValueAtTime(gain * volume, at);
+    amp.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    osc.connect(amp).connect(ui);
+    osc.start(at);
+    osc.stop(at + length + 0.02);
+  });
 }

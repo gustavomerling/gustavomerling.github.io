@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { lockPointer } from '../../game/pointerLock';
 import { useGame } from '../../game/store';
 import { GraphicsOptions } from '../kit/GraphicsOptions';
+import { SoundOptions } from '../kit/SoundOptions';
 import { Key } from '../kit/Key';
 import { BoardView } from './board/BoardView';
 import { Guide } from './Guide';
@@ -13,7 +14,7 @@ import './pause.css';
 const TABS = [
   { id: 'board', label: 'Case board' },
   { id: 'guide', label: 'How to play' },
-  { id: 'options', label: 'Graphics' },
+  { id: 'options', label: 'Options' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -46,6 +47,7 @@ function PauseContent() {
         {tab === 'guide' && <Guide />}
         {tab === 'options' && (
           <section className="pause-options">
+            <SoundOptions />
             <GraphicsOptions />
           </section>
         )}

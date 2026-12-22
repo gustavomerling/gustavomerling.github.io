@@ -7,7 +7,7 @@ import { lockPointer } from '../pointerLock';
 import { clearSave, readSave, writeSave } from '../save';
 import type { Slice } from './types';
 
-export type MenuScreen = 'main' | 'name' | 'difficulty' | 'story' | 'intro' | 'graphics' | 'ending' | null;
+export type MenuScreen = 'main' | 'name' | 'difficulty' | 'story' | 'intro' | 'options' | 'ending' | null;
 
 export interface MenuSlice {
   menuScreen: MenuScreen;

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { MousePointer2 } from 'lucide-react';
+import { onMouseMotion } from '../../game/mouseMotion';
 import { useGame } from '../../game/store';
 import { isPaused } from '../../game/usePaused';
 import { clamp, clickAt, cursorScale, mirrorHoverRules, scrollAt, setVirtualHover, virtualPointer } from './cursorMath';
@@ -59,11 +60,11 @@ export function ScreenCursor({ width, height }: ScreenCursorProps) {
     // Paused, the real mouse is on the case board: this one waits.
     const waiting = () => isPaused(useGame.getState());
 
-    const onMove = (e: MouseEvent) => {
+    const onMove = (dx: number, dy: number) => {
       if (waiting()) return;
       const k = cursorScale(containerRef.current, width);
-      p.x = clamp(p.x + e.movementX * k, 0, width - 2);
-      p.y = clamp(p.y + e.movementY * k, 0, height - 2);
+      p.x = clamp(p.x + dx * k, 0, width - 2);
+      p.y = clamp(p.y + dy * k, 0, height - 2);
       draw();
       const t = tip();
       virtualPointer.active = true;
@@ -91,13 +92,13 @@ export function ScreenCursor({ width, height }: ScreenCursorProps) {
       fire(window, 'pointerup', 0);
     };
 
-    window.addEventListener('mousemove', onMove);
+    const stopMotion = onMouseMotion(onMove);
     window.addEventListener('mousedown', onDown);
     window.addEventListener('mouseup', onUp);
     window.addEventListener('wheel', onWheel, { passive: true });
     return () => {
       virtualPointer.active = false;
-      window.removeEventListener('mousemove', onMove);
+      stopMotion();
       window.removeEventListener('mousedown', onDown);
       window.removeEventListener('mouseup', onUp);
       window.removeEventListener('wheel', onWheel);

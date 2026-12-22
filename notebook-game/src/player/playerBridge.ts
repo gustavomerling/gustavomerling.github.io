@@ -6,6 +6,8 @@ export const playerBridge = {
   // Where the body looks (Y rotation) and the ground speed, for the player model.
   yaw: 0,
   speed: 0,
+  // Counts the steps: one each time a foot lands (the sound follows it).
+  steps: 0,
   // Counts E presses that ran an action (the body plays 'interact').
   interacts: 0,
   // Extra push (m) for the next frame, e.g. off the elevator doors as they close.

@@ -1,4 +1,5 @@
 import type { BuildingModel, StreetModel } from '../models/registry';
+import { ROAD_Y } from './layout';
 
 // What stands in the street, in world coordinates. `turn` is in degrees around y: models face +z, so 90 faces east and -90 faces west.
 export interface Prop {
@@ -9,15 +10,12 @@ export interface Prop {
   colors?: Record<string, string>;
 }
 
-const ROAD = -0.12; // street level, below the sidewalk
 const TERRACE = 8.8; // roof of the 2nd floor, outside the apartment's west window
 
 const tree = (name: StreetModel, x: number, z: number, height: number): Prop => ({ name, at: [x, -0.02, z], turn: (x * 47 + z * 83) % 360, scale: height / 5 });
 const bush = (x: number, z: number, k: number): Prop => ({ name: 'bush', at: [x, -0.05, z], turn: (x * 61 + z * 29) % 360, scale: k });
-// Parked at the curb. East side heads north, west side heads south.
-const car = (name: StreetModel, side: 'east' | 'west', z: number, paint: string): Prop => ({
-  name, at: [side === 'east' ? -4.2 : -9.85, ROAD, z], turn: side === 'east' ? 180 : 0, colors: { carPaint: paint },
-});
+// Parked at the east curb, heading north. The other side is free: with both, the traffic would not fit (outside/trafficSim.ts).
+const car = (name: StreetModel, z: number, paint: string): Prop => ({ name, at: [-4.2, ROAD_Y, z], turn: 180, colors: { carPaint: paint } });
 
 export const PROPS: Prop[] = [
   // grass strip in front of the building
@@ -35,9 +33,8 @@ export const PROPS: Prop[] = [
   { name: 'bin', at: [12.4, -0.06, -14.9] },
   // behind the building
   tree('treeRound', 19, 6, 6), tree('treeWide', 9, 14, 5.4), tree('treeRound', 19, 17, 5.6), bush(15.6, 9, 1.2),
-  // cars
-  car('hatch', 'east', -4.5, '#3d5a73'), car('sedan', 'east', 9.6, '#7b2f2b'), car('sedan', 'east', -18, '#b9bcbb'), car('van', 'east', 21, '#d9d6cc'), car('hatch', 'east', -29, '#2c2f33'),
-  car('sedan', 'west', -4.6, '#2f3a36'), car('hatch', 'west', 7.6, '#c1953f'), car('van', 'west', 15.6, '#5c7480'), car('sedan', 'west', 27, '#8c8f90'), car('hatch', 'west', -21, '#8a3b30'),
+  // parked cars
+  car('hatch', -4.5, '#3d5a73'), car('sedan', 9.6, '#7b2f2b'), car('sedan', -18, '#b9bcbb'), car('van', 21, '#d9d6cc'), car('hatch', -29, '#2c2f33'),
   // sidewalk in front of the reception
   { name: 'planter', at: [5.52, 0, 0.55], turn: 90 },
   { name: 'planter', at: [5.52, 0, 4.45], turn: 90 },
@@ -61,6 +58,14 @@ export const PROPS: Prop[] = [
   { name: 'condenser', at: [0.9, TERRACE, -4.2], turn: -90 },
   { name: 'planter', at: [0.5, TERRACE, -1.8], turn: 90, scale: 0.85 },
 ];
+
+// Parts of the surroundings, each drawn as a whole: from any window only one or two are in view.
+export const SECTORS = ['streetNorth', 'streetSouth', 'park', 'back'] as const;
+export function sectorOf(x: number, z: number): (typeof SECTORS)[number] {
+  const street = x < 0 || (x < 6 && z > -12); // the road and both sidewalks
+  if (street) return z < 0 ? 'streetNorth' : 'streetSouth';
+  return z < -6 ? 'park' : 'back';
+}
 
 export interface Block {
   name: BuildingModel;

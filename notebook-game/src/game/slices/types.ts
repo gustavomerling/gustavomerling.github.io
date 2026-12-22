@@ -12,6 +12,7 @@ import type { WorkSlice } from './work';
 import type { CaseSlice } from './case';
 import type { BoardSlice } from './board';
 import type { GraphicsSlice } from './graphics';
+import type { SoundSlice } from './sound';
 
 export type GameState = DoorsSlice &
   ElevatorSlice &
@@ -25,5 +26,6 @@ export type GameState = DoorsSlice &
   WorkSlice &
   CaseSlice &
   BoardSlice &
-  GraphicsSlice;
+  GraphicsSlice &
+  SoundSlice;
 export type Slice<T> = StateCreator<GameState, [], [], T>;

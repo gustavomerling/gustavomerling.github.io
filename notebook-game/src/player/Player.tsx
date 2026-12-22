@@ -9,6 +9,7 @@ import { playerInCar } from '../game/slices/elevator';
 import { playerBridge } from './playerBridge';
 import { useKeyboard } from './useKeyboard';
 import { flyVelocity, walkVelocity } from './movement';
+import { createSteps } from './steps';
 import { CENTER, createBodyMotion } from './bodyMotion';
 import { elevatorSway } from './elevatorSway';
 import { HeldItem } from './HeldItem';
@@ -28,7 +29,8 @@ export function Player() {
   const motion = useMemo(() => createBodyMotion({ world, rapier }), [world, rapier]);
   const camera = useThree((s) => s.camera);
   const keys = useKeyboard();
-  const bob = useRef(0);
+  const bodyOn = useGame((s) => s.graphics.body);
+  const steps = useMemo(createSteps, []);
   const trip = useRef(0); // seconds since the elevator was sent
 
   // Initial look (may come from the URL, for screenshots)
@@ -105,9 +107,7 @@ export function Player() {
     playerBridge.push.x = playerBridge.push.z = 0;
     rb.setNextKinematicTranslation(next);
 
-    // light camera bob while walking
-    bob.current += dt * speed * 2.4;
-    const bobY = speed > 0.1 ? Math.sin(bob.current * 2) * 0.025 : 0;
+    const bobY = steps(speed, dt);
     const feet = next.y - CENTER;
     // only who rides feels the trip
     trip.current = g.elevator.moving ? trip.current + rawDt : 0;
@@ -125,7 +125,7 @@ export function Player() {
         <CapsuleCollider ref={collider} args={[PLAYER.halfHeight, PLAYER.radius]} />
       </RigidBody>
       <HeldItem />
-      <PlayerBody />
+      {bodyOn && <PlayerBody />}
     </>
   );
 }

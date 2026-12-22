@@ -1,4 +1,4 @@
-import { FLOOR_Y, WALL_T } from '../../game/constants';
+import { FLOOR_Y, PORTAL_JAMB, WALL_T } from '../../game/constants';
 import type { PlanDef, WallBand } from '../plan/types';
 
 const H = WALL_T / 2;
@@ -21,7 +21,7 @@ export const reception: PlanDef = {
   floorTexture: 'tile',
   wallColor: '#d8d0c0',
   walls: [
-    { a: [0, 0], b: [6, 0], openings: [{ from: 0.8, to: 2.2, bottom: 0, top: 2.1 }] },
+    { a: [0, 0], b: [6, 0], openings: [{ from: 0.8, to: 2.2, bottom: 0, top: 2.1, frame: PORTAL_JAMB / 2 }] },
     // glass front: a window on each side of the street door
     { a: [0, 6], b: [6, 6], openings: [{ from: 0.45, to: 1.7, bottom: 0.5, top: 2.1, glass: true }, { from: 4.3, to: 5.55, bottom: 0.5, top: 2.1, glass: true }] },
     { a: [0, 0], b: [0, 6] },

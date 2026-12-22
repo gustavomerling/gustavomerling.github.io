@@ -33,6 +33,7 @@ export function GraphicsOptions() {
       <OptionRow label="Shadows" hint="What weighs the most" value={graphics.shadows} options={SHADOW_OPTIONS} onChange={(shadows) => setGraphics({ shadows })} />
       <OptionRow label="VHS effects" hint="Grain, scanlines and vignette" value={graphics.vhs} options={SWITCH} onChange={(vhs) => setGraphics({ vhs })} />
       <OptionRow label="Mirror reflections" value={graphics.mirrors} options={SWITCH} onChange={(mirrors) => setGraphics({ mirrors })} />
+      <OptionRow label="Player body" hint="Your own shadow and reflection" value={graphics.body} options={SWITCH} onChange={(body) => setGraphics({ body })} />
       <OptionRow
         label="Field of view"
         value={graphics.fov}

@@ -44,10 +44,17 @@ export function slotMaterial(name: string, color?: string): MeshStandardMaterial
     side: s.side ? DoubleSide : FrontSide,
   });
   if (s.opacity) Object.assign(material, { transparent: true, opacity: s.opacity, depthWrite: false });
-  if (s.night) nightly.push({ material, glow });
+  if (s.night) {
+    nightly.push({ material, glow });
+    // changes at night: may not be joined with another that only looks the same by day
+    material.userData.shared = true;
+  }
   made.set(key, material);
   return material;
 }
+
+/** How lit the night is: 0 = day, 1 = night. */
+export const nightNow = () => night;
 
 /** 0 = day, 1 = night: windows, shops and street lamps. */
 export function setNight(k: number) {

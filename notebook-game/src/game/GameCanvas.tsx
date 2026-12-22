@@ -1,9 +1,11 @@
+import '../world/light/skipDarkLights';
 import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PCFShadowMap } from 'three';
 import { Physics } from '@react-three/rapier';
 import { World } from '../world/World';
-import { SeatedPerf } from '../world/SeatedPerf';
+import { SceneDirector } from '../world/SceneDirector';
+import { SoundDirector } from '../audio/SoundDirector';
 import { Player } from '../player/Player';
 import { Interactor } from '../interaction/Interactor';
 import { VhsEffects } from '../fx/VhsEffects';
@@ -29,8 +31,9 @@ export function GameCanvas() {
           <World />
           <Player />
         </Physics>
-        <SeatedPerf />
         <FieldOfView />
+        <SceneDirector />
+        <SoundDirector />
         <Interactor />
         <VhsEffects />
         <ReadyFlag />

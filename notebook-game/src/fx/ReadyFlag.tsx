@@ -8,6 +8,8 @@ declare global {
     __gameReady?: boolean;
     __gameDebug?: () => object;
     __gameLook?: (yawDeg: number, pitchDeg: number) => void;
+    /** Only in development: the live store and player, for tests. */
+    __game?: { store: typeof useGame; player: typeof playerBridge };
   }
 }
 
@@ -18,6 +20,7 @@ export function ReadyFlag() {
   useFrame(() => {
     if (++frames.current === 30) {
       window.__gameReady = true;
+      if (import.meta.env.DEV) window.__game = { store: useGame, player: playerBridge };
       window.__gameLook = (y, p) => camera.rotation.set((p * Math.PI) / 180, (y * Math.PI) / 180, 0, 'YXZ');
       window.__gameDebug = () => {
         const { elevator, held, placed, day, phase, minutes, prompt, openDoors } = useGame.getState();

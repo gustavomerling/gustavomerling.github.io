@@ -56,5 +56,7 @@
   "carPaint": { "color": "#7b2f2b", "roughness": 0.28, "metalness": 0.45 },
   "carGlass": { "color": "#1b2227", "roughness": 0.08, "metalness": 0.4 },
   "headlight": { "color": "#e9eef0", "roughness": 0.12, "metalness": 0.3 },
-  "taillight": { "color": "#8d1712", "roughness": 0.2 }
+  "taillight": { "color": "#8d1712", "roughness": 0.2 },
+  "headlightOn": { "color": "#e9eef0", "roughness": 0.12, "emissive": "#fff0c8", "glow": 4, "night": true },
+  "taillightOn": { "color": "#8d1712", "roughness": 0.2, "emissive": "#ff2a18", "glow": 2.4, "night": true }
 }

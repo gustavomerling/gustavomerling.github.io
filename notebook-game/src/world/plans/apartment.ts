@@ -18,6 +18,7 @@ export const apartment: PlanDef = {
   floorTexture: 'wood',
   floorPatches: [{ rect: [4 + H, H, 2 - WALL_T, 2 - WALL_T], texture: 'smallTile' }],
   wallColor: '#d3d0c6',
+  rooms: [{ area: 'bathroom', rect: [4, 0, 2, 2] }],
   walls: [
     { a: [0, 0], b: [6, 0], openings: [{ from: 2, to: 4, bottom: 0.9, top: 2.1, glass: true }] },
     { a: [0, 0], b: [0, 5], openings: [{ from: 2.4, to: 4, bottom: 0.9, top: 2.1, glass: true }] },

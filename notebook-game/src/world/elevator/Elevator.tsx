@@ -1,32 +1,26 @@
-import { CAR, FLOOR_Y, WALL_T, type Floor } from '../../game/constants';
-import { useGame } from '../../game/store';
-import { CallButton } from './CallButton';
+import type { Floor } from '../../game/constants';
+import type { Area } from '../visibility/areas';
+import { Zone } from '../visibility/Zone';
 import { ElevatorAutoClose } from './ElevatorAutoClose';
 import { ElevatorCar } from './ElevatorCar';
+import { Landing } from './Landing';
 import { LandingDoors } from './LandingDoors';
-import { Portal } from './Portal';
 
-const FLOORS: Floor[] = ['apt', 'lobby'];
+const LANDINGS: { floor: Floor; area: Area; view: React.JSX.Element }[] = [
+  { floor: 'apt', area: 'corridor', view: <Landing floor="apt" /> },
+  { floor: 'lobby', area: 'reception', view: <Landing floor="lobby" /> },
+];
 
-// Complete elevator: cabin, doors and steel frame on each floor and call buttons (on the wall x = 12, to the right of the door).
+// Complete elevator: cabin, and on each floor the doors, the steel frame and the call button.
 export function Elevator() {
-  const target = useGame((s) => s.elevator.target);
-  const send = useGame((s) => s.sendElevator);
   return (
     <>
       <ElevatorAutoClose />
       <ElevatorCar />
-      {FLOORS.map((f) => (
-        <group key={f}>
-          <LandingDoors floor={f} />
-          <Portal floor={f} />
-          <CallButton
-            position={[CAR.x0 - WALL_T / 2 - 0.01, FLOOR_Y[f] + 1.2, CAR.doorZ1 + 0.1]}
-            rotationY={-Math.PI / 2}
-            label="Call elevator"
-            lit={target === f}
-            onPress={() => send(f)}
-          />
+      {LANDINGS.map(({ floor, area, view }) => (
+        <group key={floor}>
+          <LandingDoors floor={floor} />
+          <Zone area={area}>{view}</Zone>
         </group>
       ))}
     </>

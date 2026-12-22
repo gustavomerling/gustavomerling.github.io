@@ -13,6 +13,7 @@ import { createWorkSlice } from './slices/work';
 import { createCaseSlice } from './slices/case';
 import { createBoardSlice } from './slices/board';
 import { createGraphicsSlice } from './slices/graphics';
+import { createSoundSlice } from './slices/sound';
 
 export const useGame = create<GameState>()((...a) => ({
   ...createDoorsSlice(...a),
@@ -28,4 +29,5 @@ export const useGame = create<GameState>()((...a) => ({
   ...createCaseSlice(...a),
   ...createBoardSlice(...a),
   ...createGraphicsSlice(...a),
+  ...createSoundSlice(...a),
 }));

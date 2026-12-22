@@ -1,10 +1,8 @@
-import { DOOR_H, WALL_T } from '../../game/constants';
+import { DOOR_FRAME, DOOR_H, WALL_T } from '../../game/constants';
 import { toWorld, yawOf } from '../plan/transform';
 import type { Placement, Vec2 } from '../plan/types';
 
-const T = 0.05;
-// Clearance between the opening and the jamb: the open leaf swings without crossing the frame.
-const GAP = 0.025;
+const { width: T, gap: GAP } = DOOR_FRAME;
 const DEPTH = WALL_T + 0.03;
 
 // Frame (trim) around a door opening: two jambs and the header, stepping a bit off the wall.

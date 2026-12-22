@@ -31,8 +31,15 @@ export const GROUND: { box: WorldBox; texture: TextureKind }[] = [
 // Curb: edges a bit higher between sidewalk and street.
 export const CURBS: WorldBox[] = [box(-3.15, -3, -0.12, 0.02, -NS, NS), box(-11, -10.85, -0.12, 0.02, -NS, NS)];
 
-/** Dashed line in the middle of the street. */
-export const LANE_DASHES: WorldBox[] = Array.from({ length: 44 }, (_, i) => box(-7.08, -6.92, -0.12, -0.115, -108 + i * 5, -106 + i * 5));
+// The two lanes of traffic: where cars drive (x) and to which side (z). Between them, the dashed line; to the east, the parked cars.
+export const LANES = [
+  { x: -6.65, dir: -1 },
+  { x: -9.4, dir: 1 },
+] as const;
+export const ROAD_Y = -0.12; // street level, below the sidewalk
+
+/** Dashed line between the lanes. */
+export const LANE_DASHES: WorldBox[] = Array.from({ length: 44 }, (_, i) => box(-8.1, -7.94, -0.12, -0.115, -108 + i * 5, -106 + i * 5));
 
 // Volume of the building not visited: 1st and 2nd floors over the pilotis and the neighboring units of the 3rd.
 export const BUILDING_MASS: WorldBox[] = [

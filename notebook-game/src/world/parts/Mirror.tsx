@@ -10,13 +10,14 @@ interface Props {
   position: [number, number, number];
   /** The mirror looks at local +z; rotate to turn. */
   rotationY?: number;
-  // Off, does not redraw the scene (e.g.: closed door hides the mirror).
-  enabled?: boolean;
   frame?: string;
 }
 
-/** Real mirror: reflects the scene, including the player body (PLAYER_LAYER). */
-export function Mirror({ size: [w, h], position, rotationY = 0, enabled = true, frame = '#6b7073' }: Props) {
+// The glass changes with the graphics option: never joined with the pieces around.
+const LIVE = { live: true };
+
+/** Real mirror: reflects the scene, including the player body (PLAYER_LAYER). Inside a `Zone` it costs nothing while out of sight. */
+export function Mirror({ size: [w, h], position, rotationY = 0, frame = '#6b7073' }: Props) {
   const mirrors = useGame((s) => s.graphics.mirrors);
   const mirror = useMemo(() => {
     const res = 768;
@@ -40,7 +41,7 @@ export function Mirror({ size: [w, h], position, rotationY = 0, enabled = true, 
   useEffect(() => () => mirror.dispose(), [mirror]);
 
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
+    <group position={position} rotation={[0, rotationY, 0]} userData={LIVE}>
       <mesh position={[0, 0, -0.006]} castShadow receiveShadow>
         <boxGeometry args={[w + 0.04, h + 0.04, 0.01]} />
         <meshStandardMaterial color={frame} metalness={0.6} roughness={0.35} />
@@ -51,7 +52,7 @@ export function Mirror({ size: [w, h], position, rotationY = 0, enabled = true, 
           <meshStandardMaterial color="#9aa6ab" metalness={0.2} roughness={0.25} />
         </mesh>
       )}
-      <primitive object={mirror} visible={enabled && mirrors} position={[0, 0, 0.0005]} />
+      <primitive object={mirror} visible={mirrors} position={[0, 0, 0.0005]} />
     </group>
   );
 }

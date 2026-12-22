@@ -41,7 +41,7 @@ export function MainMenu() {
         <LabelRow primary={!save} onClick={() => setMenuScreen('difficulty')}>
           New game
         </LabelRow>
-        <LabelRow onClick={() => setMenuScreen('graphics')}>Graphics</LabelRow>
+        <LabelRow onClick={() => setMenuScreen('options')}>Options</LabelRow>
       </nav>
     </Label>
   );

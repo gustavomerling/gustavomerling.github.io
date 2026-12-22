@@ -1,6 +1,6 @@
 import type { Object3D } from 'three';
 import { ColliderShape } from './ColliderShape';
-import { SkinPart } from './SkinPart';
+import { SkinMesh } from './SkinMesh';
 import type { BoneDef, BoneId, PartSpec } from './types';
 
 type Props = {
@@ -12,7 +12,7 @@ type Props = {
   showColliders: boolean;
 };
 
-// Bone hierarchy as nested groups; each bone carries its skin and its collider.
+// Bone hierarchy as nested groups, each with its collider, and the skin that follows them.
 export function Rig({ bones, skin, rig, showSkin, showColliders }: Props) {
   const bone = (b: BoneDef) => (
     <group
@@ -24,10 +24,14 @@ export function Rig({ bones, skin, rig, showSkin, showColliders }: Props) {
         else delete rig[b.id];
       }}
     >
-      {showSkin && skin[b.id].map((p, i) => <SkinPart key={i} part={p} />)}
       {showColliders && <ColliderShape collider={b.collider} />}
       {bones.filter((c) => c.parent === b.id).map(bone)}
     </group>
   );
-  return <>{bones.filter((b) => !b.parent).map(bone)}</>;
+  return (
+    <>
+      {bones.filter((b) => !b.parent).map(bone)}
+      {showSkin && <SkinMesh skin={skin} rig={rig} />}
+    </>
+  );
 }

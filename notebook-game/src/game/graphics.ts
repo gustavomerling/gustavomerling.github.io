@@ -10,6 +10,8 @@ export interface GraphicsSettings {
   // VHS tape look (grain, aberration, vignette).
   vhs: boolean;
   mirrors: boolean;
+  // The player's own body: only its shadow and reflection show. Without it the shadows stand still, and cost nothing.
+  body: boolean;
   fov: number;
 }
 
@@ -18,9 +20,9 @@ export const FOVS = [60, 70, 80, 90] as const;
 
 // The field of view is taste, not performance: presets leave it alone.
 export const PRESETS: Record<GraphicsPreset, Omit<GraphicsSettings, 'fov'>> = {
-  low: { resolution: 0.5, shadows: 'low', vhs: false, mirrors: false },
-  medium: { resolution: 0.75, shadows: 'low', vhs: true, mirrors: true },
-  high: { resolution: 1, shadows: 'high', vhs: true, mirrors: true },
+  low: { resolution: 0.5, shadows: 'low', vhs: false, mirrors: false, body: false },
+  medium: { resolution: 0.75, shadows: 'low', vhs: true, mirrors: true, body: true },
+  high: { resolution: 1, shadows: 'high', vhs: true, mirrors: true, body: true },
 };
 
 export const DEFAULT_GRAPHICS: GraphicsSettings = { ...PRESETS.high, fov: 70 };
@@ -30,7 +32,7 @@ export function presetOf(g: GraphicsSettings): GraphicsPreset | null {
   return (
     ids.find((id) => {
       const p = PRESETS[id];
-      return p.resolution === g.resolution && p.shadows === g.shadows && p.vhs === g.vhs && p.mirrors === g.mirrors;
+      return (Object.keys(p) as (keyof typeof p)[]).every((k) => p[k] === g[k]);
     }) ?? null
   );
 }

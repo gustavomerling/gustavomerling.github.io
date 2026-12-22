@@ -2,6 +2,10 @@
 export const WALL_H = 2.7;
 export const WALL_T = 0.18;
 export const DOOR_H = 2.1;
+/** Wooden frame of a door: jamb width, and the clearance from the opening where the open leaf swings. */
+export const DOOR_FRAME = { width: 0.05, gap: 0.025 } as const;
+/** Width of the steel jamb around the elevator openings. */
+export const PORTAL_JAMB = 0.035;
 
 // Height of each floor. The apartment and the hallway are on the 3rd floor.
 export const FLOOR_Y = { lobby: 0, apt: 9 } as const;
@@ -16,6 +20,7 @@ export const PLAYER = {
   eye: 1.6, // eyes above feet
   walk: 1.7,
   run: 3.4,
+  stride: [0.92, 1.32], // meters per step, walking and running
   fly: 6,
   flyRun: 12,
   reach: 2.4, // reach of E

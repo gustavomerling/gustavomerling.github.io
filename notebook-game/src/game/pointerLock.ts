@@ -1,7 +1,7 @@
 // Locks the mouse only when the game asks (buttons and keys), never on any click of the page.
 let element: HTMLElement | null = null;
 
-/** The element PointerLockControls listens to. */
+/** The element that locks the mouse (the canvas). */
 export function setLockElement(el: HTMLElement | null) {
   element = el;
 }

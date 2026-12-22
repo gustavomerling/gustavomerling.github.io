@@ -23,6 +23,8 @@ export function Picture({ w, d, seed = 0 }: FootProps) {
   );
 }
 
+const LIVE = { live: true };
+
 // Clock that follows the game time.
 export function WallClock({ w, d }: FootProps) {
   const hour = useRef<Group>(null);
@@ -41,10 +43,10 @@ export function WallClock({ w, d }: FootProps) {
         const a = (i / 12) * Math.PI * 2;
         return <Part key={i} at={[Math.sin(a) * r * 0.76, Math.cos(a) * r * 0.76, d / 2 + 0.003]} size={[0.006, i % 3 ? 0.014 : 0.03, 0.002]} rot={[0, 0, -a]} color="#26282a" />;
       })}
-      <group ref={hour}>
+      <group ref={hour} userData={LIVE}>
         <Part at={[0, r * 0.2, d / 2 + 0.006]} size={[0.011, r * 0.5, 0.003]} color="#1b1c1e" />
       </group>
-      <group ref={minute}>
+      <group ref={minute} userData={LIVE}>
         <Part at={[0, r * 0.31, d / 2 + 0.01]} size={[0.007, r * 0.72, 0.003]} color="#1b1c1e" />
       </group>
       <Cyl at={[0, 0, d / 2 + 0.01]} r={[0.01, 0.01, 0.01]} rot={[Math.PI / 2, 0, 0]} color="#a8302c" />

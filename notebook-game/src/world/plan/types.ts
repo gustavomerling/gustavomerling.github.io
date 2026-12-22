@@ -1,4 +1,5 @@
 import type { TextureKind } from '../materials/textures';
+import type { Area } from '../visibility/areas';
 
 // Floor plans in the same system as the design document: x to the right, z down, 1 unit = 1 m.
 export type Vec2 = [number, number];
@@ -16,6 +17,8 @@ export interface Opening {
   bottom?: number; // sill (0 = door)
   top?: number; // verga
   glass?: boolean;
+  // How far the frame covers the wall beside the opening: the baseboard ends hidden inside it.
+  frame?: number;
 }
 
 export interface WallDef {
@@ -74,7 +77,7 @@ export interface WallBand {
 }
 
 export interface PlanDef {
-  id: string;
+  id: Area;
   place: Placement;
   size: Vec2;
   floorColor: string;
@@ -83,6 +86,8 @@ export interface PlanDef {
   /** Floor patches on top of the main one (e.g.: bathroom tiles). */
   floorPatches?: { rect: [number, number, number, number]; texture: TextureKind }[];
   wallColor: string;
+  /** Closed rooms inside the plan (x, z, width, depth), drawn only when they can be seen. */
+  rooms?: { area: Area; rect: [number, number, number, number] }[];
   walls: WallDef[];
   doors: DoorDef[];
   bands?: WallBand[];

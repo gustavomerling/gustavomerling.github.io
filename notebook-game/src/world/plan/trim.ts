@@ -21,24 +21,6 @@ export function doorSpans(doors: DoorDef[]): { a: Vec2; b: Vec2 }[] {
   return out;
 }
 
-const BASE_H = 0.09;
-const BASE_OUT = 0.012;
-
-// Baseboards: a low strip, a bit thicker than the wall, on each piece that touches the floor.
-export function baseboards(solid: WorldBox[], floorY: number): WorldBox[] {
-  const out: WorldBox[] = [];
-  for (const b of solid) {
-    const bottom = b.center[1] - b.size[1] / 2;
-    if (Math.abs(bottom - floorY) > EPS || b.size[1] < 0.5) continue;
-    const thinX = b.size[0] < b.size[2];
-    out.push({
-      center: [b.center[0], floorY + BASE_H / 2, b.center[2]],
-      size: thinX ? [b.size[0] + BASE_OUT * 2, BASE_H, b.size[2]] : [b.size[0], BASE_H, b.size[2] + BASE_OUT * 2],
-    });
-  }
-  return out;
-}
-
 const CROWN_H = 0.07;
 const CROWN_OUT = 0.02;
 const CEILING = WALL_H - 0.02; // underside of the ceiling slab
