@@ -1,3 +1,4 @@
 node_modules
 .shots
 tsconfig.tsbuildinfo
+__pycache__

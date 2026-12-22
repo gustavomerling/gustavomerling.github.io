@@ -20,7 +20,7 @@ export function ThreeDPage() {
 
   const asset = sel?.kind === 'asset' ? ASSETS.find((a) => a.id === sel.id) ?? null : null;
   const character = sel?.kind === 'character' ? CHARACTERS.find((c) => c.id === sel.id) ?? null : null;
-  const groups: AssetDef['group'][] = ['furniture', 'items'];
+  const groups: AssetDef['group'][] = ['furniture', 'street', 'items'];
   const pressed = (kind: 'asset' | 'character', id: string) => sel?.kind === kind && sel.id === id;
 
   const pickBase = (id: ClipId) => {
@@ -76,7 +76,7 @@ export function ThreeDPage() {
         {asset || character ? (
           <>
             <div className="three-d-viewer">
-              <Canvas camera={{ fov: 45, near: 0.02, far: 100 }} dpr={[1, 2]} shadows>
+              <Canvas camera={{ fov: 45, near: 0.02, far: 200 }} dpr={[1, 2]} shadows>
                 {asset && <AssetScene def={asset} />}
                 {character && <CharacterScene def={character} animator={animator} showSkin={showSkin} showColliders={showColliders} />}
               </Canvas>

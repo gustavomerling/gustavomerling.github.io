@@ -40,10 +40,10 @@ export function DoorLeaf({ width: w, height: h, thick, color, glass }: Props) {
   ];
   return (
     <>
-      <Part at={[cx, h / 2, 0]} size={[w, h, thick]} color={color} roughness={0.65} radius={0.006} />
+      <Part at={[cx, h / 2, 0]} size={[w, h, thick]} color={color} roughness={0.55} radius={0.006} texture="grain" />
       {[1, -1].map((s) =>
         panels.map(([y, ph], i) => (
-          <Part key={`${s}${i}`} at={[cx, y, s * (thick / 2)]} size={[w - 0.24, ph, 0.012]} color={color} roughness={0.6} radius={0.005} />
+          <Part key={`${s}${i}`} at={[cx, y, s * (thick / 2)]} size={[w - 0.24, ph, 0.012]} color={color} roughness={0.5} radius={0.005} texture="grain" />
         )),
       )}
       {[1, -1].map((s) => (

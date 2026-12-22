@@ -33,15 +33,44 @@ export interface DoorDef {
   locked?: boolean;
   // Glass door (aluminum frame): you can see through.
   glass?: boolean;
+  color?: string;
 }
 
 export type FurnitureKind =
   | 'bed' | 'coffeeTable' | 'coffeeMachine' | 'chair' | 'desk' | 'laptop' | 'deskChair'
-  | 'sink' | 'toilet' | 'shower' | 'counter' | 'lockers' | 'table' | 'bench';
+  | 'sink' | 'toilet' | 'shower' | 'counter' | 'lockers' | 'table' | 'bench'
+  // back at -z, front at +z: aim them with `turn`
+  | 'nightstand' | 'wardrobe' | 'bookcase' | 'wallShelf' | 'shoeBench' | 'coatHooks'
+  | 'rug' | 'doormat' | 'curtain' | 'towel' | 'plant' | 'fridge' | 'airConditioner'
+  | 'deskLamp' | 'penCup' | 'papers' | 'coffeeTray'
+  | 'picture' | 'clock' | 'noticeBoard' | 'doorPlate' | 'buildingSign' | 'switchPlate'
+  | 'sconce' | 'extinguisher' | 'armchair' | 'sideTable' | 'pendant';
 
 export interface FurnitureDef {
   kind: FurnitureKind;
   rect: [number, number, number, number]; // x, z, largura, profundidade (planta)
+  // Quarter turns in the world: the front (+z) looks at 0 south, 1 east, 2 north, 3 west.
+  turn?: 0 | 1 | 2 | 3;
+  // Height of the base above the floor (things on tables and walls).
+  lift?: number;
+  // Variation: color, print or number.
+  seed?: number;
+}
+
+/** Strip covering one side of a wall: tiles, wainscot, rail or another paint. `a`-`b` is the wall line. */
+export interface WallBand {
+  a: Vec2;
+  b: Vec2;
+  // Side of the wall it covers, on the perpendicular axis of the plan.
+  side: 1 | -1;
+  // Stretches without the strip (doors), in plan coordinates along the wall.
+  skip?: Vec2[];
+  y: Vec2;
+  // How far it steps out of the wall. Doors frames step out 0.015.
+  out: number;
+  color: string;
+  texture?: TextureKind;
+  roughness?: number;
 }
 
 export interface PlanDef {
@@ -56,6 +85,7 @@ export interface PlanDef {
   wallColor: string;
   walls: WallDef[];
   doors: DoorDef[];
+  bands?: WallBand[];
   furniture: FurnitureDef[];
   lights: Vec2[];
 }

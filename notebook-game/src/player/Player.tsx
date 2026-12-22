@@ -1,46 +1,34 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { CapsuleCollider, RigidBody, useRapier, type RapierCollider, type RapierRigidBody } from '@react-three/rapier';
 import { Vector3, type PerspectiveCamera } from 'three';
 import { PLAYER } from '../game/constants';
 import { debugParams } from '../game/debugParams';
 import { useGame } from '../game/store';
+import { playerInCar } from '../game/slices/elevator';
 import { playerBridge } from './playerBridge';
 import { useKeyboard } from './useKeyboard';
 import { flyVelocity, walkVelocity } from './movement';
+import { CENTER, createBodyMotion } from './bodyMotion';
+import { elevatorSway } from './elevatorSway';
 import { HeldItem } from './HeldItem';
 import { PlayerBody } from './PlayerBody';
 import { seatPose } from '../game/places';
 
-const CENTER = PLAYER.halfHeight + PLAYER.radius; // feet -> center of the capsule
-const GRAVITY = 20;
 const dir = new Vector3();
 const vel = new Vector3();
 const NO_KEYS = new Set<string>();
 
-// First person: kinematic capsule with the Rapier character controller.
+// First person: kinematic capsule moved by `bodyMotion` (slides along walls and doors).
 export function Player() {
   const body = useRef<RapierRigidBody>(null);
   const collider = useRef<RapierCollider>(null);
-  const { world } = useRapier();
+  const { world, rapier } = useRapier();
+  const motion = useMemo(() => createBodyMotion({ world, rapier }), [world, rapier]);
   const camera = useThree((s) => s.camera);
   const keys = useKeyboard();
-  const fallSpeed = useRef(0);
   const bob = useRef(0);
-
-  // Created in the effect (not useMemo) to survive StrictMode double mount and HMR.
-  const controllerRef = useRef<ReturnType<typeof world.createCharacterController> | null>(null);
-  useEffect(() => {
-    const c = world.createCharacterController(0.02);
-    c.enableAutostep(0.25, 0.2, false);
-    c.enableSnapToGround(0.3);
-    c.setSlideEnabled(true);
-    controllerRef.current = c;
-    return () => {
-      controllerRef.current = null;
-      world.removeCharacterController(c);
-    };
-  }, [world]);
+  const trip = useRef(0); // seconds since the elevator was sent
 
   // Initial look (may come from the URL, for screenshots)
   useEffect(() => {
@@ -64,15 +52,14 @@ export function Player() {
   useFrame((_, rawDt) => {
     const rb = body.current;
     const col = collider.current;
-    const controller = controllerRef.current;
-    if (!rb || !col || !controller) return;
+    if (!rb || !col) return;
     const dt = Math.min(rawDt, 0.05);
     const pos = rb.translation();
 
     if (playerBridge.pendingDy !== 0) {
       rb.setTranslation({ x: pos.x, y: pos.y + playerBridge.pendingDy, z: pos.z }, true);
       playerBridge.pendingDy = 0;
-      fallSpeed.current = 0;
+      motion.reset();
       return;
     }
     const to = playerBridge.pendingTo;
@@ -80,7 +67,7 @@ export function Player() {
       rb.setTranslation({ x: to.pos[0], y: to.pos[1] + CENTER + 0.05, z: to.pos[2] }, true);
       camera.rotation.set(0, (to.yawDeg * Math.PI) / 180, 0, 'YXZ');
       playerBridge.pendingTo = null;
-      fallSpeed.current = 0;
+      motion.reset();
       return;
     }
 
@@ -102,25 +89,25 @@ export function Player() {
     if (g.noclip) {
       flyVelocity(pressed, dir, vel);
       next = { x: pos.x + vel.x * dt, y: pos.y + vel.y * dt, z: pos.z + vel.z * dt };
-      fallSpeed.current = 0;
+      motion.reset();
     } else {
       walkVelocity(pressed, dir, vel);
-      fallSpeed.current = Math.min(fallSpeed.current + GRAVITY * dt, 30);
-      controller.computeColliderMovement(col, { x: vel.x * dt, y: -fallSpeed.current * dt, z: vel.z * dt });
-      const m = controller.computedMovement();
-      if (controller.computedGrounded()) fallSpeed.current = 0;
-      next = { x: pos.x + m.x, y: pos.y + m.y, z: pos.z + m.z };
-      speed = Math.hypot(m.x, m.z) / dt;
+      const { push } = playerBridge;
+      next = motion.step(col, pos, vel.x * dt + push.x, vel.z * dt + push.z, dt);
+      // the bob follows the steps, not the pushes
+      if (vel.lengthSq() > 0) speed = Math.min(Math.hypot(next.x - pos.x, next.z - pos.z) / dt, vel.length());
     }
+    playerBridge.push.x = playerBridge.push.z = 0;
     rb.setNextKinematicTranslation(next);
 
     // light camera bob while walking
     bob.current += dt * speed * 2.4;
     const bobY = speed > 0.1 ? Math.sin(bob.current * 2) * 0.025 : 0;
     const feet = next.y - CENTER;
-    // slight shake while the elevator travels
-    const shake = g.elevator.moving ? (Math.random() - 0.5) * 0.006 : 0;
-    camera.position.set(next.x + shake, feet + PLAYER.eye + bobY + shake, next.z);
+    // only who rides feels the trip
+    trip.current = g.elevator.moving ? trip.current + rawDt : 0;
+    const sway = g.elevator.moving && playerInCar(g.elevator.floor) ? elevatorSway(trip.current) : 0;
+    camera.position.set(next.x, feet + PLAYER.eye + bobY + sway, next.z);
     playerBridge.pos.set(next.x, feet, next.z);
     playerBridge.yaw = Math.atan2(-dir.x, -dir.z);
     playerBridge.speed = speed;

@@ -12,7 +12,7 @@ export interface ElevatorSlice {
 
 const wait = (s: number) => new Promise((r) => setTimeout(r, s * 1000));
 
-function playerInCar(floor: Floor) {
+export function playerInCar(floor: Floor) {
   const p = playerBridge.pos;
   const y = FLOOR_Y[floor];
   return p.x > CAR.x0 && p.x < CAR.x1 && p.z > CAR.z0 && p.z < CAR.z1 && Math.abs(p.y - y) < 1.5;

@@ -1,28 +1,16 @@
-import { Part } from './Part';
+import { Model } from '../models/Model';
+import { SoftMesh } from './SoftMesh';
 import type { FootProps } from './types';
 
-const WOOD = '#5a4636';
-
-// Wide single bed, headboard on the smaller z side: slats with legs, mattress, folded duvet and pillows.
+// Wide single bed, upholstered headboard on the smaller z side: draped duvet and pillows over the frame.
 export function Bed({ w, d }: FootProps) {
-  const lx = w / 2 - 0.06;
-  const lz = d / 2 - 0.06;
   return (
-    <>
-      {[[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].map(([x, z], i) => (
-        <Part key={i} at={[x, 0.07, z]} size={[0.07, 0.14, 0.07]} color={WOOD} />
+    <group scale={[w / 1.4, 1, d / 1.9]}>
+      <Model name="bedFrame" />
+      <SoftMesh model="bed" mesh="Duvet" color="#61768c" texture="fabric" />
+      {[-0.32, 0.32].map((x) => (
+        <SoftMesh key={x} model="bed" mesh="Pillow" at={[x, 0.545, -0.67]} rot={[0.12, x * 0.25, 0]} color="#f3f1ec" texture="fabric" />
       ))}
-      <Part at={[0, 0.2, 0]} size={[w, 0.12, d]} color={WOOD} radius={0.02} roughness={0.6} />
-      <Part at={[0, 0.37, 0.01]} size={[w - 0.08, 0.22, d - 0.1]} color="#e4e6e8" radius={0.06} roughness={1} />
-      {/* duvet covering two thirds, with the fold turned */}
-      <Part at={[0, 0.49, d * 0.13]} size={[w - 0.02, 0.07, d * 0.66]} color="#4f6176" radius={0.03} roughness={1} />
-      <Part at={[0, 0.505, -d * 0.19]} size={[w - 0.04, 0.05, 0.22]} color="#5d7088" radius={0.024} roughness={1} />
-      {[-0.27, 0.27].map((x) => (
-        <Part key={x} at={[x * (w / 1.4), 0.53, -d / 2 + 0.25]} size={[w * 0.4, 0.12, 0.34]} color="#f1f2f3" radius={0.055} roughness={1} />
-      ))}
-      {/* cabeceira estofada */}
-      <Part at={[0, 0.62, -d / 2 + 0.03]} size={[w + 0.04, 0.95, 0.06]} color={WOOD} radius={0.02} roughness={0.6} />
-      <Part at={[0, 0.78, -d / 2 + 0.07]} size={[w - 0.1, 0.5, 0.04]} color="#8c8378" radius={0.018} roughness={1} />
-    </>
+    </group>
   );
 }

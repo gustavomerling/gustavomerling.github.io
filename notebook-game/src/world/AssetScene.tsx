@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { type AssetDef, assetTargetY } from './threeDCatalog';
 import { CameraRig } from './CameraRig';
 import { ViewerStage } from './ViewerStage';
@@ -9,7 +10,9 @@ export function AssetScene({ def }: { def: AssetDef }) {
     <>
       <ViewerStage />
       <group position={[0, offsetY, 0]}>
-        <Component w={props.w} d={props.d} />
+        <Suspense fallback={null}>
+          <Component {...props} />
+        </Suspense>
       </group>
       <CameraRig id={def.id} targetY={assetTargetY(def)} dist={def.dist} />
     </>

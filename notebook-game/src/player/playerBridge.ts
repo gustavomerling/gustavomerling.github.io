@@ -8,6 +8,8 @@ export const playerBridge = {
   speed: 0,
   // Counts E presses that ran an action (the body plays 'interact').
   interacts: 0,
+  // Extra push (m) for the next frame, e.g. off the elevator doors as they close.
+  push: { x: 0, z: 0 },
   pendingDy: 0,
   // Absolute teleport (feet) looking at `yawDeg`, applied on the next frame.
   pendingTo: null as { pos: [number, number, number]; yawDeg: number } | null,

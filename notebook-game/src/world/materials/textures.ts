@@ -1,7 +1,10 @@
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace, type Texture } from 'three';
 
-// Textures drawn on canvas (no files): floors, outdoor ground and facades.
-export type TextureKind = 'wood' | 'tile' | 'smallTile' | 'concrete' | 'pavement' | 'asphalt' | 'grass';
+// Textures drawn on canvas (no files): floors, walls, furniture, outdoor ground and facades.
+export type TextureKind =
+  | 'wood' | 'tile' | 'smallTile' | 'concrete' | 'pavement' | 'asphalt' | 'grass'
+  // almost white, to be tinted by the material color
+  | 'plaster' | 'grain' | 'fabric' | 'carpet' | 'wallTile' | 'slats' | 'brick';
 
 type Draw = (g: CanvasRenderingContext2D, s: number, rnd: () => number) => void;
 
@@ -122,6 +125,119 @@ const DRAW: Record<TextureKind, { meters: number; draw: Draw }> = {
       speckle(g, s, rnd, 2500, ['rgba(40,40,40,0.18)', 'rgba(255,255,255,0.12)'], 2);
     },
   },
+  // painted wall: soft stains and roller marks
+  plaster: {
+    meters: 2.2,
+    draw: (g, s, rnd) => {
+      g.fillStyle = '#f6f6f4';
+      g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 26; i++) {
+        const [cx, cy, r] = [rnd() * s, rnd() * s, 40 + rnd() * 110];
+        const tone = rnd() > 0.5 ? '255,255,255' : '120,116,108';
+        // drawn on the neighbor tiles too, so the repetition has no seam
+        for (const ox of [-s, 0, s])
+          for (const oy of [-s, 0, s]) {
+            const grd = g.createRadialGradient(cx + ox, cy + oy, 0, cx + ox, cy + oy, r);
+            grd.addColorStop(0, `rgba(${tone},0.09)`);
+            grd.addColorStop(1, `rgba(${tone},0)`);
+            g.fillStyle = grd;
+            g.fillRect(0, 0, s, s);
+          }
+      }
+      speckle(g, s, rnd, 5000, ['rgba(90,86,78,0.07)', 'rgba(255,255,255,0.35)'], 1.5);
+    },
+  },
+  // furniture wood, grain along the horizontal
+  grain: {
+    meters: 0.9,
+    draw: (g, s, rnd) => {
+      g.fillStyle = '#f0ebe4';
+      g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 150; i++) {
+        const y = rnd() * s;
+        const k = 2 + rnd() * 5;
+        g.strokeStyle = rnd() > 0.35 ? `rgba(70,45,25,${0.05 + rnd() * 0.16})` : 'rgba(255,255,255,0.25)';
+        g.lineWidth = 0.6 + rnd() * 2.2;
+        g.beginPath();
+        // whole periods: the left end meets the right end
+        for (let x = 0; x <= s; x += 16) g.lineTo(x, y + Math.sin((x / s) * Math.PI * 2) * k + Math.sin((x / s) * Math.PI * 4 + i) * 1.5);
+        g.stroke();
+      }
+    },
+  },
+  fabric: {
+    meters: 0.16,
+    draw: (g, s, rnd) => {
+      g.fillStyle = '#e9e9e9';
+      g.fillRect(0, 0, s, s);
+      const n = 32;
+      const t = s / n;
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < n; j++) {
+          const l = ((i + j) % 2 ? 97 : 84) - rnd() * 7;
+          g.fillStyle = `hsl(0, 0%, ${l}%)`;
+          g.fillRect(i * t + 1, j * t + 1, t - 2, t - 2);
+        }
+    },
+  },
+  carpet: {
+    meters: 0.6,
+    draw: (g, s, rnd) => {
+      g.fillStyle = '#dedede';
+      g.fillRect(0, 0, s, s);
+      speckle(g, s, rnd, 14000, ['rgba(60,60,60,0.16)', 'rgba(255,255,255,0.4)', 'rgba(120,120,120,0.14)'], 3);
+    },
+  },
+  // bathroom wall: 20 x 10 cm tiles, staggered
+  wallTile: {
+    meters: 0.8,
+    draw: (g, s, rnd) => {
+      g.fillStyle = '#b9bdbc';
+      g.fillRect(0, 0, s, s);
+      const [tw, th] = [s / 4, s / 8];
+      for (let r = 0; r < 8; r++)
+        for (let c = -1; c < 4; c++) {
+          // half tile cut by the edge: both halves share the same tone
+          g.fillStyle = `hsl(180, 6%, ${r % 2 && (c === -1 || c === 3) ? 95 : 93 + rnd() * 5}%)`;
+          g.fillRect((c + (r % 2 ? 0.5 : 0)) * tw + 2, r * th + 2, tw - 4, th - 4);
+        }
+    },
+  },
+  // vertical wood slats, 6 cm each
+  slats: {
+    meters: 0.48,
+    draw: (g, s, rnd) => {
+      const n = 8;
+      const t = s / n;
+      for (let i = 0; i < n; i++) {
+        const grd = g.createLinearGradient(i * t, 0, (i + 1) * t, 0);
+        const l = 84 + rnd() * 10;
+        grd.addColorStop(0, 'hsl(28, 20%, 22%)');
+        grd.addColorStop(0.14, 'hsl(28, 20%, 24%)');
+        grd.addColorStop(0.2, `hsl(30, 30%, ${l + 4}%)`);
+        grd.addColorStop(0.9, `hsl(30, 28%, ${l - 10}%)`);
+        grd.addColorStop(1, 'hsl(28, 20%, 30%)');
+        g.fillStyle = grd;
+        g.fillRect(i * t, 0, t + 1, s);
+      }
+    },
+  },
+  // running bond: 22.5 x 7.5 cm bricks
+  brick: {
+    meters: 0.9,
+    draw: (g, s, rnd) => {
+      g.fillStyle = '#d9d6d0';
+      g.fillRect(0, 0, s, s);
+      const [bw, bh] = [s / 4, s / 12];
+      for (let r = 0; r < 12; r++)
+        for (let c = -1; c < 4; c++) {
+          // half brick cut by the edge: both halves share the same tone
+          g.fillStyle = `hsl(20, 12%, ${r % 2 && (c === -1 || c === 3) ? 82 : 70 + rnd() * 26}%)`;
+          g.fillRect((c + (r % 2 ? 0.5 : 0)) * bw + 2, r * bh + 2, bw - 4, bh - 4);
+        }
+      speckle(g, s, rnd, 5000, ['rgba(60,40,30,0.12)', 'rgba(255,255,255,0.14)'], 2);
+    },
+  },
   asphalt: {
     meters: 4,
     draw: (g, s, rnd) => {
@@ -173,6 +289,13 @@ export function surfaceTexture(kind: TextureKind, w: number, d: number): Texture
   t.needsUpdate = true;
   return t;
 }
+
+/** The shared texture of a kind, for meshes whose UVs are already in tiles (see `boxUv` with `tileMeters`). */
+export function sharedTexture(kind: TextureKind): Texture {
+  return canvasTexture(kind, 512, DRAW[kind].draw, kind.length * 977);
+}
+
+export const tileMeters = (kind: TextureKind) => DRAW[kind].meters;
 
 // Distant building facade: `lit` = only lit windows (for the night glow).
 export function facadeTexture(lit: boolean, w: number, h: number, seed: number): Texture {

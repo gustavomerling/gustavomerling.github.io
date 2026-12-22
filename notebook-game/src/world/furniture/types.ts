@@ -2,4 +2,6 @@
 export interface FootProps {
   w: number;
   d: number;
+  // Variation of the piece: color, print or number (doorPlate).
+  seed?: number;
 }
