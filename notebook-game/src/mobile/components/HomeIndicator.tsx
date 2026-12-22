@@ -13,6 +13,8 @@ export function HomeIndicator({ onHome, onSwitcher }: HomeIndicatorProps) {
       onDoubleClick={onSwitcher}
       aria-label="Home (double tap: switch apps)"
       title="Tap: home · Double tap: switch apps"
-    />
+    >
+      <span />
+    </button>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Wallpaper } from '../shell/Wallpaper';
 import type { MonopolyId } from '../brands/languages';
 import { entryForBrand } from '../brands/sites/apps/monopolyApps';
 import type { BrowserSessions } from '../browser/useBrowser';
@@ -20,7 +21,7 @@ import type { BrowserTarget, WebAppHost } from './webAppHost';
 // Apps kept alive in the background (the switcher shows them; the oldest is closed past this).
 const MAX_RECENT = 8;
 
-// Legacy Mobile operating system (by Legacy).
+// Legacy Mobile operating system (by Legacy): lock, home, apps kept alive, switcher and the two shades.
 export function MobileOs() {
   const [locked, setLocked] = useState(true);
   const [current, setCurrent] = useState<MobileAppId | null>(null);
@@ -87,7 +88,8 @@ export function MobileOs() {
   const inApp = !locked && current !== null && !switcher;
 
   return (
-    <div className={`m-os ${settings.dark ? 'dark ob-dark' : ''} ${inApp ? 'in-app' : ''}`}>
+    <div className={`m-os ${settings.dark ? 'dark ob-dark' : ''} ${inApp ? 'in-app' : ''} ${locked ? 'is-locked' : ''}`}>
+      <Wallpaper theme={settings.dark ? 'night' : 'dawn'} />
       <StatusBar
         time={time}
         wifi={settings.wifi}
@@ -96,23 +98,42 @@ export function MobileOs() {
       />
 
       {locked ? (
-        <LockScreen time={time} date={date} notifications={notifList} onUnlock={() => setLocked(false)} onOpen={(n) => openApp(n.open)} />
+        <LockScreen
+          time={time}
+          date={date}
+          notifications={notifList}
+          onUnlock={() => setLocked(false)}
+          onOpen={(n) => openApp(n.open)}
+          onCamera={() => openApp('camera')}
+        />
       ) : (
         <>
-          {current === null && !switcher && <HomeScreen time={time} date={date} wifi={settings.wifi} onOpen={openApp} />}
+          {current === null && !switcher && <HomeScreen time={time} date={date} wifi={settings.wifi} unread={notifList.length} onOpen={openApp} />}
           {recent.map((id) => (
             <AppFrame key={id} hidden={id !== current}>
               <AppView app={id} settings={settings} onSettingsChange={setSettings} host={host} />
             </AppFrame>
           ))}
           {switcher && (
-            <AppSwitcher recent={recent} current={current} onOpen={openApp} onCloseApp={closeApp} onDone={() => setSwitcher(false)} />
+            <AppSwitcher
+              recent={recent}
+              current={current}
+              onOpen={openApp}
+              onCloseApp={closeApp}
+              onCloseAll={() => {
+                setRecent([]);
+                setCurrent(null);
+              }}
+              onDone={() => setSwitcher(false)}
+            />
           )}
         </>
       )}
 
       {notifications && (
         <NotificationCenter
+          time={time}
+          date={date}
           list={notifList}
           onOpen={(n) => openApp(n.open)}
           onClear={() => setNotifList([])}

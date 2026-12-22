@@ -1,53 +1,43 @@
-import { BrandLogo } from '../../brands/BrandLogo';
-import { getBrandPalette } from '../../brands/brandLookup';
+import { BellOff } from 'lucide-react';
 import type { MobileNotification } from '../notifications';
+import { NotificationCard } from './NotificationCard';
 
 interface NotificationCenterProps {
+  time: string;
+  date: string;
   list: MobileNotification[];
   onOpen: (n: MobileNotification) => void;
   onClear: () => void;
   onClose: () => void;
 }
 
-// Notification center: a click on a notification opens its app; closed by the handle or a click outside.
-export function NotificationCenter({ list, onOpen, onClear, onClose }: NotificationCenterProps) {
+// Notification center: pulled over everything; a card opens its app, the handle or a click outside closes.
+export function NotificationCenter({ time, date, list, onOpen, onClear, onClose }: NotificationCenterProps) {
   return (
-    <div className="m-overlay m-notif" onClick={onClose}>
-      <div
-        className="m-overlay-panel"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="m-overlay-head">
-          <strong>Notifications</strong>
-          <div className="m-overlay-actions">
-            {list.length > 0 && (
-              <button type="button" onClick={onClear}>
-                Clear
-              </button>
-            )}
-            <button type="button" onClick={onClose}>
-              Done
-            </button>
-          </div>
+    <div className="m-shade m-notif-center" onClick={onClose}>
+      <div className="m-shade-head" onClick={(e) => e.stopPropagation()}>
+        <div>
+          <span className="m-widget-kicker">{date}</span>
+          <strong className="m-shade-time">{time}</strong>
         </div>
-        <div className="m-notif-list">
-          {list.length === 0 && <div className="m-empty">No notifications</div>}
-          {list.map((n) => (
-            <button key={n.id} type="button" className="m-notif-item" onClick={() => onOpen(n)}>
-              <BrandLogo brandId={n.brandId} size={24} palette={getBrandPalette(n.brandId)} />
-              <div className="m-notif-content">
-                <div className="m-notif-head">
-                  <span className="m-notif-app">{n.app}</span>
-                  <span className="m-notif-time">{n.time}</span>
-                </div>
-                <div className="m-notif-title">{n.title}</div>
-                <div className="m-notif-body">{n.body}</div>
-              </div>
-            </button>
-          ))}
-        </div>
-        <button type="button" className="m-sheet-handle" onClick={onClose} aria-label="Close" />
+        {list.length > 0 && (
+          <button type="button" className="m-pill-btn" onClick={onClear}>
+            Clear all
+          </button>
+        )}
       </div>
+      <div className="m-notif-list">
+        {list.length === 0 && (
+          <div className="m-shade-empty">
+            <BellOff size={22} />
+            No notifications
+          </div>
+        )}
+        {list.map((n) => (
+          <NotificationCard key={n.id} n={n} onOpen={onOpen} />
+        ))}
+      </div>
+      <button type="button" className="m-shade-handle" onClick={onClose} aria-label="Close" />
     </div>
   );
 }

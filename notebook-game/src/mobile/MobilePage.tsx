@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { MobileOs } from './MobileOs';
 
 function fitMobile() {
-  const pad = 24;
+  const pad = 56;
   return Math.min((window.innerWidth - pad) / 360, (window.innerHeight - pad) / 640);
 }
 

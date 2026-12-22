@@ -5,9 +5,11 @@ import './styles/base.css';
 import './styles/hud.css';
 import './brands/brands.css';
 import './styles/oblivionOs.css';
-import './os/os.css';
-import './mobile/mobile.css';
-import './styles/legacyShell.css';
+import './shell/shell.css';
+import './os/shell.css';
+import './os/apps/apps.css';
+import './mobile/shell.css';
+import './mobile/apps/apps.css';
 import './photos/photos.css';
 
 createRoot(document.getElementById('root')!).render(

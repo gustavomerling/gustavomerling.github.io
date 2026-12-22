@@ -1,0 +1,57 @@
+/* Legacy shell: one identity for Legacy OS (/os) and Legacy Mobile (/mobile).
+   Tokens, wallpaper and the shared pill slider. Each system adds its own layout. */
+.os-screen, .m-os {
+  --sh-font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --sh-font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --sh-ink: #ffffff;
+  --sh-ink-soft: rgba(255, 255, 255, 0.72);
+  --sh-ink-faint: rgba(255, 255, 255, 0.5);
+
+  /* Dark frosted glass (bars, dock, panels over the wallpaper) */
+  --sh-glass: rgba(16, 14, 38, 0.46);
+  --sh-glass-strong: rgba(18, 16, 40, 0.72);
+  --sh-glass-line: rgba(255, 255, 255, 0.14);
+  --sh-glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --sh-blur: blur(22px) saturate(1.5);
+  --sh-shadow: 0 18px 50px rgba(6, 4, 24, 0.42), 0 2px 8px rgba(6, 4, 24, 0.22);
+
+  /* Light glass (widgets, notification cards) */
+  --sh-frost: rgba(255, 255, 255, 0.16);
+  --sh-frost-hover: rgba(255, 255, 255, 0.26);
+  --sh-frost-line: rgba(255, 255, 255, 0.24);
+
+  /* Accent: warm sunrise, from the wallpaper */
+  --sh-accent: #ff8a65;
+  --sh-accent-2: #a78bfa;
+  --sh-accent-grad: linear-gradient(135deg, #ffb37a 0%, #ff7a8a 52%, #a78bfa 100%);
+  --sh-accent-ink: #2a1033;
+  --sh-on: #ffffff;
+
+  --sh-r-sm: 8px;
+  --sh-r-md: 12px;
+  --sh-r-lg: 18px;
+  --sh-r-xl: 24px;
+  --sh-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--sh-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.sh-wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+
+/* Pill slider (pointer driven) */
+.sh-level {
+  position: relative; height: 28px; border-radius: 999px; overflow: hidden; cursor: pointer;
+  background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); touch-action: none;
+}
+.sh-level:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: 2px; }
+.sh-level-fill {
+  position: absolute; left: 0; bottom: 0; top: 0; border-radius: inherit; background: #fff;
+  min-width: 28px; transition: width 0.08s linear;
+}
+.sh-level-icon {
+  position: absolute; left: 9px; top: 50%; transform: translateY(-50%); display: grid; place-items: center;
+  color: #2a2440; pointer-events: none;
+}
+.sh-level.vertical { width: 100%; height: auto; }
+.sh-level.vertical .sh-level-fill { top: auto; right: 0; min-width: 0; min-height: 30px; transition: height 0.08s linear; }
+.sh-level.vertical .sh-level-icon { left: 50%; top: auto; bottom: 10px; transform: translateX(-50%); }

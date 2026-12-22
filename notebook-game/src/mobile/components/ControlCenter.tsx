@@ -1,76 +1,55 @@
-import { Bluetooth, Moon, Sun, Volume2, Wifi } from 'lucide-react';
-import type { MobileSettings as ControlSettings } from '../mobileSettings';
+import { BatteryCharging, Bluetooth, Moon, Sun, SunDim, Volume2, Wifi, WifiOff } from 'lucide-react';
+import { LevelSlider } from '../../shell/LevelSlider';
+import type { MobileSettings } from '../mobileSettings';
+import { ControlToggle } from './ControlToggle';
 
 interface ControlCenterProps {
-  settings: ControlSettings;
-  onChange: (next: ControlSettings) => void;
+  settings: MobileSettings;
+  onChange: (next: MobileSettings) => void;
   onClose: () => void;
 }
 
-// Control center with icon toggles, sliders, closed by the handle or a click outside.
+// Control center: connectivity toggles, tall brightness and volume sliders, device status.
 export function ControlCenter({ settings, onChange, onClose }: ControlCenterProps) {
-  const toggle = (key: 'wifi' | 'bluetooth' | 'dark') =>
-    onChange({ ...settings, [key]: !settings[key] });
+  const toggle = (key: 'wifi' | 'bluetooth' | 'dark') => onChange({ ...settings, [key]: !settings[key] });
   return (
-    <div className="m-overlay m-control" onClick={onClose}>
-      <div
-        className="m-overlay-panel"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="m-overlay-head">
-          <strong>Control Center</strong>
-          <button type="button" onClick={onClose}>
-            Done
-          </button>
+    <div className="m-shade m-control" onClick={onClose}>
+      <div className="m-control-grid" onClick={(e) => e.stopPropagation()}>
+        <div className="m-ctl-block m-ctl-toggles">
+          <ControlToggle on={settings.wifi} icon={settings.wifi ? <Wifi size={18} /> : <WifiOff size={18} />} label="Wi-Fi" onClick={() => toggle('wifi')} />
+          <ControlToggle on={settings.bluetooth} icon={<Bluetooth size={18} />} label="Bluetooth" onClick={() => toggle('bluetooth')} />
+          <ControlToggle on={settings.dark} icon={settings.dark ? <Moon size={18} /> : <Sun size={18} />} label={settings.dark ? 'Dark' : 'Light'} onClick={() => toggle('dark')} />
+          <div className="m-ctl-battery">
+            <BatteryCharging size={18} />
+            <small>87%</small>
+          </div>
         </div>
-        <div className="m-control-grid">
-          <button type="button" className={`m-toggle ${settings.wifi ? 'on' : ''}`} onClick={() => toggle('wifi')}>
-            <Wifi size={15} />
-            <span>Wi-Fi</span>
-          </button>
-          <button
-            type="button"
-            className={`m-toggle ${settings.bluetooth ? 'on' : ''}`}
-            onClick={() => toggle('bluetooth')}
-          >
-            <Bluetooth size={15} />
-            <span>Bluetooth</span>
-          </button>
-          <button type="button" className={`m-toggle ${settings.dark ? 'on' : ''}`} onClick={() => toggle('dark')}>
-            {settings.dark ? <Moon size={15} /> : <Sun size={15} />}
-            <span>{settings.dark ? 'Dark' : 'Light'}</span>
-          </button>
+        <LevelSlider
+          vertical
+          className="m-ctl-slider"
+          value={settings.brightness}
+          min={15}
+          max={100}
+          label="Brightness"
+          icon={<SunDim size={18} />}
+          onChange={(brightness) => onChange({ ...settings, brightness })}
+        />
+        <LevelSlider
+          vertical
+          className="m-ctl-slider"
+          value={settings.volume}
+          label="Volume"
+          icon={<Volume2 size={18} />}
+          onChange={(volume) => onChange({ ...settings, volume })}
+        />
+        <div className="m-ctl-block m-ctl-status">
+          <strong>{settings.wifi ? 'Home_5G' : 'Wi-Fi off'}</strong>
+          <span>
+            Brightness {settings.brightness}% · Volume {settings.volume}%
+          </span>
         </div>
-        <label className="m-slider">
-          <span className="m-slider-label">
-            <Sun size={12} />
-            Brightness
-            <small>{settings.brightness}%</small>
-          </span>
-          <input
-            type="range"
-            min={15}
-            max={100}
-            value={settings.brightness}
-            onChange={(e) => onChange({ ...settings, brightness: Number(e.target.value) })}
-          />
-        </label>
-        <label className="m-slider">
-          <span className="m-slider-label">
-            <Volume2 size={12} />
-            Volume
-            <small>{settings.volume}%</small>
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={settings.volume}
-            onChange={(e) => onChange({ ...settings, volume: Number(e.target.value) })}
-          />
-        </label>
-        <button type="button" className="m-sheet-handle" onClick={onClose} aria-label="Close" />
       </div>
+      <button type="button" className="m-shade-handle" onClick={onClose} aria-label="Close" />
     </div>
   );
 }

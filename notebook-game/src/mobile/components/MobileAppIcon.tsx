@@ -8,7 +8,7 @@ interface MobileAppIconProps {
   size: number;
 }
 
-// Unified icon container: every app (brand or system) uses the exact same 64x64 squircle geometry.
+// Every app (brand or system) on the same squircle: the mark draws its own plate, the tile only sizes it.
 export function MobileAppIcon({ app, size }: MobileAppIconProps) {
   const meta = mobileAppMeta(app);
   return (
