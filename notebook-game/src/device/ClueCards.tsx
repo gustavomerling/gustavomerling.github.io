@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, Lock } from 'lucide-react';
 import { useGame } from '../game/store';
 import { clueApp, clueLines, storyClues } from '../game/clues';
 import { ClueGate } from './ClueGate';
+import { ClueText } from './ClueText';
 import { useDevice } from './DeviceContext';
 import { clueItemId } from './deviceItems';
 import { useClueLocked } from './useClue';
@@ -47,7 +48,7 @@ export function ClueCards({ appId }: { appId: string }) {
               <div className="clue-card-body">
                 <ClueGate itemId={id}>
                   {clueLines(node).map((line, i) => (
-                    <p key={i}>{line || '\u00a0'}</p>
+                    <p key={i}>{line ? <ClueText text={line} /> : '\u00a0'}</p>
                   ))}
                 </ClueGate>
               </div>

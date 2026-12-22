@@ -11,6 +11,7 @@ import { createMenuSlice } from './slices/menu';
 import { createMoneySlice } from './slices/money';
 import { createWorkSlice } from './slices/work';
 import { createCaseSlice } from './slices/case';
+import { createBoardSlice } from './slices/board';
 import { createGraphicsSlice } from './slices/graphics';
 
 export const useGame = create<GameState>()((...a) => ({
@@ -25,5 +26,6 @@ export const useGame = create<GameState>()((...a) => ({
   ...createMoneySlice(...a),
   ...createWorkSlice(...a),
   ...createCaseSlice(...a),
+  ...createBoardSlice(...a),
   ...createGraphicsSlice(...a),
 }));

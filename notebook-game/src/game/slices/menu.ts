@@ -1,28 +1,31 @@
 import { updateNote } from '../routine';
 import type { StoryData } from '../story';
-import { WAKE } from '../places';
+import { DOORBELL, WAKE } from '../places';
+import { debugParams } from '../debugParams';
 import { playerBridge } from '../../player/playerBridge';
+import { lockPointer } from '../pointerLock';
 import { clearSave, readSave, writeSave } from '../save';
 import type { Slice } from './types';
 
-export type MenuScreen = 'main' | 'difficulty' | 'story' | 'graphics' | 'ending' | null;
+export type MenuScreen = 'main' | 'name' | 'difficulty' | 'story' | 'intro' | 'graphics' | 'ending' | null;
 
 export interface MenuSlice {
   menuScreen: MenuScreen;
+  // Page of the introduction (the camera follows it).
+  introPage: number;
   currentStory: StoryData | null;
   playerName: string | null;
   setPlayerName: (name: string) => void;
-  showMainMenu: () => void;
-  showDifficulty: () => void;
-  showStory: (story: StoryData) => void;
+  setMenuScreen: (screen: MenuScreen) => void;
+  setIntroPage: (page: number) => void;
+  // The new story, told by the introduction (or by the developer preview, solution included).
+  showStory: (story: StoryData, preview?: boolean) => void;
+  // From a click: the mouse goes straight to the game.
   startGame: () => void;
   // Loads the save, on the morning it was written.
   continueGame: () => void;
-  // Graphics opens over the main menu or over the paused game and goes back to where it came from.
+  // A game is on: without the mouse locked it is paused.
   playing: boolean;
-  showGraphics: () => void;
-  closeGraphics: () => void;
-  closeMenu: () => void;
 }
 
 function generateNoteFromStory(story: StoryData, playerName: string | null): { lines: string[]; sign: string } {
@@ -71,8 +74,15 @@ function applyNote(story: StoryData, playerName: string | null) {
   updateNote(note.lines, note.sign, story.password);
 }
 
+// The menu moved the camera: the player starts at a known place, unless the URL chose one.
+function enterAt(day: number) {
+  const { pos, yawDeg } = debugParams.placed ? { pos: debugParams.spawn, yawDeg: debugParams.yawDeg } : day > 1 ? WAKE : DOORBELL;
+  playerBridge.teleportTo(pos, yawDeg);
+}
+
 export const createMenuSlice: Slice<MenuSlice> = (set, get) => ({
   menuScreen: 'main',
+  introPage: 0,
   currentStory: null,
   playerName: loadPlayerName(),
 
@@ -80,25 +90,25 @@ export const createMenuSlice: Slice<MenuSlice> = (set, get) => ({
     savePlayerName(name);
     set({ playerName: name, menuScreen: 'main' });
   },
-  showMainMenu: () => set({ menuScreen: 'main' }),
-  showDifficulty: () => set({ menuScreen: 'difficulty' }),
-  showStory: (story) => set({ menuScreen: 'story', currentStory: story }),
+  setMenuScreen: (menuScreen) => set({ menuScreen }),
+  setIntroPage: (introPage) => set({ introPage }),
+  showStory: (story, preview) => set({ menuScreen: preview ? 'story' : 'intro', currentStory: story, introPage: 0 }),
   startGame: () => {
     const { currentStory, playerName } = get();
     if (currentStory) applyNote(currentStory, playerName);
     set({ menuScreen: null, playing: true });
     writeSave(get());
+    enterAt(1);
+    lockPointer();
   },
   continueGame: () => {
     const save = readSave();
     if (!save?.currentStory) return;
     applyNote(save.currentStory, get().playerName);
     set({ ...save, menuScreen: null, playing: true });
-    if (save.day > 1) playerBridge.teleportTo(WAKE.pos, WAKE.yawDeg);
+    enterAt(save.day);
+    lockPointer();
   },
 
   playing: false,
-  showGraphics: () => set({ menuScreen: 'graphics' }),
-  closeGraphics: () => set((s) => ({ menuScreen: s.playing ? null : 'main' })),
-  closeMenu: () => set({ menuScreen: null }),
 });

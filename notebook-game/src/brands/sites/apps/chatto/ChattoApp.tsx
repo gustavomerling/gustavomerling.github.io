@@ -3,6 +3,7 @@ import { ArrowLeft, Search, Send } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { MonopolyLogin } from '../MonopolyLogin';
 import { ClueGate } from '../../../../device/ClueGate';
+import { ClueText } from '../../../../device/ClueText';
 import { useDevice, useDeviceItems } from '../../../../device/DeviceContext';
 import { useClueLocked } from '../../../../device/useClue';
 import { AccountAvatar } from '../shared/AccountAvatar';
@@ -128,7 +129,7 @@ export function ChattoApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
         <ClueGate key={active.id} itemId={active.id}>
         {active.messages.map((message, i) => (
           <div key={i} className={`bs-chatto-bubblewrap is-${message.from}`}>
-            <p className="bs-chatto-bubble">{message.text}</p>
+            <p className="bs-chatto-bubble"><ClueText text={message.text} /></p>
             <span className="bs-chatto-bubblemeta">
               {message.time}
               {message.from === 'me' ? ' · Seen by everyone' : ''}

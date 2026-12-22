@@ -1,0 +1,11 @@
+.console {
+  position: absolute; left: 24px; bottom: 24px; z-index: 40; width: min(560px, calc(100vw - 48px)); display: flex; flex-direction: column;
+  pointer-events: auto; cursor: auto; border-radius: 6px; overflow: hidden; background: rgba(12, 14, 19, 0.94); color: #dfe3e8;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6); font: 400 14px/1.45 'Courier New', ui-monospace, monospace;
+}
+.console-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--ui-paper); color: var(--ui-ink); font: 700 17px/1 var(--ui-head); }
+.console-hint { margin-left: auto; font-weight: 500; }
+.console-log { max-height: 190px; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; white-space: pre-wrap; user-select: text; }
+.console-form { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-top: 1px solid rgba(255, 255, 255, 0.18); }
+.console-prompt { color: #ff8a60; }
+.console-form input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: inherit; font: inherit; }

@@ -20,8 +20,6 @@ interface FilerGameProps {
   mobile: boolean;
   palette: string[];
   onExitGame: () => void;
-  /** Work task: hands the round over with a score from 0 to 1 instead of dealing a new one. */
-  onDeliver?: (score: number) => void;
 }
 
 const KIND_ICON: Record<FilerGameIcon, typeof Folder> = {
@@ -41,7 +39,7 @@ const KIND_ICON: Record<FilerGameIcon, typeof Folder> = {
  * into the folder it belongs to. Wrong folder costs a mistake, the file
  * stays loose. All 9 filed ends the round.
  */
-export function FilerGame({ mobile, palette, onExitGame, onDeliver }: FilerGameProps) {
+export function FilerGame({ mobile, palette, onExitGame }: FilerGameProps) {
   const [round, setRound] = useState(drawFilerGame);
   const [placed, setPlaced] = useState<Record<string, string>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -85,16 +83,14 @@ export function FilerGame({ mobile, palette, onExitGame, onDeliver }: FilerGameP
   return (
     <div className={`bs-native bs-filergame${mobile ? ' bs-native--mobile' : ''}`}>
       <AppBrandRow brandId="files" name="Files" palette={palette}>
-        {!onDeliver && (
-          <button type="button" className="bs-mail-backlink" onClick={onExitGame}>
-            <ArrowLeft size={13} aria-hidden /> Back to files
-          </button>
-        )}
+        <button type="button" className="bs-mail-backlink" onClick={onExitGame}>
+          <ArrowLeft size={13} aria-hidden /> Back to files
+        </button>
       </AppBrandRow>
 
       <p className="bs-gridgame-sub">
-        {onDeliver ? 'Click a loose file, then the folder it belongs to.' : 'Drag each loose file into the folder it belongs to — or click a file, then a folder.'} Look at the
-        name, the extension, the icon.
+        Drag each loose file into the folder it belongs to — or click a file, then a folder. Look at the name, the
+        extension, the icon.
       </p>
       <p className="bs-mailgame-progress" role="status">
         {finished
@@ -195,12 +191,8 @@ export function FilerGame({ mobile, palette, onExitGame, onDeliver }: FilerGameP
             Every file in its folder. Files approves.
           </p>
           <div className="bs-gridgame-actions">
-            <button
-              type="button"
-              className="bs-mail-signin"
-              onClick={onDeliver ? () => onDeliver(Math.max(0.4, 1 - mistakes * 0.1)) : restart}
-            >
-              {onDeliver ? 'Deliver' : 'New files'}
+            <button type="button" className="bs-mail-signin" onClick={restart}>
+              New files
             </button>
           </div>
         </>

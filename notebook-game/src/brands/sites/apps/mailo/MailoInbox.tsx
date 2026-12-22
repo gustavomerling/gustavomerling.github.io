@@ -3,6 +3,7 @@ import { Archive, ArrowLeft, Download, MailOpen, Paperclip, Reply, Search, Send,
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { ProcImage } from '../../../../photos/ProcImage';
 import { ClueGate } from '../../../../device/ClueGate';
+import { ClueText } from '../../../../device/ClueText';
 import { useDeviceItems } from '../../../../device/DeviceContext';
 import { AccountAvatar } from '../shared/AccountAvatar';
 import { accountDisplayName } from '../shared/account';
@@ -122,7 +123,7 @@ export function MailoInbox({ mobile, palette, account }: MailoInboxProps) {
           </p>
           <ClueGate itemId={selected.id}>
             {selected.body.map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
+              <p key={i}><ClueText text={paragraph} /></p>
             ))}
           </ClueGate>
 

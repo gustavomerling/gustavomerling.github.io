@@ -5,29 +5,30 @@ import { StoryPreview } from './StoryPreview';
 import { NameEntry } from './NameEntry';
 import { GraphicsScreen } from './GraphicsScreen';
 import { EndingScreen } from './EndingScreen';
+import { Intro } from './Intro';
+import './menu.css';
 
+/** Menus over the live apartment (player/menuShots moves the camera). */
 export function Menu() {
-  const menuScreen = useGame((s) => s.menuScreen);
-  const playerName = useGame((s) => s.playerName);
+  const screen = useGame((s) => s.menuScreen);
+  const named = useGame((s) => !!s.playerName);
 
-  if (!menuScreen) return null;
-
-  // If the player has not entered a name yet, show the entry screen
-  if (!playerName) {
+  if (!screen) return null;
+  if (screen === 'intro') return <Intro />;
+  if (screen === 'story') {
     return (
-      <div className="menu-overlay">
-        <NameEntry />
+      <div className="menu-overlay is-dark">
+        <StoryPreview />
       </div>
     );
   }
-
   return (
-    <div className="menu-overlay">
-      {menuScreen === 'main' && <MainMenu />}
-      {menuScreen === 'difficulty' && <DifficultyScreen />}
-      {menuScreen === 'story' && <StoryPreview />}
-      {menuScreen === 'graphics' && <GraphicsScreen />}
-      {menuScreen === 'ending' && <EndingScreen />}
+    <div className="menu-overlay" key={screen}>
+      {!named || screen === 'name' ? <NameEntry /> : null}
+      {named && screen === 'main' && <MainMenu />}
+      {named && screen === 'difficulty' && <DifficultyScreen />}
+      {named && screen === 'graphics' && <GraphicsScreen />}
+      {screen === 'ending' && <EndingScreen />}
     </div>
   );
 }

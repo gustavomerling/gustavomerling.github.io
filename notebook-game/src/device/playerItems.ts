@@ -4,7 +4,7 @@ import type { DeviceItems } from './deviceItems';
 
 const LIFE: Partial<DeviceItems> = {
   mail: [
-    { id: 'p-it', folder: 'inbox', from: 'Legacy IT', subject: 'How the shift works', time: '08:00', body: ['Three tasks show up on your notebook during the shift, one at a time.', 'Each delivered task is paid by how well it was done. What is still open at 18:00 is not paid.'] },
+    { id: 'p-it', folder: 'inbox', from: 'Legacy IT', subject: 'How the shift works', time: '08:00', body: ['Three tasks show up on your notebook during the shift, one at a time: the inbox, the sprint and the books, in any order.', 'Inbox: type the word on each email before it lands. Sprint: bounce the ball until every card is done. Books: eat the values, avoid the errors.', 'Each delivered task is paid by how well it was done. What is still open at 18:00 is not paid.'] },
     { id: 'p-cond', folder: 'inbox', from: 'Building office', subject: 'Deliveries stay at the reception', time: 'yesterday', body: ['Couriers no longer go up. Pick up your order on the lobby table.'] },
   ],
   chats: [

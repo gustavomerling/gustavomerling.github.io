@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { FileLock, StickyNote } from 'lucide-react';
 import { ClueGate } from '../../device/ClueGate';
 import { useDevice } from '../../device/DeviceContext';
+import { clueOfItem } from '../../device/deviceItems';
 import { useClueLocked } from '../../device/useClue';
 import { useFileSystem } from '../../device/useFileSystem';
 import { NOTES_FOLDER } from '../../device/victimFiles';
 import { findNode, type FsNode } from '../data/files';
+import { NoteReader } from './NoteReader';
 
 // Text editor. With no file open it is a blank draft or, on the received notebook, the list of saved notes.
 export function NotesApp({ fileId }: { fileId?: string }) {
@@ -21,9 +23,15 @@ export function NotesApp({ fileId }: { fileId?: string }) {
 
   const editor = <NoteEditor key={file?.id ?? 'new'} name={file?.name ?? 'Untitled'} initial={file?.content ?? ''} />;
   return file ? (
-    <ClueGate key={file.id} itemId={file.id}>
-      {editor}
-    </ClueGate>
+    clueOfItem(file.id) ? (
+      <div key={file.id} className="app-notes is-clue">
+        <ClueGate itemId={file.id}>
+          <NoteReader name={file.name} content={file.content} />
+        </ClueGate>
+      </div>
+    ) : (
+      editor
+    )
   ) : (
     editor
   );

@@ -5,8 +5,10 @@ export const CLOCK = {
   wake: 8 * 60,
   workEnd: 18 * 60,
   midnight: 24 * 60,
-  // Game minutes per real second: the shift lasts at most 2 min, the night at most 6.
+  // Game minutes per real second. A task round lasts at most 50 s, so the three always fit in the shift;
+  // while the rules or the result of a task are on screen the clock waits.
   workRate: (10 * 60) / 120,
+  taskRate: 3.4,
   nightRate: 1,
   // With every task delivered the rest of the shift flies by.
   idleRate: 200,

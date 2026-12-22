@@ -41,11 +41,13 @@ export const createDaySlice: Slice<DaySlice> = (set, get) => ({
     if (get().osProfile !== osProfile) get().setOsProfile(osProfile);
     set({ seat });
   },
-  standUp: () => set({ seat: null }),
+  // A round left in the middle starts over when the player sits down again.
+  standUp: () => set({ seat: null, workPlaying: false }),
 
   tick: (dt) => {
-    const { phase, seat, minutes, nightEnd, workIndex, workTasks, showToast } = get();
+    const { phase, seat, minutes, nightEnd, workIndex, workTasks, workOpen, workPlaying, showToast } = get();
     if (phase === 'work' && seat === 'work') {
+      if (workOpen) return workPlaying ? set({ minutes: Math.min(minutes + dt * CLOCK.taskRate, CLOCK.workEnd - 1) }) : undefined;
       const rate = workIndex >= workTasks.length ? CLOCK.idleRate : CLOCK.workRate;
       const m = minutes + dt * rate;
       if (m >= CLOCK.workEnd) return get().endShift();
@@ -65,14 +67,13 @@ export const createDaySlice: Slice<DaySlice> = (set, get) => ({
       delete placed.box;
       return { placed, caseLaptop: true, phase: 'coffee' };
     });
-    get().showToast('A locked notebook. It went to the desk.');
+    get().showToast('A locked notebook. It is on your desk now.');
   },
 
   takeCoffee: () => set({ held: 'coffee' }),
   drinkCoffee: () => {
     set({ held: null, phase: 'work' });
     get().startShift();
-    get().showToast('Now, work.');
   },
 
   orderFood: (total, restaurant) => {
@@ -82,7 +83,7 @@ export const createDaySlice: Slice<DaySlice> = (set, get) => ({
     later(FOOD_DELAY, () => {
       if (get().day !== day || get().phase !== 'food') return;
       set((s) => ({ placed: { ...s.placed, food: FOOD_SPOT } }));
-      get().showToast('Dinner arrived at the reception.');
+      get().showToast('Dinner arrived at the reception, downstairs.', 'mail');
     });
     return true;
   },
@@ -115,7 +116,7 @@ export const createDaySlice: Slice<DaySlice> = (set, get) => ({
       if (closed) return document.exitPointerLock?.();
       if (answered) {
         const { correct, total } = get().reportResults[0];
-        get().showToast(`The precinct answered: ${correct} of ${total} facts confirmed.`);
+        get().showToast(`The precinct answered: ${correct} of ${total} facts confirmed.`, 'mail');
       }
       writeSave(get());
     });

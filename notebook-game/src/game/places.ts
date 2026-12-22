@@ -18,6 +18,14 @@ export function inApartment([x, y, z]: Vec3) {
   return x > 1.5 && x < 7.5 && z > -5 && z < 0 && y > APT_Y - 0.5 && y < APT_Y + 2.7;
 }
 
+export const sameFloor = (a: Vec3, b: Vec3) => Math.abs(a[1] - b[1]) < 4;
+
+// Stops on the way (compass): the front door of the apartment and the middle of the elevator cabin.
+export const APT_DOOR: Vec3 = [2.5, APT_Y, 0];
+export const ELEVATOR: Vec3 = [12.6, APT_Y, 1];
+// Table where the box and the dinner go, next to the coffee machine.
+export const COFFEE_TABLE: Vec3 = [4.4, APT_Y, -4.4];
+
 // Notebooks on the desk (top at 0.74 m). The screen looks west (-x).
 export const LAPTOPS: Record<SeatId, Vec3> = {
   work: [7.1, APT_Y + 0.74, -2.15],
@@ -56,6 +64,9 @@ export const FOOD_SPOT: Placed = { pos: [9.5, FLOOR_Y.lobby + 0.751, 4.1], rotY:
 
 // The first day's box, in the hallway in front of the door.
 export const BOX_START: Placed = { pos: [2.5, APT_Y, 0.55], rotY: 0.15 };
+
+// Where the first day starts: inside, facing the front door. The doorbell just rang.
+export const DOORBELL = { pos: [3.7, APT_Y, -2.4] as Vec3, yawDeg: 153 };
 
 // Where you wake up each day.
 export const WAKE = { pos: [3.7, APT_Y, -2.4] as Vec3, yawDeg: 30 };

@@ -13,10 +13,12 @@ interface ReportFormProps {
   /** Level chips of the preview. In the game the level is the story's. */
   onLevel?: (level: ReportLevel) => void;
   onSubmit: () => void;
+  /** Said above the form. */
+  hint?: string;
 }
 
 /** ELECTRONIC POLICE REPORT form: the blanks grow with the level. */
-export function ReportForm({ draft, onDraft, level, onLevel, onSubmit }: ReportFormProps) {
+export function ReportForm({ draft, onDraft, level, onLevel, onSubmit, hint }: ReportFormProps) {
   const [openLine, setOpenLine] = useState<ReportBlank | null>(null);
   const [error, setError] = useState<string | null>(null);
   const info = REPORT_LEVELS[level];
@@ -74,6 +76,7 @@ export function ReportForm({ draft, onDraft, level, onLevel, onSubmit }: ReportF
         </div>
       )}
 
+      {hint && <p className="bs-rep-hint">{hint}</p>}
       <h3 className="bs-rep-doc-title">ELECTRONIC POLICE REPORT</h3>
       {line('reporter', 'Reporter', [...new Set([draft.reporter, 'Anonymous'])].filter(Boolean))}
       {line('subject', 'Subject', REPORT_OPTIONS.subjects, 'Disappearance of ...')}

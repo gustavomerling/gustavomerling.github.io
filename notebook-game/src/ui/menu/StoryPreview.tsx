@@ -4,6 +4,7 @@ import { useGame } from '../../game/store';
 import { generateStory } from '../../game/story';
 import { DiscoveryDetails } from './DiscoveryDetails';
 import { DiscoveryGraph } from './DiscoveryGraph';
+import './story.css';
 
 type StoryTab = 'connections' | 'details';
 
@@ -11,7 +12,7 @@ export function StoryPreview() {
   const story = useGame((s) => s.currentStory);
   const showStory = useGame((s) => s.showStory);
   const startGame = useGame((s) => s.startGame);
-  const showDifficulty = useGame((s) => s.showDifficulty);
+  const setMenuScreen = useGame((s) => s.setMenuScreen);
   const [tab, setTab] = useState<StoryTab>('connections');
 
   if (!story || !story.discoveryChain) return null;
@@ -21,11 +22,11 @@ export function StoryPreview() {
 
   const handleRegenerate = () => {
     const newStory = generateStory(story.difficulty);
-    showStory(newStory);
+    showStory(newStory, true);
   };
 
   return (
-    <div className="menu-screen story-screen">
+    <div className="story-screen">
       <div className="story-container">
         <div className="story-header">
           <h2>Discovery chain</h2>
@@ -65,13 +66,13 @@ export function StoryPreview() {
       </div>
 
       <div className="story-actions">
-        <button className="menu-btn" onClick={startGame}>
+        <button className="ui-btn" onClick={startGame}>
           Start
         </button>
-        <button className="menu-btn-secondary" onClick={handleRegenerate}>
+        <button className="ui-btn is-quiet" onClick={handleRegenerate}>
           Generate new story
         </button>
-        <button className="menu-btn-back" onClick={showDifficulty}>
+        <button className="ui-btn is-quiet" onClick={() => setMenuScreen('difficulty')}>
           Back
         </button>
       </div>

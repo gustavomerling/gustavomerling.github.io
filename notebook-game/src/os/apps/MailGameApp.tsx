@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { MailCheck, RotateCcw } from 'lucide-react';
 import { makeMailGame, MAIL_GAME_ROUND, type MailQuestion } from '../data/mailGame';
-import type { WorkGameProps } from '../work/workGame';
 import { MailGameReply, type MailGameReplyState } from './MailGameReply';
 
 // Work minigame: read 3 procedural emails and choose the correct reply for each.
-export function MailGameApp({ onDeliver }: WorkGameProps) {
+export function MailGameApp() {
   const [mails, setMails] = useState<MailQuestion[]>(() => makeMailGame());
   const [step, setStep] = useState(0);
   const [picks, setPicks] = useState<number[]>([]);
@@ -29,7 +28,7 @@ export function MailGameApp({ onDeliver }: WorkGameProps) {
       <div className="app-mailgame">
         <div className="app-toolbar">
           <MailCheck size={14} />
-          <strong>{onDeliver ? 'Inbox' : 'E-mail game'}</strong>
+          <strong>E-mail game</strong>
           <span className="mailgame-progress">Result</span>
         </div>
         <div className="mailgame-result">
@@ -44,15 +43,9 @@ export function MailGameApp({ onDeliver }: WorkGameProps) {
         </div>
         <div className="app-statusbar">
           <span>End of round.</span>
-          {onDeliver ? (
-            <button type="button" className="text-btn" onClick={() => onDeliver(hits / MAIL_GAME_ROUND)}>
-              Deliver
-            </button>
-          ) : (
-            <button type="button" className="text-btn" onClick={restart}>
-              <RotateCcw size={10} /> New emails
-            </button>
-          )}
+          <button type="button" className="text-btn" onClick={restart}>
+            <RotateCcw size={10} /> New emails
+          </button>
         </div>
       </div>
     );
@@ -80,7 +73,7 @@ export function MailGameApp({ onDeliver }: WorkGameProps) {
     <div className="app-mailgame">
       <div className="app-toolbar">
         <MailCheck size={14} />
-        <strong>{onDeliver ? 'Inbox' : 'E-mail game'}</strong>
+        <strong>E-mail game</strong>
         <span className="mailgame-progress">
           Email {step + 1} of {MAIL_GAME_ROUND}
         </span>

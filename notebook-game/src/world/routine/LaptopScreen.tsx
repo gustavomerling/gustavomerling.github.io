@@ -6,6 +6,7 @@ import { LoginScreen } from '../../os/LoginScreen';
 import { OsScreen } from '../../os/OsScreen';
 import { useFitScale } from '../../os/useFitScale';
 import { ScreenCursor } from './ScreenCursor';
+import './laptop.css';
 
 // Crisp 2D notebook screen overlay (1024 x 576 scaled like /os) aligned over the 3D laptop bezel while seated.
 export function LaptopScreen() {

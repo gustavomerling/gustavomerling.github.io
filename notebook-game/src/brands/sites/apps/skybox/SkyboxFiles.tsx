@@ -3,6 +3,7 @@ import { scrollInContainer } from '../../scrollWithinSite';
 import { Archive, ChevronRight, FileText, FileType2, Folder, Image as ImageIcon, Lock, Search, Users, X } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { ClueGate } from '../../../../device/ClueGate';
+import { ClueText } from '../../../../device/ClueText';
 import { useDeviceItems } from '../../../../device/DeviceContext';
 import { useClueLocked } from '../../../../device/useClue';
 import { SKY_ITEMS, type SkyItem } from './skyboxData';
@@ -269,7 +270,7 @@ export function SkyboxFiles({ mobile, palette }: SkyboxFilesProps) {
               ) : null}
               {(!selected.locked || unlocked.has(selected.id)) && (
                 <ClueGate key={selected.id} itemId={selected.id}>
-                  {selected.body?.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+                  {selected.body?.map((paragraph, i) => <p key={i}><ClueText text={paragraph} /></p>)}
                 </ClueGate>
               )}
             </section>

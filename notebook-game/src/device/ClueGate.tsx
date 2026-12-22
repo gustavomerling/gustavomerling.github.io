@@ -3,6 +3,7 @@ import { KeyRound, Lock } from 'lucide-react';
 import { useGame } from '../game/store';
 import { findNode } from '../game/clues';
 import { clueOfItem } from './deviceItems';
+import { OpenClue } from './OpenClue';
 import { useClueLocked } from './useClue';
 import './clue.css';
 
@@ -10,10 +11,12 @@ interface ClueGateProps {
   /** Id of the item on screen; items that are not clues pass straight through. */
   itemId: string;
   children: ReactNode;
+  /** false = this clue has another part on screen that carries the pin bar. */
+  bar?: boolean;
 }
 
 /** Holds a clue behind its password or date, and marks it as found once it is on screen. */
-export function ClueGate({ itemId, children }: ClueGateProps) {
+export function ClueGate({ itemId, children, bar = true }: ClueGateProps) {
   const id = clueOfItem(itemId);
   const locked = useClueLocked()(itemId);
   const kind = useGame((s) => (id ? findNode(s.currentStory, id)?.lockKind : undefined));
@@ -24,7 +27,8 @@ export function ClueGate({ itemId, children }: ClueGateProps) {
     if (id && !locked) useGame.getState().findClue(id);
   }, [id, locked]);
 
-  if (!id || !locked) return <>{children}</>;
+  if (!id) return <>{children}</>;
+  if (!locked) return <OpenClue clueId={id} bar={bar}>{children}</OpenClue>;
 
   const wanted = kind === 'date' ? 'date' : 'password';
   return (

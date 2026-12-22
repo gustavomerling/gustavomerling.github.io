@@ -7,6 +7,7 @@ const VERSION = 1;
 const SAVED = [
   'currentStory', 'day', 'phase', 'minutes', 'nightEnd', 'placed', 'noteRead', 'caseLaptop', 'caseUnlocked',
   'balance', 'ledger', 'cluesFound', 'cluesOpen', 'reportDraft', 'reportPending', 'reportResults',
+  'pins', 'links', 'caseOpened',
 ] as const satisfies readonly (keyof GameState)[];
 
 export type SaveData = Pick<GameState, (typeof SAVED)[number]>;
@@ -25,7 +26,10 @@ export function readSave(): SaveData | null {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const { version, data } = JSON.parse(raw) as { version: number; data: SaveData };
-    return version === VERSION && data.currentStory ? data : null;
+    if (version !== VERSION || !data.currentStory) return null;
+    // Saves from before the board: the case is already open, with only the note on it.
+    if (data.noteRead && !data.pins) return { ...data, caseOpened: true, links: [], pins: [{ id: 'clue:letter', x: 44, y: 280 }] };
+    return data;
   } catch {
     return null;
   }

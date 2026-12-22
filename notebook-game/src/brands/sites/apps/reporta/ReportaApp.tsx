@@ -54,6 +54,9 @@ export function ReportaApp({ mobile, onOpenSite, palette }: ReportaAppProps) {
   const draft = inGame ? savedDraft ?? emptyDraft(playerDisplayName(), story) : ownDraft;
   const setDraft = inGame ? saveDraft : setOwnDraft;
 
+  const linked = useGame((s) => s.links.length > 0);
+  const hint = !inGame ? undefined : linked ? 'The answers from your case board are already here.' : 'Connect notes to questions on the case board (Tab) and they show up here.';
+
   const term = query.trim().toLowerCase();
   const visible = useMemo(
     () =>
@@ -213,7 +216,7 @@ export function ReportaApp({ mobile, onOpenSite, palette }: ReportaAppProps) {
               </ul>
             )
           ) : (
-            <ReportForm draft={draft} onDraft={setDraft} level={level} onLevel={inGame ? undefined : setLevelOverride} onSubmit={submit} />
+            <ReportForm draft={draft} onDraft={setDraft} level={level} onLevel={inGame ? undefined : setLevelOverride} onSubmit={submit} hint={hint} />
           )}
         </>
       )}

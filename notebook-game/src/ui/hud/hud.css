@@ -1,0 +1,63 @@
+/* Everything on top of the game while playing. Loose white type with a shadow: it has to read over any footage. */
+.hud { position: absolute; inset: 0; z-index: 10; pointer-events: none; font-family: var(--ui-body); color: #fff; } /* above the screen HTML (drei Html) */
+.hud-play { position: absolute; inset: 0; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75), 0 0 10px rgba(0, 0, 0, 0.6); }
+.hud-play .key { text-shadow: none; }
+
+.crosshair { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #fff; opacity: 0.75; box-shadow: 0 0 3px rgba(0, 0, 0, 0.8); transition: transform 0.12s, opacity 0.12s; }
+.crosshair.is-active { transform: scale(2.2); opacity: 1; background: var(--ui-sticker); }
+.prompt { position: absolute; left: 50%; top: calc(50% + 26px); transform: translateX(-50%); display: flex; gap: 9px; align-items: center; font: 600 21px/1 var(--ui-head); white-space: nowrap; }
+
+.objective { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; width: min(520px, 42vw); text-align: center; }
+.compass { display: block; max-width: 100%; }
+.objective-text { animation: objective-in 0.5s ease-out; }
+.objective-text strong { display: inline-flex; align-items: center; gap: 9px; font: 700 25px/1.05 var(--ui-head); }
+.objective-text p { margin: 4px 0 0; font-size: 15px; line-height: 1.35; text-wrap: balance; }
+@keyframes objective-in { from { opacity: 0; transform: translateY(-8px); } }
+
+.day-clock { position: absolute; top: 20px; left: 24px; }
+.day-clock > strong { font: 700 25px/1 var(--ui-head); }
+.day-clock time { margin-left: 6px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.day-clock > small { display: block; margin-top: 7px; font-size: 14px; }
+.day-clock ol { display: flex; align-items: center; gap: 12px; list-style: none; margin: 10px 0 0; padding: 0; }
+.day-clock li { display: flex; align-items: center; gap: 6px; opacity: 0.6; }
+.day-clock li span { display: none; font: 700 18px/1 var(--ui-head); }
+.day-clock li svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8)); }
+.day-clock li.is-now { opacity: 1; color: #ff8a60; }
+.day-clock li.is-now span { display: inline; }
+.day-clock li.is-done { opacity: 1; }
+
+.status { position: absolute; top: 20px; right: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 9px; font: 600 18px/1 var(--ui-head); }
+.status > * { display: inline-flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
+.status-money { font-size: 25px; animation: money-change 0.6s ease-out; }
+.status em { padding: 3px 7px 2px; border-radius: 4px; background: var(--ui-sticker); color: var(--ui-ink); font-style: normal; font-weight: 700; text-shadow: none; }
+@keyframes money-change { from { transform: scale(1.16); color: #7be0b0; } }
+
+.key-hints { position: absolute; left: 24px; bottom: 20px; display: flex; gap: 20px; list-style: none; margin: 0; padding: 0; font: 600 17px/1 var(--ui-head); }
+.key-hints li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.key-hints span { display: inline-flex; gap: 3px; }
+
+.toasts { position: absolute; left: 50%; bottom: 18px; z-index: 12; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: min(560px, 52vw); list-style: none; margin: 0; padding: 0; }
+.toast { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 5px; background: var(--ui-paper); color: var(--ui-ink); font: 600 15px/1.3 var(--ui-body); text-shadow: none; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); animation: toast-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.toast svg { flex: none; color: var(--ui-sticker-ink); }
+.toast.is-pay svg { color: var(--ui-good); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* Seated, the screen takes 80% of the height: everything fits in the strips above and below it. */
+.hud-play.is-seated .objective { top: 1.4vh; }
+.hud-play.is-seated :is(.day-clock, .status) { top: 1.6vh; }
+.hud-play.is-seated .day-clock ol { margin-top: 7px; }
+.hud-play.is-seated .day-clock > small { position: absolute; top: 5px; left: 100%; margin: 0 0 0 12px; white-space: nowrap; }
+.hud-play.is-seated .key-hints { bottom: 2.6vh; }
+.hud-play.is-seated .status { gap: 6px; }
+@media (max-height: 640px) { .hud-play.is-seated .objective-text p { display: none; } }
+
+/* Phone in the hand: the goal moves out of its way. */
+.hud-play.has-phone { z-index: 1; }
+.hud-play.has-phone .objective { top: 34vh; left: 24px; transform: none; align-items: flex-start; width: 26vw; text-align: left; }
+.hud-play.has-phone .toasts { left: auto; right: 24px; transform: none; max-width: 26vw; }
+
+.fade { position: absolute; inset: 0; z-index: 25; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #000; opacity: 0; transition: opacity 1.2s; }
+.fade.is-on { opacity: 1; }
+.fade strong { font: 700 84px/1 var(--ui-head); }
+.fade p { margin: 0; font-size: 18px; }
+@media (prefers-reduced-motion: reduce) { .objective-text, .status-money, .toast { animation: none; } }

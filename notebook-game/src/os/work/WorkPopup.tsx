@@ -1,37 +1,36 @@
-import { BriefcaseBusiness } from 'lucide-react';
-import { formatMoney, TASK_PAY } from '../../game/economy';
+import { ArcadeCabinet } from '../../arcade/ArcadeCabinet';
+import { MAX_LEVEL } from '../../arcade/types';
+import { formatMoney, TASK_PAY, taskPay } from '../../game/economy';
 import { useGame } from '../../game/store';
-import { WORK_TASKS } from '../../game/workTasks';
-import { WorkTask } from './WorkTask';
+import { usePaused } from '../../game/usePaused';
 import './work.css';
+
+const reward = (score: number) => `You earn ${formatMoney(taskPay(score))} of ${formatMoney(TASK_PAY)}`;
 
 // Task of the shift, on top of everything: one at a time, and it only leaves when delivered.
 export function WorkPopup() {
   const open = useGame((s) => s.workOpen);
   const index = useGame((s) => s.workIndex);
   const tasks = useGame((s) => s.workTasks);
+  const day = useGame((s) => s.day);
   const deliver = useGame((s) => s.deliverTask);
+  const setPlaying = useGame((s) => s.setWorkPlaying);
+  const paused = usePaused();
   if (!open || !tasks[index]) return null;
-  const id = tasks[index];
-  const task = WORK_TASKS[id];
 
   return (
     <div className="work-veil">
-      <section className="work-popup" role="dialog" aria-label={task.title}>
-        <header className="work-popup-head">
-          <BriefcaseBusiness size={15} aria-hidden />
-          <div>
-            <strong>{task.title}</strong>
-            <span>{task.brief}</span>
-          </div>
-          <span className="work-popup-step">
-            Task {index + 1} of {tasks.length} · up to {formatMoney(TASK_PAY)}
-          </span>
-        </header>
-        <div className="work-popup-body">
-          <WorkTask id={id} onDeliver={deliver} />
-        </div>
-      </section>
+      <ArcadeCabinet
+        key={index}
+        id={tasks[index]}
+        level={Math.min(day, MAX_LEVEL)}
+        note={`Task ${index + 1} of ${tasks.length}`}
+        paused={paused}
+        reward={reward}
+        doneLabel="Deliver"
+        onPlaying={setPlaying}
+        onDone={deliver}
+      />
     </div>
   );
 }

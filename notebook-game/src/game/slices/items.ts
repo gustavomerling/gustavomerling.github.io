@@ -41,8 +41,10 @@ export const createItemsSlice: Slice<ItemsSlice> = (set, get) => ({
     if (held === 'box' && !noteRead && inApartment(pos)) set({ noteRead: true, modal: 'note' });
   },
   closeNote: () => {
-    const { held, placed } = get();
-    set({ modal: null });
+    const { held, placed, caseOpened } = get();
+    // The first time, the note turns the box into a case: who is missing and what to find out.
+    set({ modal: caseOpened ? null : 'case' });
+    get().openCase();
     // What came printed in the box counts as read.
     for (const clue of storyClues(get().currentStory)) if (clueApp(clue) === 'box') get().findClue(clue.id);
     if (!held && !placed.note) set({ held: 'note' });

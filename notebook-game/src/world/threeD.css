@@ -1,0 +1,102 @@
+/* Route /3d: asset viewer */
+.three-d-page {
+  display: flex; flex-direction: row; height: 100%;
+  background: rgba(5, 7, 10, 0.8); color: #e8eef2;
+}
+
+.three-d-group {
+  display: flex; flex-direction: column; gap: 6px;
+}
+
+.three-d-group h3 {
+  margin: 10px 0 2px 0; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase; color: #9fb3c2;
+}
+
+/* Side selection sidebar */
+.three-d-page aside {
+  width: 200px; padding: 20px 12px; background: rgba(0, 0, 0, 0.6);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+.three-d-page h2 {
+  margin: 0 0 12px 0; font-size: 18px; font-weight: 600; letter-spacing: 0.04em;
+  text-align: center; text-transform: uppercase;
+}
+
+.three-d-page nav {
+  display: flex; flex-direction: column; gap: 6px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.three-d-page button {
+  padding: 10px 12px; font-size: 13px; font-weight: 500; letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #f2f2ee; cursor: pointer; transition: all 0.2s;
+  text-align: left; font-family: inherit;
+  border-radius: 4px;
+}
+
+.three-d-page button:hover {
+  background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.5);
+}
+
+.three-d-page button[aria-pressed="true"] {
+  background: rgba(255, 217, 102, 0.18); border-color: rgba(255, 217, 102, 0.4);
+  color: #ffd966;
+}
+
+.three-d-page button:focus-visible {
+  outline: 2px solid rgba(255, 217, 102, 0.5); outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Main 3D view area */
+.three-d-page main {
+  flex: 1; min-width: 0; padding: 20px; display: flex; flex-direction: column;
+  align-items: stretch; justify-content: center; gap: 10px; min-height: 0;
+}
+
+.three-d-viewer {
+  flex: 1; min-height: 0; position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0b0f14;
+}
+
+.three-d-caption {
+  margin: 0; text-align: center; color: #9fb3c2; font-size: 13px; padding: 0;
+}
+
+.three-d-page main p {
+  text-align: center; color: #c8d8e8; padding: 40px;
+  font-size: 14px;
+}
+
+/* Responsive: sidebar goes on top on small screens */
+@media (max-width: 768px) {
+  .three-d-page {
+    flex-direction: column;
+  }
+  .three-d-page aside {
+    order: -1; width: 100%; max-height: 40%; border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 12px;
+  }
+}
+
+/* /3d character controls */
+.three-d-panel {
+  display: flex; flex-direction: column; gap: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 8px;
+}
+.three-d-panel h3 {
+  margin: 6px 0 0 0; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase; color: #9fb3c2;
+}
+.three-d-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.three-d-row button {
+  padding: 6px 8px; font-size: 12px;
+  display: inline-flex; align-items: center; gap: 4px;
+}

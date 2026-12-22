@@ -86,7 +86,7 @@ export function BrowserContent({ b, mobile }: { b: BrowserApi; mobile: boolean }
               <small>{s?.domain ?? h.siteId}</small>
             </button>
           );
-          return <Fragment key={i}>{h.clue ? <ClueGate itemId={h.clue}>{row}</ClueGate> : row}</Fragment>;
+          return <Fragment key={i}>{h.clue ? <ClueGate itemId={h.clue} bar={b.history[i + 1]?.clue !== h.clue}>{row}</ClueGate> : row}</Fragment>;
         })}
       </div>
     );

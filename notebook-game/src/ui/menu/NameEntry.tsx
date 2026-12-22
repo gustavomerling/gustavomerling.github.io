@@ -1,39 +1,42 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useGame } from '../../game/store';
+import { Label } from '../kit/Label';
+import { Masthead } from '../kit/Masthead';
 
+/** The label is still blank: the player writes who receives the box. */
 export function NameEntry() {
-  const [name, setName] = useState('');
+  const saved = useGame((s) => s.playerName);
   const setPlayerName = useGame((s) => s.setPlayerName);
+  const [name, setName] = useState(saved ?? '');
+  const ready = name.trim().length > 0;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const submit = (e: FormEvent) => {
     e.preventDefault();
-    const trimmed = name.trim();
-    if (trimmed.length > 0) {
-      setPlayerName(trimmed);
-    }
+    if (ready) setPlayerName(name.trim());
   };
 
   return (
-    <div className="menu-screen name-entry">
-      <h1 className="menu-title">Box with no sender</h1>
-      <form className="name-entry-form" onSubmit={handleSubmit}>
-        <label htmlFor="player-name" className="name-entry-label">
-          What is your name?
-        </label>
-        <input
-          id="player-name"
-          type="text"
-          className="name-entry-input"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Type your name"
-          autoFocus
-          maxLength={30}
-        />
-        <button type="submit" className="menu-btn" disabled={name.trim().length === 0}>
-          Start
+    <Label>
+      <form onSubmit={submit}>
+        <Masthead>
+          <div>
+            <label htmlFor="player-name">To</label>
+            <input
+              id="player-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your name"
+              autoComplete="off"
+              spellCheck={false}
+              autoFocus
+              maxLength={24}
+            />
+          </div>
+        </Masthead>
+        <button type="submit" className="label-row is-primary" disabled={!ready}>
+          <span>That is me</span>
         </button>
       </form>
-    </div>
+    </Label>
   );
 }

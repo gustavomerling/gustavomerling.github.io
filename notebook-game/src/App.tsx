@@ -15,6 +15,8 @@ import { IconsPage } from './icons/IconsPage';
 import { ThreeDPage } from './world/ThreeDPage';
 import { isPhotosRoute } from './photos/route';
 import { PhotosPage } from './photos/PhotosPage';
+import { isGamesRoute } from './arcade/route';
+import { ArcadePage } from './arcade/ArcadePage';
 import { routePath } from './routePath';
 
 export function App() {
@@ -26,6 +28,7 @@ export function App() {
   if (isIconsRoute(path)) return <IconsPage />;
   if (is3dRoute(path)) return <ThreeDPage />;
   if (isPhotosRoute(path)) return <PhotosPage />;
+  if (isGamesRoute(path)) return <ArcadePage />;
   return (
     <div className="app">
       <GameCanvas />

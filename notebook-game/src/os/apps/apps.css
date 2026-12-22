@@ -43,6 +43,10 @@
 .app-notes { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .notes-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .notes-state { font-size: 10px; font-weight: 500; color: #7b8a9b; }
+.notes-text { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; background: #fff; color: #1c2733; font-size: 14px; line-height: 1.6; }
+.notes-text p { margin: 0; overflow-wrap: anywhere; }
+.app-notes.is-clue > .pin-bar { margin: 0; padding: 10px 16px; border-top: 1px solid #d9e0e7; background: #fff; }
+.app-notes.is-clue > .clue-gate { margin: 24px; }
 .notes-area {
   flex: 1; min-height: 0; resize: none; border: 0; outline: 0; padding: 10px 12px;
   font: 12px/1.55 system-ui, sans-serif; color: #1d2733; background: #fff;

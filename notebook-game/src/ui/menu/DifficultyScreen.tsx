@@ -1,39 +1,43 @@
+import { useState } from 'react';
 import { debugParams } from '../../game/debugParams';
+import { questionsFor } from '../../game/questions';
+import { readSave } from '../../game/save';
 import { useGame } from '../../game/store';
 import { generateStory, type Difficulty } from '../../game/story';
+import { Label } from '../kit/Label';
+import { DIFFICULTIES } from './difficulties';
 
-const DIFFICULTIES: { id: Difficulty; label: string; desc: string }[] = [
-  { id: 'easy', label: 'Easy', desc: '2 blanks: culprit and what happened' },
-  { id: 'normal', label: 'Normal', desc: '5 blanks: reasons and culprit profession' },
-  { id: 'hard', label: 'Hard', desc: '9 blanks: date, place, method and accomplice' },
-  { id: 'master', label: 'Master', desc: '14 blanks: false clue, location and proof' },
-];
-
+/** How big the mystery is: the questions the report has to answer. */
 export function DifficultyScreen() {
   const showStory = useGame((s) => s.showStory);
-  const startGame = useGame((s) => s.startGame);
-  const showMainMenu = useGame((s) => s.showMainMenu);
+  const setMenuScreen = useGame((s) => s.setMenuScreen);
+  const [save] = useState(readSave);
 
-  const handleSelect = (difficulty: Difficulty) => {
-    showStory(generateStory(difficulty, useGame.getState().playerName));
-    // The preview tells the whole solution: only developers see it.
-    if (!debugParams.devmode) startGame();
-  };
+  // The preview tells the whole solution: only developers see it.
+  const select = (level: Difficulty) => showStory(generateStory(level, useGame.getState().playerName), debugParams.devmode);
 
   return (
-    <div className="menu-screen">
-      <h2 className="menu-subtitle">Choose the difficulty</h2>
-      <div className="difficulty-options">
+    <Label
+      wide
+      foot={
+        <button type="button" className="label-link" onClick={() => setMenuScreen('main')}>
+          Back
+        </button>
+      }
+    >
+      <h2 className="label-title is-small">How much do you want to find out?</h2>
+      <p className="label-text">
+        Every game is a new mystery. {save ? `Starting one replaces your save from day ${save.day}.` : 'A case takes a few in-game days.'}
+      </p>
+      <div className="label-rows">
         {DIFFICULTIES.map(({ id, label, desc }) => (
-          <button key={id} className="difficulty-btn" onClick={() => handleSelect(id)}>
-            <div className="difficulty-label">{label}</div>
-            <div className="difficulty-desc">{desc}</div>
+          <button key={id} type="button" className="label-row" onClick={() => select(id)}>
+            <span className="level-name">{label}</span>
+            <small className="level-desc">{desc}</small>
+            <small className="level-count">{questionsFor(id).length} questions</small>
           </button>
         ))}
       </div>
-      <button className="menu-btn-back" onClick={showMainMenu}>
-        Back
-      </button>
-    </div>
+    </Label>
   );
 }

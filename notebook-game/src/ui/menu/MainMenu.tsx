@@ -1,36 +1,48 @@
 import { useState } from 'react';
 import { readSave } from '../../game/save';
 import { useGame } from '../../game/store';
-import { clearGameData } from '../../game/slices/menu';
+import { Label } from '../kit/Label';
+import { LabelRow } from '../kit/LabelRow';
+import { Masthead } from '../kit/Masthead';
+import { ClearData } from './ClearData';
 
+/** The label of the box: from nobody, to the player. */
 export function MainMenu() {
-  const showDifficulty = useGame((s) => s.showDifficulty);
-  const showGraphics = useGame((s) => s.showGraphics);
+  const playerName = useGame((s) => s.playerName);
+  const setMenuScreen = useGame((s) => s.setMenuScreen);
   const continueGame = useGame((s) => s.continueGame);
   const [save] = useState(readSave);
 
   return (
-    <div className="menu-screen">
-      <h1 className="menu-title">Box with no sender</h1>
-      <div className="menu-options">
+    <Label foot={<ClearData />}>
+      <Masthead>
+        <dl>
+          <div>
+            <dt>From</dt>
+            <dd aria-label="Nobody" />
+          </div>
+          <div>
+            <dt>To</dt>
+            <dd>
+              {playerName}
+              <button type="button" className="label-link" onClick={() => setMenuScreen('name')}>
+                Change
+              </button>
+            </dd>
+          </div>
+        </dl>
+      </Masthead>
+      <nav className="label-rows">
         {save && (
-          <button className="menu-btn" onClick={continueGame}>
-            Continue · Day {save.day}
-          </button>
+          <LabelRow primary onClick={continueGame} note={`Day ${save.day}`}>
+            Continue
+          </LabelRow>
         )}
-        <button className="menu-btn" onClick={showDifficulty}>
+        <LabelRow primary={!save} onClick={() => setMenuScreen('difficulty')}>
           New game
-        </button>
-        <button className="menu-btn" onClick={showGraphics}>
-          Graphics
-        </button>
-        <button className="menu-btn" onClick={() => window.close()}>
-          Quit
-        </button>
-      </div>
-      <button className="menu-btn-clear" onClick={clearGameData} title="Clear all saved data">
-        Clear data
-      </button>
-    </div>
+        </LabelRow>
+        <LabelRow onClick={() => setMenuScreen('graphics')}>Graphics</LabelRow>
+      </nav>
+    </Label>
   );
 }

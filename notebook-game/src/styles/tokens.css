@@ -1,0 +1,23 @@
+/* Identity of the game UI: a thermal shipping label (white paper, heavy condensed type, thick rules,
+   fluorescent sticker) over VHS footage, and handwriting where the player writes. */
+@font-face { font-family: 'Barlow Condensed'; font-weight: 500; font-display: swap; src: url('../assets/fonts/barlow-condensed-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; font-display: swap; src: url('../assets/fonts/barlow-condensed-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-display: swap; src: url('../assets/fonts/barlow-condensed-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 400; font-display: swap; src: url('../assets/fonts/barlow-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; font-display: swap; src: url('../assets/fonts/barlow-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Kalam'; font-weight: 400; font-display: swap; src: url('../assets/fonts/kalam-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Kalam'; font-weight: 700; font-display: swap; src: url('../assets/fonts/kalam-latin-700-normal.woff2') format('woff2'); }
+
+:root {
+  --ui-ink: #14161b;
+  --ui-paper: #f5f5f1;
+  --ui-paper-line: #cfcfc6;
+  --ui-muted: #5d6068;
+  --ui-sticker: #ff5b26;
+  --ui-sticker-ink: #b8360a; /* the same orange, readable as text on paper */
+  --ui-good: #1f8a5b;
+  --ui-glass: rgba(12, 14, 19, 0.72);
+  --ui-head: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --ui-body: 'Barlow', system-ui, sans-serif;
+  --ui-hand: 'Kalam', 'Segoe Print', cursive;
+}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Wallpaper } from '../shell/Wallpaper';
 import type { MonopolyId } from '../brands/languages';
 import { entryForBrand } from '../brands/sites/apps/monopolyApps';
@@ -16,6 +16,7 @@ import { INSTALLED_APPS, type MobileAppId } from './data/apps';
 import { INITIAL_SETTINGS } from './mobileSettings';
 import { useDevice } from '../device/DeviceContext';
 import { ownerSessions } from '../device/sessions';
+import { useGame } from '../game/store';
 import { useNotifications } from './useNotifications';
 import { useNow } from './useNow';
 import type { BrowserTarget, WebAppHost } from './webAppHost';
@@ -51,6 +52,14 @@ export function MobileOs() {
     setNotifications(false);
     setControl(false);
   };
+
+  // The game took the phone out on an app (e.g.: Report, from the case board).
+  const request = useGame((s) => (owner === 'player' ? s.phoneRequest : null));
+  useEffect(() => {
+    if (!request) return;
+    openApp(request.app);
+    useGame.setState({ phoneRequest: null });
+  }, [request]);
 
   const host: WebAppHost = {
     sessions,

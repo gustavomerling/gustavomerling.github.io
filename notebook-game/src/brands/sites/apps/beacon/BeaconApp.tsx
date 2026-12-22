@@ -3,6 +3,7 @@ import { ArrowLeft, Clock, Newspaper, Search } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { ProcImage } from '../../../../photos/ProcImage';
 import { ClueGate } from '../../../../device/ClueGate';
+import { ClueText } from '../../../../device/ClueText';
 import { useDeviceItems } from '../../../../device/DeviceContext';
 import { AccountAvatar } from '../shared/AccountAvatar';
 import {
@@ -96,7 +97,7 @@ export function BeaconApp({ mobile, onOpenSite, palette, initialArticleId, initi
           <div className="bs-bcn-body">
             <ClueGate itemId={active.id}>
               {active.body.map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
+                <p key={i}><ClueText text={paragraph} /></p>
               ))}
             </ClueGate>
           </div>

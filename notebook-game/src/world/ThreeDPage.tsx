@@ -7,6 +7,7 @@ import { CharacterPanel } from './CharacterPanel';
 import { CHARACTERS } from '../character/characters';
 import { Animator } from '../character/animator';
 import type { ClipId } from '../character/types';
+import './threeD.css';
 
 type Selection = { kind: 'asset' | 'character'; id: string } | null;
 

@@ -16,6 +16,8 @@ const pos = params.get('pos')?.split(',').map(Number);
 
 export const debugParams = {
   spawn: (pos?.length === 3 ? pos : spawn.pos) as [number, number, number],
+  // The URL chose where to start.
+  placed: params.has('pos') || params.has('spawn'),
   yawDeg: params.has('yaw') ? Number(params.get('yaw')) : spawn.yaw,
   pitchDeg: Number(params.get('pitch') ?? 0),
   shot: params.has('shot'),

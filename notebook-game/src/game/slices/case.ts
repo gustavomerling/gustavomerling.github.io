@@ -37,7 +37,7 @@ export const createCaseSlice: Slice<CaseSlice> = (set, get) => ({
       cluesFound: [...cluesFound, id],
       ...(reading ? { minutes: Math.max(minutes, Math.min(minutes + CLOCK.clueCost, nightEnd - CLOCK.lastRead)) } : {}),
     });
-    if (reading) showToast(`Clue ${cluesFound.length + 1} of ${storyClues(currentStory).length}. Reading it took a while.`);
+    if (reading) showToast(`Clue ${cluesFound.length + 1} of ${storyClues(currentStory).length} read. It took part of the night.`, 'clue');
   },
 
   openClue: (id, key) => {
@@ -52,7 +52,7 @@ export const createCaseSlice: Slice<CaseSlice> = (set, get) => ({
   fileReport: (draft) => {
     if (get().reportPending) return false;
     set({ reportDraft: draft, reportPending: draft });
-    get().showToast('Report filed. The precinct answers in the morning.');
+    get().showToast('Report filed. The precinct answers in the morning.', 'mail');
     return true;
   },
 

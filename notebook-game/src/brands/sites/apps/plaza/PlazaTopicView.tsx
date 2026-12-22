@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Clock, Eye, Lock, LockOpen, MessageSquare, Pin, Send, ThumbsUp } from 'lucide-react';
 import { ClueGate } from '../../../../device/ClueGate';
+import { ClueText } from '../../../../device/ClueText';
 import { AccountAvatar } from '../shared/AccountAvatar';
 import type { PlazaTopic } from './plazaData';
 
@@ -117,7 +118,7 @@ export function PlazaTopicView({ topic, unlocked, onUnlock, onReply, onBack }: P
           </div>
         ) : (
           <ClueGate itemId={topic.id}>
-            {topic.body.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+            {topic.body.map((paragraph, i) => <p key={i}><ClueText text={paragraph} /></p>)}
           </ClueGate>
         )}
       </article>

@@ -5,11 +5,12 @@
 - Claude's server for tests: `npx vite --port 5221 --strictPort --bypass-lock`. Before starting, check if it is already up (`netstat -ano | grep :5221`). Leave it running.
 - HMR: `.tsx` exports only components; the rest in `.ts`. Changing a plan reloads only the world.
 - Notebook OS preview: http://localhost:5220/os (and `/os?profile=case` for the inherited one), without loading the 3D.
+- Work minigames without the game: http://localhost:5220/games
 - Asset viewer: http://localhost:5220/3d shows one piece of furniture, street model or item at a time, with mouse orbit.
 
 ## Build
 - `npm run build` (tsc -b + vite build). Base `/notebook-game/dist/` on build (GitHub Pages); `dist/` goes in the commit.
-- GitHub Pages: https://gustavomerling.github.io/notebook-game/dist/ (root `index.html` of the app). Previews open at `#/os`, `#/brands`, `#/photos`, `#/mobile`, `#/3d`, `#/notes`; the same paths without the hash (`/notebook-game/dist/photos`) are redirected to the hash form by the repo-root `404.html`, and `routePath()` in `src/routePath.ts` reads both.
+- GitHub Pages: https://gustavomerling.github.io/notebook-game/dist/ (root `index.html` of the app). Previews open at `#/os`, `#/brands`, `#/photos`, `#/mobile`, `#/3d`, `#/games`, `#/notes`; the same paths without the hash (`/notebook-game/dist/photos`) are redirected to the hash form by the repo-root `404.html`, and `routePath()` in `src/routePath.ts` reads both.
 
 ## Blender models
 Blender runs headless, no add-on or MCP. From `notebook-game/`:

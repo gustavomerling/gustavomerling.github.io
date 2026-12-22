@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { MousePointer2 } from 'lucide-react';
-import { clamp, clickAt, cursorScale, mirrorHoverRules, scrollAt, setVirtualHover } from './cursorMath';
+import { useGame } from '../../game/store';
+import { isPaused } from '../../game/usePaused';
+import { clamp, clickAt, cursorScale, mirrorHoverRules, scrollAt, setVirtualHover, virtualPointer } from './cursorMath';
 
 interface ScreenCursorProps {
   /** Size of the screen in its own HTML pixels. */
@@ -54,17 +56,24 @@ export function ScreenCursor({ width, height }: ScreenCursorProps) {
       );
     };
 
+    // Paused, the real mouse is on the case board: this one waits.
+    const waiting = () => isPaused(useGame.getState());
+
     const onMove = (e: MouseEvent) => {
+      if (waiting()) return;
       const k = cursorScale(containerRef.current, width);
       p.x = clamp(p.x + e.movementX * k, 0, width - 2);
       p.y = clamp(p.y + e.movementY * k, 0, height - 2);
       draw();
       const t = tip();
+      virtualPointer.active = true;
+      virtualPointer.x = t.x;
+      virtualPointer.y = t.y;
       setVirtualHover(t.x, t.y);
       if (dragging) fire(window, 'pointermove', 1);
     };
     const onDown = (e: MouseEvent) => {
-      if (e.button !== 0 || !ref.current) return;
+      if (e.button !== 0 || !ref.current || waiting()) return;
       const c = tip();
       const el = document.elementFromPoint(c.x, c.y);
       if (el) fire(el, 'pointerdown', 1);
@@ -72,6 +81,7 @@ export function ScreenCursor({ width, height }: ScreenCursorProps) {
       clickAt(ref.current, c.x, c.y);
     };
     const onWheel = (e: WheelEvent) => {
+      if (waiting()) return;
       const t = tip();
       scrollAt(t.x, t.y, e.deltaX, e.deltaY);
     };
@@ -86,6 +96,7 @@ export function ScreenCursor({ width, height }: ScreenCursorProps) {
     window.addEventListener('mouseup', onUp);
     window.addEventListener('wheel', onWheel, { passive: true });
     return () => {
+      virtualPointer.active = false;
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mousedown', onDown);
       window.removeEventListener('mouseup', onUp);

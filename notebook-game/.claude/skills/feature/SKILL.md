@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Starts something new in notebook-game (Box with no sender). Use when the user types /feature or asks for a new feature. Does not commit; ends by asking for testing.
+description: Starts something new in notebook-game (Left at the Door). Use when the user types /feature or asks for a new feature. Does not commit; ends by asking for testing.
 ---
 
 # /feature — something new

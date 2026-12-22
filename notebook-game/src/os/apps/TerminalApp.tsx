@@ -2,13 +2,16 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { scrollInContainer } from '../../brands/sites/scrollWithinSite';
 import { useGame } from '../../game/store';
 import { formatClock } from '../../game/routine';
+import { ClueText } from '../../device/ClueText';
+import { PinBar } from '../../device/PinBar';
 import { clueOfItem } from '../../device/deviceItems';
 import { useClueLocked } from '../../device/useClue';
 import { useFileSystem } from '../../device/useFileSystem';
 import { DEMO_SENDER } from '../profile';
 import { childByName, findNode, folderPath, type FsFolder } from '../data/files';
 
-type Line = { text: string; dim?: boolean };
+/** `clue`: the text belongs to this clue. `pin`: the line is its pin bar. */
+type Line = { text: string; dim?: boolean; clue?: string; pin?: boolean };
 
 const HELP: Line[] = [
   { text: 'Available commands:' },
@@ -44,7 +47,7 @@ export function TerminalApp() {
   const isLocked = useClueLocked();
   const user = useGame((s) => (s.currentStory?.sender ?? DEMO_SENDER).toLowerCase());
   const [cwdId, setCwdId] = useState(root.id);
-  const [lines, setLines] = useState<Line[]>([{ text: 'Terminal of Box with no sender. Type "help".', dim: true }]);
+  const [lines, setLines] = useState<Line[]>([{ text: 'Legacy Terminal. Type "help".', dim: true }]);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState(-1);
@@ -53,7 +56,7 @@ export function TerminalApp() {
 
   useEffect(() => {
     setCwdId(root.id);
-    setLines([{ text: 'Terminal of Box with no sender. Type "help".', dim: true }]);
+    setLines([{ text: 'Legacy Terminal. Type "help".', dim: true }]);
     setHistory([]);
   }, [root]);
 
@@ -125,8 +128,8 @@ export function TerminalApp() {
         if (target?.kind !== 'file') push({ text: `cat: "${arg}" not found` });
         else if (isLocked(target.id)) push({ text: `cat: ${target.name} is protected. Try: unlock ${target.name} <password>` });
         else {
-          push(...target.content.split('\n').map((text) => ({ text })));
-          const clue = clueOfItem(target.id);
+          const clue = clueOfItem(target.id) ?? undefined;
+          push(...target.content.split('\n').map((text) => ({ text, clue })), ...(clue ? [{ text: '', clue, pin: true }] : []));
           if (clue) useGame.getState().findClue(clue);
         }
         break;
@@ -186,7 +189,7 @@ export function TerminalApp() {
       <div className="terminal-log">
         {lines.map((l, i) => (
           <div key={i} className={l.dim ? 'dim' : undefined}>
-            {l.text || '\u00a0'}
+            {l.clue && l.pin ? <PinBar clueId={l.clue} shown="all" /> : l.clue && l.text ? <ClueText clueId={l.clue} text={l.text} /> : l.text || '\u00a0'}
           </div>
         ))}
         <div ref={endRef} />

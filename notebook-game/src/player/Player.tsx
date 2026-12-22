@@ -14,6 +14,7 @@ import { elevatorSway } from './elevatorSway';
 import { HeldItem } from './HeldItem';
 import { PlayerBody } from './PlayerBody';
 import { seatPose } from '../game/places';
+import { applyMenuShot } from './menuShots';
 
 const dir = new Vector3();
 const vel = new Vector3();
@@ -49,7 +50,7 @@ export function Player() {
     return unsub;
   }, [debugParams.devmode]);
 
-  useFrame((_, rawDt) => {
+  useFrame(({ clock }, rawDt) => {
     const rb = body.current;
     const col = collider.current;
     if (!rb || !col) return;
@@ -71,8 +72,12 @@ export function Player() {
       return;
     }
 
-    // Seated at the notebook: camera locked in front of the screen (mouse moves its cursor) and body stopped.
+    // With a menu open the camera shows the place; seated at the notebook it is locked in front of the screen (mouse moves its cursor) and body stopped.
     const g = useGame.getState();
+    if (g.menuScreen && !debugParams.shot) {
+      applyMenuShot(camera, g.menuScreen, g.introPage, clock.elapsedTime);
+      return;
+    }
     if (g.seat) {
       const cam = camera as PerspectiveCamera;
       const pose = seatPose(g.seat, cam.fov, cam.aspect);

@@ -1,0 +1,24 @@
+/* The stopped game: a bar and one of the tabs over the frozen scene. */
+.pause { position: absolute; inset: 0; z-index: 18; display: flex; flex-direction: column; pointer-events: auto; cursor: auto; background: rgba(9, 10, 14, 0.8); backdrop-filter: blur(6px); }
+.pause-bar { display: flex; align-items: center; gap: 12px; height: 72px; padding: 0 24px; }
+.pause-bar nav { display: flex; gap: 26px; margin-right: auto; }
+.pause-bar [role='tab'] { padding: 8px 0 6px; border: 0; border-bottom: 4px solid transparent; background: none; color: #c4c7ce; font: 700 25px/1 var(--ui-head); cursor: pointer; }
+.pause-bar [role='tab']:hover { color: #fff; }
+.pause-bar [role='tab'][aria-selected='true'] { border-color: var(--ui-sticker); color: #fff; }
+.pause-bar [role='tab']:focus-visible { outline: 3px solid var(--ui-sticker); outline-offset: 4px; }
+.pause-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; }
+.pause-options { width: min(640px, calc(100% - 48px)); margin: 24px auto; overflow: hidden; border-radius: 6px; background: var(--ui-paper); color: var(--ui-ink); }
+.pause-options .label-rows { border-top: 0; }
+
+.guide { width: min(1060px, calc(100% - 48px)); margin: 6px auto 24px; color: #fff; }
+.guide h2 { margin: 0 0 8px; font: 700 44px/1 var(--ui-head); text-wrap: balance; }
+.guide h3 { margin: 0 0 10px; font: 700 25px/1 var(--ui-head); }
+.guide-goal { margin: 0 0 16px; font-size: 17px; line-height: 1.45; }
+.guide-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 22px; }
+.guide dl { margin: 0; font-size: 15.5px; line-height: 1.4; }
+.guide dl > div { display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, 0.18); }
+.guide dt { flex: none; width: 78px; font: 700 19px/1.15 var(--ui-head); }
+.guide dd { margin: 0; }
+.guide-keys > div { align-items: center; padding: 4px 0; }
+.guide-keys dt { display: flex; gap: 3px; width: 132px; }
+@media (max-width: 800px) { .guide-columns { grid-template-columns: 1fr; gap: 24px; } }

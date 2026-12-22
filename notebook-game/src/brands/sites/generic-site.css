@@ -1799,6 +1799,7 @@
 .bs-rep-info dd { margin: 2px 0 0; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
 .bs-rep-narrative p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.65; }
 .bs-rep-note { margin: 0; font-size: 12px; color: var(--bs-muted); font-style: italic; }
+.bs-rep-hint { margin: 0 0 12px; padding: 9px 12px; border-radius: 8px; background: #fff3d6; color: #4a3500; font-size: 13px; }
 .bs-rep-form { display: flex; flex-direction: column; gap: 12px; }
 .bs-rep-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .bs-rep-field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 700; min-width: 0; }

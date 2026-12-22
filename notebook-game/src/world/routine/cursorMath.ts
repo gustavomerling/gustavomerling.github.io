@@ -4,6 +4,9 @@ export function cursorScale(screen: Element | null, width: number) {
   return shown > 0 ? width / shown : 1;
 }
 
+/** Tip of the cursor on screen (client pixels) while the real mouse is locked, for whoever follows it (minigames). */
+export const virtualPointer = { active: false, x: 0, y: 0 };
+
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 // Virtual cursor click: finds the element under the arrow tip and focuses/clicks it (the real mouse is locked).

@@ -1,7 +1,9 @@
 import { clearSave } from '../../game/save';
 import { useGame } from '../../game/store';
+import { Label } from '../kit/Label';
+import { LabelRow } from '../kit/LabelRow';
 
-// Case closed: every blank of the report was right.
+/** Case closed: every answer of the report was right. */
 export function EndingScreen() {
   const story = useGame((s) => s.currentStory);
   const day = useGame((s) => s.day);
@@ -12,28 +14,38 @@ export function EndingScreen() {
     clearSave();
     window.location.reload();
   };
+  const { sender, whatHappened, villain, accomplice, currentLocation } = story;
+  const days = day - 1;
 
   return (
-    <div className="menu-screen ending">
-      <h1 className="menu-title">Case closed</h1>
-      <div className="ending-text">
-        <p>The precinct called at dawn. Every fact in your report was confirmed.</p>
+    <Label wide>
+      <h1 className="label-title">Case closed</h1>
+      <div className="label-text ending-text">
+        <p>The police called at dawn, {playerName}. They confirmed every fact in your report.</p>
         <p>
-          {story.sender} {story.whatHappened}. {story.villain} will have to answer for it
-          {story.accomplice ? `, and so will ${story.accomplice.name}` : ''}.
+          {sender} {whatHappened}. {villain} will have to answer for it{accomplice ? `, and so will ${accomplice.name}` : ''}.
         </p>
-        {story.currentLocation && (
+        {currentLocation && (
           <p>
-            Someone knocked on a door in {story.currentLocation}. {story.sender} opened it.
+            Someone knocked on a door in {currentLocation}. {sender} opened it.
           </p>
         )}
-        <p>
-          Good work, {playerName}. It took you {day - 1} {day === 2 ? 'day' : 'days'}.
-        </p>
       </div>
-      <button className="menu-btn" onClick={leave}>
+      <dl className="label-fields">
+        <div>
+          <dt>From</dt>
+          <dd>{sender}</dd>
+        </div>
+        <div>
+          <dt>Took</dt>
+          <dd>
+            {days} {days === 1 ? 'day' : 'days'}
+          </dd>
+        </div>
+      </dl>
+      <LabelRow primary onClick={leave}>
         Main menu
-      </button>
-    </div>
+      </LabelRow>
+    </Label>
   );
 }
