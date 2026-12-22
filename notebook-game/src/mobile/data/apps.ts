@@ -50,6 +50,9 @@ export const MOBILE_HOME_PAGES: MobileAppId[][] = [
   [...web(['seek', 'skybox', 'worknet', 'matcha', 'finalfare', 'swipex', 'plaza', 'reporta']), 'designsystem'],
 ];
 
+/** Home pages of the phone in the game: the showcase app stays on the preview route. */
+export const GAME_HOME_PAGES = MOBILE_HOME_PAGES.map((page) => page.filter((id) => id !== 'designsystem'));
+
 /** Every installed app (a brand opened from another app lands here when it is installed). */
 export const INSTALLED_APPS = new Set<string>(MOBILE_HOME_PAGES.flat().filter(isInstalledApp).map(installedAppId));
 

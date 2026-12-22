@@ -1,4 +1,5 @@
 import { ArrowLeft, Search } from 'lucide-react';
+import { useDeviceItems } from '../../../../device/DeviceContext';
 import { BrandLogo } from '../../../BrandLogo';
 import { paletteFor } from '../../../palettes';
 import { WAY_PLACES, WAY_RECENT_SEARCHES, WAY_TIMELINE } from './wayfinderData';
@@ -12,6 +13,7 @@ interface WayfinderHistoryProps {
 
 /** Route history and saved places, shown after signing in. */
 export function WayfinderHistory({ account, palette, onBackToMap, onSelectPlace }: WayfinderHistoryProps) {
+  const timeline = useDeviceItems('timeline', WAY_TIMELINE);
   const placeById = (id: string) => WAY_PLACES.find((p) => p.id === id);
 
   return (
@@ -25,7 +27,7 @@ export function WayfinderHistory({ account, palette, onBackToMap, onSelectPlace 
       <section aria-label="Route timeline">
         <h3>Route timeline</h3>
         <ul className="bs-wf-timeline">
-          {WAY_TIMELINE.map((visit, i) => {
+          {timeline.map((visit, i) => {
             const place = placeById(visit.placeId);
             if (!place) return null;
             return (

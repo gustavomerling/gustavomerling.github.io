@@ -3,6 +3,8 @@ import { MainMenu } from './MainMenu';
 import { DifficultyScreen } from './DifficultyScreen';
 import { StoryPreview } from './StoryPreview';
 import { NameEntry } from './NameEntry';
+import { GraphicsScreen } from './GraphicsScreen';
+import { EndingScreen } from './EndingScreen';
 
 export function Menu() {
   const menuScreen = useGame((s) => s.menuScreen);
@@ -24,6 +26,8 @@ export function Menu() {
       {menuScreen === 'main' && <MainMenu />}
       {menuScreen === 'difficulty' && <DifficultyScreen />}
       {menuScreen === 'story' && <StoryPreview />}
+      {menuScreen === 'graphics' && <GraphicsScreen />}
+      {menuScreen === 'ending' && <EndingScreen />}
     </div>
   );
 }

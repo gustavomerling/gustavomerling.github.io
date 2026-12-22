@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { Archive, ArrowLeft, Download, MailOpen, Paperclip, Reply, Search, Send, ShieldAlert } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { ProcImage } from '../../../../photos/ProcImage';
+import { ClueGate } from '../../../../device/ClueGate';
+import { useDeviceItems } from '../../../../device/DeviceContext';
 import { AccountAvatar } from '../shared/AccountAvatar';
 import { accountDisplayName } from '../shared/account';
 import { MAIL_FOLDERS, MAIL_MESSAGES, type MailFolderId, type MailMessage } from './mailoData';
@@ -15,7 +17,7 @@ interface MailoInboxProps {
 
 /** LeMail inbox: folders, searchable message list, reading pane with attachment preview, reply/archive actions. */
 export function MailoInbox({ mobile, palette, account }: MailoInboxProps) {
-  const [messages, setMessages] = useState<MailMessage[]>(MAIL_MESSAGES);
+  const [messages, setMessages] = useState<MailMessage[]>(useDeviceItems('mail', MAIL_MESSAGES));
   const [folderId, setFolderId] = useState<MailFolderId>('inbox');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -118,9 +120,11 @@ export function MailoInbox({ mobile, palette, account }: MailoInboxProps) {
           <p className="bs-mail-read-meta">
             <AccountAvatar seed={selected.from} className="bs-mail-senderavatar" /> From <strong>{selected.from}</strong> · {selected.time}
           </p>
-          {selected.body.map((paragraph, i) => (
-            <p key={i}>{paragraph}</p>
-          ))}
+          <ClueGate itemId={selected.id}>
+            {selected.body.map((paragraph, i) => (
+              <p key={i}>{paragraph}</p>
+            ))}
+          </ClueGate>
 
           {selected.attachment && (
             <div className="bs-mail-attachment">
@@ -203,7 +207,7 @@ export function MailoInbox({ mobile, palette, account }: MailoInboxProps) {
 
             <div className="bs-mail-list">
               {visible.length === 0 ? (
-                <p className="bs-mail-empty">No mail matches “{query}” in this folder.</p>
+                <p className="bs-mail-empty">{query ? `No mail matches “${query}” in this folder.` : 'Nothing in this folder.'}</p>
               ) : (
                 visible.map((message) => {
                   const unread = message.unread && !readIds.has(message.id);

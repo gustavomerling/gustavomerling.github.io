@@ -1,15 +1,15 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { Object3D, Vector3, type SpotLight } from 'three';
 import { PLAYER_LAYER } from '../../game/constants';
+import { useShadowQuality } from './useShadowQuality';
 import { playerBridge } from '../../player/playerBridge';
 
 interface Props {
-  position: [number, number, number]; // ponto no teto
+  position: [number, number, number]; // point on the ceiling
   intensity?: number;
 }
 
-// How close the player must be for this light's shadow to be rebuilt each frame.
+// How close the player must be for this light's shadow to be rebuilt.
 const SHADOW_RANGE = 8;
 
 // Ceiling lamp: lit dome + downward spot, with shadow (rebuilt only when the player is nearby).
@@ -18,20 +18,15 @@ export function CeilingLight({ position, intensity = 5 }: Props) {
   const light = useRef<SpotLight>(null);
   const target = useMemo(() => new Object3D(), []);
   const at = useMemo(() => new Vector3(x, y, z), [x, y, z]);
+  const near = useCallback(() => playerBridge.pos.distanceTo(at) < SHADOW_RANGE, [at]);
+  const shadows = useShadowQuality(light, 512, near);
 
   useLayoutEffect(() => {
     const l = light.current;
     if (!l) return;
     l.target = target;
-    l.shadow.autoUpdate = false;
-    l.shadow.needsUpdate = true;
     l.shadow.camera.layers.enable(PLAYER_LAYER);
   }, [target]);
-
-  useFrame(() => {
-    const l = light.current;
-    if (l && playerBridge.pos.distanceTo(at) < SHADOW_RANGE) l.shadow.needsUpdate = true;
-  });
 
   return (
     <group position={[x, y, z]}>
@@ -52,8 +47,7 @@ export function CeilingLight({ position, intensity = 5 }: Props) {
         distance={10}
         decay={1.4}
         color="#ffeedd"
-        castShadow
-        shadow-mapSize={[512, 512]}
+        castShadow={shadows}
         // no bias and near far from the lamp: otherwise the neighbor room light leaks on the wall corners
         shadow-bias={0}
         shadow-normalBias={0.01}

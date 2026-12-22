@@ -14,7 +14,9 @@ import { HomeIndicator } from './components/HomeIndicator';
 import { AppView } from './AppView';
 import { INSTALLED_APPS, type MobileAppId } from './data/apps';
 import { INITIAL_SETTINGS } from './mobileSettings';
-import { INITIAL_NOTIFICATIONS, type MobileNotification } from './notifications';
+import { useDevice } from '../device/DeviceContext';
+import { ownerSessions } from '../device/sessions';
+import { useNotifications } from './useNotifications';
 import { useNow } from './useNow';
 import type { BrowserTarget, WebAppHost } from './webAppHost';
 
@@ -29,9 +31,10 @@ export function MobileOs() {
   const [switcher, setSwitcher] = useState(false);
   const [notifications, setNotifications] = useState(false);
   const [control, setControl] = useState(false);
-  const [notifList, setNotifList] = useState<MobileNotification[]>(INITIAL_NOTIFICATIONS);
+  const [notifList, clearNotifs] = useNotifications();
   const [settings, setSettings] = useState(INITIAL_SETTINGS);
-  const [sessions, setSessions] = useState<BrowserSessions>({});
+  const owner = useDevice();
+  const [sessions, setSessions] = useState<BrowserSessions>(() => ownerSessions(owner));
   const [postRequests, setPostRequests] = useState<WebAppHost['postRequests']>({});
   const [browserTarget, setBrowserTarget] = useState<BrowserTarget | null>(null);
   const { time, date } = useNow();
@@ -136,7 +139,7 @@ export function MobileOs() {
           date={date}
           list={notifList}
           onOpen={(n) => openApp(n.open)}
-          onClear={() => setNotifList([])}
+          onClear={clearNotifs}
           onClose={() => setNotifications(false)}
         />
       )}

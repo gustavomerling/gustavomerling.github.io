@@ -1,5 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CreditCard, Landmark, PiggyBank, Receipt, Search, Zap } from 'lucide-react';
+import { useDevice, useDeviceItems } from '../../../../device/DeviceContext';
+import { useGame } from '../../../../game/store';
 import { AccountAvatar } from '../shared/AccountAvatar';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import {
@@ -32,9 +34,15 @@ interface BancoHomeProps {
 
 /** Estate Bank home: checking and savings, a savings transfer form and the statement. */
 export function BancoHome({ mobile, palette, holder }: BancoHomeProps) {
-  const [checking, setChecking] = useState(BANCO_CHECKING_START);
+  // The player's account is the real money of the game; the others are only a statement.
+  const isPlayer = useDevice() === 'player';
+  const balance = useGame((s) => s.balance);
+  const recorded = useDeviceItems('movements', BANCO_MOVEMENTS);
+  const [demoChecking, setChecking] = useState(BANCO_CHECKING_START);
   const [savings, setSavings] = useState(BANCO_SAVINGS_START);
-  const [movements, setMovements] = useState<BankMovement[]>(BANCO_MOVEMENTS);
+  const [moved, setMovements] = useState<BankMovement[]>([]);
+  const checking = isPlayer ? balance : demoChecking;
+  const movements = useMemo(() => [...moved, ...recorded], [moved, recorded]);
   const [query, setQuery] = useState('');
   const [amountDraft, setAmountDraft] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
@@ -129,7 +137,7 @@ export function BancoHome({ mobile, palette, holder }: BancoHomeProps) {
           </span>
         </section>
 
-        <section className="bs-gh-card bs-bank-card" aria-label="Savings account">
+        {!isPlayer && <section className="bs-gh-card bs-bank-card" aria-label="Savings account">
           <div className="bs-bank-card-top">
             <span className="bs-bank-icon is-gold" aria-hidden>
               <PiggyBank size={18} />
@@ -167,7 +175,7 @@ export function BancoHome({ mobile, palette, holder }: BancoHomeProps) {
               {error}
             </p>
           )}
-        </section>
+        </section>}
       </div>
 
       <section aria-label="Statement">
@@ -188,7 +196,7 @@ export function BancoHome({ mobile, palette, holder }: BancoHomeProps) {
           ))}
         </div>
         {visible.length === 0 ? (
-          <p className="bs-gh-empty bs-gh-card">No movements match “{query}”.</p>
+          <p className="bs-gh-empty bs-gh-card">{query ? `No movements match “${query}”.` : 'No movements yet.'}</p>
         ) : (
           <ul className="bs-bank-list">
             {visible.map((m, i) => {

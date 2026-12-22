@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Heart, MessageCircle, Repeat2, Search } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { MonopolyLogin } from '../MonopolyLogin';
+import { useDeviceItems } from '../../../../device/DeviceContext';
 import { AccountAvatar } from '../shared/AccountAvatar';
 import { CHIRP_LIMIT, CHIRP_POSTS, type ChirpPost } from './chirpData';
 
@@ -28,7 +29,7 @@ function handleFor(account: string): string {
 /** Posts web app: public timeline + composer behind the Glasshouse SSO. */
 export function ChirpApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette }: ChirpAppProps) {
   const [account, setAccount] = useState<string | null>(sessionAccount);
-  const [posts, setPosts] = useState<ChirpPost[]>(CHIRP_POSTS);
+  const [posts, setPosts] = useState<ChirpPost[]>(useDeviceItems('posts', CHIRP_POSTS));
   const [liked, setLiked] = useState<ReadonlySet<string>>(new Set());
   const [rechirped, setRechirped] = useState<ReadonlySet<string>>(new Set());
   const [query, setQuery] = useState('');

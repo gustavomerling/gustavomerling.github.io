@@ -50,7 +50,7 @@ export function MailGame({ palette, onExitGame }: MailGameProps) {
           <h2>
             {score} of {rounds.length} correct
           </h2>
-          <p>{score === rounds.length ? 'Every fact survived the reply. Henrique would approve.' : 'Somewhere, a sender is shaking their head.'}</p>
+          <p>{score === rounds.length ? 'Every fact survived the reply. The sales lead would approve.' : 'Somewhere, a sender is shaking their head.'}</p>
           <button type="button" className="bs-mail-signin" onClick={restart}>
             New game
           </button>

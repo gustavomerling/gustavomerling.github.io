@@ -1,0 +1,11 @@
+/* Work task popup: centered over the desktop, with the shelf still visible below. */
+.work-veil { position: absolute; inset: 0 0 48px; z-index: 900; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 24, 0.45); }
+.work-popup { display: flex; flex-direction: column; width: 780px; height: 490px; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); animation: work-pop 0.22s ease-out; }
+.work-popup-head { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: #1c2233; color: #fff; }
+.work-popup-head strong { display: block; font-size: 13px; }
+.work-popup-head span { font-size: 11px; opacity: 0.8; }
+.work-popup-head .work-popup-step { margin-left: auto; opacity: 1; }
+.work-popup-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.work-popup-body > * { flex: 1; min-height: 0; }
+.work-files { overflow-y: auto; padding: 14px 18px; background: #fff; }
+@keyframes work-pop { from { transform: scale(0.94); opacity: 0; } }

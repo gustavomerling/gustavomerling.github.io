@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { scrollInContainer } from '../../scrollWithinSite';
 import { Archive, ChevronRight, FileText, FileType2, Folder, Image as ImageIcon, Lock, Search, Users, X } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
-import { itemsIn, SKY_ITEMS, type SkyItem } from './skyboxData';
+import { ClueGate } from '../../../../device/ClueGate';
+import { useDeviceItems } from '../../../../device/DeviceContext';
+import { useClueLocked } from '../../../../device/useClue';
+import { SKY_ITEMS, type SkyItem } from './skyboxData';
 import { ProcImage } from '../../../../photos/ProcImage';
 
 interface SkyboxFilesProps {
@@ -26,6 +29,8 @@ const KIND_ICON = {
 
 /** Legacy Cloud file browser: folders, file cards, preview and locked files. */
 export function SkyboxFiles({ mobile, palette }: SkyboxFilesProps) {
+  const all = useDeviceItems('cloud', SKY_ITEMS);
+  const clueLocked = useClueLocked();
   const [view, setView] = useState<View>({ kind: 'path', path: '' });
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -43,24 +48,24 @@ export function SkyboxFiles({ mobile, palette }: SkyboxFilesProps) {
     const base = (() => {
       switch (view.kind) {
         case 'path':
-          return itemsIn(view.path);
+          return all.filter((item) => item.path === view.path);
         case 'all':
-          return SKY_ITEMS.filter((item) => item.kind !== 'folder');
+          return all.filter((item) => item.kind !== 'folder');
         case 'shared':
-          return SKY_ITEMS.filter((item) => item.sharedBy);
+          return all.filter((item) => item.sharedBy);
         case 'restricted':
-          return SKY_ITEMS.filter((item) => item.locked);
+          return all.filter((item) => item.locked || clueLocked(item.id));
       }
     })();
     const term = query.trim().toLowerCase();
     // Searching looks across the whole account, not just the current folder.
     return term
-      ? SKY_ITEMS.filter((item) => item.kind !== 'folder' && item.name.toLowerCase().includes(term))
+      ? all.filter((item) => item.kind !== 'folder' && item.name.toLowerCase().includes(term))
       : base;
-  }, [view, query]);
+  }, [all, view, query, clueLocked]);
 
-  const selected = SKY_ITEMS.find((item) => item.id === selectedId) ?? null;
-  const restrictedCount = SKY_ITEMS.filter((item) => item.locked).length;
+  const selected = all.find((item) => item.id === selectedId) ?? null;
+  const restrictedCount = all.filter((item) => item.locked || clueLocked(item.id)).length;
 
   const openFolder = (item: SkyItem) => {
     const path = item.path === '' ? item.name : `${item.path}/${item.name}`;
@@ -172,7 +177,7 @@ export function SkyboxFiles({ mobile, palette }: SkyboxFilesProps) {
             <ul className="bs-sky-grid">
               {items.map((item) => {
                 const Icon = KIND_ICON[item.kind];
-                const isLocked = item.locked && !unlocked.has(item.id);
+                const isLocked = clueLocked(item.id) || (item.locked && !unlocked.has(item.id));
                 return (
                   <li key={item.id}>
                     <button
@@ -262,8 +267,11 @@ export function SkyboxFiles({ mobile, palette }: SkyboxFilesProps) {
                   <ProcImage kind="photo" seed={selected.id} alt={`Preview of ${selected.name}`} />
                 </div>
               ) : null}
-              {(!selected.locked || unlocked.has(selected.id)) &&
-                selected.body?.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+              {(!selected.locked || unlocked.has(selected.id)) && (
+                <ClueGate key={selected.id} itemId={selected.id}>
+                  {selected.body?.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+                </ClueGate>
+              )}
             </section>
             </div>
           )}

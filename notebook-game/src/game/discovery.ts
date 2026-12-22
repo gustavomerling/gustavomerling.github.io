@@ -3,20 +3,20 @@
 export type SourceType =
   | 'letter'      // Letter from the box (physical)
   | 'email'       // Email on the notebook
-  | 'message'     // Text message / WhatsApp
+  | 'message'     // Chat message
   | 'forum'       // Online forum post
   | 'site'        // Website / news
   | 'file'        // File on the notebook (txt, pdf, spreadsheet)
   | 'note'        // Saved note (notepad)
   | 'terminal'    // Terminal log / history
   | 'photo'       // Photo (gallery / file)
-  | 'maps'        // Google Maps (location history)
-  | 'calendar'    // Google Calendar (events/meetings)
+  | 'maps'        // Legacy Maps (location history)
+  | 'calendar'    // Deadlines (events/meetings)
   | 'browser'     // Browser history
   | 'cloud'       // Drive / Dropbox (file in the cloud)
   | 'social'      // Social network (post, comment)
   | 'bank'        // Bank statement / banking app
-  | 'uber'        // Ride history (Uber/99)
+  | 'uber'        // Ride history (Last Ride)
   | 'boApp';      // Police report app (resolution)
 
 export type AccessLevel =
@@ -42,7 +42,7 @@ export interface DiscoveryNode {
   // Required access level
   access: AccessLevel;
   
-  // Name of the app/site/place where it is found (e.g. "Gmail", "WhatsApp", "Files", "ForumBR")
+  // Name of the app/site/place where it is found (e.g. "LeMail", "Chat", "Files", "Forum")
   location: string;
   
   // Information revealed at this point
@@ -81,6 +81,12 @@ function pick<T>(arr: T[]): T {
 
 function underline(text: string): string {
   return `__${text}__`;
+}
+
+/** "a, b and c". */
+function joinReasons(reasons: string[]): string {
+  if (reasons.length < 2) return reasons.join('');
+  return `${reasons.slice(0, -1).join(', ')} and ${reasons[reasons.length - 1]}`;
 }
 
 function possessive(gender: 'male' | 'female'): string {
@@ -192,12 +198,12 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
       title: 'Phone contact',
       source: 'message',
       access: 'unlocked',
-      location: 'WhatsApp (contact list)',
+      location: 'Chat',
       reveals: [
         `Relationship: ${relationship}`,
       ],
       content: [
-        `Contact saved on WhatsApp:`,
+        `Saved contact:`,
         '',
         `${underline(firstName)} (${underline(relationship)})`,
         `Last message: 3 weeks ago`,
@@ -217,7 +223,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           subject: 'If something happens to me',
           body: [
             'I kept everything here. If you are reading this, it is because I did not come back.',
-            `${underline(story.villain)} is behind this. I ${whatHappenedFirst}.`,
+            `${underline(story.villain)} is behind this. I ${underline(whatHappenedFirst)}.`,
             '',
             'Do not trust anyone.',
           ],
@@ -226,7 +232,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           subject: 'Read this if I disappear',
           body: [
             'If you received the box, you already know something happened.',
-            `It was ${underline(story.villain)}. Because of that, I ${whatHappenedFirst}.`,
+            `It was ${underline(story.villain)}. Because of that, I ${underline(whatHappenedFirst)}.`,
             '',
             'Do not let this go.',
           ],
@@ -235,7 +241,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           subject: 'The truth',
           body: [
             'I do not know how much time I have. I need you to know:',
-            `${underline(story.villain)} is responsible. I ${whatHappenedFirst} because of that.`,
+            `${underline(story.villain)} is responsible. I ${underline(whatHappenedFirst)} because of that.`,
             '',
             'You are the only person I trust.',
           ],
@@ -249,15 +255,15 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         title: `Email from ${firstName}`,
         source: 'email',
         access: 'unlocked',
-        location: 'Gmail (inherited profile)',
+        location: 'LeMail',
         reveals: [
           `${firstName} ${story.whatHappened}`,
           `Culprit: ${story.villain}`,
         ],
         content: [
-          `De: ${sender}`,
+          `From: ${sender}`,
           `To: You`,
-          `Assunto: ${emailContent.subject}`,
+          `Subject: ${emailContent.subject}`,
           '',
           ...emailContent.body,
         ].join('\n'),
@@ -269,7 +275,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           `${place}, ${story.date}`,
           '',
           `I do not know if I will get out of this.`,
-          `${underline(story.villain)} found out. Now I ${whatHappenedFirst}.`,
+          `${underline(story.villain)} found out. That is why I ${underline(whatHappenedFirst)}.`,
           '',
           `If someone finds this, know: it was ${story.villainGender === 'male' ? 'him' : 'her'}.`,
         ],
@@ -277,14 +283,14 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           'URGENT',
           '',
           `${underline(story.villain)} is threatening me. I have no choice.`,
-          `I will have to do something drastic.`,
+          `I ${underline(whatHappenedFirst)}.`,
           '',
           `I left everything recorded here.`,
         ],
         [
           `Note — ${place}`,
           '',
-          `Decision made. I will do whatever it takes.`,
+          `I ${underline(whatHappenedFirst)}.`,
           `All because of ${underline(story.villain)}.`,
           '',
           `May someone find this someday.`,
@@ -313,11 +319,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
     const normalVariant = Math.random() < 0.5 ? 'email+note' : 'message+file';
     
     // Organic text for the reasons
-    const reasonsText = story.reasons!.length === 2
-      ? `${story.reasons![0]} e ${story.reasons![1]}`
-      : story.reasons!.length === 3
-      ? `${story.reasons![0]}, ${story.reasons![1]} e ${story.reasons![2]}`
-      : story.reasons!.map((r, i) => i === 0 ? r : i === story.reasons!.length - 1 ? `e ${r}` : r).join(', ');
+    const reasonsText = joinReasons(story.reasons!);
     
     if (normalVariant === 'email+note') {
       // E-mail inicial
@@ -327,7 +329,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           body: [
             'I kept everything here. If you are reading this, it is because I did not come back.',
             `${underline(story.villain)}, ${poss} ${underline(story.villainProfession)}, is involved in this.`,
-            `I had to make a drastic decision.`,
+            `I ${underline(whatHappenedFirst)}.`,
             '',
             'Look in the old notes.',
           ],
@@ -337,7 +339,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           body: [
             'If this message reached you, you already know it did not work out.',
             `${underline(story.villain)} (${poss} ${underline(story.villainProfession)}) planned everything.`,
-            `I had to do something I never imagined.`,
+            `I ${underline(whatHappenedFirst)}.`,
             '',
             'The notes explain better.',
           ],
@@ -347,7 +349,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           body: [
             'You need to know who did this.',
             `It was ${underline(story.villain)}, who was ${poss} ${underline(story.villainProfession)}.`,
-            `I ended up having to make a hard decision.`,
+            `I ${underline(whatHappenedFirst)}.`,
             '',
             'The details are in my notes.',
           ],
@@ -361,15 +363,15 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         title: `Email from ${firstName}`,
         source: 'email',
         access: 'unlocked',
-        location: 'Gmail (inherited profile)',
+        location: 'LeMail',
         reveals: [
           `${firstName} ${story.whatHappened}`,
           `Suspect: ${story.villain} (${story.villainProfession})`,
         ],
         content: [
-          `De: ${sender}`,
+          `From: ${sender}`,
           `To: You`,
-          `Assunto: ${emailContent.subject}`,
+          `Subject: ${emailContent.subject}`,
           '',
           ...emailContent.body,
         ].join('\n'),
@@ -424,7 +426,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           `${story.when || pick(['2 days ago', '5 days ago', 'last week'])}, 23:14`,
           '',
           `I cannot take it anymore. ${underline(story.villain)} (${poss} ${underline(story.villainProfession)}) is behind this.`,
-          `I will have to do something drastic.`,
+          `I ${underline(whatHappenedFirst)}.`,
           '',
           'See the file I left.',
         ],
@@ -433,7 +435,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           `${story.when || pick(['2 days ago', '5 days ago', 'last week'])}, 22:47`,
           '',
           `I found out who it is: ${underline(story.villain)}.`,
-          `It was ${poss} ${underline(story.villainProfession)}. I made a hard decision.`,
+          `It was ${poss} ${underline(story.villainProfession)}. I ${underline(whatHappenedFirst)}.`,
           '',
           'There is a document with everything.',
         ],
@@ -446,7 +448,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         title: `Message from ${firstName}`,
         source: 'message',
         access: 'unlocked',
-        location: 'WhatsApp',
+        location: 'Chat',
         reveals: [
           `${firstName} ${story.whatHappened}`,
           `Suspect: ${story.villain} (${story.villainProfession})`,
@@ -496,19 +498,19 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
     
     // Variation 1: Maps + Spreadsheet + Browser
     if (hardVariant === 0) {
-      // Google Maps Timeline
+      // Maps timeline
       nodes.push({
         id: 'maps-when-where',
         title: 'Location history',
         source: 'maps',
         access: 'search',
-        location: 'Google Maps (Timeline)',
+        location: 'Legacy Maps (timeline)',
         reveals: [
-          `Data: ${story.when}`,
-          `Local: ${story.where}`,
+          `Date: ${story.when}`,
+          `Place: ${story.where}`,
         ],
         content: [
-          `Google Maps — Your Timeline`,
+          `Legacy Maps — Your Timeline`,
           '',
           `${underline(story.when!)}`,
           `23:14 — 23:47`,
@@ -547,16 +549,16 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         title: 'Browser history',
         source: 'browser',
         access: 'search',
-        location: 'Chrome (history)',
+        location: 'Legacy Browser (history)',
         reveals: [
           `Accomplice: ${story.accomplice!.name} (${story.accomplice!.profession})`,
         ],
         content: [
           `Browsing history — ${story.when}`,
           '',
-          `22:45  ${underline(`linkedin.com/in/${story.accomplice!.name.toLowerCase().replace(' ', '-')}`)}`,
-          `22:47  google.com/search?q=${story.accomplice!.profession.replace(' ', '+')}+reliable`,
-          `22:51  ${underline(story.accomplice!.name)} — professional contact`,
+          `22:45  ${underline(`worknet.com/in/${story.accomplice!.name.toLowerCase().replace(' ', '-')}`)}`,
+          `22:47  searchparty.com/q=${story.accomplice!.profession.replaceAll(' ', '+')}+reliable`,
+          `22:51  ${underline(story.accomplice!.name)}, ${underline(story.accomplice!.profession)} — professional contact`,
           '',
           `[14 pages visited]`,
         ].join('\n'),
@@ -564,19 +566,19 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
     }
     // Variation 2: Calendar + File + Message
     else if (hardVariant === 1) {
-      // Google Calendar
+      // Calendar
       nodes.push({
         id: 'calendar-when-where',
         title: 'Calendar event',
         source: 'calendar',
         access: 'search',
-        location: 'Google Calendar',
+        location: 'Deadlines',
         reveals: [
-          `Data: ${story.when}`,
-          `Local: ${story.where}`,
+          `Date: ${story.when}`,
+          `Place: ${story.where}`,
         ],
         content: [
-          `Google Calendar`,
+          `Deadlines`,
           '',
           `${underline(story.when!)}`,
           `21:00 — 22:00`,
@@ -614,7 +616,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         title: `Message from ${firstName}`,
         source: 'message',
         access: 'search',
-        location: 'WhatsApp',
+        location: 'Chat',
         reveals: [
           `Accomplice: ${story.accomplice!.name} (${story.accomplice!.profession})`,
         ],
@@ -639,8 +641,8 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         access: 'search',
         location: 'Photo gallery',
         reveals: [
-          `Data: ${story.when}`,
-          `Coordenadas: ${story.whereCoords?.lat}, ${story.whereCoords?.lng}`,
+          `Date: ${story.when}`,
+          `Coordinates: ${story.whereCoords?.lat}, ${story.whereCoords?.lng}`,
         ],
         content: [
           `IMG_${Math.floor(Math.random() * 9000) + 1000}.jpg`,
@@ -661,12 +663,12 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         title: 'Maps search',
         source: 'maps',
         access: 'hidden',
-        location: 'Google Maps (search by date)',
+        location: 'Legacy Maps (search by date)',
         reveals: [
-          `Local: ${story.where}`,
+          `Place: ${story.where}`,
         ],
         content: [
-          `Google Maps — Search`,
+          `Legacy Maps — Search`,
           '',
           `You searched: ${underline(story.when!)}`,
           '',
@@ -704,7 +706,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         title: 'Public post',
         source: 'social',
         access: 'search',
-        location: 'Twitter / X',
+        location: 'Posts',
         reveals: [
           `Accomplice: ${story.accomplice!.name} (${story.accomplice!.profession})`,
         ],
@@ -712,12 +714,10 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           `@${story.accomplice!.name.toLowerCase().replace(' ', '_')} • ${story.when}`,
           '',
           `Productive meeting today with ${story.villain}.`,
-          `Big changes coming soon! 💼`,
+          `Big changes coming soon.`,
           '',
-          `Bio: ${underline(story.accomplice!.profession)}`,
-          '',
-          `💬 23  🔁 7  ❤️ 45`,
-        ].join('\n'),
+          `Bio: ${underline(story.accomplice!.name)}, ${underline(story.accomplice!.profession)}`,
+                  ].join('\n'),
       });
     }
   }
@@ -735,10 +735,10 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         title: 'Suspicious post',
         source: 'social',
         access: 'search',
-        location: 'Twitter / X',
+        location: 'Posts',
         reveals: [
-          `Suspeito falso: ${story.falseClue!.suspect}`,
-          `Verdade: ${story.falseClue!.truth}`,
+          `False suspect: ${story.falseClue!.suspect}`,
+          `Truth: ${story.falseClue!.truth}`,
         ],
         content: [
           `@anonymous_user • 3 days ago`,
@@ -748,8 +748,6 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           `But I just found out that ${underline(story.falseClue!.truth)}.`,
           '',
           `Does anyone else know this?`,
-          '',
-          `💬 47  🔁 12  ❤️ 89`,
         ].join('\n'),
       });
       
@@ -759,7 +757,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         title: 'Trip history',
         source: 'uber',
         access: 'search',
-        location: 'Uber',
+        location: 'Last Ride',
         reveals: [
           `Current location: ${story.currentLocation}`,
         ],
@@ -779,15 +777,15 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
       // Calendar (extra, confirms meeting)
       nodes.push({
         id: 'calendar-meeting',
-        title: 'Calendar event',
+        title: 'Meeting invite',
         source: 'calendar',
         access: 'search',
-        location: 'Google Calendar',
+        location: 'Deadlines',
         reveals: [
-          `Encontro com ${story.accomplice!.name}`,
+          `Meeting with ${story.accomplice!.name}`,
         ],
         content: [
-          `Google Calendar`,
+          `Deadlines`,
           '',
           `${story.when}`,
           `21:00 — 22:00`,
@@ -805,7 +803,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         title: 'Bank statement',
         source: 'bank',
         access: 'hidden',
-        location: 'Bank of Brazil (app)',
+        location: 'Estate Bank',
         reveals: [
           `Transfers to ${story.villain}`,
         ],
@@ -838,9 +836,10 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
           `$ history | tail -20`,
           '',
           `...`,
-          `142  cd Documentos/Privado`,
+          `142  cd Documents/Private`,
           `143  ls -la`,
-          `144  cat ${underline(story.decisiveProof!.replace(/^(a|o) /, ''))}`,
+          `144  cat proof.txt`,
+          `The proof is in ${underline(story.decisiveProof!)}.`,
           `145  cp backup.zip ~/Desktop/.hidden/`,
           `146  rm -rf .cache`,
           '',
@@ -856,10 +855,10 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         title: 'Forum discussion',
         source: 'forum',
         access: 'search',
-        location: 'ForumBR',
+        location: 'Forum',
         reveals: [
-          `Suspeito falso: ${story.falseClue!.suspect}`,
-          `Verdade: ${story.falseClue!.truth}`,
+          `False suspect: ${story.falseClue!.suspect}`,
+          `Truth: ${story.falseClue!.truth}`,
         ],
         content: [
           `Topic: Unsolved case`,
@@ -880,12 +879,12 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         title: 'File in the cloud',
         source: 'cloud',
         access: 'hidden',
-        location: 'Google Drive',
+        location: 'Legacy Cloud',
         reveals: [
           `Current location: ${story.currentLocation}`,
         ],
         content: [
-          `Google Drive / Private / .backup`,
+          `Legacy Cloud / Private / .backup`,
           '',
           `new_address.txt`,
           `Modified: ${story.when}`,
@@ -902,12 +901,12 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         title: 'Related news',
         source: 'site',
         access: 'search',
-        location: 'News portal',
+        location: 'Headlines',
         reveals: [
           `Context: ${story.accomplice!.profession} under investigation`,
         ],
         content: [
-          `G1 Portal — Economy`,
+          `Headlines — Economy`,
           `Published: ${story.when}`,
           '',
           `${underline(story.accomplice!.profession)} ${story.accomplice!.name} under investigation`,
@@ -925,7 +924,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         title: `Message from ${firstName}`,
         source: 'message',
         access: 'hidden',
-        location: 'WhatsApp (archived)',
+        location: 'Chat (archived)',
         reveals: [
           `Proof: ${story.decisiveProof}`,
         ],
@@ -948,7 +947,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
         access: 'hidden',
         location: 'Files / .backup_final',
         reveals: [
-          `Resumo completo do caso`,
+          `Full case summary`,
         ],
         content: [
           `full_backup.txt`,
@@ -997,7 +996,7 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
     title: 'Police report',
     source: 'boApp',
     access: 'final',
-    location: 'Police report app',
+    location: 'Report',
     reveals: ['Full case resolution'],
     content: generateBOContent(story),
   };
@@ -1013,9 +1012,9 @@ export function generateDiscoveryChain(story: import('./story').StoryData): Disc
 }
 
 const LOCKED_APPS: { title: string; source: SourceType; location: string; name: string }[] = [
-  { title: 'Private messages', source: 'social', location: 'Instagram — messages', name: 'Instagram' },
-  { title: 'Private profile', source: 'social', location: 'Facebook — private profile', name: 'Facebook' },
-  { title: 'Restricted area', source: 'site', location: 'Dating site — restricted area', name: 'dating site' },
+  { title: 'Private messages', source: 'social', location: 'Exposure (messages)', name: 'Exposure' },
+  { title: 'Private profile', source: 'social', location: 'Friends (private profile)', name: 'Friends' },
+  { title: 'Restricted area', source: 'social', location: 'Singles (restricted area)', name: 'Singles' },
 ];
 
 function appendContent(node: DiscoveryNode, extra: string): void {
@@ -1079,8 +1078,7 @@ function linkNodes(nodes: DiscoveryNode[], story: import('./story').StoryData): 
   const photo = nodes.find((n) => n.id === 'photo-when-where');
   const maps = nodes.find((n) => n.id === 'maps-location');
   if (photo && maps && !maps.lockedBy) {
-    const dataReveal = photo.reveals.find((r) => r.startsWith('Data: ')) ?? '';
-    connect(nodes, photo.id, maps.id, 'date', `Photo date: ${dataReveal.replace('Date: ', '')}`);
+    connect(nodes, photo.id, maps.id, 'date', `Photo date: ${story.when ?? ''}`);
   }
   
   // 5. Master: more passwords and dates hidden among clues
@@ -1153,11 +1151,7 @@ function generateBOContent(story: import('./story').StoryData): string {
       `Responsible: ${u(villain)}.`,
     );
   } else if (difficulty === 'normal') {
-    const reasonsText = story.reasons!.length === 2
-      ? `${story.reasons![0]} e ${story.reasons![1]}`
-      : story.reasons!.length === 3
-      ? `${story.reasons![0]}, ${story.reasons![1]} e ${story.reasons![2]}`
-      : story.reasons!.map((r, i) => i === 0 ? r : i === story.reasons!.length - 1 ? `e ${r}` : r).join(', ');
+    const reasonsText = joinReasons(story.reasons!);
     
     lines.push(
       `${u(firstName)} ${u(whatHappened)}.`,
@@ -1167,11 +1161,7 @@ function generateBOContent(story: import('./story').StoryData): string {
       `Responsible: ${u(villain)} (${u(villainProfession)} of ${firstName}).`,
     );
   } else if (difficulty === 'hard') {
-    const reasonsText = story.reasons!.length === 2
-      ? `${story.reasons![0]} e ${story.reasons![1]}`
-      : story.reasons!.length === 3
-      ? `${story.reasons![0]}, ${story.reasons![1]} e ${story.reasons![2]}`
-      : story.reasons!.map((r, i) => i === 0 ? r : i === story.reasons!.length - 1 ? `e ${r}` : r).join(', ');
+    const reasonsText = joinReasons(story.reasons!);
     
     lines.push(
       `Date: ${u(story.when!)}`,
@@ -1186,11 +1176,7 @@ function generateBOContent(story: import('./story').StoryData): string {
       `Accomplice: ${u(story.accomplice!.name)} (${u(story.accomplice!.profession)}).`,
     );
   } else {
-    const reasonsText = story.reasons!.length === 2
-      ? `${story.reasons![0]} e ${story.reasons![1]}`
-      : story.reasons!.length === 3
-      ? `${story.reasons![0]}, ${story.reasons![1]} e ${story.reasons![2]}`
-      : story.reasons!.map((r, i) => i === 0 ? r : i === story.reasons!.length - 1 ? `e ${r}` : r).join(', ');
+    const reasonsText = joinReasons(story.reasons!);
     
     lines.push(
       `Date: ${u(story.when!)}`,

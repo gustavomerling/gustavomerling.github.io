@@ -7,6 +7,21 @@ import type { UiSlice } from './ui';
 import type { ConsoleSlice } from './console';
 import type { OsSlice } from './os';
 import type { MenuSlice } from './menu';
+import type { MoneySlice } from './money';
+import type { WorkSlice } from './work';
+import type { CaseSlice } from './case';
+import type { GraphicsSlice } from './graphics';
 
-export type GameState = DoorsSlice & ElevatorSlice & ItemsSlice & DaySlice & UiSlice & ConsoleSlice & OsSlice & MenuSlice;
+export type GameState = DoorsSlice &
+  ElevatorSlice &
+  ItemsSlice &
+  DaySlice &
+  UiSlice &
+  ConsoleSlice &
+  OsSlice &
+  MenuSlice &
+  MoneySlice &
+  WorkSlice &
+  CaseSlice &
+  GraphicsSlice;
 export type Slice<T> = StateCreator<GameState, [], [], T>;

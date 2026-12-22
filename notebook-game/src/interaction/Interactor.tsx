@@ -9,7 +9,7 @@ import { playerBridge } from '../player/playerBridge';
 
 const CENTER = new Vector2(0, 0);
 
-// Center-of-screen ray: shows what E does and runs it on E press. Open note/phone receive E.
+// Center-of-screen ray: shows what E does and runs it on E press. An open note receives E; the phone has its own cursor.
 export function Interactor() {
   const { camera, scene } = useThree();
   const ray = useMemo(() => {
@@ -36,8 +36,7 @@ export function Interactor() {
       const s = useGame.getState();
       if (s.consoleOpen) return;
       if (s.modal === 'note') s.closeNote();
-      else if (s.modal === 'phone') s.orderFood();
-      else if (action.current) {
+      else if (!s.modal && action.current) {
         action.current.run();
         playerBridge.interacts++;
       }

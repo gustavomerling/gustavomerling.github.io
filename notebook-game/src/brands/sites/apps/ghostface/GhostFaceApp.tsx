@@ -3,10 +3,13 @@ import { ArrowLeft, Globe, MapPin, MessageCircle, Search, ThumbsUp } from 'lucid
 import { ProcImage } from '../../../../photos/ProcImage';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { MonopolyLogin } from '../MonopolyLogin';
+import { usePublicItems } from '../../../../device/DeviceContext';
+import { LIFE_FRIENDS, LIFE_WALL } from '../../../../device/publicLife';
 import {
   drawWeirdComments,
   GHOSTFACE_FRIENDS,
   GHOSTFACE_POSTS,
+  GHOSTFACE_WEIRD_COMMENTS,
   type GhostFacePost,
 } from './ghostFaceData';
 
@@ -55,7 +58,9 @@ function readPostedToday(account: string | null): boolean {
 /** Friends web app: profile graph + feed behind the Glasshouse SSO. */
 export function GhostFaceApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette }: GhostFaceAppProps) {
   const [account, setAccount] = useState<string | null>(sessionAccount);
-  const [posts, setPosts] = useState<GhostFacePost[]>(GHOSTFACE_POSTS);
+  const [posts, setPosts] = useState<GhostFacePost[]>(usePublicItems(GHOSTFACE_POSTS, LIFE_WALL));
+  const friends = usePublicItems(GHOSTFACE_FRIENDS, LIFE_FRIENDS);
+  const weirdComments = usePublicItems(GHOSTFACE_WEIRD_COMMENTS);
   const [liked, setLiked] = useState<ReadonlySet<string>>(new Set());
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
@@ -82,7 +87,7 @@ export function GhostFaceApp({ mobile, sessionAccount, onSignIn, onOpenSite, pal
         text,
         likes: 0,
         // The disappeared poster resurfaces: the corridor comments.
-        comments: drawWeirdComments(),
+        comments: drawWeirdComments(weirdComments),
       },
       ...prev,
     ]);
@@ -113,12 +118,12 @@ export function GhostFaceApp({ mobile, sessionAccount, onSignIn, onOpenSite, pal
         handle: handleFor(account),
         bio: 'Public by default. One post a day, like clockwork — even after disappearing for a while.',
         location: 'Palm Street area',
-        friends: `${GHOSTFACE_FRIENDS.length * 32 + 128} friends`,
+        friends: `${friends.length * 32 + 128} friends`,
         gradient: [palette[2] ?? '#4f46e5', palette[3] ?? '#1e40af'],
         mine: true,
       };
     }
-    const friend = GHOSTFACE_FRIENDS.find((f) => f.name === name);
+    const friend = friends.find((f) => f.name === name);
     if (friend) {
       return {
         name: friend.name,
@@ -246,7 +251,7 @@ export function GhostFaceApp({ mobile, sessionAccount, onSignIn, onOpenSite, pal
 
           <nav className="bs-gh-card" aria-label="Friends">
             <h3 className="bs-gh-h">Friends</h3>
-            {GHOSTFACE_FRIENDS.map((friend) => (
+            {friends.map((friend) => (
               <button
                 key={friend.name}
                 type="button"

@@ -2,7 +2,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { scrollInContainer } from '../../brands/sites/scrollWithinSite';
 import { useGame } from '../../game/store';
 import { formatClock } from '../../game/routine';
-import { FILE_SYSTEMS, childByName, findNode, folderPath, type FsFolder } from '../data/files';
+import { clueOfItem } from '../../device/deviceItems';
+import { useClueLocked } from '../../device/useClue';
+import { useFileSystem } from '../../device/useFileSystem';
+import { DEMO_SENDER } from '../profile';
+import { childByName, findNode, folderPath, type FsFolder } from '../data/files';
 
 type Line = { text: string; dim?: boolean };
 
@@ -12,6 +16,8 @@ const HELP: Line[] = [
   { text: '  ls [folder]     lists files' },
   { text: '  cd <folder|..>  enters a folder' },
   { text: '  cat <file>      shows the content' },
+  { text: '  unlock <file> <password or date>' },
+  { text: '  history         what was typed here before' },
   { text: '  pwd             current folder' },
   { text: '  whoami          current user' },
   { text: '  date            game date and time' },
@@ -21,12 +27,22 @@ const HELP: Line[] = [
   { text: '  clear           clears the screen' },
 ];
 
+// What whoever used this notebook typed before: points at the files of the System folder, if any.
+function pastCommands(root: FsFolder): Line[] {
+  const system = root.children.find((c) => c.id === 'system');
+  const files = system?.kind === 'folder' ? system.children : [];
+  if (!files.length) return [{ text: '(empty)' }];
+  return ['cd System', ...files.map((f) => `cat ${f.name}`), 'clear'].map((text, i) => ({ text: `  ${141 + i}  ${text}` }));
+}
+
 // Fictional terminal: only reads the game file system, does not touch the real computer.
 export function TerminalApp() {
   const profile = useGame((s) => s.osProfile);
   const day = useGame((s) => s.day);
   const minutes = useGame((s) => s.minutes);
-  const root = FILE_SYSTEMS[profile];
+  const root = useFileSystem();
+  const isLocked = useClueLocked();
+  const user = useGame((s) => (s.currentStory?.sender ?? DEMO_SENDER).toLowerCase());
   const [cwdId, setCwdId] = useState(root.id);
   const [lines, setLines] = useState<Line[]>([{ text: 'Terminal of Box with no sender. Type "help".', dim: true }]);
   const [input, setInput] = useState('');
@@ -47,7 +63,7 @@ export function TerminalApp() {
 
   const trail = folderPath(root, cwdId) ?? [root];
   const cwd = (findNode(root, cwdId)?.kind === 'folder' ? findNode(root, cwdId) : root) as FsFolder;
-  const prompt = `${profile === 'work' ? 'work' : 'marina'}:${trail.map((f) => f.name).join('/')}$`;
+  const prompt = `${profile === 'work' ? 'work' : user}:${trail.map((f) => f.name).join('/')}$`;
 
   const run = (raw: string) => {
     const trimmed = raw.trim();
@@ -106,15 +122,32 @@ export function TerminalApp() {
           break;
         }
         const target = childByName(cwd, arg);
-        if (target?.kind === 'file') push(...target.content.split('\n').map((text) => ({ text })));
-        else push({ text: `cat: "${arg}" not found` });
+        if (target?.kind !== 'file') push({ text: `cat: "${arg}" not found` });
+        else if (isLocked(target.id)) push({ text: `cat: ${target.name} is protected. Try: unlock ${target.name} <password>` });
+        else {
+          push(...target.content.split('\n').map((text) => ({ text })));
+          const clue = clueOfItem(target.id);
+          if (clue) useGame.getState().findClue(clue);
+        }
         break;
       }
+      case 'unlock': {
+        const [name, ...key] = args;
+        const target = name ? childByName(cwd, name) : null;
+        const clue = target ? clueOfItem(target.id) : null;
+        if (!target || !clue || !isLocked(target.id)) push({ text: name ? `unlock: "${name}" is not protected` : 'usage: unlock <file> <password>' });
+        else if (useGame.getState().openClue(clue, key.join(' '))) push({ text: `${target.name} unlocked. Now: cat ${target.name}` });
+        else push({ text: 'unlock: wrong password' });
+        break;
+      }
+      case 'history':
+        push(...pastCommands(root));
+        break;
       case 'pwd':
         push({ text: `/${trail.map((f) => f.name).join('/')}` });
         break;
       case 'whoami':
-        push({ text: profile === 'work' ? 'you' : 'marina' });
+        push({ text: profile === 'work' ? 'you' : user });
         break;
       case 'date':
         push({ text: `Day ${day} — ${formatClock(minutes)}` });

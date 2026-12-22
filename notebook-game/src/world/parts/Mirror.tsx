@@ -2,9 +2,10 @@ import { useEffect, useMemo } from 'react';
 import { PlaneGeometry, type Camera } from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { PLAYER_LAYER } from '../../game/constants';
+import { useGame } from '../../game/store';
 
 interface Props {
-  /** Largura e altura do vidro. */
+  /** Width and height of the glass. */
   size: [number, number];
   position: [number, number, number];
   /** The mirror looks at local +z; rotate to turn. */
@@ -16,6 +17,7 @@ interface Props {
 
 /** Real mirror: reflects the scene, including the player body (PLAYER_LAYER). */
 export function Mirror({ size: [w, h], position, rotationY = 0, enabled = true, frame = '#6b7073' }: Props) {
+  const mirrors = useGame((s) => s.graphics.mirrors);
   const mirror = useMemo(() => {
     const res = 768;
     const r = new Reflector(new PlaneGeometry(w, h), {
@@ -43,7 +45,13 @@ export function Mirror({ size: [w, h], position, rotationY = 0, enabled = true, 
         <boxGeometry args={[w + 0.04, h + 0.04, 0.01]} />
         <meshStandardMaterial color={frame} metalness={0.6} roughness={0.35} />
       </mesh>
-      <primitive object={mirror} visible={enabled} position={[0, 0, 0.0005]} />
+      {!mirrors && (
+        <mesh position={[0, 0, 0.0005]}>
+          <planeGeometry args={[w, h]} />
+          <meshStandardMaterial color="#9aa6ab" metalness={0.2} roughness={0.25} />
+        </mesh>
+      )}
+      <primitive object={mirror} visible={enabled && mirrors} position={[0, 0, 0.0005]} />
     </group>
   );
 }

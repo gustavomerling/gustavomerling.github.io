@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Clock, Search } from 'lucide-react';
 import { BrandLockup } from '../brands/BrandLockup';
 import { BrandLogo } from '../brands/BrandLogo';
@@ -5,6 +6,7 @@ import { getBrandInfo } from '../brands/brandLookup';
 import { GenericSiteView } from '../brands/sites/GenericSiteView';
 import { WebAppView } from '../brands/sites/apps/WebAppView';
 import { BROWSER_FAVORITES, SITE_BY_ID } from '../os/data/sites';
+import { ClueGate } from '../device/ClueGate';
 import { BrowserDirectory } from './BrowserDirectory';
 import { SiteMark, SiteRow } from './SiteRow';
 import type { BrowserApi } from './useBrowser';
@@ -76,20 +78,21 @@ export function BrowserContent({ b, mobile }: { b: BrowserApi; mobile: boolean }
         {b.history.length === 0 && <p className="lb-empty">No history.</p>}
         {b.history.map((h, i) => {
           const s = SITE_BY_ID[h.siteId];
-          return (
-            <button key={i} type="button" className="lb-history-row" onClick={() => b.visit(h.siteId)}>
+          const row = (
+            <button type="button" className="lb-history-row" onClick={() => b.visit(h.siteId)}>
               <span className="lb-time">{h.time}</span>
               {s && <SiteMark site={s} size={16} />}
               <span className="lb-hname">{h.title}</span>
               <small>{s?.domain ?? h.siteId}</small>
             </button>
           );
+          return <Fragment key={i}>{h.clue ? <ClueGate itemId={h.clue}>{row}</ClueGate> : row}</Fragment>;
         })}
       </div>
     );
   }
 
-  const recent = b.history.slice(0, 3);
+  const recent = b.history.filter((h) => !h.clue).slice(0, 3);
   return (
     <div className="lb-pad lb-home">
       <div className="lb-hero">

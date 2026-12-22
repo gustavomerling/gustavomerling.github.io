@@ -1,56 +1,41 @@
-import { Bike, Smartphone, UtensilsCrossed } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { DeviceContext } from '../device/DeviceContext';
 import { useGame } from '../game/store';
-import { formatClock } from '../game/routine';
+import { MobileOs } from '../mobile/MobileOs';
+import { MOBILE } from '../mobile/layout';
+import { ScreenCursor } from '../world/routine/ScreenCursor';
 import { usePhoneKey } from './usePhoneKey';
+import { usePhoneScale } from './usePhoneScale';
 
-// Phone in front of the player. At 6pm it orders food (E).
+// The player's phone in front of the view (C), with the whole Legacy Mobile. It stays mounted
+// after the first time, so apps keep their state; a new day starts it fresh.
 export function Phone() {
   usePhoneKey();
   const open = useGame((s) => s.modal === 'phone');
-  const phase = useGame((s) => s.phase);
-  const minutes = useGame((s) => s.minutes);
-  const arrived = useGame((s) => !!s.placed.food);
-  if (!open) return null;
+  const day = useGame((s) => s.day);
+  const scale = usePhoneScale();
+  const [used, setUsed] = useState(false);
+  const shell = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (open) setUsed(true);
+    else if (shell.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+  }, [open]);
+
+  if (!open && !used) return null;
   return (
-    <div className="phone-modal">
-      <div className="phone">
-        <div className="phone-bar">
-          <Smartphone size={12} />
-          <span>{formatClock(minutes)}</span>
+    <div className="phone-modal" hidden={!open}>
+      <div className="mobile-frame-wrap" style={{ width: MOBILE.w * scale, height: MOBILE.h * scale }}>
+        <div className="mobile-shell" ref={shell} style={{ transform: `scale(${scale})` }}>
+          <DeviceContext value="player">
+            <MobileOs key={day} />
+          </DeviceContext>
+          {open && <ScreenCursor width={MOBILE.w} height={MOBILE.h} />}
         </div>
-        <div className="phone-app">
-          <div className="phone-title">Food delivery</div>
-          {phase === 'order' && (
-            <div className="phone-card">
-              <UtensilsCrossed size={28} />
-              <div>
-                <strong>Daily meal</strong>
-                <span>Rice, beans, grilled chicken</span>
-                <span>R$ 24.90</span>
-              </div>
-            </div>
-          )}
-          {phase === 'food' && (
-            <div className="phone-card">
-              <Bike size={28} />
-              <div>
-                <strong>{arrived ? 'Order delivered' : 'Order on the way'}</strong>
-                <span>{arrived ? 'It is on the lobby table.' : 'It will be left in the lobby.'}</span>
-              </div>
-            </div>
-          )}
-          {phase !== 'order' && phase !== 'food' && <p className="phone-empty">No orders right now.</p>}
-        </div>
-        <div className="phone-keys">
-          {phase === 'order' && (
-            <span>
-              <kbd>E</kbd> Order
-            </span>
-          )}
-          <span>
-            <kbd>C</kbd> Close
-          </span>
-        </div>
+      </div>
+      <div className="modal-hint">
+        <kbd>C</kbd>
+        <span>Put the phone away</span>
       </div>
     </div>
   );

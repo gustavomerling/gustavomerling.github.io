@@ -1,4 +1,5 @@
 import { BOX_START, inApartment, type Placed, type Vec3 } from '../places';
+import { clueApp, storyClues } from '../clues';
 import type { Slice } from './types';
 
 // What can go in the hand.
@@ -42,6 +43,8 @@ export const createItemsSlice: Slice<ItemsSlice> = (set, get) => ({
   closeNote: () => {
     const { held, placed } = get();
     set({ modal: null });
+    // What came printed in the box counts as read.
+    for (const clue of storyClues(get().currentStory)) if (clueApp(clue) === 'box') get().findClue(clue.id);
     if (!held && !placed.note) set({ held: 'note' });
   },
 });

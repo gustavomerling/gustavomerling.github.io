@@ -7,6 +7,8 @@ import { accountDisplayName } from '../shared/account';
 import { ProcImage } from '../../../../photos/ProcImage';
 import { MonopolyLogo } from '../../../MonopolyLogo';
 import type { MonopolyId } from '../../../languages';
+import { usePublicItems } from '../../../../device/DeviceContext';
+import { LIFE_PEOPLE } from '../../../../device/publicLife';
 import { WORKNET_JOBS, WORKNET_PEOPLE } from './worknetData';
 
 interface WorknetAppProps {
@@ -40,14 +42,16 @@ export function WorknetApp({ mobile, sessionAccount, onSignIn, onOpenSite, palet
     return !term || text.toLowerCase().includes(term);
   };
 
+  const allJobs = usePublicItems(WORKNET_JOBS);
+  const allPeople = usePublicItems(WORKNET_PEOPLE, LIFE_PEOPLE);
   const jobs = useMemo(
-    () => WORKNET_JOBS.filter((j) => matches(`${j.title} ${j.company} ${j.location}`)),
+    () => allJobs.filter((j) => matches(`${j.title} ${j.company} ${j.location}`)),
     // query is the only reactive input; matches() reads it directly.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [query],
   );
   const people = useMemo(
-    () => WORKNET_PEOPLE.filter((p) => matches(`${p.name} ${p.headline}`)),
+    () => allPeople.filter((p) => matches(`${p.name} ${p.headline}`)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [query],
   );

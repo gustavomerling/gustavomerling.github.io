@@ -12,7 +12,7 @@ export function PlacedFood({ at }: { at: Placed }) {
   useInteractable(ref, {
     label: () => {
       if (useGame.getState().held) return null;
-      return inApartment(at.pos) ? 'Eat' : 'Pick up the iFood';
+      return inApartment(at.pos) ? 'Eat' : 'Pick up the food';
     },
     use: () => {
       const s = useGame.getState();

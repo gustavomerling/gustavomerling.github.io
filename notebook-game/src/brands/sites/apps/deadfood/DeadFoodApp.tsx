@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Bike, Clock, MapPin, Minus, Plus, Search, ShoppingBag, Star } from 'lucide-react';
+import { usePublicItems } from '../../../../device/DeviceContext';
+import { useDinnerOrder } from '../../../../device/useDinnerOrder';
 import { RouteMap } from '../shared/RouteMap';
 import { AccountAvatar } from '../shared/AccountAvatar';
 import { ProcImage } from '../../../../photos/ProcImage';
@@ -17,7 +19,9 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
   const [query, setQuery] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
   const [cart, setCart] = useState<Record<string, number>>({});
-  const [orders, setOrders] = useState<DeadFoodOrder[]>(DEAD_FOOD_ORDERS);
+  const [orders, setOrders] = useState<DeadFoodOrder[]>(usePublicItems(DEAD_FOOD_ORDERS));
+  const dinner = useDinnerOrder();
+  const [refused, setRefused] = useState<string | null>(null);
   const [cartRestaurantId, setCartRestaurantId] = useState<string | null>(null);
   const [pendingRestaurantId, setPendingRestaurantId] = useState<string | null>(null);
 
@@ -47,6 +51,7 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
 
   // Orders advance on their own — the customer watches, the courier rides.
   useEffect(() => {
+    if (dinner) return;
     const timer = setInterval(() => {
       setOrders((prev) => {
         const idx = prev.findIndex((o) => o.status !== 'Delivered');
@@ -58,7 +63,14 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
       });
     }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [dinner]);
+
+  // In the game the courier follows the routine: the order arrives when dinner is at the reception.
+  const arrived = dinner?.arrived;
+  useEffect(() => {
+    if (arrived === undefined) return;
+    setOrders((prev) => prev.map((o) => (o.status === 'Delivered' || !arrived ? o : { ...o, status: 'Delivered' })));
+  }, [arrived]);
 
   const openRestaurant = (id: string) => {
     if (cartCount > 0 && cartRestaurantId && cartRestaurantId !== id) {
@@ -71,8 +83,13 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
 
   const placeOrder = () => {
     if (!active || cartEntries.length === 0) return;
+    if (dinner) {
+      const problem = dinner.order(cartTotal, active.name);
+      setRefused(problem);
+      if (problem) return;
+    }
     const items = cartEntries.map((e) => `${e.qty}x ${e.dish.name}`).join(', ');
-    setOrders((prev) => [{ id: `o${Date.now()}`, restaurant: active.name, items, total: formatPrice(cartTotal), placed: 'now', status: 'Preparing' }, ...prev]);
+    setOrders((prev) => [{ id: `o${Date.now()}`, restaurant: active.name, items, total: formatPrice(cartTotal), placed: 'now', status: dinner ? 'On the way' : 'Preparing' }, ...prev]);
     setCart({});
     setCartRestaurantId(null);
     setActiveId(null);
@@ -200,6 +217,7 @@ export function DeadFoodApp({ mobile, onOpenSite, palette }: DeadFoodAppProps) {
                 ))}
                 <p className="bs-gs-row bs-ff-total"><span>Total</span><strong>{formatPrice(cartTotal)}</strong></p>
               </div>
+              {refused && <p className="bs-mail-error" role="alert">{refused}</p>}
               <button type="button" className="bs-gh-action bs-ride-cta" onClick={placeOrder}>Place order · {cartCount} item{cartCount > 1 ? 's' : ''}</button>
             </div>
           )}

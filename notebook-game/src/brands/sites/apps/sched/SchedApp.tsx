@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Clock, MapPin } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { MonopolyLogin } from '../MonopolyLogin';
-import { eventsOn, isoOf, monthGrid, SCHED_TODAY, WEEKDAYS } from './schedData';
+import { useDeviceItems } from '../../../../device/DeviceContext';
+import { isoOf, monthGrid, SCHED_EVENTS, SCHED_TODAY, WEEKDAYS } from './schedData';
 
 interface SchedAppProps {
   mobile: boolean;
@@ -23,6 +24,8 @@ export function SchedApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
   const [month, setMonth] = useState(2); // March 2026 (demo present)
   const [selectedIso, setSelectedIso] = useState(SCHED_TODAY);
 
+  const events = useDeviceItems('events', SCHED_EVENTS);
+  const eventsOn = (iso: string) => events.filter((e) => e.date === iso);
   const weeks = useMemo(() => monthGrid(year, month), [year, month]);
   const dayEvents = eventsOn(selectedIso);
 

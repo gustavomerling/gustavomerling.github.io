@@ -2,6 +2,7 @@ import { Laptop, Monitor, Moon, SwatchBook, Volume2, Wifi } from 'lucide-react';
 import { BrandLogo } from '../../brands/BrandLogo';
 import { getBrandPalette } from '../../brands/brandLookup';
 import { useGame } from '../../game/store';
+import { useDevice } from '../../device/DeviceContext';
 import type { OsProfile } from '../../game/slices/os';
 import { OS } from '../layout';
 
@@ -17,10 +18,12 @@ export function SettingsApp() {
   const openApp = useGame((s) => s.openApp);
   const tray = useGame((s) => s.osTray);
   const setTray = useGame((s) => s.setOsTray);
+  // Inside the game each notebook has one owner: profiles and the showcase stay on the preview route.
+  const inGame = useDevice() !== null;
 
   return (
     <div className="app-settings">
-      <div className="settings-section">
+      {!inGame && <div className="settings-section">
         <div className="settings-title">
           <Laptop size={13} />
           <span>Notebook profile</span>
@@ -39,7 +42,7 @@ export function SettingsApp() {
           ))}
         </div>
         <small className="settings-note">Switching profile closes open windows.</small>
-      </div>
+      </div>}
 
       <div className="settings-section">
         <div className="settings-row">
@@ -70,10 +73,12 @@ export function SettingsApp() {
             <Monitor size={10} /> by Legacy · {OS.w} × {OS.h}
           </small>
         </div>
-        <button type="button" className="ds-btn secondary" onClick={() => openApp('designsystem')}>
-          <SwatchBook size={12} />
-          Design System
-        </button>
+        {!inGame && (
+          <button type="button" className="ds-btn secondary" onClick={() => openApp('designsystem')}>
+            <SwatchBook size={12} />
+            Design System
+          </button>
+        )}
       </div>
     </div>
   );

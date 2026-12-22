@@ -51,7 +51,7 @@ export const COFFEE_MACHINE = { pos: [4.05, APT_Y, -4.55] as Vec3, size: [0.3, 0
 // Bed area that responds to E.
 export const BED_SPOT = { center: [2.4, APT_Y + 0.28, -3.85] as Vec3, size: [1.4, 0.56, 1.9] as Vec3 };
 
-// iFood table, at the reception.
+// Takeout table, at the reception.
 export const FOOD_SPOT: Placed = { pos: [9.5, FLOOR_Y.lobby + 0.751, 4.1], rotY: 0.3 };
 
 // The first day's box, in the hallway in front of the door.

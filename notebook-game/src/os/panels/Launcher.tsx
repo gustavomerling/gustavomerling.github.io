@@ -3,7 +3,8 @@ import { Search, Settings, SwatchBook } from 'lucide-react';
 import { useGame } from '../../game/store';
 import { ProcImage } from '../../photos/ProcImage';
 import { AppIcon } from '../AppIcon';
-import { APP_META, APP_ORDER } from '../appMeta';
+import { APP_META } from '../appMeta';
+import { useAppOrder } from '../useAppOrder';
 import { ownerName, PROFILE_LABEL } from '../profile';
 import { useDismiss } from './useDismiss';
 
@@ -14,6 +15,8 @@ export function Launcher() {
   const toggleStart = useGame((s) => s.toggleStart);
   const profile = useGame((s) => s.osProfile);
   const playerName = useGame((s) => s.playerName);
+  const sender = useGame((s) => s.currentStory?.sender);
+  const order = useAppOrder();
   const [filter, setFilter] = useState('');
   const close = useCallback(() => toggleStart(false), [toggleStart]);
 
@@ -25,8 +28,8 @@ export function Launcher() {
   if (!open) return null;
 
   const q = filter.trim().toLowerCase();
-  const apps = q ? APP_ORDER.filter((id) => APP_META[id].title.toLowerCase().includes(q)) : APP_ORDER;
-  const owner = ownerName(profile, playerName);
+  const apps = q ? order.filter((id) => APP_META[id].title.toLowerCase().includes(q)) : order;
+  const owner = ownerName(profile, playerName, sender);
 
   return (
     <div className="os-panel os-launcher">
@@ -67,9 +70,11 @@ export function Launcher() {
           <strong>{owner}</strong>
           <small>{PROFILE_LABEL[profile]}</small>
         </div>
-        <button type="button" className="os-round-btn" title="Design System" aria-label="Design System" onClick={() => openApp('designsystem')}>
-          <SwatchBook size={14} />
-        </button>
+        {order.includes('designsystem') && (
+          <button type="button" className="os-round-btn" title="Design System" aria-label="Design System" onClick={() => openApp('designsystem')}>
+            <SwatchBook size={14} />
+          </button>
+        )}
         <button type="button" className="os-round-btn" title="Settings" aria-label="Settings" onClick={() => openApp('settings')}>
           <Settings size={14} />
         </button>

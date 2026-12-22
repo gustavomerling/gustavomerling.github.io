@@ -1,6 +1,8 @@
-import { CLOCK, FOOD_DELAY, type Phase } from '../routine';
+import { CLOCK, FOOD_DELAY, formatClock, type Phase } from '../routine';
 import { FOOD_SPOT, WAKE, type SeatId } from '../places';
 import { playerBridge } from '../../player/playerBridge';
+import { nightBonus } from '../economy';
+import { writeSave } from '../save';
 import type { Slice } from './types';
 
 export interface DaySlice {
@@ -8,6 +10,8 @@ export interface DaySlice {
   phase: Phase;
   // Game clock, in minutes since 00:00.
   minutes: number;
+  // When the player drops with sleep: midnight, or later after a good dinner.
+  nightEnd: number;
   // Seated in front of a notebook.
   seat: SeatId | null;
   sit: (id: SeatId) => void;
@@ -17,7 +21,8 @@ export interface DaySlice {
   openBox: () => void;
   takeCoffee: () => void;
   drinkCoffee: () => void;
-  orderFood: () => void;
+  // Pays for dinner and calls the courier. false = not now or not enough money.
+  orderFood: (total: number, restaurant: string) => boolean;
   eat: () => void;
   sleep: () => void;
 }
@@ -28,6 +33,7 @@ export const createDaySlice: Slice<DaySlice> = (set, get) => ({
   day: 1,
   phase: 'box',
   minutes: CLOCK.wake,
+  nightEnd: CLOCK.midnight,
   seat: null,
 
   sit: (seat) => {
@@ -38,17 +44,18 @@ export const createDaySlice: Slice<DaySlice> = (set, get) => ({
   standUp: () => set({ seat: null }),
 
   tick: (dt) => {
-    const { phase, seat, minutes, showToast } = get();
+    const { phase, seat, minutes, nightEnd, workIndex, workTasks, showToast } = get();
     if (phase === 'work' && seat === 'work') {
-      const m = Math.min(minutes + dt * CLOCK.workRate, CLOCK.workEnd);
-      if (m < CLOCK.workEnd) return set({ minutes: m });
-      set({ minutes: m, phase: 'order', seat: null });
-      showToast('End of shift. Time to order iFood.');
+      const rate = workIndex >= workTasks.length ? CLOCK.idleRate : CLOCK.workRate;
+      const m = minutes + dt * rate;
+      if (m >= CLOCK.workEnd) return get().endShift();
+      set({ minutes: m });
+      get().openDueTask(m);
     } else if (phase === 'investigate' && seat === 'case') {
-      const m = Math.min(minutes + dt * CLOCK.nightRate, CLOCK.midnight);
-      if (m < CLOCK.midnight) return set({ minutes: m });
-      set({ minutes: m, phase: 'sleep' });
-      showToast('Midnight. Time to sleep.');
+      const m = Math.min(minutes + dt * CLOCK.nightRate, nightEnd);
+      if (m < nightEnd) return set({ minutes: m });
+      set({ minutes: m, phase: 'sleep', seat: null });
+      showToast('You cannot keep your eyes open. Go to bed.');
     }
   },
 
@@ -64,18 +71,20 @@ export const createDaySlice: Slice<DaySlice> = (set, get) => ({
   takeCoffee: () => set({ held: 'coffee' }),
   drinkCoffee: () => {
     set({ held: null, phase: 'work' });
+    get().startShift();
     get().showToast('Now, work.');
   },
 
-  orderFood: () => {
-    if (get().phase !== 'order') return;
-    set({ phase: 'food' });
+  orderFood: (total, restaurant) => {
+    if (get().phase !== 'order' || !get().spend('Takeout', restaurant, total)) return false;
+    set({ phase: 'food', nightEnd: CLOCK.midnight + nightBonus(total) });
     const day = get().day;
     later(FOOD_DELAY, () => {
       if (get().day !== day || get().phase !== 'food') return;
       set((s) => ({ placed: { ...s.placed, food: FOOD_SPOT } }));
-      get().showToast('The iFood arrived at the reception.');
+      get().showToast('Dinner arrived at the reception.');
     });
+    return true;
   },
 
   eat: () => {
@@ -84,20 +93,31 @@ export const createDaySlice: Slice<DaySlice> = (set, get) => ({
       delete placed.food;
       return { placed, phase: 'investigate' };
     });
-    get().showToast('Time to investigate.');
+    get().showToast(`Good dinner. You can stay awake until ${formatClock(get().nightEnd)}.`);
   },
 
   sleep: () => {
+    if (get().fade) return;
     const next = get().day + 1;
     set({ fade: `Day ${next}`, seat: null });
     later(1.4, () => {
       set((s) => {
         const placed = { ...s.placed };
         delete placed.food;
-        return { day: next, phase: 'coffee', minutes: CLOCK.wake, held: null, placed };
+        return { day: next, phase: 'coffee', minutes: CLOCK.wake, nightEnd: CLOCK.midnight, held: null, placed };
       });
       playerBridge.teleportTo(WAKE.pos, WAKE.yawDeg);
     });
-    later(2.8, () => set({ fade: null }));
+    later(2.8, () => {
+      const answered = get().reportPending !== null;
+      const closed = get().answerReport(next);
+      set({ fade: null, ...(closed ? { menuScreen: 'ending' as const } : {}) });
+      if (closed) return document.exitPointerLock?.();
+      if (answered) {
+        const { correct, total } = get().reportResults[0];
+        get().showToast(`The precinct answered: ${correct} of ${total} facts confirmed.`);
+      }
+      writeSave(get());
+    });
   },
 });

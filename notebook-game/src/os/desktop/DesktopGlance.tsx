@@ -9,9 +9,10 @@ import { useOsClock } from '../useOsClock';
 export function DesktopGlance({ realClock }: { realClock: boolean }) {
   const profile = useGame((s) => s.osProfile);
   const playerName = useGame((s) => s.playerName);
+  const sender = useGame((s) => s.currentStory?.sender);
   const wifi = useGame((s) => s.osTray.wifi);
   const clock = useOsClock(realClock);
-  const owner = ownerName(profile, playerName);
+  const owner = ownerName(profile, playerName, sender);
 
   return (
     <aside className="os-glance" aria-hidden>

@@ -11,7 +11,7 @@ export interface ConnectionEdge {
   kind: EdgeKind;
 }
 
-/** Builds the edges: keys (password, date) and the B.O. entries. */
+/** Builds the edges: keys (password, date) and the report entries. */
 export function buildEdges(chain: DiscoveryChain): ConnectionEdge[] {
   const edges: ConnectionEdge[] = [];
   for (const node of chain.nodes) {
@@ -19,12 +19,12 @@ export function buildEdges(chain: DiscoveryChain): ConnectionEdge[] {
       edges.push({
         from: node.lockedBy,
         to: node.id,
-        label: node.lockLabel ?? 'Pista',
+        label: node.lockLabel ?? 'Clue',
         kind: node.lockKind ?? 'clue',
       });
     }
     for (const dep of node.dependsOn ?? []) {
-      edges.push({ from: dep, to: node.id, label: 'Registra no B.O.', kind: 'final' });
+      edges.push({ from: dep, to: node.id, label: 'Goes into the report', kind: 'final' });
     }
   }
   return edges;

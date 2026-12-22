@@ -1,14 +1,7 @@
-import { SCREEN, SCREEN_FILL } from '../../game/places';
-
-/** HTML screen pixels per mouse pixel. Based on the real rect of the screen in the DOM. */
-export function cursorScale() {
-  const el = document.querySelector('.laptop-os, .os-screen');
-  if (el) {
-    const rect = el.getBoundingClientRect();
-    if (rect.width > 0) return SCREEN.px / rect.width;
-  }
-  const shown = SCREEN_FILL * Math.min(window.innerWidth, (window.innerHeight * 16) / 9);
-  return SCREEN.px / shown;
+/** HTML pixels of the screen (`width` wide) per mouse pixel, from its real rect in the DOM. */
+export function cursorScale(screen: Element | null, width: number) {
+  const shown = screen?.getBoundingClientRect().width ?? 0;
+  return shown > 0 ? width / shown : 1;
 }
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -34,6 +27,8 @@ function clickElement(el: Element) {
     el.focus();
     return;
   }
+  // As with a real click, leaving the field takes the focus away (and gives the keys back to the game).
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   // Lucide icons are SVG (not HTMLElement): walk up via closest to find the button.
   const btn = el.closest('button, [role="button"]');
   if (btn instanceof HTMLElement) { btn.click(); return; }
@@ -54,7 +49,7 @@ export function mirrorHoverRules() {
         add.push(`${r.selectorText.replace(/:hover/g, '.vhover')} { ${r.style.cssText} }`);
       }
     }
-    for (const rule of add) { try { sheet.insertRule(rule, sheet.cssRules.length); } catch { /* ignora */ } }
+    for (const rule of add) { try { sheet.insertRule(rule, sheet.cssRules.length); } catch { /* skip */ } }
   }
 }
 

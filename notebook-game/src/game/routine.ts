@@ -5,9 +5,14 @@ export const CLOCK = {
   wake: 8 * 60,
   workEnd: 18 * 60,
   midnight: 24 * 60,
-  /** 8am → 6pm in 5s and 6pm → midnight in 5s. */
-  workRate: (10 * 60) / 5,
-  nightRate: (6 * 60) / 5,
+  // Game minutes per real second: the shift lasts at most 2 min, the night at most 6.
+  workRate: (10 * 60) / 120,
+  nightRate: 1,
+  // With every task delivered the rest of the shift flies by.
+  idleRate: 200,
+  // Reading a new clue eats this much of the night, always leaving `lastRead` to finish it.
+  clueCost: 75,
+  lastRead: 20,
 } as const;
 
 // Seconds until the courier leaves the order in the lobby.

@@ -1,14 +1,53 @@
 import { useState } from 'react';
-import { useGame } from '../../game/store';
-import { FILE_SYSTEMS, findNode } from '../data/files';
+import { FileLock, StickyNote } from 'lucide-react';
+import { ClueGate } from '../../device/ClueGate';
+import { useDevice } from '../../device/DeviceContext';
+import { useClueLocked } from '../../device/useClue';
+import { useFileSystem } from '../../device/useFileSystem';
+import { NOTES_FOLDER } from '../../device/victimFiles';
+import { findNode, type FsNode } from '../data/files';
 
-// Text editor. With no file open, becomes a blank draft.
+// Text editor. With no file open it is a blank draft or, on the received notebook, the list of saved notes.
 export function NotesApp({ fileId }: { fileId?: string }) {
-  const profile = useGame((s) => s.osProfile);
-  const root = FILE_SYSTEMS[profile];
-  const node = fileId ? findNode(root, fileId) : null;
+  const root = useFileSystem();
+  const owner = useDevice();
+  const [picked, setPicked] = useState<string | null>(null);
+  const openId = picked ?? fileId;
+  const node = openId ? findNode(root, openId) : null;
   const file = node?.kind === 'file' ? node : null;
-  return <NoteEditor key={`${profile}:${fileId ?? 'new'}`} name={file?.name ?? 'Untitled'} initial={file?.content ?? ''} />;
+  const notes = findNode(root, NOTES_FOLDER);
+
+  if (!file && owner === 'victim' && notes?.kind === 'folder') return <NoteList notes={notes.children} onOpen={setPicked} />;
+
+  const editor = <NoteEditor key={file?.id ?? 'new'} name={file?.name ?? 'Untitled'} initial={file?.content ?? ''} />;
+  return file ? (
+    <ClueGate key={file.id} itemId={file.id}>
+      {editor}
+    </ClueGate>
+  ) : (
+    editor
+  );
+}
+
+function NoteList({ notes, onOpen }: { notes: FsNode[]; onOpen: (id: string) => void }) {
+  const isLocked = useClueLocked();
+  return (
+    <div className="app-notes">
+      <div className="app-toolbar">
+        <strong className="notes-name">Saved notes</strong>
+      </div>
+      <ul className="file-list">
+        {notes.map((note) => (
+          <li key={note.id}>
+            <button type="button" className="file-row" onClick={() => onOpen(note.id)}>
+              {isLocked(note.id) ? <FileLock size={15} /> : <StickyNote size={15} />}
+              <span>{note.name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 function NoteEditor({ name, initial }: { name: string; initial: string }) {

@@ -4,6 +4,7 @@ import { NOTE } from '../game/routine';
 import { useGame } from '../game/store';
 import { ProcImage } from '../photos/ProcImage';
 import { Wallpaper } from '../shell/Wallpaper';
+import { DEMO_SENDER } from './profile';
 import { useOsClock } from './useOsClock';
 
 // Sign-in screen of the inherited notebook: Enter checks the note password and unlocks the desktop.
@@ -11,6 +12,7 @@ export function LoginScreen() {
   const clock = useOsClock(false);
   const [value, setValue] = useState('');
   const [error, setError] = useState(false);
+  const owner = useGame((s) => s.currentStory?.sender) ?? DEMO_SENDER;
 
   const submit = () => {
     if (value.trim().toUpperCase() === NOTE.password) useGame.getState().unlockCase();
@@ -36,8 +38,8 @@ export function LoginScreen() {
           submit();
         }}
       >
-        <ProcImage kind="avatar" seed="Marina" alt="" className="os-login-avatar" />
-        <strong>Marina</strong>
+        <ProcImage kind="avatar" seed={owner} alt="" className="os-login-avatar" />
+        <strong>{owner}</strong>
         <div className={`os-login-field ${error ? 'error' : ''}`}>
           <Lock size={13} />
           <input

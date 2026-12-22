@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, Search, Send } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { MonopolyLogin } from '../MonopolyLogin';
+import { ClueGate } from '../../../../device/ClueGate';
+import { useDevice, useDeviceItems } from '../../../../device/DeviceContext';
+import { useClueLocked } from '../../../../device/useClue';
 import { AccountAvatar } from '../shared/AccountAvatar';
 import { CHATTO_CONVERSATIONS, type Conversation } from './chattoData';
 
@@ -17,8 +20,11 @@ interface ChattoAppProps {
 /** Chat web app: conversation list + chat pane behind the Glasshouse SSO. */
 export function ChattoApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette }: ChattoAppProps) {
   const [account, setAccount] = useState<string | null>(sessionAccount);
-  const [conversations, setConversations] = useState<Conversation[]>(CHATTO_CONVERSATIONS);
-  const [activeId, setActiveId] = useState<string | null>(mobile ? null : CHATTO_CONVERSATIONS[0].id);
+  const [conversations, setConversations] = useState<Conversation[]>(useDeviceItems('chats', CHATTO_CONVERSATIONS));
+  // In the game nothing opens by itself: reading a conversation may cost the night.
+  const inGame = useDevice() !== null;
+  const isLocked = useClueLocked();
+  const [activeId, setActiveId] = useState<string | null>(mobile || inGame ? null : CHATTO_CONVERSATIONS[0].id);
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
 
@@ -26,9 +32,9 @@ export function ChattoApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
     const term = query.trim().toLowerCase();
     if (!term) return conversations;
     return conversations.filter((c) =>
-      `${c.name} ${c.messages.map((m) => m.text).join(' ')}`.toLowerCase().includes(term),
+      `${c.name} ${isLocked(c.id) ? '' : c.messages.map((m) => m.text).join(' ')}`.toLowerCase().includes(term),
     );
-  }, [conversations, query]);
+  }, [conversations, query, isLocked]);
 
   const active = conversations.find((c) => c.id === activeId) ?? null;
 
@@ -94,7 +100,7 @@ export function ChattoApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
                   <span className="bs-chatto-time">{last?.time}</span>
                 </span>
                 <span className="bs-chatto-note">{conversation.note}</span>
-                <span className="bs-chatto-last">{last?.text}</span>
+                <span className="bs-chatto-last">{isLocked(conversation.id) ? 'Protected conversation' : last?.text}</span>
               </span>
               {conversation.unread > 0 && <span className="bs-mail-badge">{conversation.unread}</span>}
             </button>
@@ -119,6 +125,7 @@ export function ChattoApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
       </header>
 
       <div className="bs-chatto-messages">
+        <ClueGate key={active.id} itemId={active.id}>
         {active.messages.map((message, i) => (
           <div key={i} className={`bs-chatto-bubblewrap is-${message.from}`}>
             <p className="bs-chatto-bubble">{message.text}</p>
@@ -128,6 +135,7 @@ export function ChattoApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
             </span>
           </div>
         ))}
+        </ClueGate>
       </div>
 
       <form

@@ -3,6 +3,7 @@ import { Heart, MapPin, RotateCcw, Sparkles, X } from 'lucide-react';
 import { ProcImage } from '../../../../photos/ProcImage';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { MonopolyLogin } from '../MonopolyLogin';
+import { usePublicItems } from '../../../../device/DeviceContext';
 import { MATCHA_CANDIDATES, type MatchaCandidate } from './matchaData';
 
 interface MatchaAppProps {
@@ -21,7 +22,8 @@ export function MatchaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palett
   const [matches, setMatches] = useState<MatchaCandidate[]>([]);
   const [lastMatch, setLastMatch] = useState<string | null>(null);
 
-  const candidate = MATCHA_CANDIDATES[index] ?? null;
+  const candidates = usePublicItems(MATCHA_CANDIDATES);
+  const candidate = candidates[index] ?? null;
 
   const react = (liked: boolean) => {
     if (!candidate) return;

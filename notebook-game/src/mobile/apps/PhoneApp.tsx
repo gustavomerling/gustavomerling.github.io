@@ -4,6 +4,7 @@ import { CallScreen } from './phone/CallScreen';
 import { Contacts } from './phone/Contacts';
 import { Keypad } from './phone/Keypad';
 import { Recents } from './phone/Recents';
+import { usePublicItems } from '../../device/DeviceContext';
 import { INITIAL_CALLS, formatDuration, type CallRecord } from './phone/phoneData';
 
 type Tab = 'keypad' | 'recents' | 'contacts';
@@ -18,7 +19,7 @@ const TABS: { id: Tab; label: string; icon: typeof Clock }[] = [
 export function PhoneApp() {
   const [tab, setTab] = useState<Tab>('keypad');
   const [number, setNumber] = useState('');
-  const [calls, setCalls] = useState<CallRecord[]>(INITIAL_CALLS);
+  const [calls, setCalls] = useState<CallRecord[]>(usePublicItems(INITIAL_CALLS));
   const [active, setActive] = useState<{ name: string; number: string } | null>(null);
 
   const endCall = (seconds: number, answered: boolean) => {

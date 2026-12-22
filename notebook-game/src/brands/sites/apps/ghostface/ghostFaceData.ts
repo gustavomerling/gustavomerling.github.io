@@ -88,8 +88,8 @@ export const GHOSTFACE_WEIRD_COMMENTS: GhostFaceComment[] = [
 ];
 
 /** Authors/groups that surface the strange comments (never the user). */
-export function drawWeirdComments(count = 3): GhostFaceComment[] {
-  const pool = [...GHOSTFACE_WEIRD_COMMENTS];
+export function drawWeirdComments(from: GhostFaceComment[] = GHOSTFACE_WEIRD_COMMENTS, count = 3): GhostFaceComment[] {
+  const pool = [...from];
   const drawn: GhostFaceComment[] = [];
   while (drawn.length < count && pool.length > 0) {
     const i = Math.floor(Math.random() * pool.length);

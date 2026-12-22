@@ -3,6 +3,8 @@ import { BROWSER_HISTORY_SEED, SITE_BY_ID, searchSites, siteByAddress, type Site
 import { brandSiteSubjectById, buildGenericSite, monopolySiteSubjectById } from '../brands/sites/genericSite';
 import { buildMonopolySite } from '../brands/sites/monopolySite';
 import { entryForApp, entryForBrand, type MonopolyAppEntry } from '../brands/sites/apps/monopolyApps';
+import { useDevice, useDeviceItems } from '../device/DeviceContext';
+import { ownerSessions } from '../device/sessions';
 import type { SiteSubject } from '../brands/sites/siteTypes';
 import type { MonopolyId } from '../brands/languages';
 
@@ -18,6 +20,8 @@ export interface HistoryItem {
   time: string;
   title: string;
   siteId: string;
+  /** Entry that is a clue of the story (item id): only the History page shows it. */
+  clue?: string;
 }
 
 const HOME_ENTRY: NavEntry = { mode: 'home', siteId: null, query: '' };
@@ -40,12 +44,13 @@ export function useBrowser(opts: BrowserOptions = {}) {
   const [index, setIndex] = useState(0);
   const [address, setAddress] = useState('');
   const [queryInput, setQueryInput] = useState('');
-  const [history, setHistory] = useState<HistoryItem[]>(() => [...BROWSER_HISTORY_SEED]);
+  const [history, setHistory] = useState<HistoryItem[]>(useDeviceItems('history', BROWSER_HISTORY_SEED));
   const [activeSubject, setActiveSubject] = useState<SiteSubject | null>(null);
   const [openAppId, setOpenAppId] = useState<string | null>(null);
   const [startInGame] = useState(false);
   const [postRequest, setPostRequest] = useState<{ appId: string; itemId: string; nonce: number } | null>(null);
-  const [ownSessions, setOwnSessions] = useState<BrowserSessions>({});
+  const owner = useDevice();
+  const [ownSessions, setOwnSessions] = useState<BrowserSessions>(() => ownerSessions(owner));
   const sessions = opts.sessions ?? ownSessions;
   const setSession = (monopolyId: MonopolyId, email: string | null) => {
     if (opts.onSession) return opts.onSession(monopolyId, email);

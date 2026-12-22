@@ -1,5 +1,6 @@
 import { Delete, Phone, UserPlus } from 'lucide-react';
-import { contactByNumber } from './phoneData';
+import { usePublicItems } from '../../../device/DeviceContext';
+import { CONTACTS, contactByNumber } from './phoneData';
 
 const KEYS: [string, string][] = [
   ['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'],
@@ -13,7 +14,8 @@ interface KeypadProps {
 }
 
 export function Keypad({ number, onChange, onCall }: KeypadProps) {
-  const match = contactByNumber(number);
+  const contacts = usePublicItems(CONTACTS);
+  const match = contactByNumber(contacts, number);
   return (
     <div className="m-keypad-view">
       <div className="m-phone-display">

@@ -9,7 +9,8 @@ export function laptopLabel(id: SeatId): string | null {
   // noroutine: always allows use
   if (s.noroutine) return id === 'work' ? 'Work' : 'Investigate';
   if (id === 'work') return s.phase === 'work' ? 'Work' : null;
-  return s.phase === 'investigate' || s.phase === 'sleep' ? 'Investigate' : null;
+  // Past bedtime only the bed answers.
+  return s.phase === 'investigate' ? 'Investigate' : null;
 }
 
 export function coffeeLabel(): string | null {
@@ -19,5 +20,6 @@ export function coffeeLabel(): string | null {
 
 export function bedLabel(): string | null {
   const s = useGame.getState();
-  return s.phase === 'sleep' && !s.held ? 'Sleep' : null;
+  // The night can end early: the report, for one, is only answered in the morning.
+  return (s.phase === 'sleep' || s.phase === 'investigate') && !s.held ? 'Sleep' : null;
 }

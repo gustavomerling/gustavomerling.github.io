@@ -1,3 +1,4 @@
+import { debugParams } from '../../game/debugParams';
 import { useGame } from '../../game/store';
 import { generateStory, type Difficulty } from '../../game/story';
 
@@ -10,11 +11,13 @@ const DIFFICULTIES: { id: Difficulty; label: string; desc: string }[] = [
 
 export function DifficultyScreen() {
   const showStory = useGame((s) => s.showStory);
+  const startGame = useGame((s) => s.startGame);
   const showMainMenu = useGame((s) => s.showMainMenu);
 
   const handleSelect = (difficulty: Difficulty) => {
-    const story = generateStory(difficulty);
-    showStory(story);
+    showStory(generateStory(difficulty, useGame.getState().playerName));
+    // The preview tells the whole solution: only developers see it.
+    if (!debugParams.devmode) startGame();
   };
 
   return (

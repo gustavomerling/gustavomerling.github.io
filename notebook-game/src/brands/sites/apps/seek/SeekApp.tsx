@@ -3,6 +3,7 @@ import { ArrowLeft, Newspaper, Search, TrendingUp } from 'lucide-react';
 import { BrandLogo } from '../../../BrandLogo';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { paletteFor } from '../../../palettes';
+import { useDeviceItems } from '../../../../device/DeviceContext';
 import { BEACON_ARTICLES } from '../beacon/beaconData';
 import { PLAZA_TOPICS } from '../plaza/plazaData';
 import { SEEK_TRENDING, searchSeek, type SeekEntry } from './seekIndex';
@@ -40,19 +41,21 @@ function hits(text: string, terms: string[]): boolean {
 export function SeekApp({ mobile, onOpenBrand, onOpenSeekTarget, onOpenSite, palette }: SeekAppProps) {
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState<string | null>(null);
+  const articles = useDeviceItems('articles', BEACON_ARTICLES);
+  const topics = useDeviceItems('topics', PLAZA_TOPICS);
   const [dropOpen, setDropOpen] = useState(false);
 
   const terms = termsOf(query);
   const appResults = useMemo(() => searchSeek(query), [query]);
   const newsResults = useMemo(
-    () => BEACON_ARTICLES.filter((a) => hits(`${a.title} ${a.dek} ${a.byline} ${a.section} ${a.body.join(' ')}`, terms)),
+    () => articles.filter((a) => hits(`${a.title} ${a.dek} ${a.byline} ${a.section} ${a.body.join(' ')}`, terms)),
     // terms derived from query; recompute when query changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [query],
   );
   const forumResults = useMemo(
     () =>
-      PLAZA_TOPICS.filter((t) =>
+      topics.filter((t) =>
         hits(`${t.title} ${t.teaser} ${t.author} ${t.category} ${t.body.join(' ')} ${t.thread.map((r) => r.body).join(' ')}`, terms),
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -67,8 +70,8 @@ export function SeekApp({ mobile, onOpenBrand, onOpenSeekTarget, onOpenSite, pal
 
   const submittedTerms = termsOf(submitted ?? '');
   const submittedApps = useMemo(() => searchSeek(submitted ?? ''), [submitted]);
-  const submittedNews = BEACON_ARTICLES.filter((a) => submitted !== null && hits(`${a.title} ${a.dek} ${a.byline} ${a.section} ${a.body.join(' ')}`, submittedTerms));
-  const submittedForum = PLAZA_TOPICS.filter((t) => submitted !== null && hits(`${t.title} ${t.teaser} ${t.author} ${t.category} ${t.body.join(' ')} ${t.thread.map((r) => r.body).join(' ')}`, submittedTerms));
+  const submittedNews = articles.filter((a) => submitted !== null && hits(`${a.title} ${a.dek} ${a.byline} ${a.section} ${a.body.join(' ')}`, submittedTerms));
+  const submittedForum = topics.filter((t) => submitted !== null && hits(`${t.title} ${t.teaser} ${t.author} ${t.category} ${t.body.join(' ')} ${t.thread.map((r) => r.body).join(' ')}`, submittedTerms));
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();

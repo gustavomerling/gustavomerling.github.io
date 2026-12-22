@@ -5,6 +5,7 @@ import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import type { DirectionalLight, Group, HemisphereLight } from 'three';
 import { PLAYER_LAYER } from '../../game/constants';
 import { useGame } from '../../game/store';
+import { useShadowQuality } from '../parts/useShadowQuality';
 import { SUN_DISTANCE, SUN_TARGET, skyAt, skyNow } from './skyState';
 import { Moon } from './Moon';
 
@@ -28,6 +29,7 @@ export function DayNight() {
     u.mieDirectionalG.value = 0.82;
     return s;
   }, []);
+  const shadows = useShadowQuality(sun, 2048);
   const lastMinutes = useRef(-1);
 
   useLayoutEffect(() => {
@@ -76,8 +78,7 @@ export function DayNight() {
       <hemisphereLight ref={hemi} />
       <directionalLight
         ref={sun}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
+        castShadow={shadows}
         shadow-bias={0}
         shadow-normalBias={0.008}
       />

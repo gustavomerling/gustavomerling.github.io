@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useGame } from '../../game/store';
 import { AppIcon } from '../AppIcon';
-import { APP_META, APP_ORDER, type AppId } from '../appMeta';
+import { APP_META, type AppId } from '../appMeta';
+import { useAppOrder } from '../useAppOrder';
 
 // Shortcuts down the left of the desktop: click selects, double click opens.
 export function DesktopIcons() {
+  const order = useAppOrder();
   const openApp = useGame((s) => s.openApp);
   const [selected, setSelected] = useState<AppId | null>(null);
 
@@ -19,7 +21,7 @@ export function DesktopIcons() {
 
   return (
     <div className="os-desktop-icons">
-      {APP_ORDER.map((id) => (
+      {order.map((id) => (
         <button
           key={id}
           type="button"

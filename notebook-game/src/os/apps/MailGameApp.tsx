@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { MailCheck, RotateCcw } from 'lucide-react';
 import { makeMailGame, MAIL_GAME_ROUND, type MailQuestion } from '../data/mailGame';
+import type { WorkGameProps } from '../work/workGame';
 import { MailGameReply, type MailGameReplyState } from './MailGameReply';
 
 // Work minigame: read 3 procedural emails and choose the correct reply for each.
-export function MailGameApp() {
+export function MailGameApp({ onDeliver }: WorkGameProps) {
   const [mails, setMails] = useState<MailQuestion[]>(() => makeMailGame());
   const [step, setStep] = useState(0);
   const [picks, setPicks] = useState<number[]>([]);
@@ -28,8 +29,8 @@ export function MailGameApp() {
       <div className="app-mailgame">
         <div className="app-toolbar">
           <MailCheck size={14} />
-          <strong>E-mail game</strong>
-          <span className="mailgame-progress">Resultado</span>
+          <strong>{onDeliver ? 'Inbox' : 'E-mail game'}</strong>
+          <span className="mailgame-progress">Result</span>
         </div>
         <div className="mailgame-result">
           <strong className={hits === MAIL_GAME_ROUND ? 'mailgame-ok' : 'mailgame-bad'}>
@@ -38,14 +39,20 @@ export function MailGameApp() {
           <p>
             {hits === MAIL_GAME_ROUND
               ? 'Inbox cleared. Good job!'
-              : 'Some replies do not match what the sender asked. Try again.'}
+              : 'Some replies do not match what the sender asked.'}
           </p>
         </div>
         <div className="app-statusbar">
           <span>End of round.</span>
-          <button type="button" className="text-btn" onClick={restart}>
-            <RotateCcw size={10} /> New emails
-          </button>
+          {onDeliver ? (
+            <button type="button" className="text-btn" onClick={() => onDeliver(hits / MAIL_GAME_ROUND)}>
+              Deliver
+            </button>
+          ) : (
+            <button type="button" className="text-btn" onClick={restart}>
+              <RotateCcw size={10} /> New emails
+            </button>
+          )}
         </div>
       </div>
     );
@@ -73,14 +80,14 @@ export function MailGameApp() {
     <div className="app-mailgame">
       <div className="app-toolbar">
         <MailCheck size={14} />
-        <strong>E-mail game</strong>
+        <strong>{onDeliver ? 'Inbox' : 'E-mail game'}</strong>
         <span className="mailgame-progress">
           Email {step + 1} of {MAIL_GAME_ROUND}
         </span>
       </div>
       <div className="mailgame-view">
         <div className="mailgame-meta">
-          <span>De: {current.from}</span>
+          <span>From: {current.from}</span>
           <span>{current.time}</span>
         </div>
         <strong className="mailgame-subject">{current.subject}</strong>

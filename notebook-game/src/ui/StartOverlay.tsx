@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import { useGame } from '../game/store';
 
 const CONTROLS: [string, string][] = [
@@ -15,9 +16,15 @@ export function StartOverlay() {
   const locked = useGame((s) => s.locked);
   const consoleOpen = useGame((s) => s.consoleOpen);
   const menuScreen = useGame((s) => s.menuScreen);
-  
+  const showGraphics = useGame((s) => s.showGraphics);
   if (locked || consoleOpen || menuScreen) return null;
-  
+
+  // A click that reaches the document locks the mouse and starts: these buttons keep it.
+  const run = (action: () => void) => (e: MouseEvent) => {
+    e.stopPropagation();
+    action();
+  };
+
   return (
     <div className="overlay" id="start-overlay">
       <h1>Box with no sender</h1>
@@ -30,6 +37,14 @@ export function StartOverlay() {
           </li>
         ))}
       </ul>
+      <div className="pause-actions">
+        <button type="button" onClick={run(showGraphics)}>
+          Graphics
+        </button>
+        <button type="button" onClick={run(() => window.location.reload())}>
+          Main menu
+        </button>
+      </div>
     </div>
   );
 }

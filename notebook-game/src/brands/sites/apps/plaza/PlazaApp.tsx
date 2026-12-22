@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Clock, Eye, Lock, MessageSquare, Pin, Plus, Search } from 'lucide-react';
+import { useDeviceItems } from '../../../../device/DeviceContext';
 import { AccountAvatar } from '../shared/AccountAvatar';
 import { accountDisplayName, rememberedAccountEmail } from '../shared/account';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
@@ -23,7 +24,7 @@ interface PlazaAppProps {
 
 /** Forum web app: Daily Leak's public forum. No login; locked posts open with the press code. */
 export function PlazaApp({ mobile, onOpenSite, palette, initialTopicId, initialPostNonce }: PlazaAppProps) {
-  const [topics, setTopics] = useState<PlazaTopic[]>(PLAZA_TOPICS);
+  const [topics, setTopics] = useState<PlazaTopic[]>(useDeviceItems('topics', PLAZA_TOPICS));
   const [unlocked, setUnlocked] = useState<ReadonlySet<string>>(new Set());
   const [activeId, setActiveId] = useState<string | null>(null);
   const [category, setCategory] = useState<'All' | PlazaCategory>('All');

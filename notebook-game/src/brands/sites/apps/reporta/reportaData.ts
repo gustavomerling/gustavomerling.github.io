@@ -35,9 +35,6 @@ export interface ReportLevelInfo {
   label: string;
   /** Blank count from DifficultyScreen, shown on the level chips. */
   blanks: number;
-  /** Narrative textarea height in rows. */
-  narrativeRows: number;
-  narrativeMin: number;
   types: string[];
 }
 
@@ -45,65 +42,26 @@ export const REPORT_LEVELS: Record<ReportLevel, ReportLevelInfo> = {
   easy: {
     label: 'Easy',
     blanks: 2,
-    narrativeRows: 3,
-    narrativeMin: 10,
     types: ['Theft', 'Traffic accident', 'Other'],
   },
   normal: {
     label: 'Normal',
     blanks: 5,
-    narrativeRows: 5,
-    narrativeMin: 30,
     types: ['Theft', 'Missing person', 'Fraud', 'Traffic accident', 'Vandalism', 'Other'],
   },
   hard: {
     label: 'Hard',
     blanks: 9,
-    narrativeRows: 7,
-    narrativeMin: 80,
     types: ['Theft', 'Missing person', 'Fraud', 'Traffic accident', 'Vandalism', 'Break-in', 'Noise complaint', 'Suspicious vehicle', 'Other'],
   },
   master: {
     label: 'Master',
     blanks: 14,
-    narrativeRows: 10,
-    narrativeMin: 150,
     types: ['Theft', 'Missing person', 'Fraud', 'Traffic accident', 'Vandalism', 'Break-in', 'Noise complaint', 'Suspicious vehicle', 'Missing document', 'Disputed transfer', 'Witness statement', 'Other'],
   },
 };
 
 export const REPORT_LEVEL_ORDER: ReportLevel[] = ['easy', 'normal', 'hard', 'master'];
-
-/** Autocomplete vocabularies for the ELECTRONIC POLICE REPORT form (mirrors the game story lists). */
-export const REPORT_AUTOCOMPLETE = {
-  subjects: ['Disappearance', 'Theft', 'Fraud', 'Traffic accident', 'Vandalism', 'Break-in', 'Missing document', 'Disputed transfer', 'Witness statement'],
-  people: ['Andre', 'Marina', 'Henrique Salles', 'Leticia Nunes', 'Carlos', 'Ana', 'Beatriz', 'Marina V.', 'Unknown'],
-  whatHappened: [
-    'discovered a fraud and had to disappear',
-    'faked his own death and lives under another name',
-    'faked her own death and lives under another name',
-    'changed his name and moved to another country',
-    'changed her name and moved to another country',
-    'fled a debt to loan sharks',
-    'was forced to disappear due to threats',
-    'discovered a dangerous secret',
-    'left everything behind by choice',
-  ],
-  reasons: ['blackmail', 'family secret', 'money', 'jealousy', 'an inheritance', 'fear of being exposed', 'revenge', 'protecting someone else', 'gambling debt', 'discovered fraud'],
-  responsible: ['Leticia Nunes', 'Henrique Salles', 'Otavio Braga', 'Murilo Campos', 'Ricardo Fonseca', 'Alberto Neves', 'Vanda Moreira', 'Sandra Costa', 'Patricia Lima', 'Monica Vieira', 'Unknown'],
-  roles: ['teacher', 'neighbor', 'coworker', 'brother', 'sister', 'cousin', 'best friend', 'accountant', 'lawyer', 'boss', 'bank manager', 'doctor'],
-  dates: ['June 30', 'March 14', 'August 2', 'October 23', 'January 9', 'December 17', '03/14'],
-  places: ['at the office', 'in the building parking lot', 'at the bus station', 'in the apartment itself', 'at the subway exit', 'at a downtown cafe', 'Palm Street, 120', 'Central Office, 5th floor'],
-  methods: ['using a fake account', 'erasing bank records', 'forging a signature', 'altering contracts', 'cloning documents', 'intercepting emails', 'manipulating digital files'],
-  falseClues: [
-    'a neighbor with strange behavior (suffered the same scam)',
-    'an ex with a history of threats (was out of the country and has an alibi)',
-    'a coworker who lied about their whereabouts (lied for another personal reason)',
-    'an anonymous threatening account (was just a common internet scam)',
-  ],
-  currentLocations: ['southern Brazil', 'Portugal', 'Argentina', 'inland Minas', 'Canada', 'Chile', 'Spain', 'Uruguay'],
-  proofs: ['the deleted emails from the secondary account', 'the hidden spreadsheet "Backup_2019"', 'a two-minute voice message', 'the hidden folder "Old_photos"', 'the browser history from March 14', 'the international transfer record'],
-} as const;
 
 export const REPORTA_PRECINCTS = [
   'Precinct 1 — Central',

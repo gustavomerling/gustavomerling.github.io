@@ -8,6 +8,10 @@ import { createUiSlice } from './slices/ui';
 import { createConsoleSlice } from './slices/console';
 import { createOsSlice } from './slices/os';
 import { createMenuSlice } from './slices/menu';
+import { createMoneySlice } from './slices/money';
+import { createWorkSlice } from './slices/work';
+import { createCaseSlice } from './slices/case';
+import { createGraphicsSlice } from './slices/graphics';
 
 export const useGame = create<GameState>()((...a) => ({
   ...createDoorsSlice(...a),
@@ -18,4 +22,8 @@ export const useGame = create<GameState>()((...a) => ({
   ...createConsoleSlice(...a),
   ...createOsSlice(...a),
   ...createMenuSlice(...a),
+  ...createMoneySlice(...a),
+  ...createWorkSlice(...a),
+  ...createCaseSlice(...a),
+  ...createGraphicsSlice(...a),
 }));

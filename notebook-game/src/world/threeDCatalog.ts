@@ -84,7 +84,7 @@ export const ASSETS: AssetDef[] = [
   { id: 'box', label: 'Delivery box', group: 'items', Component: BoxModel, props: { w: 0.5, d: 0.42 }, dist: 1.4 },
   { id: 'note', label: 'Note', group: 'items', Component: NoteModel, props: { w: 0.15, d: 0.1 }, dist: 0.7 },
   { id: 'coffee', label: 'Coffee cup', group: 'items', Component: CupModel, props: { w: 0.09, d: 0.09 }, dist: 0.5 },
-  { id: 'food', label: 'iFood bag', group: 'items', Component: FoodModel, props: { w: 0.26, d: 0.16 }, dist: 1.1 },
+  { id: 'food', label: 'Takeout bag', group: 'items', Component: FoodModel, props: { w: 0.26, d: 0.16 }, dist: 1.1 },
 ];
 
 /** Height the /3d camera aims at for an asset. */

@@ -1,0 +1,17 @@
+/* Clues inside the brand apps: protected records and the cards that hold them. */
+.clue-cards { margin: 0 0 16px; padding: 12px; border: 1px solid rgba(20, 20, 40, 0.14); border-radius: 12px; background: #fff; color: #1b1b28; }
+.clue-cards h3 { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
+.clue-card { border-top: 1px solid rgba(20, 20, 40, 0.1); }
+.clue-card-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 2px; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.clue-card-head:hover { text-decoration: underline; }
+.clue-card-head > span { flex: 1; }
+.clue-card-body { padding: 2px 2px 12px 24px; font-size: 13px; line-height: 1.5; }
+.clue-card-body p { margin: 0; overflow-wrap: anywhere; }
+
+.clue-gate { display: flex; flex-direction: column; gap: 8px; max-width: 320px; padding: 4px 0; font-size: 13px; }
+.clue-gate p { display: flex; align-items: center; gap: 6px; margin: 0; }
+.clue-gate-row { display: flex; gap: 6px; }
+.clue-gate-row input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid rgba(20, 20, 40, 0.3); border-radius: 8px; background: #fff; color: #1b1b28; font: inherit; }
+.clue-gate-row button { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border: 0; border-radius: 8px; background: #26263a; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.clue-gate-row button:disabled { opacity: 0.45; }
+.clue-gate .clue-gate-error { color: #b3261e; }

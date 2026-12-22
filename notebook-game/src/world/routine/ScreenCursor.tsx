@@ -1,23 +1,26 @@
 import { useEffect, useRef } from 'react';
 import { MousePointer2 } from 'lucide-react';
-import { SCREEN } from '../../game/places';
 import { clamp, clickAt, cursorScale, mirrorHoverRules, scrollAt, setVirtualHover } from './cursorMath';
 
-const H = (SCREEN.px * 9) / 16;
+interface ScreenCursorProps {
+  /** Size of the screen in its own HTML pixels. */
+  width: number;
+  height: number;
+}
 
 /**
- * Virtual cursor for notebook screens: the real mouse is locked, so movement becomes position
+ * Virtual cursor for the notebook and phone screens: the real mouse is locked, so movement becomes position
  * of this cursor in the HTML. Click focuses a field or triggers a button under the tip; synthetic
  * pointerdown/move/up allow dragging windows and focusing the clicked window.
  */
-export function ScreenCursor() {
+export function ScreenCursor({ width, height }: ScreenCursorProps) {
   const ref = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   
   const TIP_RATIO = 3 / 24;
 
   useEffect(() => {
-    const p = { x: SCREEN.px / 2, y: H / 2 };
+    const p = { x: width / 2, y: height / 2 };
     let dragging = false;
     const draw = () => {
       if (ref.current) ref.current.style.transform = `translate(${p.x}px, ${p.y}px)`;
@@ -52,9 +55,9 @@ export function ScreenCursor() {
     };
 
     const onMove = (e: MouseEvent) => {
-      const k = cursorScale();
-      p.x = clamp(p.x + e.movementX * k, 0, SCREEN.px - 2);
-      p.y = clamp(p.y + e.movementY * k, 0, H - 2);
+      const k = cursorScale(containerRef.current, width);
+      p.x = clamp(p.x + e.movementX * k, 0, width - 2);
+      p.y = clamp(p.y + e.movementY * k, 0, height - 2);
       draw();
       const t = tip();
       setVirtualHover(t.x, t.y);
@@ -88,8 +91,8 @@ export function ScreenCursor() {
       window.removeEventListener('mouseup', onUp);
       window.removeEventListener('wheel', onWheel);
     };
-  }, []);
-  
+  }, [width, height]);
+
   return (
     <div ref={containerRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
       <div ref={ref} className="screen-cursor">

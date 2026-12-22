@@ -5,6 +5,8 @@ import { ProcImage } from '../../../../photos/ProcImage';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { MonopolyLogin } from '../MonopolyLogin';
 import { PICTA_POSTS, PICTA_STORIES, type PictaPost } from './pictaData';
+import { usePublicItems } from '../../../../device/DeviceContext';
+import { LIFE_PICTURES, LIFE_STORIES } from '../../../../device/publicLife';
 import { AccountAvatar } from '../shared/AccountAvatar';
 import { accountDisplayName } from '../shared/account';
 
@@ -20,10 +22,11 @@ interface PictaAppProps {
 /** Exposure web app: stories row + photo feed with like/save behind the Glasshouse SSO. */
 export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette }: PictaAppProps) {
   const [account, setAccount] = useState<string | null>(sessionAccount);
+  const stories = usePublicItems(PICTA_STORIES, LIFE_STORIES);
   const [query, setQuery] = useState('');
   const [liked, setLiked] = useState<ReadonlySet<string>>(new Set());
   const [saved, setSaved] = useState<ReadonlySet<string>>(new Set());
-  const [feedPosts, setFeedPosts] = useState<PictaPost[]>(PICTA_POSTS);
+  const [feedPosts, setFeedPosts] = useState<PictaPost[]>(usePublicItems(PICTA_POSTS, LIFE_PICTURES));
   const [viewingStory, setViewingStory] = useState<number | null>(null);
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [captionDraft, setCaptionDraft] = useState('');
@@ -39,11 +42,11 @@ export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
   useEffect(() => {
     if (viewingStory === null) return;
     const timer = setTimeout(() => {
-      if (viewingStory >= PICTA_STORIES.length - 1) setViewingStory(null);
+      if (viewingStory >= stories.length - 1) setViewingStory(null);
       else setViewingStory(viewingStory + 1);
     }, 5000);
     return () => clearTimeout(timer);
-  }, [viewingStory]);
+  }, [viewingStory, stories.length]);
 
   const posts = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -83,7 +86,7 @@ export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
 
   const stepStory = (delta: number) =>
     setViewingStory((current) =>
-      current === null ? null : (current + delta + PICTA_STORIES.length) % PICTA_STORIES.length,
+      current === null ? null : (current + delta + stories.length) % stories.length,
     );
 
   const toggle = (set: ReadonlySet<string>, id: string, apply: (next: ReadonlySet<string>) => void) => {
@@ -131,12 +134,12 @@ export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
       </header>
 
       <div className="bs-picta-stories" aria-label="Stories">
-        {PICTA_STORIES.map((story) => (
+        {stories.map((story) => (
           <button
             key={story.user}
             type="button"
             className="bs-picta-story bs-picta-storybutton"
-            onClick={() => setViewingStory(PICTA_STORIES.indexOf(story))}
+            onClick={() => setViewingStory(stories.indexOf(story))}
             aria-label={`View ${story.user}'s story`}
           >
             <span className="bs-picta-storyring" style={{ background: story.gradient }} aria-hidden>
@@ -245,24 +248,24 @@ export function PictaApp({ mobile, sessionAccount, onSignIn, onOpenSite, palette
           className="bs-picta-viewer"
           role="dialog"
           aria-modal="true"
-          aria-label={`${PICTA_STORIES[viewingStory].user}'s story`}
+          aria-label={`${stories[viewingStory].user}'s story`}
           onClick={(e) => { if (e.target === e.currentTarget) setViewingStory(null); }}
         >
           <div className="bs-picta-viewerpanel" ref={viewerRef}>
             <div className="bs-picta-storymedia">
-              <ProcImage kind="photo" seed={`story:${PICTA_STORIES[viewingStory].user}`} alt={`${PICTA_STORIES[viewingStory].user}'s story photo`} />
+              <ProcImage kind="photo" seed={`story:${stories[viewingStory].user}`} alt={`${stories[viewingStory].user}'s story photo`} />
               <button type="button" className="bs-picta-tapzone is-left" onClick={() => stepStory(-1)} aria-label="Previous story" />
               <button type="button" className="bs-picta-tapzone is-right" onClick={() => stepStory(1)} aria-label="Next story" />
               <div className="bs-picta-storybars" aria-hidden>
-                {PICTA_STORIES.map((story, i) => (
+                {stories.map((story, i) => (
                   <span key={story.user} className={`bs-picta-storybar${i < viewingStory ? ' is-done' : ''}${i === viewingStory ? ' is-current' : ''}`}>
                     {i === viewingStory && <i key={viewingStory} />}
                   </span>
                 ))}
               </div>
               <header className="bs-picta-storyhead">
-                <AccountAvatar seed={PICTA_STORIES[viewingStory].user} className="bs-picta-commentavatar" />
-                <strong>{PICTA_STORIES[viewingStory].user}</strong>
+                <AccountAvatar seed={stories[viewingStory].user} className="bs-picta-commentavatar" />
+                <strong>{stories[viewingStory].user}</strong>
                 <span>5h</span>
                 <button type="button" className="bs-picta-storyclose" onClick={() => setViewingStory(null)} aria-label="Close story">
                   <X size={18} aria-hidden />

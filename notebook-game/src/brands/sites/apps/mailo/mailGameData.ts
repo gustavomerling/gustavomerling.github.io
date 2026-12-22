@@ -25,7 +25,7 @@ export const MAIL_GAME_SCENARIOS: MailGameScenario[] = [
   },
   {
     id: 'urgent-boss',
-    from: 'Henrique Salles',
+    from: 'Sales Lead',
     subject: 'Can you cover the client call?',
     body: 'The client call moved up and I am stuck in traffic. Can you cover the first ten minutes and take notes?',
     correct: 'Of course — I will cover the call and send you the notes right after.',
@@ -57,7 +57,7 @@ export const MAIL_GAME_SCENARIOS: MailGameScenario[] = [
   },
   {
     id: 'attachment-share',
-    from: 'Marina',
+    from: 'Legal Desk',
     subject: 'Quick favour',
     body: 'I sent you the contract draft. Could you check the last page before I send it to the client?',
     correct: 'Thanks — I will check the last page and reply before you send it.',

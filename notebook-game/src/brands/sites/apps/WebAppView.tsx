@@ -24,6 +24,7 @@ import { SkyboxApp } from './skybox/SkyboxApp';
 import { SwipexApp } from './swipex/SwipexApp';
 import { WayfinderApp } from './wayfinder/WayfinderApp';
 import { WorknetApp } from './worknet/WorknetApp';
+import { ClueCards } from '../../../device/ClueCards';
 import type { MonopolyAppEntry } from './monopolyApps';
 import { siteStyleVars } from '../siteVars';
 import type { SiteSubject } from '../siteTypes';
@@ -100,6 +101,7 @@ export function WebAppView({
           onSignOut={onSignOut}
         />
       )}
+      <ClueCards appId={appId} />
       {appId === 'seek' ? (
         <SeekApp mobile={mobile} onOpenBrand={onOpenBrand} onOpenSeekTarget={onOpenSeekTarget} onOpenSite={onOpenSite} palette={subject.palette} />
       ) : appId === 'mailo' ? (

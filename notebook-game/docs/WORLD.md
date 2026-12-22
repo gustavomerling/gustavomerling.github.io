@@ -29,7 +29,7 @@ Each `PlanDef` (`src/world/plans/`) has `place` (origin, rotation, floor height)
 | Work / received notebook | (7.1; 9.74; -2.15) / (7.1; 9.74; -1.25), screen facing -x |
 | Coffee machine | (4.05; 9; -4.55) |
 | Bed (E target) | center (2.4; 9.28; -3.85), 1.4 × 1.9 |
-| iFood table (reception) | (9.5; 0.75; 4.1) |
+| Takeout table (reception) | (9.5; 0.75; 4.1) |
 | Wake up | (3.7; 9; -2.4), looking 30° |
 | Apartment (`inApartment`) | x 1.5-7.5, z -5-0 |
 

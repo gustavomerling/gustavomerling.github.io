@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Phone, Search, Star } from 'lucide-react';
 import { ProcImage } from '../../../photos/ProcImage';
+import { usePublicItems } from '../../../device/DeviceContext';
 import { CONTACTS } from './phoneData';
 
 export function Contacts({ onCall }: { onCall: (name: string, number: string) => void }) {
+  const contacts = usePublicItems(CONTACTS);
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const list = CONTACTS.filter((c) => !q || c.name.toLowerCase().includes(q) || c.number.includes(q)).sort((a, b) =>
+  const list = contacts.filter((c) => !q || c.name.toLowerCase().includes(q) || c.number.includes(q)).sort((a, b) =>
     a.name.localeCompare(b.name),
   );
   const favorites = q ? [] : list.filter((c) => c.favorite);

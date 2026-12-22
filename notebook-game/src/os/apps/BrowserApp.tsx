@@ -4,11 +4,13 @@ import { getBrandInfo } from '../../brands/brandLookup';
 import { BrowserBody } from '../../browser/BrowserBody';
 import { useBrowser } from '../../browser/useBrowser';
 import { useGame } from '../../game/store';
+import { DEMO_SENDER } from '../profile';
 import { BROWSER_FAVORITES, SITE_BY_ID } from '../data/sites';
 
 // Legacy Browser on the desktop: window chrome around the shared browser body.
 export function BrowserApp() {
   const profile = useGame((s) => s.osProfile);
+  const sender = useGame((s) => s.currentStory?.sender) ?? DEMO_SENDER;
   const online = useGame((s) => s.osTray.wifi);
   const b = useBrowser();
   const { current, index, stack } = b;
@@ -51,7 +53,7 @@ export function BrowserApp() {
           />
         </form>
 
-        <span className="browser-profile-pill">{profile === 'work' ? 'Work' : 'Marina'}</span>
+        <span className="browser-profile-pill">{profile === 'work' ? 'Work' : sender}</span>
       </div>
 
       <div className="app-browser-bookmarks">

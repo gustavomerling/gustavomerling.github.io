@@ -3,7 +3,6 @@ import { Crosshair } from './Crosshair';
 import { Prompt } from './Prompt';
 import { StartOverlay } from './StartOverlay';
 import { Toast } from './Toast';
-import { VhsStamp } from './VhsStamp';
 import { Objective } from './Objective';
 import { NoteModal } from './NoteModal';
 import { Phone } from './Phone';
@@ -15,7 +14,6 @@ import { Menu } from './menu/Menu';
 export function Hud() {
   return (
     <div className="hud">
-      <VhsStamp />
       <Objective />
       <Crosshair />
       <Prompt />

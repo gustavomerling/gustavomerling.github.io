@@ -41,10 +41,6 @@ export const SCHED_EVENTS: SchedEvent[] = [
   },
 ];
 
-export function eventsOn(iso: string): SchedEvent[] {
-  return SCHED_EVENTS.filter((e) => e.date === iso);
-}
-
 export function isoOf(year: number, month: number, day: number): string {
   const mm = String(month + 1).padStart(2, '0');
   const dd = String(day).padStart(2, '0');

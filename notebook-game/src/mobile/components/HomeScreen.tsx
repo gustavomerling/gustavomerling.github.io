@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { MOBILE_HOME_PAGES, type MobileAppId } from '../data/apps';
+import { useDevice } from '../../device/DeviceContext';
+import { GAME_HOME_PAGES, MOBILE_HOME_PAGES, type MobileAppId } from '../data/apps';
 import { AppGrid } from './AppGrid';
 import { ClockWidget } from './ClockWidget';
 import { DeviceWidget } from './DeviceWidget';
@@ -16,6 +17,7 @@ interface HomeScreenProps {
 
 // Home screen: widget + installed apps on pages switched with the dots, system apps in the dock.
 export function HomeScreen({ time, date, wifi, unread, onOpen }: HomeScreenProps) {
+  const pages = useDevice() ? GAME_HOME_PAGES : MOBILE_HOME_PAGES;
   const [page, setPage] = useState(0);
   return (
     <div className="m-home">
@@ -23,15 +25,15 @@ export function HomeScreen({ time, date, wifi, unread, onOpen }: HomeScreenProps
         <div className="m-pager-track" style={{ transform: `translateX(${-page * 100}%)` }}>
           <section className="m-page">
             <ClockWidget time={time} date={date} wifi={wifi} unread={unread} />
-            <AppGrid apps={MOBILE_HOME_PAGES[0]} onOpen={onOpen} />
+            <AppGrid apps={pages[0]} onOpen={onOpen} />
           </section>
           <section className="m-page">
             <DeviceWidget />
-            <AppGrid apps={MOBILE_HOME_PAGES[1]} onOpen={onOpen} />
+            <AppGrid apps={pages[1]} onOpen={onOpen} />
           </section>
         </div>
       </div>
-      <PageDots count={MOBILE_HOME_PAGES.length} page={page} onPage={setPage} />
+      <PageDots count={pages.length} page={page} onPage={setPage} />
       <Dock onOpen={onOpen} />
     </div>
   );

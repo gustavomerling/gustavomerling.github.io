@@ -7,6 +7,7 @@ import { Launcher } from './panels/Launcher';
 import { QuickSettings } from './panels/QuickSettings';
 import { Shelf } from './shelf/Shelf';
 import { WindowLayer } from './window/WindowLayer';
+import { WorkPopup } from './work/WorkPopup';
 
 // The whole Legacy OS desktop, drawn exactly at 1024 x 576.
 export function OsScreen({ realClock = false }: { realClock?: boolean }) {
@@ -29,6 +30,7 @@ export function OsScreen({ realClock = false }: { realClock?: boolean }) {
         <DesktopIcons />
         <WindowLayer />
       </div>
+      {profile === 'work' && <WorkPopup />}
       <Shelf realClock={realClock} quickOpen={quick} onQuick={() => setQuick((v) => !v)} />
       <Launcher />
       {quick && <QuickSettings onClose={closeQuick} />}

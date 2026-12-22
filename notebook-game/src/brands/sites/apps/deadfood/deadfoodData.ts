@@ -43,7 +43,7 @@ export const DEAD_FOOD_RESTAURANTS: DeadFoodRestaurant[] = [
     rating: 4.8,
     reviews: 324,
     time: '25–35 min',
-    fee: 'R$ 4,90',
+    fee: 'R$ 4.90',
     gradient: ['#a16207', '#78350f'],
     tag: 'Hot plates',
     dishes: [
@@ -59,7 +59,7 @@ export const DEAD_FOOD_RESTAURANTS: DeadFoodRestaurant[] = [
     rating: 4.6,
     reviews: 198,
     time: '20–30 min',
-    fee: 'R$ 3,90',
+    fee: 'R$ 3.90',
     gradient: ['#b91c1c', '#7f1d1d'],
     tag: 'Street',
     dishes: [
@@ -91,7 +91,7 @@ export const DEAD_FOOD_RESTAURANTS: DeadFoodRestaurant[] = [
     rating: 4.5,
     reviews: 87,
     time: '30–45 min',
-    fee: 'R$ 5,90',
+    fee: 'R$ 5.90',
     gradient: ['#4f46e5', '#312e81'],
     tag: '24h',
     dishes: [
@@ -103,11 +103,11 @@ export const DEAD_FOOD_RESTAURANTS: DeadFoodRestaurant[] = [
 ];
 
 export const DEAD_FOOD_ORDERS: DeadFoodOrder[] = [
-  { id: 'o1', restaurant: 'Norte Kitchen', items: 'Night platter, Cassava fries', total: 'R$ 46,90', placed: '03/14, 01:12', status: 'Delivered' },
-  { id: 'o2', restaurant: 'Rua 9 Comida', items: 'Smash burger, Soda float', total: 'R$ 40,00', placed: '03/13, 23:40', status: 'Delivered' },
-  { id: 'o3', restaurant: 'Bairro Bakery', items: 'Dark coffee box', total: 'R$ 11,00', placed: '03/12, 22:05', status: 'On the way' },
+  { id: 'o1', restaurant: 'Norte Kitchen', items: 'Night platter, Cassava fries', total: 'R$ 46.90', placed: '03/14, 01:12', status: 'Delivered' },
+  { id: 'o2', restaurant: 'Rua 9 Comida', items: 'Smash burger, Soda float', total: 'R$ 40.00', placed: '03/13, 23:40', status: 'Delivered' },
+  { id: 'o3', restaurant: 'Bairro Bakery', items: 'Dark coffee box', total: 'R$ 11.00', placed: '03/12, 22:05', status: 'On the way' },
 ];
 
 export function formatPrice(value: number): string {
-  return `R$ ${value.toFixed(2).replace('.', ',')}`;
+  return `R$ ${value.toFixed(2)}`;
 }

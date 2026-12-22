@@ -44,12 +44,12 @@ export interface StoryData {
   discoveryChain?: import('./discovery').DiscoveryChain;
 }
 
-const NAMES = {
+export const NAMES = {
   male: ['Carlos', 'Rafael', 'Miguel', 'Bruno', 'Andre', 'Pedro', 'Lucas', 'Gabriel', 'Daniel', 'Rodrigo'],
   female: ['Marina', 'Julia', 'Ana', 'Beatriz', 'Clara', 'Laura', 'Sofia', 'Fernanda', 'Carla', 'Renata'],
 };
 
-const RELATIONSHIPS = {
+export const RELATIONSHIPS = {
   male: [
     { text: 'brother', reveals: 'family' },
     { text: 'cousin', reveals: 'family' },
@@ -73,7 +73,7 @@ const PLACES = [
   'Santa Rita Ranch', 'Country House', 'Mountain Refuge', 'Pine Village',
 ];
 
-const WHAT_HAPPENED = [
+export const WHAT_HAPPENED = [
   { third: { male: 'changed his name and moved to another country', female: 'changed her name and moved to another country' }, first: 'changed my name and moved to another country' },
   { third: { male: 'faked his own death and lives under another name', female: 'faked her own death and lives under another name' }, first: 'faked my own death and live under another name' },
   { third: { male: 'discovered a fraud and had to disappear', female: 'discovered a fraud and had to disappear' }, first: 'discovered a fraud and had to disappear' },
@@ -83,18 +83,18 @@ const WHAT_HAPPENED = [
   { third: { male: 'discovered a dangerous secret', female: 'discovered a dangerous secret' }, first: 'discovered a dangerous secret' },
 ];
 
-const REASONS = [
+export const REASONS = [
   'money', 'blackmail', 'jealousy', 'an inheritance',
   'fear of being exposed', 'revenge', 'protecting someone else',
   'gambling debt', 'discovered fraud', 'family secret',
 ];
 
-const VILLAINS = {
+export const VILLAINS = {
   male: ['Henrique Salles', 'Otavio Braga', 'Murilo Campos', 'Ricardo Fonseca', 'Alberto Neves'],
   female: ['Vanda Moreira', 'Leticia Nunes', 'Sandra Costa', 'Patricia Lima', 'Monica Vieira'],
 };
 
-const PROFESSIONS = [
+export const PROFESSIONS = [
   { male: 'accountant', female: 'accountant' },
   { male: 'building manager', female: 'building manager' },
   { male: 'lawyer', female: 'lawyer' },
@@ -108,9 +108,9 @@ const PROFESSIONS = [
   { male: 'therapist', female: 'therapist' },
 ];
 
-const DATES = ['March 14', 'August 2', 'October 23', 'January 9', 'June 30', 'December 17'];
+export const DATES = ['March 14', 'August 2', 'October 23', 'January 9', 'June 30', 'December 17'];
 
-const LOCATIONS = [
+export const LOCATIONS = [
   { text: 'in the building parking lot', coords: { lat: -23.5505, lng: -46.6333 } },
   { text: 'at the bus station', coords: { lat: -23.5255, lng: -46.6392 } },
   { text: 'in the apartment itself', coords: { lat: -23.5629, lng: -46.6544 } },
@@ -119,7 +119,7 @@ const LOCATIONS = [
   { text: 'at the office', coords: { lat: -23.5614, lng: -46.6558 } },
 ];
 
-const METHODS = [
+export const METHODS = [
   'erasing bank records',
   'forging a signature',
   'using a fake account',
@@ -129,19 +129,19 @@ const METHODS = [
   'manipulating digital files',
 ];
 
-const FALSE_SUSPECTS = [
+export const FALSE_SUSPECTS = [
   { suspect: 'an ex with a history of threats', truth: 'was out of the country and has an alibi' },
   { suspect: 'a coworker who lied about their whereabouts', truth: 'lied for another personal reason' },
   { suspect: 'an anonymous threatening account', truth: 'was just a common internet scam' },
   { suspect: 'a neighbor with strange behavior', truth: 'suffered the same scam' },
 ];
 
-const CURRENT_LOCATIONS = [
+export const CURRENT_LOCATIONS = [
   'Portugal', 'Argentina', 'inland Minas', 'Canada',
   'Chile', 'Spain', 'southern Brazil', 'Uruguay',
 ];
 
-const DECISIVE_PROOFS = [
+export const DECISIVE_PROOFS = [
   'the hidden spreadsheet "Backup_2019"',
   'a two-minute voice message',
   'the hidden folder "Old_photos"',
@@ -186,9 +186,11 @@ function generatePassword(difficulty: Difficulty, place: string): { password: st
   }
 }
 
-export function generateStory(difficulty: Difficulty): StoryData {
+/** The missing person never shares the player's first name. */
+export function generateStory(difficulty: Difficulty, playerName?: string | null): StoryData {
   const senderGender = Math.random() < 0.5 ? 'female' : 'male';
-  const sender = pick(senderGender === 'female' ? NAMES.female : NAMES.male);
+  const own = playerName?.trim().split(' ')[0].toLowerCase();
+  const sender = pick((senderGender === 'female' ? NAMES.female : NAMES.male).filter((n) => n.toLowerCase() !== own));
   const relationshipData = pick(senderGender === 'male' ? RELATIONSHIPS.male : RELATIONSHIPS.female);
   const place = pick(PLACES);
   const date = `${Math.floor(Math.random() * 28) + 1}/${Math.floor(Math.random() * 12) + 1}/2024`;
@@ -235,7 +237,7 @@ export function generateStory(difficulty: Difficulty): StoryData {
     const accGender = Math.random() < 0.5 ? 'female' : 'male';
     const accProfData = pick(PROFESSIONS);
     base.accomplice = {
-      name: pick(accGender === 'female' ? VILLAINS.female : VILLAINS.male),
+      name: pick((accGender === 'female' ? VILLAINS.female : VILLAINS.male).filter((n) => n !== villain)),
       profession: accGender === 'male' ? accProfData.male : accProfData.female,
       gender: accGender,
     };
@@ -248,7 +250,7 @@ export function generateStory(difficulty: Difficulty): StoryData {
     base.decisiveProof = pick(DECISIVE_PROOFS);
   }
   
-  // Gera a cadeia de descobertas
+  // Discovery chain
   const discoveryChain = generateDiscoveryChain(base);
   base.discoveryChain = discoveryChain;
   

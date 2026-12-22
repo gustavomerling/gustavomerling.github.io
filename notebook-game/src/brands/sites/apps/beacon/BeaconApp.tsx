@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Clock, Newspaper, Search } from 'lucide-react';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
 import { ProcImage } from '../../../../photos/ProcImage';
+import { ClueGate } from '../../../../device/ClueGate';
+import { useDeviceItems } from '../../../../device/DeviceContext';
 import { AccountAvatar } from '../shared/AccountAvatar';
 import {
   BEACON_ARTICLES,
@@ -22,6 +24,7 @@ interface BeaconAppProps {
 
 /** Headlines web app: Daily Leak's front page, sections, search and article reader. No login. */
 export function BeaconApp({ mobile, onOpenSite, palette, initialArticleId, initialPostNonce }: BeaconAppProps) {
+  const articles = useDeviceItems('articles', BEACON_ARTICLES);
   const [section, setSection] = useState<'Front page' | BeaconSection>('Front page');
   const [query, setQuery] = useState('');
   const [articleId, setArticleId] = useState<string | null>(null);
@@ -29,19 +32,19 @@ export function BeaconApp({ mobile, onOpenSite, palette, initialArticleId, initi
   const term = query.trim().toLowerCase();
   const visible = useMemo(() => {
     if (term) {
-      return BEACON_ARTICLES.filter((a) =>
+      return articles.filter((a) =>
         `${a.title} ${a.dek} ${a.byline} ${a.section} ${a.body.join(' ')}`.toLowerCase().includes(term),
       );
     }
-    if (section === 'Front page') return BEACON_ARTICLES;
-    return BEACON_ARTICLES.filter((a) => a.section === section);
-  }, [section, term]);
+    if (section === 'Front page') return articles;
+    return articles.filter((a) => a.section === section);
+  }, [articles, section, term]);
 
   useEffect(() => {
     if (initialPostNonce && initialArticleId) setArticleId(initialArticleId);
   }, [initialPostNonce, initialArticleId]);
 
-  const active = BEACON_ARTICLES.find((a) => a.id === articleId) ?? null;
+  const active = articles.find((a) => a.id === articleId) ?? null;
   const showLead = !term && section === 'Front page' && !active && visible.length > 0;
   const lead = showLead ? visible[0] : null;
   const rest = showLead ? visible.slice(1) : visible;
@@ -91,9 +94,11 @@ export function BeaconApp({ mobile, onOpenSite, palette, initialArticleId, initi
           <span className="bs-bcn-caption">Photo by the Headlines desk · {active.section} desk, {BEACON_EDITION}</span>
           {byline(active)}
           <div className="bs-bcn-body">
-            {active.body.map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
-            ))}
+            <ClueGate itemId={active.id}>
+              {active.body.map((paragraph, i) => (
+                <p key={i}>{paragraph}</p>
+              ))}
+            </ClueGate>
           </div>
           <p className="bs-bcn-note">
             Corrections appear in the next edition, at the same type size. Print is patient.

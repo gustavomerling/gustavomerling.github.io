@@ -32,7 +32,7 @@ const SCENARIOS: ScenarioDraft[] = [
     wrong: 'Reply quickly with my details so I do not miss the prize.',
   },
   {
-    from: 'Henrique Salles',
+    from: 'Sales Lead',
     subject: 'Can you cover the client call?',
     time: '09:02',
     body: 'The client call moved up and I am stuck in traffic. Can you cover the first ten minutes and take notes?',
@@ -64,7 +64,7 @@ const SCENARIOS: ScenarioDraft[] = [
     wrong: 'Ignore the invite and hope nobody notices I was not there.',
   },
   {
-    from: 'Marina',
+    from: 'Legal Desk',
     subject: 'Quick favour',
     time: '13:32',
     body: 'I sent you the contract draft. Could you check the last page before I send it to the client?',

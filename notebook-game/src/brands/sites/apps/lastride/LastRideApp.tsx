@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useDeviceItems } from '../../../../device/DeviceContext';
 import { Car, Clock, MapPin, Navigation, Search, Star, User, X } from 'lucide-react';
 import { ProcImage } from '../../../../photos/ProcImage';
 import { LogotypeView } from '../../../logotypes/LogotypeView';
@@ -29,7 +30,7 @@ export function LastRideApp({ mobile, onOpenSite, palette }: LastRideAppProps) {
   const [optionId, setOptionId] = useState(RIDE_OPTIONS[0].id);
   const [stage, setStage] = useState<Stage>('pick');
   const [tripRating, setTripRating] = useState(0);
-  const [trips, setTrips] = useState<LastRideTrip[]>(LAST_RIDE_TRIPS);
+  const [trips, setTrips] = useState<LastRideTrip[]>(useDeviceItems('trips', LAST_RIDE_TRIPS));
   const [lastTripId, setLastTripId] = useState<string | null>(null);
   const [prefs, setPrefs] = useState<RidePrefsValue>({ pickup: 'Current location', customPickup: '', payment: RIDE_PAYMENTS[0] });
   const [customDest, setCustomDest] = useState('');

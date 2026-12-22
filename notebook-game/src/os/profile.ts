@@ -1,11 +1,13 @@
 import type { OsProfile } from '../game/slices/os';
 
-// Who owns the desktop: the player on the work notebook, Marina on the inherited one.
-export function ownerName(profile: OsProfile, playerName: string | null) {
-  return profile === 'work' ? playerName || 'Employee' : 'Marina';
+// Sample name of the preview route; in the game the received notebook is of whoever sent the box.
+export const DEMO_SENDER = 'Marina';
+
+export function ownerName(profile: OsProfile, playerName: string | null, sender: string | undefined) {
+  return profile === 'work' ? playerName || 'Employee' : sender ?? DEMO_SENDER;
 }
 
 export const PROFILE_LABEL: Record<OsProfile, string> = {
   work: 'Work profile',
-  case: 'Inherited profile',
+  case: 'Received notebook',
 };

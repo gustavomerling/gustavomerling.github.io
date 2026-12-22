@@ -1,3 +1,4 @@
+import { DeviceContext } from '../../device/DeviceContext';
 import { useGame } from '../../game/store';
 import { SCREEN_FILL } from '../../game/places';
 import { OS } from '../../os/layout';
@@ -18,8 +19,10 @@ export function LaptopScreen() {
       <div className="laptop-shell" style={{ width: OS.w * scale, height: OS.h * scale }}>
         <div className="os-scale" style={{ transform: `scale(${scale})` }}>
           <div className="laptop-os" style={{ width: OS.w, height: OS.h }}>
-            {locked ? <LoginScreen /> : <OsScreen />}
-            <ScreenCursor />
+            <DeviceContext value={seat === 'work' ? 'player' : 'victim'}>
+              {locked ? <LoginScreen /> : <OsScreen />}
+            </DeviceContext>
+            <ScreenCursor width={OS.w} height={OS.h} />
           </div>
         </div>
       </div>

@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, FileText, Folder } from 'lucide-react';
+import { ChevronLeft, FileLock, FileText, Folder } from 'lucide-react';
 import { useGame } from '../../game/store';
-import { FILE_SYSTEMS, findNode, folderPath, type FsFile, type FsFolder } from '../data/files';
+import { useFileSystem } from '../../device/useFileSystem';
+import { useClueLocked } from '../../device/useClue';
+import { findNode, folderPath, type FsFile, type FsFolder } from '../data/files';
 
 /** Simple folder browser. Click on a folder enters; click on a file opens it in Notes. */
 export function FilesApp() {
-  const profile = useGame((s) => s.osProfile);
   const openApp = useGame((s) => s.openApp);
-  const root = FILE_SYSTEMS[profile];
+  const root = useFileSystem();
+  const isLocked = useClueLocked();
   const [currentId, setCurrentId] = useState(root.id);
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -62,9 +64,9 @@ export function FilesApp() {
               onClick={() => (selected === node.id ? open(node) : setSelected(node.id))}
               onDoubleClick={() => open(node)}
             >
-              {node.kind === 'folder' ? <Folder size={15} /> : <FileText size={15} />}
+              {node.kind === 'folder' ? <Folder size={15} /> : isLocked(node.id) ? <FileLock size={15} /> : <FileText size={15} />}
               <span>{node.name}</span>
-              <small>{node.kind === 'folder' ? `${node.children.length} items` : 'text'}</small>
+              <small>{node.kind === 'folder' ? `${node.children.length} items` : isLocked(node.id) ? 'protected' : 'text'}</small>
             </button>
           </li>
         ))}

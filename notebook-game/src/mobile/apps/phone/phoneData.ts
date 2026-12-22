@@ -10,7 +10,7 @@ export const CONTACTS: Contact[] = [
   { id: 'marina', name: 'Marina', number: '11 98877-2210', note: 'Sister', favorite: true },
   { id: 'henrique', name: 'Henrique Salles', number: '11 97766-4031', note: 'Consultant', favorite: true },
   { id: 'alves', name: 'Dr. Alves', number: '11 3055-1190', note: 'Dentist' },
-  { id: 'carla', name: 'Carla Menezes', number: '11 99123-5567', note: 'Work', favorite: true },
+  { id: 'sonia', name: 'Sonia Matos', number: '11 99123-5567', note: 'Work', favorite: true },
   { id: 'dad', name: 'Dad', number: '11 98123-0042', favorite: true },
   { id: 'landlord', name: 'Mr. Tavares', number: '11 4002-8922', note: 'Landlord' },
   { id: 'pizza', name: 'Pizza Corner', number: '11 3322-7788' },
@@ -39,9 +39,9 @@ export const INITIAL_CALLS: CallRecord[] = [
 const digits = (v: string) => v.replace(/\D/g, '');
 
 /** Contact whose number matches what was dialed (digits only). */
-export function contactByNumber(number: string): Contact | undefined {
+export function contactByNumber(contacts: Contact[], number: string): Contact | undefined {
   const d = digits(number);
-  return d.length >= 4 ? CONTACTS.find((c) => digits(c.number).endsWith(d) || d.endsWith(digits(c.number))) : undefined;
+  return d.length >= 4 ? contacts.find((c) => digits(c.number).endsWith(d) || d.endsWith(digits(c.number))) : undefined;
 }
 
 export function formatDuration(seconds: number): string {
